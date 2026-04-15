@@ -1,0 +1,847 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}Wallet History • Bursor{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   BURSOR • WALLET HISTORY
+   Student wallet movement history / credit ledger
+   ========================================================= */
+.whx{
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --cyan:#06b6d4;
+  --sky:#0ea5e9;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+  --slate:#64748b;
+  --text:#0f172a;
+
+  --page-bg:
+      radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+      #f6f7fb;
+
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --line-soft:rgba(148,163,184,.18);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+
+  background:var(--page-bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--text);
+  font:13px/1.42 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.whx *, .whx *::before, .whx *::after{box-sizing:border-box}
+.whx a{color:inherit;text-decoration:none}
+.whx .muted{color:var(--slate)}
+
+.whx .shell{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+/* Topbar */
+.whx .topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.whx .brand{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+.whx .mark{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;
+  box-shadow:0 16px 35px rgba(79,70,229,.24);
+}
+.whx .headline h2{
+  margin:0;
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:-.2px;
+}
+.whx .headline .sub{
+  margin-top:3px;
+  color:var(--slate);
+  font-size:11.5px;
+  font-weight:700;
+}
+.whx .headline .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.whx .mini-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:900;
+}
+.whx .mini-chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+}
+
+.whx .actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.whx .btnx{
+  border:none;
+  border-radius:999px;
+  padding:8px 11px;
+  font:900 11px Inter,sans-serif;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:transform .12s ease, filter .12s ease, border-color .12s ease;
+  user-select:none;
+  white-space:nowrap;
+}
+.whx .btnx:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.whx .btnx-primary{
+  background:linear-gradient(120deg, rgba(79,70,229,.96), rgba(6,182,212,.96));
+  color:#fff;
+  border-color:rgba(79,70,229,.28);
+}
+.whx .btnx-soft{
+  background:var(--card-soft);
+  color:var(--text);
+  border-color:var(--line);
+}
+.whx .btnx-emerald{
+  background:linear-gradient(120deg, rgba(16,185,129,.96), rgba(5,150,105,.96));
+  color:#fff;
+  border-color:rgba(16,185,129,.28);
+}
+
+/* Chips */
+.whx .chips{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.whx .chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 11px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  font-size:11px;
+  font-weight:900;
+}
+.whx .chip .dot{
+  width:8px;height:8px;border-radius:999px;background:#cbd5e1;
+}
+.whx .chip.credit{background:rgba(14,165,233,.08);border-color:rgba(14,165,233,.18);color:#155e75}
+.whx .chip.credit .dot{background:var(--sky)}
+.whx .chip.good{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.18);color:#065f46}
+.whx .chip.good .dot{background:var(--emerald)}
+.whx .chip.warn{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.18);color:#92400e}
+.whx .chip.warn .dot{background:var(--amber)}
+.whx .chip.total{background:rgba(79,70,229,.08);border-color:rgba(79,70,229,.18);color:#3730a3}
+.whx .chip.total .dot{background:var(--indigo)}
+
+/* Layout */
+.whx .grid{
+  margin-top:12px;
+  display:grid;
+  gap:12px;
+}
+@media(min-width:1080px){
+  .whx .grid{grid-template-columns:360px minmax(0,1fr)}
+}
+@media(min-width:1400px){
+  .whx .grid{grid-template-columns:410px minmax(0,1fr)}
+}
+
+/* Cards */
+.whx .card{
+  border:1px solid var(--line);
+  background:var(--card);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(15,23,42,.05);
+}
+.whx .card-h{
+  padding:12px 13px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.whx .card-h h3{
+  margin:0;
+  font-size:13px;
+  font-weight:900;
+}
+.whx .card-h .mini{
+  color:var(--slate);
+  font-size:11px;
+  font-weight:800;
+}
+.whx .card-b{padding:13px}
+
+/* Summary */
+.whx .snapshot-grid{
+  display:grid;
+  gap:10px;
+}
+.whx .kv{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:14px;
+  padding:10px 11px;
+}
+.whx .kv small{
+  display:block;
+  color:var(--slate);
+  font-size:10px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:4px;
+}
+.whx .kv .v{
+  font-size:13px;
+  font-weight:900;
+  color:var(--text);
+}
+.whx .kv .big{
+  font-size:16px;
+}
+.whx .kv-grid{
+  display:grid;
+  gap:10px;
+  grid-template-columns:1fr 1fr;
+}
+@media(max-width:520px){
+  .whx .kv-grid{grid-template-columns:1fr}
+}
+.whx .kv.total{
+  border-color:rgba(79,70,229,.18);
+  background:rgba(79,70,229,.05);
+}
+.whx .kv.total .v{color:var(--indigo)}
+.whx .kv.credit{
+  border-color:rgba(14,165,233,.20);
+  background:rgba(14,165,233,.06);
+}
+.whx .kv.credit .v{color:#155e75}
+.whx .kv.good{
+  border-color:rgba(16,185,129,.20);
+  background:rgba(16,185,129,.06);
+}
+.whx .kv.good .v{color:#065f46}
+
+.whx .note-box{
+  border:1px dashed rgba(148,163,184,.35);
+  background:rgba(248,250,252,.75);
+  border-radius:14px;
+  padding:11px;
+  color:#334155;
+  font-size:12px;
+  line-height:1.45;
+  font-weight:700;
+}
+
+/* Filterbar */
+.whx .filterbar{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  padding:11px;
+  border-radius:16px;
+  background:var(--card);
+  border:1px solid var(--line);
+  box-shadow:0 12px 32px rgba(15,23,42,.05);
+}
+.whx .fld{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.whx .fld label{
+  font-size:10px;
+  font-weight:900;
+  color:var(--slate);
+  letter-spacing:.10em;
+  text-transform:uppercase;
+  margin-left:8px;
+}
+.whx .fld input,
+.whx .fld select{
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  border-radius:999px;
+  padding:8px 11px;
+  outline:none;
+  font:800 12px Inter,sans-serif;
+  color:var(--text);
+  min-width:140px;
+}
+.whx .fld.search input{min-width:240px}
+.whx .fld input:focus,
+.whx .fld select:focus{
+  border-color:var(--indigo);
+  box-shadow:0 0 0 4px rgba(79,70,229,.12);
+}
+
+/* Table */
+.whx .table-card{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  background:var(--card);
+}
+.whx .table-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:11px 13px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.whx .table-head .t-title{
+  font-size:13px;
+  font-weight:900;
+}
+.whx .table-head .t-meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  color:var(--slate);
+  font-size:11px;
+  font-weight:800;
+}
+
+.whx .table-wrap{overflow:auto;background:var(--card-soft)}
+.whx table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  min-width:1150px;
+}
+.whx th, .whx td{
+  padding:9px 10px;
+  vertical-align:middle;
+  border-bottom:1px solid rgba(148,163,184,.14);
+}
+.whx thead{background:rgba(15,23,42,.04)}
+.whx thead th{
+  color:var(--text);
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:.10em;
+  font-weight:900;
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+.whx tbody tr:nth-child(odd){background:#ffffff}
+.whx tbody tr:nth-child(even){background:#fbfdff}
+.whx tbody tr:hover{background:rgba(6,182,212,.08)}
+.whx .right{text-align:right}
+.whx .money-credit{color:var(--sky);font-weight:900}
+.whx .money-pos{color:var(--emerald);font-weight:900}
+.whx .money-neg{color:var(--rose);font-weight:900}
+.whx .entry-title{font-weight:900}
+.whx .entry-sub{margin-top:2px;color:var(--slate);font-size:10.5px;font-weight:700}
+.whx .badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:900;
+  border:1px solid var(--line-soft);
+}
+.whx .badge.topup{background:rgba(14,165,233,.10);color:#155e75;border-color:rgba(14,165,233,.20)}
+.whx .badge.apply{background:rgba(16,185,129,.10);color:#166534;border-color:rgba(16,185,129,.20)}
+.whx .badge.reversal{background:rgba(239,68,68,.10);color:#9f1239;border-color:rgba(239,68,68,.20)}
+.whx .badge.method{background:rgba(79,70,229,.08);color:#3730a3;border-color:rgba(79,70,229,.18)}
+.whx .act{
+  display:flex;
+  gap:6px;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.whx .icon-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:32px;height:32px;
+  border-radius:999px;
+  background:rgba(148,163,184,.14);
+  border:1px solid rgba(148,163,184,.18);
+  color:var(--text);
+  text-decoration:none;
+  font-size:13px;
+  transition:transform .12s ease, filter .12s ease;
+}
+.whx .icon-btn:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.whx .icon-btn.invoice{
+  background:rgba(16,185,129,.12);
+  border-color:rgba(16,185,129,.20);
+  color:#166534;
+}
+.whx .icon-btn.topup{
+  background:rgba(79,70,229,.12);
+  border-color:rgba(79,70,229,.20);
+  color:var(--indigo);
+}
+
+/* Pager */
+.whx .pager{
+  margin-top:12px;
+  color:var(--slate);
+  font-size:12px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+}
+.whx .pager a,
+.whx .pager span.p{
+  border:1px solid var(--line);
+  padding:7px 11px;
+  border-radius:999px;
+  text-decoration:none;
+  background:var(--card);
+  font-weight:800;
+}
+.whx .pager a{color:var(--text)}
+.whx .pager .p.current{
+  background:linear-gradient(120deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+  color:#fff;
+  border-color:transparent;
+}
+.whx .pager-meta{
+  width:100%;
+  text-align:center;
+  color:var(--slate);
+  font-size:11px;
+  font-weight:700;
+  margin-top:2px;
+}
+
+/* Mobile */
+@media(max-width:860px){
+  .whx table{min-width:0}
+  .whx thead{display:none}
+  .whx table, .whx tbody, .whx tr, .whx td{display:block;width:100%}
+  .whx tr{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    margin:10px;
+    overflow:hidden;
+    box-shadow:0 8px 22px rgba(15,23,42,.05);
+  }
+  .whx td{border-bottom:1px solid rgba(148,163,184,.14)}
+  .whx td:last-child{border-bottom:none}
+  .whx td::before{
+    content:attr(data-label);
+    display:block;
+    font-size:10px;
+    font-weight:900;
+    color:var(--slate);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .whx .right{text-align:left}
+  .whx .act{justify-content:flex-start}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="whx">
+  <div class="shell">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">L</div>
+        <div class="headline">
+          <h2>📜 Wallet History</h2>
+          <div class="sub">
+            {% if student %}
+              {{ student }} • wallet credit movements and allocation history
+            {% else %}
+              Student wallet credit movements and allocation history
+            {% endif %}
+          </div>
+          <div class="meta">
+            <span class="mini-chip primary">BURSOR WALLET LEDGER</span>
+            {% if student %}
+              <span class="mini-chip">Student selected</span>
+            {% endif %}
+            <span class="mini-chip">Top-ups • Applications • Balance trail</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="{% url 'bursor:bursor_advance_receipt_create' %}" class="btnx btnx-primary">➕ New Top-up</a>
+        <a href="{% url 'bursor:bursor_invoice_list' %}" class="btnx btnx-soft">🧾 Invoices</a>
+        <a href="{% url 'bursor:bursor_receipt_create' %}" class="btnx btnx-emerald">💵 Receipt</a>
+      </div>
+    </div>
+
+    <div class="chips">
+      <span class="chip credit"><span class="dot"></span> WALLET CREDIT LEDGER</span>
+      <span class="chip good"><span class="dot"></span> TRACKS APPLICATIONS</span>
+      <span class="chip total"><span class="dot"></span> BURSOR VIEW</span>
+      {% if current_balance %}
+        <span class="chip warn"><span class="dot"></span> CURRENT BALANCE {{ current_balance|intcomma }} TZS</span>
+      {% endif %}
+    </div>
+
+    <div class="grid">
+
+      <aside class="card">
+        <div class="card-h">
+          <h3>📌 Student Wallet Summary</h3>
+          <div class="mini">Live credit position</div>
+        </div>
+
+        <div class="card-b">
+          <div class="snapshot-grid">
+            <div class="kv">
+              <small>Student</small>
+              <div class="v">
+                {% if student %}{{ student }}{% else %}—{% endif %}
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Registration</small>
+                <div class="v">
+                  {{ student.registration_number|default:student.admission_number|default:"—" }}
+                </div>
+              </div>
+              <div class="kv">
+                <small>Class</small>
+                <div class="v">
+                  {{ student.current_class.name|default:"—" }}
+                </div>
+              </div>
+            </div>
+
+            <div class="kv credit">
+              <small>Current balance</small>
+              <div class="v big">
+                {{ current_balance|default:wallet_balance|default:0|intcomma }} TZS
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv good">
+                <small>Total top-ups</small>
+                <div class="v">
+                  {{ total_topups|default:total_credits|default:0|intcomma }} TZS
+                </div>
+              </div>
+              <div class="kv">
+                <small>Total applied</small>
+                <div class="v">
+                  {{ total_applied|default:0|intcomma }} TZS
+                </div>
+              </div>
+            </div>
+
+            <div class="kv total">
+              <small>Remaining / available</small>
+              <div class="v big">
+                {{ remaining_credit|default:current_balance|default:wallet_balance|default:0|intcomma }} TZS
+              </div>
+            </div>
+
+            <div class="note-box">
+              <strong>How to read this:</strong>
+              Positive top-ups add credit to the wallet. Applications reduce wallet balance as credit is routed into invoices.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section style="display:grid;gap:12px">
+        <form method="get" id="filterForm" class="filterbar">
+          <div class="fld search">
+            <label for="q">Search</label>
+            <input id="q" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Reference / note / invoice">
+          </div>
+
+          <div class="fld">
+            <label for="entry_type">Type</label>
+            <select id="entry_type" name="entry_type">
+              <option value="">All types</option>
+              <option value="topup" {% if request.GET.entry_type == "topup" %}selected{% endif %}>Top-up</option>
+              <option value="apply" {% if request.GET.entry_type == "apply" %}selected{% endif %}>Applied</option>
+              <option value="reversal" {% if request.GET.entry_type == "reversal" %}selected{% endif %}>Reversal</option>
+            </select>
+          </div>
+
+          <div class="fld">
+            <label for="date_from">From</label>
+            <input id="date_from" type="date" name="date_from" value="{{ request.GET.date_from|default:'' }}">
+          </div>
+
+          <div class="fld">
+            <label for="date_to">To</label>
+            <input id="date_to" type="date" name="date_to" value="{{ request.GET.date_to|default:'' }}">
+          </div>
+
+          {% if request.GET.q or request.GET.entry_type or request.GET.date_from or request.GET.date_to %}
+          <div class="fld">
+            <label>&nbsp;</label>
+            {% if student and student.pk %}
+              <a href="{% url 'bursor:bursor_wallet_history' student.pk %}" class="btnx btnx-soft">✖ Clear</a>
+            {% else %}
+              <a href="#" class="btnx btnx-soft">✖ Clear</a>
+            {% endif %}
+          </div>
+          {% endif %}
+        </form>
+
+        <div class="table-card">
+          <div class="table-head">
+            <div class="t-title">📋 Wallet movements</div>
+            <div class="t-meta">
+              {% if page_obj %}
+                <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                <span>•</span>
+                <span>{{ page_obj.paginator.count }} total rows</span>
+              {% else %}
+                <span>Wallet ledger</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th>Reference</th>
+                  <th class="right">Credit In</th>
+                  <th class="right">Credit Out</th>
+                  <th class="right">Running Balance</th>
+                  <th style="text-align:center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% with rows=wallet_entries|default:entries|default:object_list %}
+                  {% for row in rows %}
+                    <tr>
+                      <td data-label="#" class="muted">
+                        {% if page_obj %}
+                          {{ forloop.counter0|add:page_obj.start_index }}
+                        {% else %}
+                          {{ forloop.counter }}
+                        {% endif %}
+                      </td>
+
+                      <td data-label="Date" class="muted">
+                        {{ row.created_at|date:"d M Y H:i"|default:row.date_paid|date:"d M Y"|default:"—" }}
+                      </td>
+
+                      <td data-label="Type">
+                        {% with et=row.entry_type|default:row.kind|default:row.transaction_type|default:"topup" %}
+                          {% if et == "topup" or et == "credit" %}
+                            <span class="badge topup">TOP-UP</span>
+                          {% elif et == "apply" or et == "applied" or et == "debit" %}
+                            <span class="badge apply">APPLIED</span>
+                          {% elif et == "reversal" %}
+                            <span class="badge reversal">REVERSAL</span>
+                          {% else %}
+                            <span class="badge method">{{ et|upper }}</span>
+                          {% endif %}
+                        {% endwith %}
+                      </td>
+
+                      <td data-label="Description">
+                        <div class="entry-title">
+                          {{ row.description|default:row.comment|default:row.notes|default:"Wallet movement" }}
+                        </div>
+                        <div class="entry-sub">
+                          {% if row.payment_method %}
+                            {{ row.get_payment_method_display|default:row.payment_method }}
+                          {% elif row.invoice %}
+                            Applied to invoice {{ row.invoice.invoice_number|default:row.invoice }}
+                          {% else %}
+                            Credit ledger entry
+                          {% endif %}
+                        </div>
+                      </td>
+
+                      <td data-label="Reference" class="muted">
+                        {{ row.transaction_reference|default:row.reference|default:"—" }}
+                      </td>
+
+                      <td data-label="Credit In" class="right money-pos">
+                        {% if row.credit_in %}
+                          {{ row.credit_in|intcomma }} TZS
+                        {% elif not row.credit_in and not row.credit_out and row.amount and row.amount > 0 %}
+                          {{ row.amount|intcomma }} TZS
+                        {% else %}
+                          —
+                        {% endif %}
+                      </td>
+
+                      <td data-label="Credit Out" class="right money-neg">
+                        {% if row.credit_out %}
+                          {{ row.credit_out|intcomma }} TZS
+                        {% elif row.amount and row.amount < 0 %}
+                          {{ row.amount|floatformat:2|cut:"-"|intcomma }} TZS
+                        {% else %}
+                          —
+                        {% endif %}
+                      </td>
+
+                      <td data-label="Running Balance" class="right money-credit">
+                        {{ row.running_balance|default:row.balance_after|default:"—" }}
+                        {% if row.running_balance or row.balance_after %} TZS{% endif %}
+                      </td>
+
+                      <td data-label="Actions">
+                        <div class="act">
+                          {% if row.invoice_id %}
+                            <a class="icon-btn invoice"
+                               href="{% url 'bursor:bursor_invoice_detail' row.invoice_id %}"
+                               title="Invoice detail">🧾</a>
+                          {% endif %}
+                          {% if student and student.pk %}
+                            <a class="icon-btn topup"
+                               href="{% url 'bursor:bursor_advance_receipt_create' %}?student={{ student.pk }}"
+                               title="New top-up">➕</a>
+                          {% endif %}
+                        </div>
+                      </td>
+                    </tr>
+                  {% empty %}
+                    <tr>
+                      <td colspan="9" style="padding:14px;color:var(--slate)">
+                        No wallet history found for this student.
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% endwith %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}
+          <div class="pager">
+            {% if page_obj.has_previous %}
+              <a href="?page=1{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.entry_type %}&entry_type={{ request.GET.entry_type|urlencode }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from|urlencode }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to|urlencode }}{% endif %}">« First</a>
+              <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.entry_type %}&entry_type={{ request.GET.entry_type|urlencode }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from|urlencode }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to|urlencode }}{% endif %}">‹ Prev</a>
+            {% endif %}
+
+            <span class="p current">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+            {% if page_obj.has_next %}
+              <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.entry_type %}&entry_type={{ request.GET.entry_type|urlencode }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from|urlencode }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to|urlencode }}{% endif %}">Next ›</a>
+              <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.entry_type %}&entry_type={{ request.GET.entry_type|urlencode }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from|urlencode }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to|urlencode }}{% endif %}">Last »</a>
+            {% endif %}
+
+            <div class="pager-meta">
+              Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+            </div>
+          </div>
+        {% endif %}
+      </section>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const form = document.getElementById('filterForm');
+  const q = document.getElementById('q');
+  const entryType = document.getElementById('entry_type');
+  const dateFrom = document.getElementById('date_from');
+  const dateTo = document.getElementById('date_to');
+
+  if (!form) return;
+
+  let timer = null;
+
+  const submitNow = () => {
+    if (typeof form.requestSubmit === "function") form.requestSubmit();
+    else form.submit();
+  };
+
+  const submitDebounced = (ms=450) => {
+    clearTimeout(timer);
+    timer = setTimeout(submitNow, ms);
+  };
+
+  q?.addEventListener('input', () => submitDebounced(450));
+  q?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitNow();
+    }
+  });
+
+  [entryType, dateFrom, dateTo].forEach(el => {
+    el?.addEventListener('change', submitNow);
+  });
+})();
+</script>
+{% endblock %}

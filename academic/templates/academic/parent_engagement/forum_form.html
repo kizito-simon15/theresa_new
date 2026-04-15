@@ -1,0 +1,94 @@
+{% extends "academic/base.html" %}
+
+{% block title %}Forum Form{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="mb-4">
+    <h3 class="fw-bold mb-1">
+      {% if forum %}Update Forum{% else %}Create Forum{% endif %}
+    </h3>
+    <p class="text-muted mb-0">Sanidi forum ambayo wazazi wataitumia kwa mjadala.</p>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Student Class</label>
+            {{ form.student_class }}
+            {% if form.student_class.errors %}
+              <div class="text-danger small mt-1">{{ form.student_class.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Subject</label>
+            {{ form.subject }}
+            {% if form.subject.errors %}
+              <div class="text-danger small mt-1">{{ form.subject.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Session</label>
+            {{ form.session }}
+            {% if form.session.errors %}
+              <div class="text-danger small mt-1">{{ form.session.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Term</label>
+            {{ form.term }}
+            {% if form.term.errors %}
+              <div class="text-danger small mt-1">{{ form.term.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Exam Window</label>
+            {{ form.exam_window }}
+            {% if form.exam_window.errors %}
+              <div class="text-danger small mt-1">{{ form.exam_window.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Moderator</label>
+            {{ form.moderated_by }}
+            {% if form.moderated_by.errors %}
+              <div class="text-danger small mt-1">{{ form.moderated_by.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6 d-flex align-items-end">
+            <div class="form-check">
+              {{ form.is_active }}
+              <label class="form-check-label ms-2">Active forum</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-circle me-1"></i> Save
+          </button>
+          <a href="{{ back_url }}" class="btn btn-outline-secondary">
+            Back
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

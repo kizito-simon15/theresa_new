@@ -1,0 +1,15 @@
+{% if form.errors or form.non_field_errors %}
+<div class="errsum" role="alert" aria-live="assertive"
+     style="border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:12px;padding:10px;margin-bottom:10px">
+  {% if form.non_field_errors %}
+    <ul class="mb-1">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+  <ul class="mb-0">
+    {% for field in form.visible_fields %}
+      {% if field.errors %}
+        <li><b>{{ field.label }}:</b> {{ field.errors|join:", " }}</li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block title %}{{ title|default:"Form" }}{% endblock %}
+{% block extra_css %}{% include "corecode/_styles.html" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+  <!-- Hero -->
+  <section class="hero mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <h2 class="t-title">{{ title|default:"Manage" }}</h2>
+        {% if subtitle %}<div class="t-sub">{{ subtitle }}</div>{% endif %}
+      </div>
+
+      {% url 'management_home' as mgmt_home %}
+      <div class="d-flex flex-wrap gap-2">
+        {% if list_url %}
+          <a class="pill-btn pill-outline" href="{{ list_url }}">← Back to List</a>
+        {% endif %}
+        <a class="pill-btn pill-outline" href="{{ back_url|default:mgmt_home }}">← Back to Management</a>
+      </div>
+    </div>
+  </section>
+
+  {% if form.errors or form.non_field_errors %}
+    <div class="errsum mb-2" role="alert" aria-live="assertive">
+      {% if form.non_field_errors %}
+        <ul class="mb-1">
+          {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      <ul class="mb-0">
+        {% for field in form.visible_fields %}
+          {% if field.errors %}
+            <li><b>{{ field.label }}:</b> {{ field.errors|join:", " }}</li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="cardx">
+    <div class="head">
+      <div class="ttl">{{ title|default:"Form" }}</div>
+      {% if help_text %}<div class="muted t-small">{{ help_text }}</div>{% endif %}
+    </div>
+
+    <div class="body">
+      <form method="post" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %} novalidate>
+        {% csrf_token %}
+
+        {# hidden fields first #}
+        {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+        {% endfor %}
+
+        <div class="form-grid">
+          {% for field in form.visible_fields %}
+            {% with itype=field.field.widget.input_type|default_if_none:"" %}
+              <div class="field">
+                <label class="fw-bold" for="{{ field.id_for_label }}">
+                  {{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}
+                </label>
+
+                {% if itype == "checkbox" %}
+                  <label class="switch">
+                    {{ field }}
+                    {% if field.help_text %}<span class="t-small muted">{{ field.help_text|safe }}</span>{% endif %}
+                  </label>
+                {% elif itype == "file" %}
+                  {{ field|add_class:"form-control" }}
+                  {% if field.help_text %}<div class="t-small muted mt-1">{{ field.help_text|safe }}</div>{% endif %}
+                {% else %}
+                  {{ field|add_class:"control"|attr:"autocomplete:off" }}
+                  {% if field.help_text %}<div class="t-small muted mt-1">{{ field.help_text|safe }}</div>{% endif %}
+                {% endif %}
+
+                {% if field.errors %}
+                  <div class="err">
+                    {% for e in field.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                  </div>
+                {% else %}
+                  <div class="err" style="min-height:1rem;"></div>
+                {% endif %}
+              </div>
+            {% endwith %}
+          {% endfor %}
+        </div>
+
+        {# ✅ SAFE cancel target (doesn't crash if list_url/cancel_url missing) #}
+        {% firstof cancel_url list_url mgmt_home as cancel_target %}
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a class="pill-btn pill-outline" href="{{ cancel_target }}">Cancel</a>
+          <button class="pill-btn pill-primary" type="submit">
+            {{ submit_text|default:"Save" }}
+          </button>
+        </div>
+      </form>
+
+      <div class="t-small muted mt-2">Fields marked with <span class="text-danger">*</span> are required.</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .errsum{border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:12px;padding:10px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:768px){.form-grid{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .control{width:100%; border:1px solid #e5e7eb;border-radius:999px;padding:.7rem 1rem;font-size:.95rem}
+  .control:focus{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.15);border-color:#60a5fa}
+  .switch{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .switch input{width:2.2rem;height:1.2rem;appearance:none;background:#e5e7eb;border-radius:999px;position:relative;outline:none;cursor:pointer;border:1px solid #cbd5e1}
+  .switch input:checked{background:#86efac;border-color:#34d399}
+  .switch input::after{content:"";position:absolute;top:.08rem;left:.12rem;width:.95rem;height:.95rem;background:#fff;border-radius:50%;transition:.18s}
+  .switch input:checked::after{transform:translateX(1rem)}
+  .err{color:#ef4444;font-size:.8rem}
+</style>
+{% endblock %}

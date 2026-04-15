@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Accounts Dashboard{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo:#4f46e5; --rose:#ef4444; --emerald:#10b981;
+    --amber:#f59e0b; --purple:#7c3aed; --cyan:#06b6d4;
+    --paper:#f8fafc; --ink:#0f172a;
+  }
+
+  body{font-family:"Inter",system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--paper);color:var(--ink)}
+
+  /* Page header */
+  .page-head{
+    background:linear-gradient(120deg,#4f46e5,#06b6d4);
+    color:#fff;border-radius:18px;box-shadow:0 10px 22px rgba(0,0,0,.06);
+    padding:1.25rem 1.25rem 1rem;margin:-.25rem 0 1rem;
+  }
+  .page-head h1{font-size:1.6rem;margin:0;display:flex;gap:.5rem;align-items:center}
+  .page-head p{margin:.25rem 0 0;opacity:.9}
+  .page-head .actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+  .btn{
+    display:inline-flex;align-items:center;gap:.5rem;padding:.55rem .9rem;border:none;border-radius:.65rem;
+    font-weight:700;cursor:pointer;text-decoration:none;box-shadow:0 4px 10px rgba(0,0,0,.08)
+  }
+  .btn-indigo{background:#4338ca;color:#fff}
+  .btn-indigo:hover{filter:brightness(1.05)}
+  .btn-slate{background:#0f172a;color:#fff}
+  .btn-slate:hover{filter:brightness(1.05)}
+
+  /* KPI grid */
+  .kpis{display:grid;gap:.75rem}
+  @media(min-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(min-width:1024px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+  .kpi{
+    position:relative;background:#fff;border-radius:14px;padding:.9rem 1rem;
+    border:1px solid rgba(15,23,42,.08); /* subtle card border */
+    box-shadow:0 2px 6px rgba(0,0,0,.04); transition:transform .18s ease;
+    /* set a soft accent derived from --kpi-color */
+    --kpi-soft: color-mix(in srgb, var(--kpi-color,#4f46e5) 28%, transparent);
+  }
+  .kpi::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:3px;
+    background:var(--kpi-soft);border-radius:14px 14px 0 0;pointer-events:none;
+  }
+  .kpi:hover{transform:translateY(-2px)}
+  .kpi h4{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin:0 0 .25rem}
+  .kpi .big{font-size:1.6rem;font-weight:800}
+  .kpi .sub{font-size:.75rem;color:#94a3b8}
+
+  .kpi.total{ --kpi-color: var(--indigo); }
+  /* use inline style="--kpi-color: ..." for others */
+
+  /* Chart boxes */
+  .charts{display:grid;gap:1rem;margin-top:.75rem}
+  @media(min-width:1024px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .chart-box{background:#fff;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.06);padding:1rem}
+  .chart-box canvas{width:100%!important;height:330px!important}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+  <h1>👥 Accounts Dashboard</h1>
+  <p>Overview of every login in the system.</p>
+  <div class="actions">
+    <a href="{% url 'select_user_type' %}" class="btn btn-indigo">➕ Create User</a>
+    <a href="{% url 'list_users' %}" class="btn btn-slate">📋 All Users</a>
+  </div>
+</div>
+
+<!-- KPI CARDS -->
+<section class="kpis">
+  <!-- Total -->
+  <article class="kpi total" aria-label="Total accounts">
+    <h4>Total Accounts</h4>
+    <div class="big">{{ total_users|intcomma }}</div>
+  </article>
+
+  {# Expect each item like: {'label': 'Parents', 'total': 12, 'active': 9, 'color': '#06b6d4'} #}
+  {% for r in rows %}
+    <article class="kpi" style="--kpi-color: {{ r.color|default:'#64748b' }}">
+      <h4>{{ r.label }}</h4>
+      <div class="big">{{ r.total|intcomma }}</div>
+      <div class="sub">{{ r.active|intcomma }} active</div>
+    </article>
+  {% endfor %}
+</section>
+
+<!-- CHARTS -->
+<section class="charts">
+  <div class="chart-box">
+    <canvas id="bar" aria-label="Accounts by status"></canvas>
+  </div>
+  <div class="chart-box" style="display:flex;align-items:center;justify-content:center">
+    <canvas id="donut" style="max-width:360px" aria-label="Active vs inactive"></canvas>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+(() => {
+  const labels    = {{ labels|default:"[]"|safe }};
+  const actives   = {{ active_series|default:"[]"|safe }};
+  const inactives = {{ inactive_series|default:"[]"|safe }};
+  const totalUsers= {{ total_users|default:0 }};
+
+  const commas = v => Number(v||0).toLocaleString();
+
+  /* Stacked bar */
+  new Chart(document.getElementById('bar'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Active',   data: actives,   backgroundColor: 'rgba(16,185,129,.85)' },
+        { label: 'Inactive', data: inactives, backgroundColor: 'rgba(239,68,68,.70)' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'bottom', labels: { usePointStyle: true } },
+        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${commas(ctx.parsed.y)}` } }
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false } },
+        y: { stacked: true, beginAtZero: true, ticks: { callback: commas } }
+      }
+    }
+  });
+
+  /* Doughnut */
+  const sum = arr => (arr||[]).reduce((a,b)=>a+(+b||0),0);
+  new Chart(document.getElementById('donut'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Active', 'Inactive'],
+      datasets: [{
+        data: [sum(actives), sum(inactives)],
+        backgroundColor: ['rgba(16,185,129,.85)','rgba(239,68,68,.60)'],
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true, cutout: '65%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => `${ctx.label}: ${commas(ctx.parsed)}` } },
+        title: { display: true, text: `${commas(totalUsers)} total accounts` }
+      }
+    }
+  });
+})();
+</script>
+{% endblock %}

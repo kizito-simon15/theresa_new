@@ -1,0 +1,257 @@
+{# apps/expenditures/templates/expenditures/reports/_dashboard_body.html #}
+{% load humanize %}
+
+<div class="card">
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
+    <div>
+      <h3 class="mb-1">Expenditure Reports</h3>
+      <small class="muted">
+        {{ range_label }}
+        • Status: {{ status_key|capfirst }}
+        {% if selected_budget_id %} • Budget filtered{% else %} • All budgets{% endif %}
+        {% if include_legacy %} • Legacy ON{% endif %}
+      </small>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <span class="muted" style="font-weight:900; font-size:.78rem; letter-spacing:.03em; text-transform:uppercase;">
+        Updated: {{ now|default_if_none:"" }}
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="tiles">
+  <div class="card tile t-indigo">
+    <div>
+      <span class="muted">Grand Total</span>
+      <h4 data-roll data-value="{{ grand_total|default:0|floatformat:0 }}">0</h4>
+      <small>TZS</small>
+    </div>
+    <small>All sources combined</small>
+  </div>
+
+  <div class="card tile t-teal">
+    <div>
+      <span class="muted">Expense Sheets</span>
+      <h4 data-roll data-value="{{ total_exp|default:0|floatformat:0 }}">0</h4>
+      <small>{{ count_exp|default:0 }} lines</small>
+    </div>
+    <small>Sheets lines total</small>
+  </div>
+
+  <div class="card tile t-amber">
+    <div>
+      <span class="muted">Kitchen</span>
+      <h4 data-roll data-value="{{ total_kit|default:0|floatformat:0 }}">0</h4>
+      <small>{{ count_kit|default:0 }} lines</small>
+    </div>
+    <small>Kitchen purchase lines</small>
+  </div>
+
+  <div class="card tile t-emerald">
+    <div>
+      <span class="muted">Seasonal Purchases</span>
+      <h4 data-roll data-value="{{ total_sea|default:0|floatformat:0 }}">0</h4>
+      <small>{{ count_sea|default:0 }} purchases</small>
+    </div>
+    <small>Raw purchases</small>
+  </div>
+
+  <div class="card tile t-rose">
+    <div>
+      <span class="muted">Processing Fees</span>
+      <h4 data-roll data-value="{{ total_proc|default:0|floatformat:0 }}">0</h4>
+      <small>{{ count_proc|default:0 }} batches</small>
+    </div>
+    <small>Fees only</small>
+  </div>
+</div>
+
+<div class="flex">
+  <div class="card item50 chart-wrap">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+      <h3 class="mb-0">Monthly Trend</h3>
+      <small class="muted">Stacked categories + Total line</small>
+    </div>
+    <canvas id="repTrend"></canvas>
+
+    {{ chart_labels|json_script:"rep_labels" }}
+    {{ chart_total|json_script:"rep_total" }}
+    {{ chart_exp|json_script:"rep_exp" }}
+    {{ chart_kit|json_script:"rep_kit" }}
+    {{ chart_sea|json_script:"rep_sea" }}
+    {{ chart_proc|json_script:"rep_proc" }}
+    {{ chart_leg|json_script:"rep_leg" }}
+  </div>
+
+  <div class="card item50 chart-wrap">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+      <h3 class="mb-0">Category Share</h3>
+      <small class="muted">Distribution</small>
+    </div>
+    <canvas id="repShare"></canvas>
+    {{ share_labels|json_script:"rep_share_labels" }}
+    {{ share_values|json_script:"rep_share_values" }}
+  </div>
+</div>
+
+<div class="flex">
+  <div class="card item50">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+      <h3 class="mb-0">Spend by Budget</h3>
+      <small class="muted">All budgets</small>
+    </div>
+
+    <div class="tablewrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Budget</th>
+            <th class="right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in by_budget_all %}
+            <tr>
+              <td style="font-weight:900">{{ r.name|default:"—" }}</td>
+              <td class="right">{{ r.total|default:0|floatformat:0|intcomma }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="muted">No data</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card item50">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+      <h3 class="mb-0">Top Expense Budget Lines</h3>
+      <small class="muted">Highest spend lines</small>
+    </div>
+
+    <div class="tablewrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Budget Line</th>
+            <th class="right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in top_budget_lines %}
+            <tr>
+              <td style="font-weight:900">{{ r.sheet__budget_line__name|default:"—" }}</td>
+              <td class="right">{{ r.total|default:0|floatformat:0|intcomma }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="muted">No data</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="flex">
+  <div class="card item50">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+      <h3 class="mb-0">Top Kitchen Items</h3>
+      <small class="muted">By amount</small>
+    </div>
+
+    <div class="tablewrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th class="right">Lines</th>
+            <th class="right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in top_kitchen_items %}
+            <tr>
+              <td style="font-weight:900">{{ r.item_name|default:"—" }}</td>
+              <td class="right">{{ r.lines|default:0|intcomma }}</td>
+              <td class="right">{{ r.total|default:0|floatformat:0|intcomma }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="muted">No data</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card item50">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+      <h3 class="mb-0">Top Seasonal Purchases</h3>
+      <small class="muted">By amount</small>
+    </div>
+
+    <div class="tablewrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th class="right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in top_seasonal %}
+            <tr>
+              <td style="font-weight:900">{{ r.product__name|default:"—" }}</td>
+              <td class="right">{{ r.total|default:0|floatformat:0|intcomma }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="muted">No data</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1rem">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+    <h3 class="mb-0">Recent Transactions</h3>
+    <small class="muted">Latest activity in this range</small>
+  </div>
+
+  <div class="tablewrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th style="width:110px;">Date</th>
+          <th style="width:120px;">Kind</th>
+          <th style="width:160px;">Ref</th>
+          <th>Description</th>
+          <th style="width:220px;">Budget</th>
+          <th class="right" style="width:140px;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in recent %}
+          <tr>
+            <td class="muted">{{ t.date|date:"Y-m-d" }}</td>
+            <td style="font-weight:900">{{ t.kind|default:"—" }}</td>
+            <td class="muted">{{ t.ref|default:"—" }}</td>
+            <td>{{ t.description|default:"—" }}</td>
+            <td class="muted">{{ t.budget|default:"—" }}</td>
+            <td class="right">{{ t.amount|default:0|floatformat:0|intcomma }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted">No transactions found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // ensure cards animate after AJAX replace
+  document.querySelectorAll(".card").forEach((c, i) => {
+    setTimeout(() => c.classList.add("show"), 40 * i);
+  });
+</script>

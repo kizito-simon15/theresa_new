@@ -1,0 +1,479 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ pdf_title }}</title>
+
+    <style>
+        /* ---------- PAGE & GLOBAL ---------- */
+        @page {
+            size: A4 landscape;
+            margin: 10mm 10mm 16mm 10mm;
+
+            @bottom-center {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 9px;
+                color: #6b7280;
+            }
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "DejaVu Sans", Arial, sans-serif;
+            font-size: 11px;
+            color: #0f172a;
+            background: #f3f4f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .report {
+            background: #ffffff;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+            padding: 10mm 9mm 7mm 9mm;
+        }
+
+        /* ---------- HEADER: STRIP + META ---------- */
+        .header {
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            border: 2px solid #2563eb;
+            margin-right: 8px;
+        }
+
+        .school-block {
+            line-height: 1.2;
+        }
+
+        .school-name {
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .school-tagline {
+            font-size: 9px;
+            color: #6b7280;
+        }
+
+        .header-right {
+            text-align: right;
+            font-size: 9px;
+            color: #6b7280;
+        }
+
+        .header-right strong {
+            color: #111827;
+        }
+
+        .exam-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .16em;
+            color: #2563eb;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 2px;
+        }
+
+        .exam-subtitle {
+            font-size: 9.5px;
+            color: #4b5563;
+            text-align: center;
+        }
+
+        .meta-row {
+            margin-top: 5px;
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            font-size: 9.5px;
+            color: #4b5563;
+        }
+
+        .meta-item {
+            white-space: nowrap;
+        }
+
+        .meta-label {
+            text-transform: uppercase;
+            font-weight: 600;
+            font-size: 9px;
+            color: #6b7280;
+            margin-right: 3px;
+        }
+
+        /* ---------- SUMMARY STRIP ---------- */
+        .summary-strip {
+            display: flex;
+            gap: 6px;
+            margin: 8px 0 10px 0;
+        }
+
+        .summary-card {
+            flex: 1;
+            border-radius: 6px;
+            padding: 6px 8px;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+        }
+
+        .summary-card--accent {
+            background: #ecfdf5;
+            border-color: #bbf7d0;
+        }
+
+        .summary-card--info {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .summary-card--danger {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        .summary-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: #6b7280;
+        }
+
+        .summary-value {
+            margin-top: 2px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .summary-muted {
+            font-size: 9px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        /* ---------- TABLE ---------- */
+        .table-wrap {
+            margin-top: 2px;
+        }
+
+        table.broadsheet {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: 10px;
+        }
+
+        table.broadsheet thead th {
+            padding: 6px 4px;
+            border: 1px solid #cbd5f5;
+            background: #e5edff;
+            color: #111827;
+            text-align: center;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        table.broadsheet tbody td {
+            padding: 4px 4px;
+            border: 1px solid #e5e7eb;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        table.broadsheet tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        .col-sn      { width: 4%; }
+        .col-name    { width: 22%; text-align: left !important; }
+        .col-sex     { width: 4%; }
+        .col-total,
+        .col-avg,
+        .col-grade,
+        .col-pos     { width: 6%; }
+        .col-status  { width: 10%; }
+
+        .text-left { text-align: left !important; }
+        .text-right { text-align: right !important; }
+
+        tfoot td {
+            font-weight: 600;
+            background: #eef2ff;
+        }
+
+        /* ---------- GRADE / STATUS ---------- */
+        .grade {
+            font-weight: 600;
+        }
+        .grade-A { color: #15803d; }
+        .grade-B { color: #16a34a; }
+        .grade-C { color: #ca8a04; }
+        .grade-D,
+        .grade-F { color: #b91c1c; }
+
+        .status-chip {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 999px;
+            font-size: 9px;
+            text-transform: capitalize;
+            background: #e5e7eb;
+            color: #374151;
+        }
+        .status-chip.good    { background: #dcfce7; color: #166534; }
+        .status-chip.average { background: #fef9c3; color: #854d0e; }
+        .status-chip.fail    { background: #fee2e2; color: #b91c1c; }
+
+        /* ---------- FOOTER ---------- */
+        .footer {
+            margin-top: 6px;
+            font-size: 9px;
+            color: #6b7280;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+<div class="report">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-top">
+            <div class="header-left">
+                <!-- simple circular placeholder; swap with real logo img if you want -->
+                <div class="logo-box"></div>
+                <div class="school-block">
+                    <div class="school-name">
+                        {{ school_title|default:"ELEMENTS LAKEZONE PRE &amp; PRIMARY SCHOOL" }}
+                    </div>
+                    <div class="school-tagline">
+                        Quality Education • Continuous Assessment
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div>
+                    Generated on <strong>{{ generated_at|date:"d M Y, H:i" }}</strong>
+                </div>
+                <div>
+                    by <strong>{{ generated_by.get_full_name|default:generated_by.username }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="exam-title">
+            {{ window.exam_type|upper }} RESULTS
+        </div>
+        <div class="exam-subtitle">
+            {{ student_class.name|capfirst }} &nbsp;•&nbsp;
+            {{ window.term|capfirst }} &nbsp;•&nbsp;
+            {{ window.session }}
+        </div>
+
+        <div class="meta-row">
+            <div class="meta-item">
+                <span class="meta-label">Class</span>
+                <span>{{ student_class.name }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Students</span>
+                <span>{{ summary.count }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Boys</span>
+                <span>{{ summary.gender.male }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Girls</span>
+                <span>{{ summary.gender.female }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUMMARY STRIP -->
+    <div class="summary-strip">
+        <div class="summary-card summary-card--accent">
+            <div class="summary-label">Class Average</div>
+            <div class="summary-value">
+                {{ summary.class_avg|floatformat:1 }}
+            </div>
+            <div class="summary-muted">
+                Median {{ summary.median_avg|floatformat:1 }}
+            </div>
+        </div>
+
+        <div class="summary-card summary-card--info">
+            <div class="summary-label">Pass Rate</div>
+            <div class="summary-value">
+                {{ summary.pass_rate|floatformat:1 }}%
+            </div>
+            <div class="summary-muted">
+                A grades: {{ summary.a_share|floatformat:1 }}%
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Top Student</div>
+            <div class="summary-value">
+                {{ summary.top_student_name|default:"—" }}
+            </div>
+            <div class="summary-muted">
+                Avg: {{ summary.top_avg|floatformat:1 }}
+            </div>
+        </div>
+
+        <div class="summary-card summary-card--danger">
+            <div class="summary-label">Grade Spread</div>
+            <div class="summary-value">
+                A {{ summary.grade_hist.A|default:0 }},
+                B {{ summary.grade_hist.B|default:0 }},
+                C {{ summary.grade_hist.C|default:0 }},
+                D {{ summary.grade_hist.D|default:0 }},
+                F {{ summary.grade_hist.F|default:0 }}
+            </div>
+            <div class="summary-muted">
+                Quick distribution overview
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN TABLE -->
+    <div class="table-wrap">
+        <table class="broadsheet">
+            <thead>
+                <tr>
+                    <th class="col-sn">SN</th>
+                    <th class="col-name">Student</th>
+                    <th class="col-sex">Sex</th>
+
+                    {% for subj in subjects %}
+                        <th>{{ subj.name|upper }}</th>
+                    {% endfor %}
+
+                    <th class="col-total">Total</th>
+                    <th class="col-avg">Avg</th>
+                    <th class="col-grade">Grade</th>
+                    <th class="col-pos">Pos</th>
+                    <th class="col-status">Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td class="col-sn">{{ forloop.counter }}</td>
+                        <td class="col-name text-left">
+                            {{ row.name_full }}
+                        </td>
+                        <td class="col-sex">{{ row.sex }}</td>
+
+                        {% for cell in row.scores %}
+                            <td>
+                                {% if cell.score %}
+                                    {{ cell.score|floatformat:0 }}
+                                    {% if cell.letter %}
+                                        <span class="grade grade-{{ cell.letter|upper }}">
+                                            {{ cell.letter|upper }}
+                                        </span>
+                                    {% endif %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+
+                        <td class="col-total">
+                            {{ row.total|floatformat:0 }}
+                        </td>
+                        <td class="col-avg">
+                            {{ row.average|floatformat:1 }}
+                        </td>
+                        <td class="col-grade">
+                            <span class="grade grade-{{ row.letter|upper }}">
+                                {{ row.letter|upper }}
+                            </span>
+                        </td>
+                        <td class="col-pos">
+                            {{ row.position }}
+                        </td>
+                        <td class="col-status">
+                            {% with s=row.status|lower %}
+                                <span class="status-chip
+                                    {% if "very" in s or "good" in s %}good{% endif %}
+                                    {% if "average" in s %}average{% endif %}
+                                    {% if "fail" in s %}fail{% endif %}
+                                ">
+                                    {{ row.status }}
+                                </span>
+                            {% endwith %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{{ 5|add:subjects|length }}">
+                            No published results for this class.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+
+            {% if rows %}
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-right"><strong>Totals</strong></td>
+                        {% for total in subject_totals %}
+                            <td>{{ total|floatformat:0 }}</td>
+                        {% endfor %}
+                        <td>{{ class_total|floatformat:0 }}</td>
+                        <td>{{ summary.class_avg|floatformat:1 }}</td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            {% endif %}
+        </table>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            Prepared by the Academic Office
+        </div>
+        <div>
+            {{ school_title|default:"ELEMENTS LAKEZONE PRE &amp; PRIMARY SCHOOL" }}
+            &nbsp;•&nbsp; {{ window.session }} / {{ window.term }}
+        </div>
+    </div>
+</div>
+</body>
+</html>

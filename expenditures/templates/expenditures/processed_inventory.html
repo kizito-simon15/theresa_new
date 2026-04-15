@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Seasonal Inventory{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ink:#0f172a; --muted:#64748b; --paper:#f8fafc; --card:#ffffff;
+  --indigo:#6366f1; --teal:#14b8a6; --amber:#f59e0b; --rose:#ef4444;
+  --line:#e5e7eb; --rad:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.container{max-width:1200px;margin:0 auto;padding:0 12px}
+
+.card{
+  background:var(--card);
+  border-radius:var(--rad);
+  box-shadow:0 8px 24px rgba(0,0,0,.08);
+  overflow:hidden;margin-top:1rem;
+  opacity:0;transform:translateY(26px);transition:.5s;
+}
+.card.show{opacity:1;transform:translateY(0)}
+.header{
+  display:flex;justify-content:space-between;align-items:center;gap:.75rem;
+  padding:1rem 1.25rem;border-bottom:1px solid var(--line);flex-wrap:wrap
+}
+.header h1{margin:0;font-weight:800;font-size:1.15rem;color:var(--indigo)}
+.section{padding:1rem 1.25rem}
+
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:.45rem;
+  border:none;border-radius:999px;padding:.52rem .95rem;
+  font-weight:800;cursor:pointer;text-decoration:none;transition:.15s;
+}
+.btn-indigo{background:var(--indigo);color:#fff}
+.btn-ghost{background:#eef2ff;color:#3730a3}
+.btn-danger{background:#fee2e2;color:#991b1b}
+.btn:hover{filter:brightness(.96);transform:translateY(-1px)}
+
+.kpis{display:grid;gap:.9rem;margin:0 0 1rem;grid-template-columns:repeat(5,minmax(140px,1fr))}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(150px,1fr))}}
+.kpi{padding:.9rem 1rem;border-radius:16px;color:#fff}
+.kpi h3{margin:0;font-size:1.45rem;font-weight:900}
+.kpi p{margin:.15rem 0 0;font-size:.8rem;font-weight:700;opacity:.92}
+.kpi.ind{background:linear-gradient(135deg,#93c5fd,#6366f1)}
+.kpi.teal{background:linear-gradient(135deg,#5eead4,#14b8a6)}
+.kpi.amb{background:linear-gradient(135deg,#fde68a,#f59e0b)}
+.kpi.rose{background:linear-gradient(135deg,#fda4af,#ef4444)}
+.kpi.slate{background:linear-gradient(135deg,#cbd5e1,#64748b)}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:.9rem}
+.panel h2{margin:0 0 .2rem;font-size:.95rem}
+.panel p{margin:.15rem 0 .75rem;color:var(--muted);font-size:.82rem}
+
+.filters{
+  display:flex;gap:.5rem;flex-wrap:wrap;align-items:end;
+  padding:.9rem;border:1px solid var(--line);border-radius:16px;background:#fff
+}
+.field{display:flex;flex-direction:column;gap:.25rem}
+.label{font-size:.72rem;font-weight:800;color:var(--muted)}
+.input, .select{
+  border:1px solid #d1d5db;border-radius:999px;
+  padding:.48rem .85rem;background:#f8fafc;font-size:.86rem;outline:none;
+}
+.input:focus,.select:focus{border-color:#a5b4fc;box-shadow:0 0 0 4px rgba(99,102,241,.15)}
+
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+thead{background:#eef2ff;color:#111827}
+th,td{padding:.58rem .72rem;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:nth-child(even){background:#f9fafb}
+tbody tr:hover{background:#eef2ff}
+.right{text-align:right}
+.smallmuted{color:var(--muted);font-size:.82rem}
+
+.pill{
+  display:inline-flex;align-items:center;gap:.35rem;
+  border-radius:9999px;font-size:.68rem;font-weight:900;
+  padding:.18rem .55rem;border:1px solid;
+}
+.pill.out{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+.pill.low{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.pill.ok{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+
+.tag{
+  display:inline-block;background:#ecfeff;color:#155e75;
+  border-radius:12px;padding:.22rem .6rem;font-size:.72rem;
+  font-weight:800;text-decoration:none;border:1px solid #cffafe;
+}
+.tag:hover{filter:brightness(.97)}
+
+.hint{
+  margin-top:.75rem;
+  padding:.7rem .85rem;
+  border:1px dashed #c7d2fe;
+  background:#eef2ff;
+  border-radius:16px;
+  color:#1e1b4b;
+  font-size:.85rem;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  document.querySelectorAll(".card").forEach((c,i)=>setTimeout(()=>c.classList.add("show"),80*i));
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="card">
+    <div class="header">
+      <h1>🌾 Seasonal Inventory (Raw Stock)</h1>
+      <div class="actions">
+        <a href="{% url 'seasonalproduct_create' %}" class="btn btn-indigo">➕ New Raw Product</a>
+        <a href="{% url 'seasonalpurchase_create' %}" class="btn btn-ghost">➕ New Purchase</a>
+        <a href="{% url 'seasonalpurchase_list' %}" class="btn btn-ghost">🧾 Purchases</a>
+        <a href="{% url 'processed_inventory' %}" class="btn btn-ghost">🧪 Processing</a>
+
+        <a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}export=csv" class="btn btn-ghost">⬇️ Export CSV</a>
+        <a href="{% url 'seasonalproduct_print' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-ghost">🖨️ Print</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <!-- KPIs -->
+      <div class="kpis">
+        <div class="kpi ind">
+          <h3>{{ totals.bags|floatformat:0|intcomma }}</h3>
+          <p>Total Bags (all purchases)</p>
+        </div>
+
+        <div class="kpi teal">
+          <h3>{{ totals.kg|floatformat:2|intcomma }}</h3>
+          <p>Total Kg (purchases with bag_weight)</p>
+        </div>
+
+        <div class="kpi amb">
+          <h3>{{ totals.processed|floatformat:2|intcomma }}</h3>
+          <p>Kg Sent to Processing</p>
+        </div>
+
+        <div class="kpi rose">
+          <h3>{{ totals.cons_raw|floatformat:2|intcomma }}</h3>
+          <p>Kg Raw Consumed</p>
+        </div>
+
+        <div class="kpi slate">
+          <h3>{{ totals.remaining|floatformat:2|intcomma }}</h3>
+          <p>Kg Remaining (computed)</p>
+        </div>
+      </div>
+
+      <!-- FILTERS -->
+      <div class="panel">
+        <h2>Filters</h2>
+        <p>Search + sort + show only processable/unprocessable or low/empty items.</p>
+
+        <form method="get" class="filters">
+          <div class="field" style="min-width:260px;flex:1">
+            <div class="label">Search</div>
+            <input class="input" type="text" name="q" value="{{ q }}" placeholder="Mfano: mahindi / mchele / kg">
+          </div>
+
+          <div class="field" style="min-width:180px">
+            <div class="label">Processable</div>
+            <select class="select" name="processable">
+              <option value="" {% if not current_processable %}selected{% endif %}>All</option>
+              <option value="yes" {% if current_processable == "yes" %}selected{% endif %}>Yes (processable)</option>
+              <option value="no" {% if current_processable == "no" %}selected{% endif %}>No (unprocessable)</option>
+            </select>
+          </div>
+
+          <div class="field" style="min-width:170px">
+            <div class="label">Order</div>
+            <select class="select" name="order">
+              <option value="name" {% if current_order == "name" %}selected{% endif %}>Name (A→Z)</option>
+              <option value="-name" {% if current_order == "-name" %}selected{% endif %}>Name (Z→A)</option>
+              <option value="-remain" {% if current_order == "-remain" %}selected{% endif %}>Remaining (high→low)</option>
+              <option value="remain" {% if current_order == "remain" %}selected{% endif %}>Remaining (low→high)</option>
+              <option value="-bags" {% if current_order == "-bags" %}selected{% endif %}>Bags (high→low)</option>
+              <option value="-kg" {% if current_order == "-kg" %}selected{% endif %}>Kg total (high→low)</option>
+              <option value="-proc" {% if current_order == "-proc" %}selected{% endif %}>Processed (high→low)</option>
+              <option value="-cons" {% if current_order == "-cons" %}selected{% endif %}>Consumed (high→low)</option>
+              <option value="-price" {% if current_order == "-price" %}selected{% endif %}>Latest price (high→low)</option>
+              <option value="-avg" {% if current_order == "-avg" %}selected{% endif %}>Avg price (high→low)</option>
+            </select>
+          </div>
+
+          <div class="field" style="min-width:160px">
+            <div class="label">Show empty</div>
+            <select class="select" name="empty">
+              <option value="" {% if request.GET.empty != "1" %}selected{% endif %}>No</option>
+              <option value="1" {% if request.GET.empty == "1" %}selected{% endif %}>Yes</option>
+            </select>
+          </div>
+
+          <div class="field" style="min-width:180px">
+            <div class="label">Low stock (≤ kg)</div>
+            <input class="input" type="number" step="0.01" name="min_rem" value="{{ request.GET.min_rem }}" placeholder="e.g. 50">
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-indigo" type="submit">Apply</button>
+            <a class="btn btn-ghost" href="{% url 'seasonalproduct_list' %}">Clear</a>
+          </div>
+        </form>
+
+        <div class="hint">
+          <b>Note:</b> “Kg total / remaining” hapa zinatokana na purchases ambazo zina <b>bag_weight</b>.
+          Kama purchase iliingizwa kwa bags bila bag_weight, itaonekana kwenye “Bags” lakini “Kg total” inaweza kuwa 0.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="header">
+      <h1>📦 Raw Products Snapshot</h1>
+      <div class="smallmuted">
+        Bags = total bags • Kg = computed kg • Remaining = Kg total − processed − raw consumed
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>Processable</th>
+              <th>Unit</th>
+              <th class="right">Bags</th>
+              <th class="right">Kg total</th>
+              <th class="right">Kg processed</th>
+              <th class="right">Kg consumed</th>
+              <th class="right">Kg remaining</th>
+              <th class="right">Latest price</th>
+              <th class="right">Avg price</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+
+              <td class="nowrap">
+                <b>{{ r.name }}</b>
+              </td>
+
+              <td>
+                {% if r.processable %}
+                  <span class="pill ok">✅ yes</span>
+                {% else %}
+                  <span class="pill low">🚫 no</span>
+                {% endif %}
+              </td>
+
+              <td>{{ r.unit }}</td>
+
+              <td class="right">{{ r.bags_total|floatformat:0|intcomma }}</td>
+              <td class="right">{{ r.kg_total|floatformat:2|intcomma }}</td>
+              <td class="right">{{ r.kg_processed|floatformat:2|intcomma }}</td>
+              <td class="right">{{ r.kg_consumed_raw|floatformat:2|intcomma }}</td>
+
+              <td class="right">
+                {{ r.kg_remaining|floatformat:2|intcomma }}
+                {% if r.kg_remaining <= 0 %}
+                  <span class="pill out">⛔ out</span>
+                {% elif r.kg_remaining <= 25 %}
+                  <span class="pill low">⚠️ low</span>
+                {% else %}
+                  <span class="pill ok">✅ ok</span>
+                {% endif %}
+              </td>
+
+              <td class="right">
+                {% if r.latest_price %}
+                  {{ r.latest_price|floatformat:0|intcomma }}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+
+              <td class="right">{{ r.avg_price|floatformat:0|intcomma }}</td>
+
+              <td class="nowrap">
+                <a class="tag" href="{% url 'seasonalproduct_update' r.pk %}">edit</a>
+                <a class="tag" href="{% url 'seasonalpurchase_list' %}?product={{ r.pk }}">purchases</a>
+                {% if r.processable %}
+                  <a class="tag" href="{% url 'processingbatch_create' %}?product={{ r.pk }}">process</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="12">No seasonal products found.</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="smallmuted" style="margin-top:.7rem">
+        Showing {{ rows|length }} item(s).
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

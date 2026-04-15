@@ -1,0 +1,636 @@
+{% extends "parents/base.html" %}
+
+{% block title %}{{ student }} • Taarifa ya Mwanafunzi{% endblock %}
+{% block page_title %}{{ student }}{% endblock %}
+{% block page_subtitle %}Muhtasari wa mwanafunzi, result za karibuni, walimu wa masomo na njia za haraka za mawasiliano.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ps-page,
+  .ps-stack,
+  .ps-grid,
+  .ps-list,
+  .ps-subject-list,
+  .ps-actions,
+  .ps-summary,
+  .ps-quick-links,
+  .ps-mini-meta{
+    display:grid;
+    gap:14px;
+  }
+
+  .ps-page{gap:18px}
+
+  .ps-surface{
+    background:linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.58));
+    border:1px solid var(--pp-line);
+    border-radius:26px;
+    box-shadow:0 14px 34px rgba(2,8,23,.06);
+    overflow:hidden;
+    backdrop-filter:blur(14px);
+  }
+  html[data-theme="midnight"] .ps-surface{
+    background:linear-gradient(180deg, rgba(12,24,36,.84), rgba(12,24,36,.72));
+  }
+
+  .ps-hero{
+    padding:18px;
+    position:relative;
+    background:
+      radial-gradient(circle at top right, rgba(255,255,255,.18), transparent 26%),
+      linear-gradient(135deg, rgba(14,165,233,.14), rgba(16,185,129,.10));
+  }
+
+  .ps-hero-top{
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+  }
+
+  .ps-avatar{
+    width:68px;
+    height:68px;
+    border-radius:24px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    background:var(--pp-brand-grad);
+    color:#fff;
+    font-size:1.5rem;
+    font-weight:800;
+    box-shadow:0 18px 30px rgba(14,165,233,.18);
+  }
+
+  .ps-main{min-width:0;flex:1 1 auto}
+
+  .ps-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    min-height:30px;
+    padding:0 .82rem;
+    border-radius:999px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(8,47,73,.08);
+    color:var(--pp-primary);
+    font-size:.66rem;
+    font-weight:700;
+    letter-spacing:.01em;
+  }
+  html[data-theme="midnight"] .ps-kicker{background:rgba(16,31,44,.74)}
+
+  .ps-name{
+    margin:10px 0 0;
+    font-size:clamp(1.15rem, 2vw, 1.5rem);
+    line-height:1.06;
+    font-weight:760;
+    letter-spacing:-.04em;
+    color:var(--pp-text);
+  }
+
+  .ps-meta{
+    margin-top:8px;
+    font-size:.76rem;
+    line-height:1.75;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .ps-meta strong{
+    color:var(--pp-text-2);
+    font-weight:720;
+  }
+
+  .ps-quick-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:14px;
+  }
+
+  .ps-link-chip{
+    min-height:36px;
+    padding:0 .92rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    background:rgba(255,255,255,.82);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text-2);
+    font-size:.7rem;
+    font-weight:700;
+    text-decoration:none;
+    transition:.18s ease;
+  }
+  .ps-link-chip:hover{transform:translateY(-1px);color:var(--pp-text)}
+  html[data-theme="midnight"] .ps-link-chip{background:rgba(16,31,44,.78)}
+
+  .ps-summary{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    padding:0 18px 18px;
+    gap:12px;
+  }
+
+  .ps-stat{
+    padding:12px 12px 10px;
+    border-radius:20px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(8,47,73,.08);
+    min-width:0;
+  }
+  html[data-theme="midnight"] .ps-stat{background:rgba(16,31,44,.72)}
+
+  .ps-stat strong{
+    display:block;
+    font-size:1.02rem;
+    line-height:1;
+    font-weight:760;
+    letter-spacing:-.03em;
+    color:var(--pp-text);
+  }
+
+  .ps-stat span{
+    display:block;
+    margin-top:6px;
+    font-size:.64rem;
+    line-height:1.4;
+    font-weight:620;
+    color:var(--pp-muted);
+  }
+
+  .ps-grid{
+    grid-template-columns:minmax(0,1.04fr) minmax(300px,.96fr);
+    gap:16px;
+  }
+
+  .ps-card{padding:16px 16px 14px}
+
+  .ps-card-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+  }
+
+  .ps-title{
+    margin:0;
+    font-size:.9rem;
+    line-height:1.16;
+    font-weight:740;
+    letter-spacing:-.025em;
+    color:var(--pp-text);
+  }
+
+  .ps-sub{
+    margin:.24rem 0 0;
+    font-size:.7rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .ps-link{
+    font-size:.68rem;
+    line-height:1.3;
+    font-weight:700;
+    color:var(--pp-primary);
+    text-decoration:none;
+    white-space:nowrap;
+  }
+
+  .ps-info-list,
+  .ps-term-list,
+  .ps-finance-list{
+    display:grid;
+    gap:0;
+  }
+
+  .ps-row,
+  .ps-term-item,
+  .ps-finance-item,
+  .ps-subject-item{
+    padding:12px 0;
+    position:relative;
+  }
+
+  .ps-row:not(:last-child)::after,
+  .ps-term-item:not(:last-child)::after,
+  .ps-finance-item:not(:last-child)::after,
+  .ps-subject-item:not(:last-child)::after{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:1px;
+    background:rgba(8,47,73,.08);
+  }
+
+  .ps-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+  }
+
+  .ps-label{
+    font-size:.64rem;
+    line-height:1.45;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--pp-muted);
+  }
+
+  .ps-value{
+    text-align:right;
+    font-size:.78rem;
+    line-height:1.58;
+    font-weight:680;
+    color:var(--pp-text);
+  }
+
+  .ps-highlight{
+    padding:14px;
+    border-radius:22px;
+    background:linear-gradient(135deg, rgba(14,165,233,.08), rgba(16,185,129,.06));
+    border:1px solid rgba(8,47,73,.08);
+  }
+
+  .ps-highlight-top{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .ps-score-wrap{
+    display:flex;
+    align-items:flex-end;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .ps-score{
+    font-size:1.9rem;
+    line-height:1;
+    font-weight:760;
+    letter-spacing:-.05em;
+    color:var(--pp-text);
+  }
+
+  .ps-grade{
+    min-height:28px;
+    padding:0 .72rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    font-size:.7rem;
+    font-weight:760;
+    color:#fff;
+    background:var(--pp-nav-active);
+  }
+
+  .ps-highlight-meta{
+    margin-top:8px;
+    font-size:.7rem;
+    line-height:1.65;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .ps-mini-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
+  }
+
+  .ps-mini-pill{
+    min-height:30px;
+    padding:0 .72rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.38rem;
+    background:rgba(255,255,255,.78);
+    border:1px solid rgba(8,47,73,.08);
+    color:var(--pp-text-2);
+    font-size:.66rem;
+    font-weight:680;
+    text-decoration:none;
+  }
+  html[data-theme="midnight"] .ps-mini-pill{background:rgba(16,31,44,.78)}
+
+  .ps-term-title,
+  .ps-finance-title,
+  .ps-subject-name,
+  .ps-teacher-name{
+    font-size:.78rem;
+    line-height:1.42;
+    font-weight:700;
+    letter-spacing:-.018em;
+    color:var(--pp-text);
+  }
+
+  .ps-term-meta,
+  .ps-finance-meta,
+  .ps-teacher-meta{
+    margin-top:4px;
+    font-size:.68rem;
+    line-height:1.58;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .ps-subject-list{gap:0}
+
+  .ps-subject-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .ps-pill{
+    min-height:28px;
+    padding:0 .68rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.34rem;
+    background:rgba(14,165,233,.08);
+    border:1px solid rgba(8,47,73,.08);
+    font-size:.63rem;
+    font-weight:700;
+    color:var(--pp-primary);
+    white-space:nowrap;
+  }
+
+  .ps-teacher-list{
+    display:grid;
+    gap:8px;
+    margin-top:12px;
+  }
+
+  .ps-teacher{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .ps-teacher-link{
+    font-size:.66rem;
+    line-height:1.4;
+    font-weight:700;
+    color:var(--pp-primary);
+    white-space:nowrap;
+  }
+
+  .ps-finance-item{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .ps-finance-amount{
+    font-size:.8rem;
+    line-height:1.4;
+    font-weight:720;
+    color:var(--pp-text);
+    white-space:nowrap;
+  }
+
+  .ps-empty{
+    padding:8px 0 0;
+    font-size:.72rem;
+    line-height:1.7;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  @media (max-width: 991.98px){
+    .ps-grid{grid-template-columns:1fr}
+  }
+
+  @media (max-width: 767.98px){
+    .ps-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ps-hero-top{align-items:flex-start}
+    .ps-actions{grid-template-columns:1fr 1fr}
+  }
+
+  @media (max-width: 430px){
+    .ps-hero{padding:15px}
+    .ps-avatar{width:60px;height:60px;border-radius:20px;font-size:1.28rem}
+    .ps-summary{padding:0 15px 15px;gap:10px}
+    .ps-card{padding:14px 14px 12px}
+    .ps-name{font-size:1.05rem}
+    .ps-actions{grid-template-columns:1fr}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ps-page">
+
+    <div class="ps-summary">
+      <div class="ps-stat">
+        <strong>{{ latest_result_average|default:"—" }}</strong>
+        <span>Average</span>
+      </div>
+      <div class="ps-stat">
+        <strong>{{ term_assignments|length|default:0 }}</strong>
+        <span>Terms</span>
+      </div>
+      <div class="ps-stat">
+        <strong>{{ teacher_subject_rows|length|default:0 }}</strong>
+        <span>Subjects</span>
+      </div>
+      <div class="ps-stat">
+        <strong>{{ payments|length|default:0 }}</strong>
+        <span>Finance</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="ps-grid">
+
+    <div class="ps-stack">
+      <section class="ps-surface ps-card">
+        <div class="ps-card-head">
+          <div>
+            <h3 class="ps-title">Taarifa kuu</h3>
+            <p class="ps-sub">Muhtasari wa profile ya mwanafunzi kwenye mfumo.</p>
+          </div>
+        </div>
+
+        <div class="ps-info-list">
+          <div class="ps-row">
+            <div class="ps-label">Mwanafunzi</div>
+            <div class="ps-value">{{ student }}</div>
+          </div>
+          <div class="ps-row">
+            <div class="ps-label">Darasa la sasa</div>
+            <div class="ps-value">{{ student.current_class|default:"—" }}</div>
+          </div>
+          <div class="ps-row">
+            <div class="ps-label">Current session</div>
+            <div class="ps-value">{{ current_session|default:"—" }}</div>
+          </div>
+          {% if student.registration_number %}
+          <div class="ps-row">
+            <div class="ps-label">Registration no</div>
+            <div class="ps-value">{{ student.registration_number }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="ps-surface ps-card">
+        <div class="ps-card-head">
+          <div>
+            <h3 class="ps-title">Latest result snapshot</h3>
+            <p class="ps-sub">Muonekano wa haraka wa result ya mwisho iliyopublished.</p>
+          </div>
+          {% if latest_result %}
+            <a href="{{ history_url }}" class="ps-link">ona history</a>
+          {% endif %}
+        </div>
+
+        {% if latest_result %}
+          <div class="ps-highlight">
+            <div class="ps-highlight-top">
+              <div class="ps-score-wrap">
+                <span class="ps-score">{{ latest_result_average|default:"—" }}</span>
+                {% if latest_result.letter %}
+                  <span class="ps-grade">{{ latest_result.letter }}</span>
+                {% endif %}
+              </div>
+
+              {% if latest_result.position or latest_result.rank %}
+                <span class="ps-pill"><i class="bi bi-trophy"></i>nafasi {{ latest_result.position|default:latest_result.rank }}</span>
+              {% endif %}
+            </div>
+
+            <div class="ps-highlight-meta">
+              {% if latest_result.window %}
+                {{ latest_result.window.exam_type|default:latest_result.window }}
+              {% else %}
+                Result aggregate
+              {% endif %}
+            </div>
+
+            <div class="ps-mini-meta">
+              <a href="{{ history_url }}" class="ps-mini-pill"><i class="bi bi-clock-history"></i><span>history</span></a>
+              <a href="{{ messages_url }}" class="ps-mini-pill"><i class="bi bi-chat-dots"></i><span>message school</span></a>
+            </div>
+          </div>
+        {% else %}
+          <div class="ps-empty">Bado hakuna result iliyopublished kwa mwanafunzi huyu.</div>
+        {% endif %}
+      </section>
+
+      <section class="ps-surface ps-card">
+        <div class="ps-card-head">
+          <div>
+            <h3 class="ps-title">Assignments za term</h3>
+            <p class="ps-sub">Academic session na term assignments zilizopo kwa mwanafunzi.</p>
+          </div>
+        </div>
+
+        {% if term_assignments %}
+          <div class="ps-term-list">
+            {% for item in term_assignments %}
+              <div class="ps-term-item">
+                <div class="ps-term-title">{{ item.academic_term|default:"Term" }}</div>
+                <div class="ps-term-meta">
+                  {{ item.academic_session|default:"Session" }}
+                  {% if item.assigned_date %} • {{ item.assigned_date|date:"d M Y" }}{% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="ps-empty">Hakuna term assignments zilizoonekana kwa sasa.</div>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="ps-stack">
+      <section class="ps-surface ps-card">
+        <div class="ps-card-head">
+          <div>
+            <h3 class="ps-title">Walimu wa masomo</h3>
+            <p class="ps-sub">Masomo ya mwanafunzi na walimu wanaohusika.</p>
+          </div>
+        </div>
+
+        {% if teacher_subject_rows %}
+          <div class="ps-subject-list">
+            {% for row in teacher_subject_rows %}
+              <article class="ps-subject-item">
+                <div class="ps-subject-top">
+                  <div class="ps-subject-name">{{ row.subject.name|default:row.subject }}</div>
+                  <span class="ps-pill"><i class="bi bi-book"></i>somo</span>
+                </div>
+
+                {% if row.teachers %}
+                  <div class="ps-teacher-list">
+                    {% for t in row.teachers %}
+                      <div class="ps-teacher">
+                        <div>
+                          <div class="ps-teacher-name">{{ t.teacher_name|default:"—" }}</div>
+                          <div class="ps-teacher-meta">teacher</div>
+                        </div>
+                        <span class="ps-teacher-link">assigned</span>
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  <div class="ps-teacher-meta" style="margin-top:10px;">Hakuna teacher aliyepatikana kwenye somo hili.</div>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="ps-empty">Hakuna subject-teacher mapping iliyoonekana hapa kwa sasa.</div>
+        {% endif %}
+      </section>
+
+      <section class="ps-surface ps-card">
+        <div class="ps-card-head">
+          <div>
+            <h3 class="ps-title">Finance snapshot</h3>
+            <p class="ps-sub">Muhtasari wa invoices/payments ikiwa finance app ipo.</p>
+          </div>
+        </div>
+
+        {% if payments %}
+          <div class="ps-finance-list">
+            {% for pay in payments %}
+              <div class="ps-finance-item">
+                <div>
+                  <div class="ps-finance-title">{{ pay|default:"Invoice" }}</div>
+                  <div class="ps-finance-meta">
+                    {% if pay.created_at %}{{ pay.created_at|date:"d M Y" }}{% endif %}
+                    {% if pay.status %} • {{ pay.status }}{% endif %}
+                  </div>
+                </div>
+                <div class="ps-finance-amount">{% if pay.amount_due %}{{ pay.amount_due }}{% elif pay.amount %}{{ pay.amount }}{% else %}—{% endif %}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="ps-empty">Hakuna finance records za kuonyesha kwa sasa.</div>
+        {% endif %}
+      </section>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

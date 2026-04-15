@@ -1,0 +1,519 @@
+{% extends "academic/base.html" %}
+{% load static humanize tz %}
+
+{% block title %}Academic • Home{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+:root{
+  --ink:#0f172a; --mut:#64748b; --paper:#fff; --soft:#f8fafc; --brd:#e5e7eb;
+  --brand:#2563eb; --indigo:#4f46e5; --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+  --xs:.78rem; --sm:.88rem; --md:.96rem; --lg:1.08rem;
+}
+body{color:var(--ink); background:#f6f7fb}
+.muted{color:var(--mut)!important}
+.t-sub{font-size:var(--xs);color:#e5e7eb;margin:.15rem 0 0}
+
+/* iOS-y link chips */
+.ios-btn, .ios-icon{
+  display:inline-flex; align-items:center; gap:.4rem; text-decoration:none;
+  background:rgba(255,255,255,.14); color:inherit;
+  border:1px solid rgba(255,255,255,.28); border-radius:999px;
+  box-shadow:0 6px 18px rgba(2,6,23,.10), inset 0 1px 0 rgba(255,255,255,.35);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.ios-btn{ padding:.45rem .7rem; font-weight:800 }
+.ios-icon{ width:34px; height:34px; justify-content:center; }
+.ios-btn:hover, .ios-icon:hover{ transform:translateY(-1px); box-shadow:0 8px 22px rgba(2,6,23,.16) }
+
+/* Header / hero */
+.hero{
+  background:linear-gradient(135deg,#0f172a 0%, #1f348d 36%, #2563eb 100%);
+  color:#fff;border-radius:18px;box-shadow:0 10px 26px rgba(2,6,23,.22);padding:12px 14px
+}
+.hero .title{font-size:var(--lg);font-weight:900;letter-spacing:.2px;margin:0; display:flex;align-items:center;gap:.5rem}
+.hero .title .dot{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#86efac,#16a34a 60%); box-shadow:0 0 0 4px rgba(22,163,74,.2)}
+.hero .chip{display:inline-flex;align-items:center;gap:.45rem;padding:.32rem .62rem;border-radius:999px;background:rgba(255,255,255,.15);backdrop-filter:blur(6px);font-size:var(--xs);font-weight:800}
+.hero .badge{border-radius:999px;padding:.12rem .5rem}
+.hero .pub{display:flex;flex-wrap:wrap;gap:.35rem}
+.hero .pub .b{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);padding:.18rem .5rem;border-radius:999px;font-size:11px}
+
+/* KPI cards */
+.kpi{position:relative;background:linear-gradient(180deg,#fff,#f9fafb);border:1px solid var(--brd);border-radius:16px;
+     padding:14px;box-shadow:0 10px 24px rgba(2,6,23,.06); overflow:hidden}
+.kpi .icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+           background:linear-gradient(135deg,#e0e7ff,#dbeafe); font-size:20px}
+.kpi .label{color:var(--mut);font-weight:800;letter-spacing:.2px;font-size:var(--xs)}
+.kpi .value{font-size:1.25rem;font-weight:900;line-height:1}
+.kpi .view{position:absolute; top:10px; right:10px; color:#0b1b3a}
+.kpi .view i{font-size:16px}
+.kpi:hover .view{transform:translateY(-1px)}
+.kpi:before{content:""; position:absolute; inset:-60% -60% auto auto; height:120px; width:220px; transform:rotate(30deg);
+  background:linear-gradient(90deg, rgba(255,255,255,.0), rgba(255,255,255,.38), rgba(255,255,255,.0)); pointer-events:none}
+
+/* Cards */
+.cardx{background:var(--paper);border:1px solid var(--brd);border-radius:16px;box-shadow:0 12px 28px rgba(2,6,23,.06)}
+.cardx .head{padding:10px 12px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.cardx .head .ttl{font-weight:900;font-size:var(--sm)} .cardx .body{padding:12px}
+
+/* Action Center */
+.action-center{padding:12px}
+.action-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+@media (max-width:1100px){.action-grid{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:640px){.action-grid{grid-template-columns:repeat(2,1fr)}}
+.tile{grid-column:span 4; position:relative; display:block; text-decoration:none;
+      padding:14px 12px; border-radius:18px; border:1px solid var(--brd);
+      background:linear-gradient(180deg,#ffffff,#f8fafc); box-shadow:0 10px 22px rgba(2,6,23,.05)}
+.tile .t-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tile .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;color:#1e3a8a;background:#eef2ff}
+.tile .lbl{font-size:var(--xs);color:var(--mut);font-weight:800}
+.tile .big{font-weight:900}
+.tile:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(2,6,23,.08)}
+.tile--brand{background:linear-gradient(135deg,#2563eb 0%, #60a5fa 100%);border-color:transparent;color:#fff}
+.tile--brand .ic{background:rgba(255,255,255,.15);color:#fff}
+.tile--ok{background:linear-gradient(135deg,#16a34a 0%, #22c55e 100%);color:#fff;border-color:transparent}
+.tile--warn{background:linear-gradient(135deg,#f59e0b 0%, #fb923c 100%);color:#fff;border-color:transparent}
+.tile--danger{background:linear-gradient(135deg,#ef4444 0%, #f97316 100%);color:#fff;border-color:transparent}
+.tile .foot{margin-top:8px;font-size:var(--xs);opacity:.9}
+.tile [data-badge]{position:absolute; top:10px; right:10px; font-size:11px; border-radius:999px; padding:.12rem .44rem; background:#fff; border:1px solid var(--brd)}
+.tile--ok [data-badge]{background:#dcfce7;border-color:#bbf7d0}
+.tile--warn [data-badge]{background:#fff7ed;border-color:#ffedd5}
+.tile--danger [data-badge]{background:#fee2e2;border-color:#fecaca}
+
+/* Published list */
+.pub-table td,.pub-table th{padding:.45rem .5rem;border-bottom:1px solid var(--brd)}
+.pub-chip{display:inline-flex;gap:.35rem;align-items:center;background:#f8fafc;border:1px solid var(--brd);padding:.2rem .5rem;border-radius:999px;font-size:11px}
+
+/* Lists & timeline */
+.timeline{display:flex;flex-direction:column;gap:8px}
+.tl-item{display:flex;gap:8px}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);margin-top:7px;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.tl-card{flex:1;background:#f8fafc;border:1px solid var(--brd);border-radius:10px;padding:8px 10px}
+.tl-title{font-weight:800;font-size:var(--sm)} .tl-meta{font-size:var(--xs)}
+
+/* Charts */
+.chart-box{height:220px}
+@media (max-width:576px){ .chart-box{height:180px} }
+
+/* Scheme pills */
+.scheme-pill{display:flex;gap:.6rem;align-items:center;background:#f8fafc;border:1px solid var(--brd);border-radius:10px;padding:.55rem .65rem}
+.scheme-pill .meta{font-size:12px;color:#475569}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+
+  <!-- HERO -->
+  <section class="hero mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <h2 class="title"><span class="dot" aria-hidden="true"></span> Academic Dashboard</h2>
+        <div class="t-sub">
+          {% if current_session %}Session: <strong>{{ current_session }}</strong>{% endif %}
+          {% if current_term %} • Term: <strong>{{ current_term }}</strong>{% endif %}
+          {% if current_exam %} • Exam: <strong>{{ current_exam }}</strong>{% endif %}
+        </div>
+
+        {% if published_windows %}
+        <div class="pub mt-2" aria-label="Published windows">
+          {% for w in published_windows|slice:":6" %}
+            <span class="b">✅ {{ w.window__exam_type__name }} • {{ w.window__name }}</span>
+          {% endfor %}
+          {% if published_reports_count > 6 %}
+            <span class="b">+{{ published_reports_count|add:"-6" }} more</span>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      {% if exam_window %}
+      <span class="chip" aria-label="Current window">
+        🟢 <strong>{{ exam_window.name }}</strong>
+        {% if entry_is_open %}
+          <span class="badge bg-success t-xxs ms-1">Open</span>
+        {% else %}
+          <span class="badge bg-danger t-xxs ms-1">Closed</span>
+        {% endif %}
+      </span>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="row g-2">
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon" href="{% url 'academic:entry-select' %}" title="View"><i class="bi bi-eye"></i></a>
+        <div class="icon">👩‍🏫</div>
+        <div><div class="label">Assignments</div><div class="value">{{ assignments_count|default:0|intcomma }}</div></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon" href="{% url 'academic:window-list' %}" title="View"><i class="bi bi-eye"></i></a>
+        <div class="icon">📚</div>
+        <div><div class="label">Active Subjects</div><div class="value">{{ open_subjects_count|default:0|intcomma }}</div></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon" href="{% if is_master %}{% url 'academic:moderation-queue' %}{% else %}{% url 'academic:entry-select' %}{% endif %}" title="View"><i class="bi bi-eye"></i></a>
+        <div class="icon">⏳</div>
+        <div><div class="label">Pending Entries</div><div class="value text-warning">{{ approval_count|default:0|intcomma }}</div></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon" href="{% url 'academic:results-index' %}" title="View"><i class="bi bi-eye"></i></a>
+        <div class="icon">✅</div>
+        <div><div class="label">Published Windows</div><div class="value text-success">{{ published_reports_count|default:0|intcomma }}</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTION CENTER -->
+  <section class="cardx mt-2">
+    <div class="head">
+      <div class="ttl"><i class="bi bi-lightning-charge"></i> Action Center</div>
+      <small class="muted">Frequent actions for the current cycle</small>
+    </div>
+    <div class="action-center">
+      <div class="action-grid">
+
+        <!-- Results -->
+        <a href="{% url 'academic:results-index' %}"
+           class="tile"
+           data-key="pub-{{ tile_keys.session_id|default:0 }}-{{ tile_keys.term_id|default:0 }}"
+           data-variant="ok"
+           data-count="{{ published_reports_count|default:0 }}">
+          <div class="t-top">
+            <div class="ic"><i class="bi bi-bar-chart-steps"></i></div>
+            <div class="lbl">Go to</div>
+          </div>
+          <div class="big">Results</div>
+          <div class="foot">
+            {% if published_reports_count %}
+              <span data-badge>{{ published_reports_count }}</span>
+              Windows published
+            {% else %}Broadsheets & approvals{% endif %}
+          </div>
+        </a>
+
+        <!-- Combined (smart) -->
+        {% if combine_quick %}
+          {% with s=combine_quick.0 c=combine_quick.1 %}
+          <a href="{% url 'academic:combine-class' s.id c.id %}"
+             class="tile tile--brand"
+             data-key="cw-quick-{{ tile_keys.session_id|default:0 }}-{{ tile_keys.term_id|default:0 }}">
+            <div class="t-top"><div class="ic"><i class="bi bi-diagram-3"></i></div><div class="lbl">Open</div></div>
+            <div class="big">Combined</div>
+            <div class="foot">{{ s.name }} • {{ c.name }}</div>
+          </a>
+          {% endwith %}
+        {% else %}
+          <a href="{% url 'academic:weighting-list' %}"
+             class="tile"
+             data-key="cw-manage-{{ tile_keys.session_id|default:0 }}-{{ tile_keys.term_id|default:0 }}"
+             data-variant=""
+             data-count="{{ cw_active_count|default:0 }}">
+            <div class="t-top"><div class="ic"><i class="bi bi-diagram-3"></i></div><div class="lbl">Manage</div></div>
+            <div class="big">Combined</div>
+            <div class="foot">
+              {% if cw_active_count %}<span data-badge>{{ cw_active_count }}</span> Active schemes
+              {% else %}Create or edit schemes{% endif %}
+            </div>
+          </a>
+        {% endif %}
+
+        <!-- Moderation / Entry -->
+        {% if is_master %}
+          <a href="{% url 'academic:moderation-queue' %}"
+             class="tile"
+             data-key="modq-{{ tile_keys.window_id|default:0 }}"
+             data-variant="warn"
+             data-count="{{ approval_count|default:0 }}">
+            <div class="t-top"><div class="ic"><i class="bi bi-clipboard-check"></i></div><div class="lbl">Queue</div></div>
+            <div class="big">Moderation</div>
+            <div class="foot">
+              {% if approval_count %}
+                <span data-badge>{{ approval_count }}</span> Awaiting approval
+              {% else %}No pending submissions{% endif %}
+            </div>
+          </a>
+        {% else %}
+          <a href="{% url 'academic:entry-select' %}" class="tile">
+            <div class="t-top"><div class="ic"><i class="bi bi-pencil-square"></i></div><div class="lbl">Teacher</div></div>
+            <div class="big">Enter Scores</div>
+            <div class="foot">Pick window • class • subjects</div>
+          </a>
+        {% endif %}
+
+        <!-- Rejected -->
+        {% if is_master %}
+          <a href="{% url 'academic:moderation-rejected' %}"
+             class="tile"
+             data-key="rej-{{ tile_keys.window_id|default:0 }}"
+             data-variant="danger"
+             data-count="{{ rejected_count|default:0 }}">
+            <div class="t-top"><div class="ic"><i class="bi bi-x-octagon"></i></div><div class="lbl">Needs fix</div></div>
+            <div class="big">Rejected</div>
+            <div class="foot">
+              {% if rejected_count %}<span data-badge>{{ rejected_count }}</span> Entries
+              {% else %}None{% endif %}
+            </div>
+          </a>
+        {% endif %}
+
+        <!-- Open / Close window -->
+        {% if is_master %}
+          <form method="post" action="{% url 'academic:window-toggle' %}" class="tile">
+            {% csrf_token %}
+            <button type="submit" class="w-100 text-start" style="background:none;border:0">
+              <div class="t-top"><div class="ic"><i class="bi {% if entry_is_open %}bi-lock-fill{% else %}bi-unlock{% endif %}"></i></div><div class="lbl">Window</div></div>
+              <div class="big">{% if entry_is_open %}Close Entry{% else %}Open Entry{% endif %}</div>
+              <div class="foot">{% if exam_window %}{{ exam_window.name }}{% else %}Create current window first{% endif %}</div>
+            </button>
+          </form>
+        {% endif %}
+
+        <!-- Publish -->
+        {% if can_publish and publish_post_url %}
+          <form method="post" action="{{ publish_post_url }}"
+                class="tile"
+                data-key="canpub-{{ tile_keys.window_id|default:0 }}"
+                data-variant="ok"
+                data-count="{{ approved_in_window|default:0 }}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="publish">
+            <button type="submit" class="w-100 text-start" style="background:none;border:0">
+              <div class="t-top"><div class="ic"><i class="bi bi-megaphone"></i></div><div class="lbl">Release</div></div>
+              <div class="big">Publish</div>
+              <div class="foot"><span data-badge>{{ approved_in_window }}</span> Approved</div>
+            </button>
+          </form>
+        {% endif %}
+
+        <!-- Approve All -->
+        {% if is_master and approve_window_url %}
+          <form method="post" action="{{ approve_window_url }}" class="tile tile--warn">
+            {% csrf_token %}
+            <button type="submit" class="w-100 text-start" style="background:none;border:0">
+              <div class="t-top"><div class="ic"><i class="bi bi-check2-all"></i></div><div class="lbl">Approve</div></div>
+              <div class="big">Approve All</div>
+              <div class="foot">Approve submitted in window</div>
+            </button>
+          </form>
+        {% endif %}
+
+        <!-- Manage windows -->
+        <a href="{% url 'academic:window-list' %}" class="tile">
+          <div class="t-top"><div class="ic"><i class="bi bi-calendar-week"></i></div><div class="lbl">Manage</div></div>
+          <div class="big">Exam Windows</div>
+          <div class="foot">Create • edit • status</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PUBLISHED SNAPSHOT + ACTIVITY + SCHEMES -->
+  <section class="row g-2 mt-2">
+    <!-- Published windows snapshot -->
+    <div class="col-xl-5">
+      <div class="cardx h-100">
+        <div class="head">
+          <div class="ttl">✅ Published reports</div>
+          <small class="muted">Newest first</small>
+        </div>
+        <div class="body">
+          {% if published_windows %}
+            <div class="table-responsive">
+              <table class="table pub-table align-middle mb-0">
+                <thead class="small muted">
+                  <tr>
+                    <th>Exam</th><th>Window</th><th class="text-end">Students</th><th class="text-end">Class Avg</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for w in published_windows|slice:":8" %}
+                    <tr>
+                      <td><span class="pub-chip"><i class="bi bi-patch-check-fill text-success"></i> {{ w.window__exam_type__name }}</span></td>
+                      <td>{{ w.window__name }}</td>
+                      <td class="text-end">{{ w.n|intcomma }}</td>
+                      <td class="text-end">{{ w.avg|default:0|floatformat:1 }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% if published_by_exam %}
+              <hr class="my-2">
+              <div class="small">
+                <span class="fw-bold">By exam type:</span>
+                {% for g in published_by_exam %}
+                  <span class="pub-chip">{{ g.exam }} • {{ g.count }} <span class="muted">(avg {{ g.avg }})</span></span>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% else %}
+            <div class="muted">Nothing published yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity (4) -->
+    <div class="col-xl-3">
+      <div class="cardx h-100">
+        <div class="head"><div class="ttl">🕘 Recent activity</div></div>
+        <div class="body">
+          {% if recent_activity %}
+            <div class="timeline">
+              {% for r in recent_activity|slice:":4" %}
+              <div class="tl-item">
+                <div class="tl-dot"></div>
+                <div class="tl-card">
+                  <div class="tl-title">{{ r.title }}</div>
+                  <div class="muted tl-meta">{{ r.meta }}</div>
+                  <div class="tl-meta">{{ r.time_ago }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="muted">No activity yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Combined schemes -->
+    <div class="col-xl-4">
+      <div class="cardx h-100">
+        <div class="head"><div class="ttl">🧩 Combined (cross-window) schemes</div></div>
+        <div class="body">
+          {% if cw_schemes %}
+            <div class="d-flex flex-column gap-2">
+              {% for s in cw_schemes %}
+                <div class="scheme-pill">
+                  <div>📦</div>
+                  <div class="flex-grow-1">
+                    <div class="fw-bold">{{ s.name }}</div>
+                    <div class="meta">Target: {{ s.target_exam_type.name }}{% if s.student_class %} • {{ s.student_class.name }}{% else %} • all classes{% endif %}</div>
+                    <div class="meta">— {% for c in s.components.all %}{{ c.source_exam_type.name }} ({{ c.weight_pct }}%){% if not forloop.last %}, {% endif %}{% endfor %}</div>
+                  </div>
+                  <a href="{% url 'academic:weighting-edit' s.id %}" class="ios-btn"><i class="bi bi-pencil"></i> Edit</a>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="muted">No schemes yet.</div>
+          {% endif %}
+          <hr class="my-2">
+          <a class="ios-btn" href="{% url 'academic:weighting-create' %}">
+            <i class="bi bi-plus-circle"></i> Create scheme
+          </a>
+          <span class="badge rounded-pill bg-light text-dark ms-1">{{ cw_schemes|length|default:'0' }} active • {{ cw_total|default:'0' }} total</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARTS -->
+  <section class="row g-2 mt-2">
+    <div class="col-lg-5">
+      <div class="cardx h-100">
+        <div class="head">
+          <div class="ttl">📌 Entry status</div>
+          <small class="muted">
+            Draft / Submitted / Approved / Rejected
+            {% if is_master %} • <a class="ios-btn" href="{% url 'academic:moderation-rejected' %}"><i class="bi bi-eye"></i> view rejected</a>{% endif %}
+          </small>
+        </div>
+        <div class="body">
+          <div class="chart-box"><canvas id="homeStatusChart"></canvas></div>
+          <div class="row text-center mt-2 g-2 small">
+            <div class="col">Draft: <strong>{{ chart_status.draft|default:0 }}</strong></div>
+            <div class="col">Submitted: <strong>{{ chart_status.submitted|default:0 }}</strong></div>
+            <div class="col">Approved: <strong>{{ chart_status.approved|default:0 }}</strong></div>
+            <div class="col">Rejected: <strong>{{ chart_status.rejected|default:0 }}</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="cardx h-100">
+        <div class="head"><div class="ttl">📚 Top subject averages</div><small class="muted">Max 6 • current window</small></div>
+        <div class="body">
+          {% if chart_subjects %}<div class="chart-box"><canvas id="homeAvgChart"></canvas></div>
+          {% else %}<div class="muted small">No averages yet.</div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Safe JSON payloads (avoid default filter errors) -->
+{% if chart_status %}
+  {{ chart_status|json_script:"status-data" }}
+{% else %}
+  <script id="status-data" type="application/json">{}</script>
+{% endif %}
+
+{% if chart_subjects %}
+  {{ chart_subjects|json_script:"avg-data" }}
+{% else %}
+  <script id="avg-data" type="application/json">[]</script>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+/* Tile smart-highlighting */
+(function(){
+  const cls = { ok:"tile--ok", warn:"tile--warn", danger:"tile--danger", brand:"tile--brand" };
+  document.querySelectorAll(".tile[data-key]").forEach(t=>{
+    const key=t.dataset.key, v=t.dataset.variant||"", count=String(t.dataset.count||"0");
+    const store="dismiss::"+key; const seen=localStorage.getItem(store);
+    if(count!=="0" && seen!==count){ t.classList.add(cls[v]||""); }
+    t.addEventListener("click",()=>localStorage.setItem(store, count), {once:true});
+  });
+})();
+
+document.addEventListener("DOMContentLoaded", () => {
+  const sd = JSON.parse(document.getElementById("status-data")?.textContent || "{}");
+  const ad = JSON.parse(document.getElementById("avg-data")?.textContent || "[]");
+
+  const sctx = document.getElementById("homeStatusChart");
+  if (sctx && window.Chart) {
+    new Chart(sctx, {
+      type: "doughnut",
+      data: {
+        labels: ["Draft","Submitted","Approved","Rejected"],
+        datasets: [{
+          data: [sd?.draft||0, sd?.submitted||0, sd?.approved||0, sd?.rejected||0],
+          backgroundColor: ["#94a3b8","#f59e0b","#22c55e","#ef4444"], borderWidth: 1
+        }]
+      },
+      options: {responsive:true, cutout:"64%", plugins:{legend:{position:"bottom"}}, layout:{padding:0}}
+    });
+  }
+
+  const actx = document.getElementById("homeAvgChart");
+  if (actx && window.Chart && Array.isArray(ad) && ad.length) {
+    const top = ad.slice(0,6);
+    new Chart(actx, {
+      type: "bar",
+      data: { labels: top.map(x=>x.label),
+        datasets: [{ label:"Average", data: top.map(x=>x.value), backgroundColor:"#3b82f6", borderRadius:6, barThickness:22 }]
+      },
+      options: { responsive:true, scales:{y:{beginAtZero:true,max:100,grid:{color:"rgba(148,163,184,.22)"}}}, plugins:{legend:{display:false}} }
+    });
+  }
+});
+</script>
+{% endblock %}

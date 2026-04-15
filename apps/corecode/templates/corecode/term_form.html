@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}{{ title }}{% endblock title %}
+
+{% block content %}
+<style>
+  body{background:linear-gradient(135deg,#edf2fc,#e0f7fa)}
+  .form-container{background:#ffffffcc;backdrop-filter:blur(10px);border-radius:20px;padding:30px;box-shadow:0 8px 20px rgba(0,0,0,.08);max-width:600px;margin:50px auto;animation:fadeIn .6s ease-in-out}
+  @keyframes fadeIn{0%{opacity:0;transform:scale(.95)}100%{opacity:1;transform:scale(1)}}
+  .form-container h2{font-size:1.8rem;font-weight:700;color:#333;text-align:center;margin-bottom:30px;display:flex;align-items:center;justify-content:center;gap:.5rem}
+  .form-container h2 .emoji{font-size:2rem}
+  .form-label{font-weight:600;color:#444}
+  .form-control{border-radius:50px;transition:border-color .3s ease}
+  .form-control:focus{border-color:#478ed1;box-shadow:0 0 5px rgba(71,142,209,.3)}
+  .input-group-text{border-radius:50px 0 0 50px;border:none;background:#eaf7ff;font-size:1.1rem;display:flex;align-items:center;justify-content:center;color:#478ed1}
+  .invalid-feedback{font-size:.85rem}
+  .btn-primary{background-color:#478ed1;border-color:#478ed1;border-radius:50px;font-weight:600;font-size:1rem;transition:transform .3s ease}
+  .btn-primary:hover{background-color:#3569a5;border-color:#3569a5;transform:scale(1.03)}
+  .text-muted{font-size:.85rem;color:#6c757d}
+
+  .current-section{margin:30px 0;text-align:center}
+  .current-section .current-wrapper{display:flex;justify-content:center;align-items:center;gap:.75rem}
+  .current-section label.current-label{font-weight:700;color:#333;font-size:1.05rem;margin:0}
+  .custom-square{position:relative;width:32px;height:32px;cursor:pointer;appearance:none;border:2px solid #478ed1;border-radius:6px;background:#fff;transition:background .25s ease, box-shadow .25s ease}
+  .custom-square:focus{outline:none;box-shadow:0 0 0 3px rgba(71,142,209,.35)}
+  .custom-square:hover{box-shadow:0 0 4px rgba(0,0,0,.1)}
+  .custom-square:active{transform:scale(.95)}
+  .custom-square::after{content:"\2713";color:#fff;font-size:1.4rem;position:absolute;top:50%;left:50%;transform:translate(-50%,-60%) scale(0);transition:transform .25s ease}
+  .custom-square:checked{background:#478ed1}
+  .custom-square:checked::after{transform:translate(-50%,-60%) scale(1)}
+
+  @media (max-width:575.98px){.form-container{margin:30px auto;padding:20px}.form-container h2{font-size:1.5rem}}
+</style>
+
+<div class="container">
+  <div class="form-container">
+    <h2><span class="emoji">📜</span> {{ title }}</h2>
+    <form method="POST" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.name != 'current' %}
+        <div class="mb-3">
+          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-book"></i></span>
+            {{ field|add_class:"form-control"|add_error_class:"is-invalid" }}
+          </div>
+          {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }} 😊</small>{% endif %}
+          {% if field.errors %}<div class="invalid-feedback">{{ field.errors|join:", " }}</div>{% endif %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      {% if form.current %}
+      <div class="current-section">
+        <div class="current-wrapper">
+          {{ form.current|add_class:"custom-square"|add_error_class:"is-invalid" }}
+          <label for="{{ form.current.id_for_label }}" class="current-label">{{ form.current.label }}</label>
+        </div>
+        {% if form.current.help_text %}<small class="form-text text-muted">{{ form.current.help_text }} 😊</small>{% endif %}
+        {% if form.current.errors %}<div class="invalid-feedback" style="display:block;">{{ form.current.errors|join:", " }}</div>{% endif %}
+      </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save"></i> Save</button>
+    </form>
+  </div>
+</div>
+{% endblock content %}

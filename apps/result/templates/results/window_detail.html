@@ -1,0 +1,671 @@
+{% extends 'base.html' %}
+{% block title %}Exam Window • {{ object.name }}{% endblock %}
+
+{% block content %}
+{% include 'results/_ui_assets.html' %}
+
+<div class="ui result-window-detail">
+
+  <!-- HERO -->
+  <header class="rw-hero mb-3">
+    <div class="rw-hero-left">
+      <div class="rw-hero-chip">
+        <i class="bi bi-window-sidebar"></i>
+      </div>
+      <div>
+        <h1 class="rw-hero-title mb-1">{{ object.name }}</h1>
+        <div class="rw-hero-sub">
+          {{ object.session }} • {{ object.term }} • {{ object.exam_type }}
+        </div>
+
+        <div class="rw-hero-badges mt-1">
+          {% with s=object.status|default:"DRAFT" %}
+            <span class="rw-status-pill {{ s|lower }}">
+              {% if s == 'OPEN' %}
+                <i class="bi bi-unlock"></i>
+              {% elif s == 'CLOSED' %}
+                <i class="bi bi-door-closed"></i>
+              {% elif s == 'LOCKED' %}
+                <i class="bi bi-shield-lock"></i>
+              {% elif s == 'PUBLISHED' %}
+                <i class="bi bi-patch-check-fill"></i>
+              {% else %}
+                <i class="bi bi-sun"></i>
+              {% endif %}
+              <span class="rw-status-text">{{ object.get_status_display }}</span>
+            </span>
+          {% endwith %}
+
+          <span class="rw-meta-chip">
+            <i class="bi bi-calendar2-week"></i>
+            From:
+            <strong>{{ object.open_from|date:"M d, Y H:i"|default:"—" }}</strong>
+          </span>
+          <span class="rw-meta-chip">
+            <i class="bi bi-calendar2-week-fill"></i>
+            To:
+            <strong>{{ object.open_to|date:"M d, Y H:i"|default:"—" }}</strong>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rw-hero-right">
+      <a class="rw-pill rw-pill-ghost" href="{% url 'result:window-list' %}">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back</span>
+      </a>
+      {% if can_manage %}
+        <a class="rw-pill rw-pill-outline" href="{% url 'result:window-edit' object.id %}">
+          <i class="bi bi-pencil-square"></i>
+          <span>Edit</span>
+        </a>
+        <a class="rw-pill rw-pill-outline" href="{% url 'result:window-status' object.id %}">
+          <i class="bi bi-sliders2-vertical"></i>
+          <span>Status</span>
+        </a>
+        <a class="rw-pill rw-pill-danger js-confirm-delete"
+           href="{% url 'result:window-delete' object.id %}"
+           data-confirm="Delete '{{ object.name }}'? This cannot be undone.">
+          <i class="bi bi-trash3-fill"></i>
+          <span>Delete</span>
+        </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="row g-2">
+    <div class="col-lg-8">
+      <!-- PROGRESS CARD -->
+      <div class="rw-card mb-2">
+        <div class="rw-card-head">
+          <div class="rw-head-main">
+            <h3 class="rw-head-title">
+              <i class="bi bi-graph-up"></i>
+              Entry progress
+            </h3>
+            <small class="rw-muted">
+              Track completion per class and subject for this window.
+            </small>
+          </div>
+
+          <div class="rw-head-extra">
+            <div class="rw-filter">
+              <i class="bi bi-search"></i>
+              <input id="rwSubjectFilter"
+                     type="text"
+                     placeholder="Filter by class or subject name…"
+                     autocomplete="off">
+              <span class="rw-pill-mini">
+                <span id="rwVisCount">—</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rw-card-body">
+          {% if progress %}
+            {% for row in progress %}
+              <div class="rw-class-block">
+                <div class="rw-class-head">
+                  <div class="rw-class-tag">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    {{ row.class.name }}
+                  </div>
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="rw-pill-badge">
+                      <i class="bi bi-journals me-1"></i>
+                      {{ row.subjects|length }} subject{{ row.subjects|length|pluralize }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="sticky-x">
+                  <table class="table table-mini sticky wt mb-0 rw-progress-table">
+                    <thead>
+                      <tr>
+                        <th class="first">Subject</th>
+                        <th class="ta-center" style="width:110px;">Students</th>
+                        <th class="ta-center" style="width:110px;">Entered</th>
+                        <th style="width:260px;">Progress</th>
+                        <th class="ta-right" style="width:150px;">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for s, total, entered in row.subjects %}
+                        {% widthratio entered total 100 as perc %}
+                        <tr class="rw-subject-row"
+                            data-haystack="{{ s.name|lower }} {{ row.class.name|lower }}">
+                          <td class="first">
+                            <div class="d-flex flex-column">
+                              <b>{{ s.name }}</b>
+                              <small class="rw-muted">
+                                {% if total %}
+                                  {{ entered }} / {{ total }} recorded
+                                {% else %}
+                                  No active students in this class
+                                {% endif %}
+                              </small>
+                            </div>
+                          </td>
+                          <td class="ta-center">
+                            {{ total }}
+                          </td>
+                          <td class="ta-center">
+                            {{ entered }}
+                          </td>
+                          <td>
+                            {% if total %}
+                              <div class="rw-progress-wrap">
+                                <div class="rw-progress-bar"
+                                     style="width:{{ perc|default:'0' }}%">
+                                </div>
+                              </div>
+                              <small class="rw-muted">
+                                {{ perc|default:"0" }}% complete
+                              </small>
+                            {% else %}
+                              <span class="rw-muted">—</span>
+                            {% endif %}
+                          </td>
+                          <td class="ta-right">
+                            <div class="rw-action-row">
+                              <a class="rw-icon-btn"
+                                 href="{% url 'result:entry-grid' window_id=object.id class_id=row.class.id subject_id=s.id %}"
+                                 title="Open entry grid for {{ s.name }}">
+                                <i class="bi bi-calculator"></i>
+                              </a>
+
+                              {% if can_manage %}
+                                <span class="rw-chip-inline d-none d-md-inline">
+                                  <i class="bi bi-shield-check me-1"></i>
+                                  Manage via Moderation / Status
+                                </span>
+                              {% endif %}
+                            </div>
+                          </td>
+                        </tr>
+                      {% empty %}
+                        <tr>
+                          <td colspan="5" class="ta-center rw-muted">
+                            No subjects configured for this class/window.
+                          </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="rw-empty">
+              <i class="bi bi-inbox"></i>
+              No classes or subjects configured for this window yet.
+              <div class="rw-muted mt-1">
+                Add classes &amp; subjects to the window, then teachers can start entering marks.
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDE SNAPSHOT -->
+    <div class="col-lg-4">
+      <div class="rw-card mb-2">
+        <div class="rw-card-head">
+          <div class="rw-head-main">
+            <h3 class="rw-head-title">
+              <i class="bi bi-clipboard-data"></i>
+              Window snapshot
+            </h3>
+          </div>
+        </div>
+        <div class="rw-card-body rw-snapshot">
+          <div class="rw-snap-row">
+            <span class="rw-snap-label">Exam type</span>
+            <span class="rw-snap-value">{{ object.exam_type|default:"—" }}</span>
+          </div>
+          <div class="rw-snap-row">
+            <span class="rw-snap-label">Session / Term</span>
+            <span class="rw-snap-value">
+              {{ object.session|default:"—" }}{% if object.term %} • {{ object.term }}{% endif %}
+            </span>
+          </div>
+          <div class="rw-snap-row">
+            <span class="rw-snap-label">Classes</span>
+            <span class="rw-snap-value">
+              {% if object.classes.exists %}
+                {{ object.classes.count }} targeted
+              {% else %}
+                All classes included
+              {% endif %}
+            </span>
+          </div>
+          <div class="rw-snap-row">
+            <span class="rw-snap-label">Subjects</span>
+            <span class="rw-snap-value">
+              {% if object.subjects.exists %}
+                {{ object.subjects.count }} subjects
+              {% else %}
+                All subjects included
+              {% endif %}
+            </span>
+          </div>
+          <div class="rw-snap-row">
+            <span class="rw-snap-label">Created by</span>
+            <span class="rw-snap-value">
+              {{ object.created_by|default:"—" }}
+            </span>
+          </div>
+          <div class="rw-snap-row">
+            <span class="rw-snap-label">Last updated</span>
+            <span class="rw-snap-value">
+              {{ object.updated_at|date:"M d, Y H:i"|default:"—" }}
+            </span>
+          </div>
+          <div class="rw-snap-row">
+            <span class="rw-snap-label">Classes in progress</span>
+            <span class="rw-snap-value">
+              {{ progress|length|default:"0" }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.result-window-detail{
+  --rw-ink:#0f172a;
+  --rw-muted:#64748b;
+  --rw-paper:#ffffff;
+  --rw-soft:#f8fafc;
+  --rw-brd:#e5e7eb;
+  --rw-brand:#2563eb;
+  --rw-ok:#16a34a;
+  --rw-warn:#f59e0b;
+  --rw-bad:#ef4444;
+  --rw-violet:#4f46e5;
+  --rw-radius:16px;
+  color:var(--rw-ink);
+}
+.result-window-detail .rw-muted{color:var(--rw-muted)!important}
+
+/* HERO (same vibe as window_form) */
+.rw-hero{
+  border-radius:18px;
+  padding:14px 16px;
+  background:linear-gradient(135deg,#020617 0%,#1e3a8a 40%,#2563eb 100%);
+  color:#fff;
+  box-shadow:0 12px 28px rgba(15,23,42,.45);
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.rw-hero-left{display:flex;gap:10px;align-items:flex-start}
+.rw-hero-chip{
+  width:40px;height:40px;border-radius:14px;
+  display:grid;place-items:center;
+  background:rgba(15,23,42,.5);
+  border:1px solid rgba(148,163,184,.65);
+  font-size:1.2rem;
+}
+.rw-hero-title{
+  font-size:1.3rem;
+  font-weight:900;
+  letter-spacing:.2px;
+  margin:0;
+}
+.rw-hero-sub{
+  font-size:.85rem;
+  opacity:.9;
+}
+.rw-hero-badges{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+  margin-top:.35rem;
+}
+.rw-hero-right{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.4rem;
+}
+@media (max-width:900px){
+  .rw-hero{flex-direction:column}
+  .rw-hero-right{justify-content:flex-start}
+}
+
+/* Action pills */
+.rw-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  padding:.48rem .8rem;
+  border-radius:999px;
+  border:1px solid var(--rw-brd);
+  background:#fff;
+  font-size:.82rem;
+  font-weight:800;
+  text-decoration:none;
+  color:var(--rw-ink);
+  box-shadow:0 6px 16px rgba(15,23,42,.1);
+}
+.rw-pill i{font-size:.9rem}
+.rw-pill-ghost{background:#fff}
+.rw-pill-outline{
+  background:linear-gradient(180deg,#e0f2fe,#eff6ff);
+  border-color:#bfdbfe;
+}
+.rw-pill-primary{
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  border-color:transparent;
+  color:#fff;
+}
+.rw-pill-danger{
+  background:#fef2f2;
+  border-color:#fecaca;
+  color:#b91c1c;
+}
+
+/* Meta chips */
+.rw-meta-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.18rem .6rem;
+  border-radius:999px;
+  border:1px solid rgba(148,163,184,.6);
+  background:rgba(15,23,42,.18);
+  font-size:.78rem;
+  font-weight:600;
+}
+
+/* STATUS PILLS (colors same as form) */
+.rw-status-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.23rem .65rem;
+  border-radius:999px;
+  border:1px solid transparent;
+  font-size:.78rem;
+  font-weight:800;
+  background:rgba(15,23,42,.16);
+}
+.rw-status-pill i{font-size:.9rem}
+.rw-status-pill.draft{
+  background:#fff7ed;
+  border-color:#fed7aa;
+  color:#9a3412;
+}
+.rw-status-pill.open{
+  background:#dcfce7;
+  border-color:#bbf7d0;
+  color:#166534;
+}
+.rw-status-pill.closed{
+  background:#e5e7eb;
+  border-color:#d1d5db;
+  color:#374151;
+}
+.rw-status-pill.locked{
+  background:#ede9fe;
+  border-color:#ddd6fe;
+  color:#4c1d95;
+}
+.rw-status-pill.published{
+  background:#dbeafe;
+  border-color:#bfdbfe;
+  color:#1d4ed8;
+}
+
+/* CARDS */
+.rw-card{
+  background:var(--rw-paper);
+  border-radius:var(--rw-radius);
+  border:1px solid var(--rw-brd);
+  box-shadow:0 10px 24px rgba(15,23,42,.06);
+}
+.rw-card-head{
+  padding:10px 12px;
+  border-bottom:1px solid var(--rw-brd);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+}
+.rw-head-main{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.rw-head-title{
+  font-size:.95rem;
+  font-weight:900;
+  margin:0;
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+}
+.rw-head-title i{font-size:1rem}
+.rw-card-body{padding:12px}
+
+/* filter on header */
+.rw-filter{
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+  padding:.15rem .35rem;
+  border-radius:999px;
+  border:1px solid var(--rw-brd);
+  background:#f9fafb;
+}
+.rw-filter input{
+  border:0;
+  outline:none;
+  background:transparent;
+  font-size:.8rem;
+  min-width:220px;
+}
+.rw-filter i{
+  font-size:.9rem;
+  color:var(--rw-muted);
+}
+.rw-pill-mini{
+  font-size:.75rem;
+  border-radius:999px;
+  padding:.05rem .45rem;
+  border:1px solid #e5e7eb;
+  background:#fff;
+}
+
+/* class blocks */
+.rw-class-block{
+  border:1px solid var(--rw-brd);
+  border-radius:14px;
+  margin:12px 0;
+  overflow:hidden;
+  background:#ffffff;
+  box-shadow:0 10px 26px rgba(15,23,42,.04);
+}
+.rw-class-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 12px;
+  border-bottom:1px solid var(--rw-brd);
+  background:linear-gradient(120deg,rgba(37,99,235,.06),rgba(79,70,229,.06));
+}
+.rw-class-tag{
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.rw-class-tag i{
+  color:var(--rw-brand);
+}
+.rw-pill-badge{
+  background:#f9fafb;
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:.8rem;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+}
+
+/* progress bar */
+.rw-progress-wrap{
+  height:10px;
+  background:#eef2f7;
+  border-radius:999px;
+  overflow:hidden;
+}
+.rw-progress-bar{
+  height:10px;
+  background:linear-gradient(90deg,var(--rw-ok),var(--rw-brand));
+}
+
+/* Actions */
+.rw-action-row{
+  display:inline-flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:flex-end;
+}
+.rw-icon-btn{
+  display:inline-grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  border:1px solid var(--rw-brd);
+  border-radius:10px;
+  background:#fff;
+  transition:box-shadow .18s ease, transform .12s ease;
+}
+.rw-icon-btn:hover{
+  box-shadow:0 4px 14px rgba(15,23,42,.12);
+  transform:translateY(-1px);
+}
+.rw-icon-btn i{
+  font-size:1rem;
+}
+.rw-chip-inline{
+  font-size:.78rem;
+  padding:4px 8px;
+  border-radius:999px;
+  border:1px dashed var(--rw-brd);
+}
+
+/* alignment helpers */
+.ta-right{text-align:right;}
+.ta-center{text-align:center;}
+.first{min-width:180px;}
+
+/* snapshot card */
+.rw-snapshot{
+  font-size:.83rem;
+  display:flex;
+  flex-direction:column;
+  gap:.35rem;
+}
+.rw-snap-row{
+  display:flex;
+  justify-content:space-between;
+  gap:.5rem;
+}
+.rw-snap-label{color:var(--rw-muted);}
+.rw-snap-value{
+  font-weight:600;
+  text-align:right;
+}
+
+/* empty state */
+.rw-empty{
+  padding:24px 12px;
+  text-align:center;
+  color:var(--rw-muted);
+}
+.rw-empty i{
+  font-size:2rem;
+  display:block;
+  margin-bottom:6px;
+}
+
+/* responsive tweaks */
+@media (max-width:900px){
+  .rw-filter input{min-width:140px;}
+}
+</style>
+
+<script>
+(function(){
+  // --- Delete confirmation ---
+  document.querySelectorAll('.js-confirm-delete').forEach(function(link){
+    link.addEventListener('click', function(ev){
+      const msg = link.getAttribute('data-confirm') || 'Are you sure?';
+      if (!confirm(msg)) {
+        ev.preventDefault();
+      }
+    });
+  });
+
+  // --- Robust subject filter (multi keyword, hides empty class blocks) ---
+  const input    = document.getElementById('rwSubjectFilter');
+  const rows     = Array.from(document.querySelectorAll('.rw-subject-row'));
+  const blocks   = Array.from(document.querySelectorAll('.rw-class-block'));
+  const visCount = document.getElementById('rwVisCount');
+  const totalSubjects = rows.length;
+
+  function setCountText(shown, searching){
+    if (!visCount) return;
+    if (!totalSubjects){
+      visCount.textContent = 'No subjects';
+      return;
+    }
+    if (!searching){
+      visCount.textContent = totalSubjects + ' subject' + (totalSubjects === 1 ? '' : 's') + ' total';
+    } else {
+      visCount.textContent =
+        shown + ' of ' + totalSubjects + ' subject' + (totalSubjects === 1 ? '' : 's') + ' shown';
+    }
+  }
+
+  function applyFilter(){
+    const raw = (input && input.value ? input.value : '').trim().toLowerCase();
+    const keywords = raw.split(/\s+/).filter(Boolean);
+    let shown = 0;
+    const searching = keywords.length > 0;
+
+    rows.forEach(function(row){
+      const hay = (row.getAttribute('data-haystack') || '').toLowerCase();
+      const visible = !searching || keywords.every(function(k){ return hay.indexOf(k) !== -1; });
+      row.style.display = visible ? '' : 'none';
+      row.dataset.hidden = visible ? '0' : '1';
+      if (visible) shown++;
+    });
+
+    // hide class blocks that have no visible subjects
+    blocks.forEach(function(block){
+      const anyVisible = block.querySelector('.rw-subject-row[data-hidden="0"]');
+      block.style.display = anyVisible ? '' : 'none';
+    });
+
+    setCountText(shown || totalSubjects, searching);
+  }
+
+  if (input){
+    input.addEventListener('input', applyFilter);
+  }
+  applyFilter();
+})();
+</script>
+
+{% endblock %}

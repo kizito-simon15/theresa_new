@@ -1,0 +1,35 @@
+{% extends "bursor/bursor_base.html" %}
+
+{% block title %}Delete School Fees • Bursor{% endblock %}
+
+{% block content %}
+<style>
+:root{--primary:#1e40af;--secondary:#f59e0b;--danger:#ef4444;--bg:#f3f4f6;--card:#fff;--shadow:0 4px 12px rgba(0,0,0,.15)}
+.page{padding:16px}@media(min-width:768px){.page{padding:24px}}
+.header{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:1.25rem;text-align:center;box-shadow:var(--shadow);border-radius:12px}
+.header h2{margin:0;font-size:clamp(1.3rem,4vw,1.6rem);font-weight:800}
+.card{background:var(--card);padding:1.25rem;margin-top:1rem;box-shadow:var(--shadow);border-radius:12px;text-align:center}
+.btn{border:none;border-radius:999px;padding:.75rem 1.4rem;font-weight:700;color:#fff}
+.btn-danger{background:var(--danger)}.btn-danger:hover{filter:brightness(.95)}
+.btn-secondary{background:var(--secondary)}.btn-secondary:hover{filter:brightness(.95)}
+.actions{display:flex;gap:.6rem;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+</style>
+
+<div class="page">
+  <div class="header"><h2>🗑️ Delete School Fees</h2></div>
+
+  <div class="card">
+    <p>Are you sure you want to delete the school fees record for
+      <strong>{{ object.category }}</strong> — session
+      <strong>{{ object.session.name|default:object.session }}</strong>?</p>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="actions">
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a href="{% url 'bursor:bursor_schoolfees_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

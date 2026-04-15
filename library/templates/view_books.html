@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static humanize %}
+{% block title %}Library • Available Books{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">
+<style>
+  .filter input{border-radius:999px;max-width:200px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+  <div class="hdr-grad d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2>📚 Available Books</h2>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'add_book' %}" class="btn btn-success btn-pill">+ Book</a>
+      <a href="{% url 'issue_new_book' %}" class="btn btn-primary btn-pill">Issue → Student</a>
+      <a href="{% url 'issue_new_staff' %}" class="btn btn-primary btn-pill">Issue → Staff</a>
+    </div>
+  </div>
+
+  <div class="card mt-3 p-3 filter d-flex flex-wrap gap-2">
+    <input type="text" placeholder="Book name…"  id="fil-name"   class="form-control">
+    <input type="text" placeholder="Category…"   id="fil-cat"    class="form-control">
+  </div>
+
+  {% for cls, books in grouped_books.items %}
+    <div class="card mt-3 tbl-wrap">
+      <div class="card-header fw-bold">{{ cls }}</div>
+      <table class="tbl-books" data-cls="{{ cls }}">
+        <thead><tr>
+          <th>#</th><th>Name</th><th>Qty</th><th>Author</th><th>Category</th><th></th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for b in books %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td class="b-name">{{ b.book_name }}</td>
+            <td>{{ b.quantity }}</td>
+            <td>{{ b.author }}</td>
+            <td class="b-cat">{{ b.category }}</td>
+            <td><a href="{% url 'book_detail' b.id %}" class="btn btn-info  btn-sm btn-pill">View</a></td>
+            <td>
+              <a href="{% url 'update_book' b.id %}" class="btn btn-secondary btn-sm btn-pill">Edit</a>
+              <a href="{% url 'delete_book' b.id %}" class="btn btn-danger btn-sm btn-pill">Del</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="empty-row">—</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endfor %}
+</div>
+
+<script>
+  const fName = document.getElementById('fil-name');
+  const fCat  = document.getElementById('fil-cat');
+  [fName,fCat].forEach(i=>i.addEventListener('keyup',filter));
+  function filter(){
+    const name = fName.value.toLowerCase(),
+          cat  = fCat.value.toLowerCase();
+    document.querySelectorAll('.tbl-books tbody tr').forEach(tr=>{
+      const bName = tr.querySelector('.b-name').innerText.toLowerCase(),
+            bCat  = tr.querySelector('.b-cat').innerText.toLowerCase();
+      tr.style.display = (bName.includes(name)&&bCat.includes(cat))?'':'none';
+    });
+  }
+</script>
+{% endblock %}

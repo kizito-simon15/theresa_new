@@ -1,0 +1,314 @@
+{# headteacher/events/list.html #}
+{% extends "headteacher/base.html" %}
+{% block title %}Events{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --bg:#f6f7fb; --ink:#0f172a; --muted:#6b7280; --line:#e5e7eb;
+  --blue:#0a84ff; --blue2:#2563eb; --violet:#6d28d9; --teal:#10b981; --amber:#f59e0b; --rose:#ef4444;
+  --card:#fff; --shadow:0 10px 28px rgba(2,6,23,.10); --radius:20px;
+}
+
+body{background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Inter",system-ui,sans-serif}
+
+/* ── Banner (glass gradient) ───────────────────────────────── */
+.banner{
+  position:sticky;top:0;z-index:2;
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  padding:16px 18px;background:linear-gradient(135deg,var(--blue),var(--violet));
+  color:#fff;border-radius:0 0 var(--radius) var(--radius);box-shadow:var(--shadow);
+  backdrop-filter:saturate(140%) blur(10px)
+}
+.banner h1{margin:0;font-weight:800;font-size:1.22rem;letter-spacing:.2px;display:flex;align-items:center;gap:.6rem}
+.submeta{opacity:.95;font-weight:600;font-size:.9rem}
+.btn-add{appearance:none;border:none;cursor:pointer;
+  background:#fff;color:var(--blue);
+  padding:.65rem 1.1rem;border-radius:999px;font-weight:800;font-size:.92rem;
+  box-shadow:0 8px 18px rgba(255,255,255,.18), inset 0 0 0 1px #ffffffcc;transition:.18s}
+.btn-add:hover{transform:translateY(-2px)}
+
+/* ── KPI chips ─────────────────────────────────────────────── */
+.kpis{display:flex;gap:.5rem;flex-wrap:wrap}
+.kpi{display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.35);padding:.35rem .65rem;border-radius:999px;font-weight:800}
+.kpi .num{min-width:1.7ch;text-align:right}
+
+/* ── Controls (segmented + inputs) ────────────────────────── */
+.controls{
+  margin:14px auto 0;max-width:1200px;background:#fff;border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow);padding:.75rem .85rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center
+}
+.input, .date{
+  border:1px solid var(--line);background:#f8fafc;border-radius:12px;padding:.55rem .8rem;font-size:.92rem;min-width:190px
+}
+.segment{display:inline-flex;border-radius:999px;background:#eef2ff;padding:4px;border:1px solid #e5e7ff}
+.segment button{
+  border:none;background:transparent;padding:.45rem .8rem;border-radius:999px;font-weight:700;color:#3730a3;cursor:pointer
+}
+.segment button.active{background:#fff;box-shadow:0 1px 0 #e5e7ff, 0 0 0 1px #e5e7ff;color:#111827}
+.btn{border:none;border-radius:999px;background:#e5ecff;color:#1f2937;font-weight:800;padding:.5rem 1rem;cursor:pointer}
+.btn:hover{filter:brightness(.98)}
+
+/* ── Section titles (gradient text) ───────────────────────── */
+.section-title{max-width:1200px;margin:10px auto 6px;padding:0 10px;
+  font:800 .92rem/1.2 -apple-system;letter-spacing:.12em;text-transform:uppercase;
+  background:linear-gradient(90deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ── Grid + Card ──────────────────────────────────────────── */
+.grid{display:grid;gap:14px;padding:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  max-width:1200px;margin:0 auto}
+.card{
+  background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:210px;
+  border:1px solid var(--line);transition:transform .18s, box-shadow .18s}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(2,6,23,.14)}
+.card .hdr{
+  padding:12px 14px;background:linear-gradient(135deg,var(--blue2),var(--violet));color:#fff;display:flex;justify-content:space-between;gap:.6rem;align-items:center
+}
+.card .title{font-weight:800;font-size:.98rem}
+.badge{border-radius:999px;padding:.18rem .55rem;font-weight:800;font-size:.72rem;border:1px solid rgba(255,255,255,.4)}
+.badge.today{background:#ffffff; color:var(--rose); border-color:#fecaca}
+.badge.soon {background:#f0fdf4; color:#065f46; border-color:#bbf7d0}
+.badge.future{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
+.badge.past{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+
+.card .body{padding:12px 14px;font-size:.9rem;color:#374151;flex:1}
+.row{display:flex;gap:.5rem;margin:.18rem 0}
+.label{font-weight:800;color:#475569;min-width:74px}
+.pill{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--line);background:#f8fafc;color:#111827;padding:.18rem .55rem;border-radius:999px;font-weight:700;font-size:.75rem}
+
+.when{display:flex;align-items:center;gap:.5rem}
+.when .d{font-weight:900;font-size:1.1rem;color:#111827}
+.when .dow{font-weight:800;color:#334155;opacity:.85}
+
+.actions{display:flex;gap:.35rem;margin-top:.5rem}
+.act{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:50%;background:#f1f5f9;border:1px solid var(--line);color:#111827;font-weight:800;transition:.15s}
+.act:hover{transform:translateY(-2px)}
+.act.view{color:#2563eb}.act.edit{color:#0ea5e9}.act.del{color:#ef4444}
+
+/* ── Empty state ──────────────────────────────────────────── */
+.empty{
+  max-width:900px;margin:16px auto;background:#fff;border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow);padding:28px;text-align:center;color:var(--muted)
+}
+.empty .emoji{font-size:2rem;display:block;margin-bottom:.4rem}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+
+  // controls
+  const q       = $('#q');
+  const from    = $('#from');
+  const to      = $('#to');
+  const segAll  = $('#seg-all');
+  const segUp   = $('#seg-up');
+  const segPast = $('#seg-past');
+  const sortBtn = $('#sortDateBtn');
+
+  // kpis
+  const kTotal = $('#k-total'), kUp = $('#k-up'), kPast = $('#k-past');
+
+  // grids + cards
+  const gridUpcoming = $('#grid-upcoming');
+  const gridPast     = $('#grid-past');
+  const secUp        = $('#sec-upcoming');
+  const secPast      = $('#sec-past');
+  const empty        = $('#empty');
+
+  let asc = false; // newest first by default
+  const parseISO = s => new Date(s);
+  const now = () => new Date();
+
+  // Compute badge class & label
+  function statusFor(d){
+    const ms = d - now();
+    const day = 86400000;
+    if (ms < -day)  return {cls:'past',   label: `${Math.ceil(Math.abs(ms)/day)}d ago`};
+    if (ms < 0)     return {cls:'past',   label: 'Ended'};
+    if (ms < day/2) return {cls:'today',  label: 'Today'};
+    if (ms < day*1.5) return {cls:'soon', label:'Tomorrow'};
+    if (ms < day*7)   return {cls:'soon', label:`In ${Math.ceil(ms/day)}d`};
+    return {cls:'future', label: 'Upcoming'};
+  }
+
+  // decorate cards with dynamic badges + quick data
+  const cards = $$('.card[data-date]').map(c => {
+    const d = parseISO(c.dataset.date);
+    const st = statusFor(d);
+    const badge = c.querySelector('.badge');
+    badge.textContent = st.label;
+    badge.classList.add(st.cls);
+    c.dataset.state = (st.cls === 'past' ? 'past' : 'upcoming');
+    // add friendly day
+    const dayEl = c.querySelector('.when .d');
+    const dowEl = c.querySelector('.when .dow');
+    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    dayEl.textContent = d.getDate().toString().padStart(2,'0');
+    dowEl.textContent = `${days[d.getDay()]} • ${d.toLocaleString(undefined,{month:'short',year:'numeric'})}`;
+    return c;
+  });
+
+  // KPI count animation
+  function animateNum(el, to){
+    const start = +el.textContent || 0; const dur = 420;
+    const t0 = performance.now();
+    const tick = t=>{
+      const p = Math.min(1,(t-t0)/dur);
+      el.textContent = Math.round(start + (to-start)*p);
+      if (p<1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // filter/sort/partition
+  let seg = 'all'; // all | upcoming | past
+  function apply(){
+    const query = (q.value||'').toLowerCase().trim();
+    const f = from.value ? parseISO(from.value) : null;
+    const t = to.value   ? parseISO(to.value)   : null;
+
+    // filter
+    const visible = cards.filter(c=>{
+      const okSeg = seg==='all' || c.dataset.state===seg;
+      if(!okSeg) return c.style.display='none', false;
+      const title = c.dataset.title, loc = c.dataset.location;
+      const when  = parseISO(c.dataset.date);
+      const inQ   = !query || title.includes(query) || loc.includes(query);
+      const after = !f || when >= f;
+      const before= !t || when <= t;
+      const show  = inQ && after && before;
+      c.style.display = show ? '' : 'none';
+      return show;
+    });
+
+    // sort
+    visible.sort((a,b)=>{
+      const da = +parseISO(a.dataset.date);
+      const db = +parseISO(b.dataset.date);
+      return asc ? da - db : db - da;
+    });
+
+    // partition to grids
+    gridUpcoming.innerHTML = ''; gridPast.innerHTML = '';
+    let up=0, past=0;
+    visible.forEach(c=>{
+      if (c.dataset.state==='past'){ past++; gridPast.appendChild(c); }
+      else                          { up++;   gridUpcoming.appendChild(c); }
+    });
+
+    // KPIs + sections
+    animateNum(kTotal, visible.length);
+    animateNum(kUp, up);
+    animateNum(kPast, past);
+    secUp.style.display   = up   ? '' : 'none';
+    secPast.style.display = past ? '' : 'none';
+    empty.style.display   = (up+past) ? 'none' : '';
+  }
+
+  // segmented control
+  function setSeg(next){
+    seg = next;
+    [segAll,segUp,segPast].forEach(b=>b.classList.remove('active'));
+    ({all:segAll,up:segUp,past:segPast})[next].classList.add('active');
+    apply();
+  }
+
+  // bind
+  q.addEventListener('input', apply);
+  from.addEventListener('change', apply);
+  to.addEventListener('change', apply);
+  segAll.addEventListener('click', ()=>setSeg('all'));
+  segUp.addEventListener('click',  ()=>setSeg('up'));
+  segPast.addEventListener('click',()=>setSeg('past'));
+  sortBtn.addEventListener('click', ()=>{
+    asc = !asc; sortBtn.textContent = `Sort: ${asc ? 'Oldest ▲' : 'Newest ▼'}`; apply();
+  });
+
+  // initial
+  setSeg('all');
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="banner">
+  <div>
+    <h1>🗓️ School Events</h1>
+    <div class="submeta">
+      {% if current_session and current_term %}
+        {{ current_session.name }} • {{ current_term.name }}
+      {% else %}
+        No current session/term set
+      {% endif %}
+    </div>
+  </div>
+  <div class="kpis">
+    <span class="kpi">All <span class="num" id="k-total">{{ events|length }}</span></span>
+    <span class="kpi">Upcoming <span class="num" id="k-up">0</span></span>
+    <span class="kpi">Past <span class="num" id="k-past">0</span></span>
+    <a class="btn-add" href="{% url 'headteacher:headteacher_event_add' %}">➕ Add Event</a>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="segment" role="tablist" aria-label="Filter">
+    <button id="seg-all"  class="active" role="tab">All</button>
+    <button id="seg-up"   role="tab">Upcoming</button>
+    <button id="seg-past" role="tab">Past</button>
+  </div>
+  <input id="q" class="input" type="text" placeholder="Search title/location…">
+  <input id="from" class="date" type="date" title="From">
+  <input id="to"   class="date" type="date" title="To">
+  <button id="sortDateBtn" class="btn">Sort: Newest ▼</button>
+</div>
+
+{% if events %}
+  <div class="section-title" id="sec-upcoming">Upcoming</div>
+  <section class="grid" id="grid-upcoming"></section>
+
+  <div class="section-title" id="sec-past">Past</div>
+  <section class="grid" id="grid-past"></section>
+{% endif %}
+
+<div class="empty" id="empty" {% if events %}style="display:none"{% endif %}>
+  <span class="emoji">📭</span>
+  No events found. Tap <strong>“Add Event”</strong> to create the first one.
+</div>
+
+{# Initial cards (JS will classify/sort/place them) #}
+<div style="display:none">
+  {% for e in events %}
+  <article class="card"
+           data-title="{{ e.title|lower }}"
+           data-location="{{ e.location|lower }}"
+           data-date="{{ e.date|date:'c' }}">
+    <div class="hdr">
+      <div class="title">{{ e.title }}</div>
+      <span class="badge">—</span>
+    </div>
+    <div class="body">
+      <div class="when">
+        <span class="d">--</span>
+        <span class="dow">—</span>
+      </div>
+      <div class="row"><span class="label">Where</span><span class="pill">📍 {{ e.location }}</span></div>
+      {% if e.participants %}
+      <div class="row"><span class="label">Who</span><span class="pill">👥 {{ e.participants }}</span></div>
+      {% endif %}
+      <p style="margin:.4rem 0 0;color:#334155">{{ e.description|truncatewords:24 }}</p>
+
+      <div class="actions">
+        <a class="act view" href="{% url 'headteacher:headteacher_event_detail' e.pk %}" title="View">👁️</a>
+        <a class="act edit" href="{% url 'headteacher:headteacher_event_edit' e.pk %}"   title="Edit">✏️</a>
+        <a class="act del"  href="{% url 'headteacher:headteacher_event_delete' e.pk %}" title="Delete">🗑️</a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

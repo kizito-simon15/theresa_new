@@ -1,0 +1,25 @@
+
+{% with s=status|default:'P' sz=size|default:'sm' v=variant|default:'soft' %}
+<span
+  class="sb-badge sb-{{ sz }} sb-{{ v }}{% if s == 'A' or s == 'APPROVED' %} is-approved{% elif s == 'R' or s == 'REJECTED' %} is-rejected{% else %} is-pending{% endif %}{% if pulse and s == 'P' %} sb-pulse{% endif %}{% if pulse and s == 'PENDING' %} sb-pulse{% endif %}"
+  data-status="{{ s }}"
+  aria-label="{% if s == 'A' or s == 'APPROVED' %}Approved{% elif s == 'R' or s == 'REJECTED' %}Rejected{% else %}Pending{% endif %}"
+  title="{% if s == 'A' or s == 'APPROVED' %}Approved{% elif s == 'R' or s == 'REJECTED' %}Rejected{% else %}Pending{% endif %}"
+>
+  {% if show_icon %}
+    <span class="sb-ico">
+      {% if s == 'A' or s == 'APPROVED' %}✅
+      {% elif s == 'R' or s == 'REJECTED' %}❌
+      {% else %}⏳
+      {% endif %}
+    </span>
+  {% endif %}
+
+  <span class="sb-label">
+    {% if s == 'A' or s == 'APPROVED' %}Approved
+    {% elif s == 'R' or s == 'REJECTED' %}Rejected
+    {% else %}Pending
+    {% endif %}
+  </span>
+</span>
+{% endwith %}

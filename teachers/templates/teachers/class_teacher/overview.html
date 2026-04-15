@@ -1,0 +1,780 @@
+{% extends "teachers/teacher_base.html" %}
+{% load humanize %}
+
+{% block title %}Class Teacher Overview{% endblock %}
+{% block page_title %}Class Teacher Dashboard{% endblock %}
+{% block page_subtitle %}
+Overview of your assigned classes, school dates setup, form progress, and recent class-teacher activity.
+{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'teachers:teacher_home' %}" class="btn btn-outline">
+  <i class="bi bi-house-door me-1"></i> Home
+</a>
+<a href="{% url 'teachers:teacher_dashboard' %}" class="btn btn-primary">
+  <i class="bi bi-grid-1x2-fill me-1"></i> Teacher Dashboard
+</a>
+{% if term_dates_url %}
+<a href="{{ term_dates_url }}" class="btn btn-outline">
+  <i class="bi bi-calendar-week me-1"></i> School Dates
+</a>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ct-wrap{
+    display:flex;
+    flex-direction:column;
+    gap:1rem;
+  }
+
+  .ct-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:26px;
+    padding:1.3rem 1.3rem 1.2rem;
+    color:#fff;
+    background:
+      radial-gradient(circle at 8% 18%, rgba(255,255,255,.18), transparent 24%),
+      radial-gradient(circle at 86% 18%, rgba(255,255,255,.12), transparent 20%),
+      radial-gradient(circle at 70% 88%, rgba(255,255,255,.10), transparent 20%),
+      linear-gradient(135deg,#0f172a 0%,#1d4ed8 42%,#2563eb 70%,#10b981 130%);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 24px 54px rgba(2,6,23,.18);
+  }
+
+  .ct-hero::after{
+    content:"";
+    position:absolute;
+    inset:auto -10% -55% auto;
+    width:360px;
+    height:220px;
+    background:radial-gradient(circle, rgba(255,255,255,.18), transparent 66%);
+    pointer-events:none;
+  }
+
+  .ct-hero-inner{
+    position:relative;
+    z-index:1;
+  }
+
+  .ct-hero h2{
+    margin:0;
+    font-size:1.55rem;
+    font-weight:900;
+    letter-spacing:-.02em;
+  }
+
+  .ct-hero .sub{
+    margin-top:.45rem;
+    max-width:840px;
+    color:rgba(255,255,255,.86);
+    font-size:.95rem;
+  }
+
+  .ct-chip-row{
+    display:flex;
+    gap:.6rem;
+    flex-wrap:wrap;
+    margin-top:1rem;
+  }
+
+  .ct-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    padding:.46rem .78rem;
+    border-radius:999px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.16);
+    font-weight:800;
+    font-size:.84rem;
+    color:#fff;
+  }
+
+  .ct-hero-actions{
+    display:flex;
+    gap:.65rem;
+    flex-wrap:wrap;
+    margin-top:1rem;
+  }
+
+  .ct-hero-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    padding:.68rem .96rem;
+    border-radius:14px;
+    font-weight:900;
+    border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    transition:transform .14s ease, background .14s ease;
+  }
+
+  .ct-hero-btn:hover{
+    transform:translateY(-1px);
+    background:rgba(255,255,255,.18);
+    color:#fff;
+  }
+
+  .ct-hero-btn--solid{
+    background:#fff;
+    color:#0f172a;
+    border-color:#fff;
+  }
+
+  .ct-hero-btn--solid:hover{
+    background:#f8fafc;
+    color:#020617;
+  }
+
+  .ct-grid{
+    display:grid;
+    grid-template-columns:repeat(12, 1fr);
+    gap:1rem;
+  }
+
+  .ct-kpi{
+    grid-column:span 3;
+    background:var(--tr-surface);
+    border:1px solid var(--tr-line);
+    border-radius:22px;
+    padding:1rem;
+    box-shadow:var(--tr-shadow-sm);
+    display:flex;
+    align-items:center;
+    gap:.9rem;
+    min-width:0;
+  }
+
+  .ct-kpi-icon{
+    width:52px;
+    height:52px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.15rem;
+    flex:0 0 auto;
+    background:rgba(37,99,235,.12);
+    color:#2563eb;
+  }
+
+  .ct-kpi:nth-child(2) .ct-kpi-icon{
+    background:rgba(16,185,129,.12);
+    color:#10b981;
+  }
+
+  .ct-kpi:nth-child(3) .ct-kpi-icon{
+    background:rgba(14,165,233,.12);
+    color:#0284c7;
+  }
+
+  .ct-kpi:nth-child(4) .ct-kpi-icon{
+    background:rgba(245,158,11,.12);
+    color:#d97706;
+  }
+
+  .ct-kpi:nth-child(5) .ct-kpi-icon{
+    background:rgba(99,102,241,.12);
+    color:#4f46e5;
+  }
+
+  .ct-kpi-label{
+    color:var(--tr-muted);
+    font-size:.78rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+  }
+
+  .ct-kpi-value{
+    margin-top:.18rem;
+    font-size:1.5rem;
+    font-weight:900;
+    line-height:1.05;
+    color:var(--tr-text);
+  }
+
+  .ct-panel{
+    background:var(--tr-surface);
+    border:1px solid var(--tr-line);
+    border-radius:24px;
+    overflow:hidden;
+    box-shadow:var(--tr-shadow-sm);
+  }
+
+  .ct-panel-head{
+    padding:1rem 1.1rem;
+    border-bottom:1px solid var(--tr-line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .ct-panel-title{
+    font-size:1rem;
+    font-weight:900;
+    color:var(--tr-text);
+  }
+
+  .ct-panel-sub{
+    color:var(--tr-muted);
+    font-size:.85rem;
+    margin-top:.15rem;
+  }
+
+  .ct-panel-body{
+    padding:1rem 1.1rem 1.1rem;
+  }
+
+  .ct-dates-grid{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    gap:1rem;
+  }
+
+  .ct-date-card{
+    grid-column:span 4;
+    border:1px solid var(--tr-line);
+    border-radius:18px;
+    padding:1rem;
+    background:rgba(37,99,235,.05);
+  }
+
+  .ct-date-label{
+    font-size:.76rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--tr-muted);
+  }
+
+  .ct-date-value{
+    margin-top:.25rem;
+    font-size:1.05rem;
+    font-weight:900;
+    color:var(--tr-text);
+  }
+
+  .ct-note{
+    margin-top:.9rem;
+    padding:.85rem .95rem;
+    border-radius:16px;
+    border:1px solid var(--tr-line);
+    background:rgba(148,163,184,.05);
+    color:var(--tr-muted);
+    font-size:.88rem;
+  }
+
+  .ct-status-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:.35rem .62rem;
+    border-radius:999px;
+    font-size:.78rem;
+    font-weight:800;
+    border:1px solid transparent;
+  }
+
+  .ct-status-badge.ok{
+    background:rgba(16,185,129,.12);
+    color:#059669;
+    border-color:rgba(16,185,129,.22);
+  }
+
+  .ct-status-badge.warn{
+    background:rgba(245,158,11,.12);
+    color:#d97706;
+    border-color:rgba(245,158,11,.22);
+  }
+
+  .ct-class-grid{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    gap:1rem;
+  }
+
+  .ct-class-card{
+    grid-column:span 6;
+    display:block;
+    border:1px solid var(--tr-line);
+    border-radius:22px;
+    background:
+      radial-gradient(circle at 100% 0, rgba(37,99,235,.08), transparent 28%),
+      linear-gradient(180deg, rgba(37,99,235,.05), transparent);
+    padding:1rem;
+    transition:transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+    color:inherit;
+  }
+
+  .ct-class-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 18px 34px rgba(2,6,23,.12);
+    border-color:rgba(37,99,235,.28);
+    color:inherit;
+  }
+
+  .ct-class-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:1rem;
+  }
+
+  .ct-class-name{
+    font-size:1.08rem;
+    font-weight:900;
+    color:var(--tr-text);
+    line-height:1.1;
+  }
+
+  .ct-class-meta{
+    color:var(--tr-muted);
+    font-size:.85rem;
+    margin-top:.22rem;
+  }
+
+  .ct-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:.3rem .58rem;
+    border-radius:999px;
+    font-size:.74rem;
+    font-weight:800;
+    background:rgba(16,185,129,.12);
+    color:#059669;
+    border:1px solid rgba(16,185,129,.22);
+    white-space:nowrap;
+  }
+
+  .ct-class-stats{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:.7rem;
+    margin-top:1rem;
+  }
+
+  .ct-mini{
+    border:1px solid var(--tr-line);
+    border-radius:16px;
+    padding:.8rem;
+    background:rgba(148,163,184,.05);
+  }
+
+  .ct-mini .n{
+    font-size:1.15rem;
+    font-weight:900;
+    color:var(--tr-text);
+    line-height:1;
+  }
+
+  .ct-mini .t{
+    margin-top:.25rem;
+    font-size:.74rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--tr-muted);
+  }
+
+  .ct-progress{
+    margin-top:1rem;
+  }
+
+  .ct-progress-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.6rem;
+    margin-bottom:.4rem;
+    font-size:.82rem;
+  }
+
+  .ct-progress-label{
+    color:var(--tr-muted);
+    font-weight:800;
+  }
+
+  .ct-progress-val{
+    color:var(--tr-text);
+    font-weight:900;
+  }
+
+  .ct-progress-bar{
+    width:100%;
+    height:10px;
+    border-radius:999px;
+    background:rgba(148,163,184,.16);
+    overflow:hidden;
+  }
+
+  .ct-progress-fill{
+    height:100%;
+    border-radius:999px;
+    background:linear-gradient(90deg,#2563eb,#10b981);
+  }
+
+  .ct-class-actions{
+    margin-top:1rem;
+    display:flex;
+    flex-wrap:wrap;
+    gap:.6rem;
+  }
+
+  .ct-action-link{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    padding:.62rem .82rem;
+    border-radius:14px;
+    border:1px solid var(--tr-line);
+    background:#fff;
+    color:var(--tr-text);
+    font-weight:800;
+    font-size:.84rem;
+    text-decoration:none;
+    transition:.14s ease;
+  }
+
+  .ct-action-link:hover{
+    background:rgba(37,99,235,.06);
+    border-color:rgba(37,99,235,.18);
+    color:#1d4ed8;
+  }
+
+  .ct-history-list{
+    display:flex;
+    flex-direction:column;
+    gap:.75rem;
+  }
+
+  .ct-history-item{
+    border:1px solid var(--tr-line);
+    border-radius:18px;
+    padding:.95rem 1rem;
+    background:rgba(148,163,184,.04);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .ct-history-title{
+    font-weight:900;
+    color:var(--tr-text);
+    line-height:1.1;
+  }
+
+  .ct-history-meta{
+    margin-top:.18rem;
+    color:var(--tr-muted);
+    font-size:.84rem;
+  }
+
+  .ct-history-actions{
+    display:flex;
+    align-items:center;
+    gap:.55rem;
+    flex-wrap:wrap;
+  }
+
+  .ct-empty{
+    border:1px dashed var(--tr-line);
+    border-radius:18px;
+    padding:1.3rem;
+    text-align:center;
+    color:var(--tr-muted);
+    background:rgba(148,163,184,.04);
+  }
+
+  @media (max-width:1199.98px){
+    .ct-kpi{grid-column:span 4}
+    .ct-class-card{grid-column:span 12}
+  }
+
+  @media (max-width:991.98px){
+    .ct-kpi{grid-column:span 6}
+    .ct-date-card{grid-column:span 6}
+    .ct-class-stats{grid-template-columns:repeat(2,1fr)}
+  }
+
+  @media (max-width:767.98px){
+    .ct-kpi{grid-column:span 12}
+    .ct-date-card{grid-column:span 12}
+    .ct-class-stats{grid-template-columns:1fr}
+    .ct-hero h2{font-size:1.22rem}
+    .ct-history-item{padding:.9rem}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ct-wrap">
+
+  <section class="ct-hero">
+    <div class="ct-hero-inner">
+      <h2><i class="bi bi-journal-richtext me-2"></i>Class Teacher Workspace</h2>
+      <div class="sub">
+        Set school dates once, track class report progress, open student forms quickly, and continue recent class-teacher work for the current term.
+      </div>
+
+      <div class="ct-chip-row">
+        {% if current_session %}
+          <span class="ct-chip"><i class="bi bi-calendar3"></i> Session: {{ current_session }}</span>
+        {% endif %}
+        {% if current_term %}
+          <span class="ct-chip"><i class="bi bi-diagram-3"></i> Term: {{ current_term }}</span>
+        {% endif %}
+        <span class="ct-chip"><i class="bi bi-building"></i> Classes: {{ totals.classes|default:0 }}</span>
+        <span class="ct-chip"><i class="bi bi-people-fill"></i> Students: {{ totals.students|default:0 }}</span>
+        {% if term_dates_ready %}
+          <span class="ct-chip"><i class="bi bi-check2-circle"></i> School dates ready</span>
+        {% else %}
+          <span class="ct-chip"><i class="bi bi-exclamation-circle"></i> School dates not set</span>
+        {% endif %}
+      </div>
+
+      <div class="ct-hero-actions">
+        <a href="{% url 'teachers:teacher_home' %}" class="ct-hero-btn ct-hero-btn--solid">
+          <i class="bi bi-house-door"></i> Home
+        </a>
+        <a href="{% url 'teachers:teacher_dashboard' %}" class="ct-hero-btn">
+          <i class="bi bi-grid-1x2-fill"></i> Teacher Dashboard
+        </a>
+        {% if term_dates_url %}
+        <a href="{{ term_dates_url }}" class="ct-hero-btn">
+          <i class="bi bi-calendar-week"></i> School Dates
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-grid">
+    <div class="ct-kpi">
+      <div class="ct-kpi-icon"><i class="bi bi-building"></i></div>
+      <div>
+        <div class="ct-kpi-label">Assigned Classes</div>
+        <div class="ct-kpi-value">{{ totals.classes|default:0|intcomma }}</div>
+      </div>
+    </div>
+
+    <div class="ct-kpi">
+      <div class="ct-kpi-icon"><i class="bi bi-people"></i></div>
+      <div>
+        <div class="ct-kpi-label">Students</div>
+        <div class="ct-kpi-value">{{ totals.students|default:0|intcomma }}</div>
+      </div>
+    </div>
+
+    <div class="ct-kpi">
+      <div class="ct-kpi-icon"><i class="bi bi-file-earmark-text"></i></div>
+      <div>
+        <div class="ct-kpi-label">Reports</div>
+        <div class="ct-kpi-value">{{ totals.reports|default:0|intcomma }}</div>
+      </div>
+    </div>
+
+    <div class="ct-kpi">
+      <div class="ct-kpi-icon"><i class="bi bi-send-check"></i></div>
+      <div>
+        <div class="ct-kpi-label">Submitted</div>
+        <div class="ct-kpi-value">{{ totals.submitted|default:0|intcomma }}</div>
+      </div>
+    </div>
+
+    <div class="ct-kpi">
+      <div class="ct-kpi-icon"><i class="bi bi-calendar-check"></i></div>
+      <div>
+        <div class="ct-kpi-label">School Dates</div>
+        <div class="ct-kpi-value">
+          {% if term_dates_ready %}Ready{% else %}Pending{% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-panel">
+    <div class="ct-panel-head">
+      <div>
+        <div class="ct-panel-title">School Dates Setup</div>
+        <div class="ct-panel-sub">
+          These dates are entered once and reused automatically in every class-teacher PDF report.
+        </div>
+      </div>
+
+      <div>
+        {% if term_dates_ready %}
+          <span class="ct-status-badge ok"><i class="bi bi-check2-circle"></i> Ready</span>
+        {% else %}
+          <span class="ct-status-badge warn"><i class="bi bi-exclamation-circle"></i> Not complete</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ct-panel-body">
+      <div class="ct-dates-grid">
+        <div class="ct-date-card">
+          <div class="ct-date-label">Closing date</div>
+          <div class="ct-date-value">{{ term_dates.closing_date|date:"d M Y"|default:"Not set" }}</div>
+        </div>
+
+        <div class="ct-date-card">
+          <div class="ct-date-label">Reopening date</div>
+          <div class="ct-date-value">{{ term_dates.reopening_date|date:"d M Y"|default:"Not set" }}</div>
+        </div>
+
+        <div class="ct-date-card">
+          <div class="ct-date-label">Next term begins</div>
+          <div class="ct-date-value">{{ term_dates.next_term_begins|date:"d M Y"|default:"Not set" }}</div>
+        </div>
+      </div>
+
+      {% if term_dates.note %}
+        <div class="ct-note">
+          <strong>Note:</strong> {{ term_dates.note }}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="ct-panel">
+    <div class="ct-panel-head">
+      <div>
+        <div class="ct-panel-title">Assigned Class Teacher Classes</div>
+        <div class="ct-panel-sub">
+          Open students, form status, and PDF readiness for each class from here.
+        </div>
+      </div>
+    </div>
+
+    <div class="ct-panel-body">
+      {% if class_cards %}
+        <div class="ct-class-grid">
+          {% for card in class_cards %}
+            {% if card.students_count %}
+              {% widthratio card.submitted_count card.students_count 100 as completion_pct %}
+            {% else %}
+              {% widthratio 0 1 100 as completion_pct %}
+            {% endif %}
+
+            <div class="ct-class-card">
+              <div class="ct-class-top">
+                <div>
+                  <div class="ct-class-name">{{ card.student_class.name }}</div>
+                  <div class="ct-class-meta">
+                    {{ current_session|default:"Current session" }} • {{ current_term|default:"Current term" }}
+                  </div>
+                </div>
+
+                <span class="ct-pill">
+                  <i class="bi bi-mortarboard"></i> Class Teacher
+                </span>
+              </div>
+
+              <div class="ct-class-stats">
+                <div class="ct-mini">
+                  <div class="n">{{ card.students_count|default:0|intcomma }}</div>
+                  <div class="t">Students</div>
+                </div>
+                <div class="ct-mini">
+                  <div class="n">{{ card.reports_count|default:0|intcomma }}</div>
+                  <div class="t">Reports</div>
+                </div>
+                <div class="ct-mini">
+                  <div class="n">{{ card.submitted_count|default:0|intcomma }}</div>
+                  <div class="t">Submitted</div>
+                </div>
+                <div class="ct-mini">
+                  <div class="n">{{ card.pending_count|default:0|intcomma }}</div>
+                  <div class="t">Pending</div>
+                </div>
+              </div>
+
+              <div class="ct-progress">
+                <div class="ct-progress-top">
+                  <span class="ct-progress-label">Submission progress</span>
+                  <span class="ct-progress-val">{{ completion_pct|default:0 }}%</span>
+                </div>
+                <div class="ct-progress-bar">
+                  <div class="ct-progress-fill" style="width: {{ completion_pct|default:0 }}%;"></div>
+                </div>
+              </div>
+
+              <div class="ct-class-actions">
+                <a href="{{ card.students_url }}" class="ct-action-link">
+                  <i class="bi bi-people-fill"></i> Students
+                </a>
+                {% if card.form_status_url %}
+                <a href="{{ card.form_status_url }}" class="ct-action-link">
+                  <i class="bi bi-file-earmark-check"></i> Form Status
+                </a>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="ct-empty">
+          You do not have an active class-teacher assignment for the current session and term.
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="ct-panel">
+    <div class="ct-panel-head">
+      <div>
+        <div class="ct-panel-title">Recent Class Teacher Activity</div>
+        <div class="ct-panel-sub">
+          Continue recently updated student reports quickly.
+        </div>
+      </div>
+    </div>
+
+    <div class="ct-panel-body">
+      {% if history_rows %}
+        <div class="ct-history-list">
+          {% for row in history_rows %}
+            <div class="ct-history-item">
+              <div>
+                <div class="ct-history-title">{{ row.student_name }}</div>
+                <div class="ct-history-meta">
+                  {{ row.class_name }} • {{ row.updated_at|naturaltime }}
+                </div>
+              </div>
+
+              <div class="ct-history-actions">
+                {% if row.status == "submitted" %}
+                  <span class="ct-status-badge ok"><i class="bi bi-send-check"></i> Submitted</span>
+                {% elif row.status == "locked" %}
+                  <span class="ct-status-badge ok"><i class="bi bi-lock"></i> Locked</span>
+                {% else %}
+                  <span class="ct-status-badge warn"><i class="bi bi-pencil"></i> Draft</span>
+                {% endif %}
+
+                <a href="{{ row.edit_url }}" class="btn btn-sm btn-outline">
+                  <i class="bi bi-pencil-square me-1"></i> Open
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="ct-empty">
+          No recent class-teacher activity yet.
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+</div>
+{% endblock %}

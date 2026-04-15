@@ -1,0 +1,865 @@
+{% extends "academic/base.html" %}
+
+{% block title %}Topic Detail{% endblock %}
+
+{% block extra_css %}
+<style>
+  .atd-page{
+    display:grid;
+    gap:24px;
+    width:100%;
+  }
+
+  .atd-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:28px 28px 26px;
+    background:
+      radial-gradient(circle at top right, rgba(59,130,246,.18), transparent 28%),
+      radial-gradient(circle at bottom left, rgba(99,102,241,.10), transparent 22%),
+      linear-gradient(135deg, #ffffff 0%, #f7fbff 46%, #f2f7ff 100%);
+    border:1px solid rgba(59,130,246,.10);
+    box-shadow:0 18px 45px rgba(15,23,42,.06);
+  }
+
+  .atd-hero::after{
+    content:"";
+    position:absolute;
+    right:-40px;
+    bottom:-40px;
+    width:180px;
+    height:180px;
+    border-radius:999px;
+    background:linear-gradient(135deg, rgba(37,99,235,.10), rgba(79,70,229,.07));
+    filter:blur(8px);
+    pointer-events:none;
+  }
+
+  .atd-hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .atd-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:34px;
+    padding:0 14px;
+    border-radius:999px;
+    background:#eef4ff;
+    color:#2563eb;
+    border:1px solid rgba(37,99,235,.10);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .atd-title{
+    margin:14px 0 0;
+    font-size:34px;
+    line-height:1.06;
+    letter-spacing:-.04em;
+    font-weight:900;
+    color:#0f172a;
+    max-width:18ch;
+  }
+
+  .atd-subtitle{
+    margin:10px 0 0;
+    max-width:78ch;
+    color:#475569;
+    font-size:14px;
+    line-height:1.8;
+    font-weight:500;
+  }
+
+  .atd-top-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .atd-btn{
+    min-height:44px;
+    padding:0 16px;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    transition:.18s ease;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+
+  .atd-btn:hover{
+    transform:translateY(-1px);
+  }
+
+  .atd-btn-soft{
+    background:#fff;
+    color:#0f172a;
+    border-color:#e2e8f0;
+    box-shadow:0 8px 22px rgba(15,23,42,.04);
+  }
+
+  .atd-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    box-shadow:0 14px 28px rgba(37,99,235,.18);
+  }
+
+  .atd-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);
+    gap:22px;
+    align-items:start;
+  }
+
+  .atd-main,
+  .atd-side{
+    display:grid;
+    gap:22px;
+  }
+
+  .atd-card{
+    border-radius:28px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    box-shadow:0 16px 38px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+
+  .atd-card-head{
+    padding:22px 22px 0;
+  }
+
+  .atd-card-title{
+    margin:0;
+    font-size:19px;
+    line-height:1.12;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:-.02em;
+  }
+
+  .atd-card-sub{
+    margin:7px 0 0;
+    color:#64748b;
+    font-size:12px;
+    line-height:1.7;
+    font-weight:600;
+  }
+
+  .atd-card-body{
+    padding:22px;
+  }
+
+  .atd-topic{
+    display:grid;
+    gap:18px;
+  }
+
+  .atd-topic-top{
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+  }
+
+  .atd-avatar{
+    width:52px;
+    height:52px;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    color:#fff;
+    font-size:18px;
+    font-weight:900;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    box-shadow:0 12px 24px rgba(37,99,235,.16);
+  }
+
+  .atd-topic-main{
+    min-width:0;
+    display:grid;
+    gap:6px;
+  }
+
+  .atd-topic-author{
+    font-size:15px;
+    line-height:1.3;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .atd-topic-meta{
+    font-size:11px;
+    line-height:1.75;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .atd-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .atd-badge{
+    min-height:31px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#fff;
+    border:1px solid #dbe4f0;
+    color:#334155;
+    font-size:11px;
+    font-weight:800;
+  }
+
+  .atd-badge.is-active{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .atd-badge.is-muted{
+    color:#64748b;
+    background:#f8fafc;
+  }
+
+  .atd-topic-body{
+    font-size:14px;
+    line-height:1.9;
+    color:#334155;
+    font-weight:600;
+    white-space:pre-wrap;
+    word-break:break-word;
+    border:1px solid #e2e8f0;
+    border-radius:22px;
+    background:linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    padding:18px;
+  }
+
+  .atd-replies{
+    display:grid;
+    gap:14px;
+  }
+
+  .atd-reply{
+    border:1px solid #e5eef9;
+    border-radius:24px;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.05), transparent 22%),
+      linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    box-shadow:0 10px 24px rgba(15,23,42,.04);
+    padding:18px;
+    display:grid;
+    gap:12px;
+  }
+
+  .atd-reply-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+  }
+
+  .atd-reply-author-wrap{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    min-width:0;
+  }
+
+  .atd-reply-avatar{
+    width:42px;
+    height:42px;
+    border-radius:15px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    color:#fff;
+    font-size:14px;
+    font-weight:900;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+  }
+
+  .atd-reply-author{
+    font-size:14px;
+    line-height:1.3;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .atd-reply-meta{
+    margin-top:4px;
+    font-size:11px;
+    line-height:1.7;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .atd-reply-time{
+    min-height:30px;
+    padding:0 10px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid #dbe4f0;
+    color:#475569;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-size:11px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .atd-reply-body{
+    font-size:13px;
+    line-height:1.85;
+    color:#334155;
+    font-weight:600;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .atd-empty{
+    padding:36px 18px;
+    border:1px dashed #dbe4f0;
+    border-radius:24px;
+    text-align:center;
+    background:#f8fbff;
+    color:#64748b;
+    font-size:13px;
+    line-height:1.8;
+    font-weight:700;
+  }
+
+  .atd-side-sticky{
+    position:sticky;
+    top:18px;
+    display:grid;
+    gap:22px;
+  }
+
+  .atd-mini-grid{
+    display:grid;
+    gap:12px;
+    grid-template-columns:1fr;
+  }
+
+  .atd-mini{
+    border:1px solid #e2e8f0;
+    background:#fff;
+    border-radius:20px;
+    padding:16px;
+  }
+
+  .atd-mini-label{
+    font-size:10px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#64748b;
+  }
+
+  .atd-mini-value{
+    margin-top:7px;
+    font-size:13px;
+    line-height:1.65;
+    font-weight:800;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  .atd-form{
+    display:grid;
+    gap:14px;
+  }
+
+  .atd-form-row{
+    display:grid;
+    gap:8px;
+  }
+
+  .atd-label{
+    font-size:11px;
+    line-height:1.2;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+  }
+
+  .atd-form input[type="text"],
+  .atd-form input[type="number"],
+  .atd-form input[type="url"],
+  .atd-form select,
+  .atd-form textarea{
+    width:100%;
+    min-height:46px;
+    border:1px solid #dbe4f0;
+    border-radius:16px;
+    background:#fff;
+    color:#0f172a;
+    padding:12px 14px;
+    outline:none;
+    font-size:13px;
+    font-weight:700;
+    box-shadow:0 4px 16px rgba(15,23,42,.02);
+  }
+
+  .atd-form textarea{
+    min-height:110px;
+    resize:vertical;
+  }
+
+  .atd-form input:focus,
+  .atd-form select:focus,
+  .atd-form textarea:focus{
+    border-color:#93c5fd;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .atd-check{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    padding:14px;
+    border-radius:18px;
+    border:1px solid #e2e8f0;
+    background:#f8fbff;
+  }
+
+  .atd-check input{
+    margin-top:2px;
+    width:17px;
+    height:17px;
+    accent-color:#2563eb;
+    flex:0 0 auto;
+  }
+
+  .atd-check-text{
+    font-size:12px;
+    line-height:1.7;
+    color:#334155;
+    font-weight:700;
+  }
+
+  .atd-form-errors{
+    display:grid;
+    gap:8px;
+  }
+
+  .atd-error{
+    padding:11px 12px;
+    border-radius:14px;
+    border:1px solid #fecdd3;
+    background:#fff1f2;
+    color:#be123c;
+    font-size:11px;
+    line-height:1.65;
+    font-weight:700;
+  }
+
+  .atd-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  @media (max-width: 1100px){
+    .atd-layout{
+      grid-template-columns:1fr;
+    }
+
+    .atd-side-sticky{
+      position:static;
+    }
+  }
+
+  @media (max-width: 768px){
+    .atd-hero{
+      padding:20px;
+      border-radius:22px;
+    }
+
+    .atd-title{
+      font-size:26px;
+      max-width:none;
+    }
+
+    .atd-card{
+      border-radius:22px;
+    }
+
+    .atd-card-head,
+    .atd-card-body{
+      padding-left:16px;
+      padding-right:16px;
+    }
+
+    .atd-top-actions,
+    .atd-actions{
+      width:100%;
+    }
+
+    .atd-top-actions .atd-btn,
+    .atd-actions .atd-btn{
+      flex:1 1 auto;
+    }
+
+    .atd-reply-top{
+      flex-direction:column;
+      align-items:stretch;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="atd-page">
+
+  <section class="atd-hero">
+    <div class="atd-hero-top">
+      <div>
+        <div class="atd-kicker">
+          <i class="bi bi-chat-square-text-fill"></i>
+          <span>Topic Detail</span>
+        </div>
+
+        <h1 class="atd-title">{{ topic_title }}</h1>
+
+        <p class="atd-subtitle">
+          Soma maudhui ya topic hii, replies za wazazi au staff, kisha fanya moderation inapohitajika.
+        </p>
+      </div>
+
+      <div class="atd-top-actions">
+        <a href="{{ back_url }}" class="atd-btn atd-btn-soft">
+          <i class="bi bi-arrow-left"></i>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="atd-layout">
+
+    <div class="atd-main">
+
+      <section class="atd-card">
+        <div class="atd-card-head">
+          <h2 class="atd-card-title">Maudhui ya topic</h2>
+          <p class="atd-card-sub">Muhtasari wa post ya awali ambayo imeanzisha mjadala huu.</p>
+        </div>
+
+        <div class="atd-card-body">
+          <div class="atd-topic">
+            <div class="atd-topic-top">
+              <div class="atd-avatar">
+                {% if topic.created_by_parent %}
+                  {{ topic.created_by_parent|stringformat:"s"|slice:":1"|upper }}
+                {% elif topic.created_by %}
+                  {{ topic.created_by|stringformat:"s"|slice:":1"|upper }}
+                {% else %}
+                  T
+                {% endif %}
+              </div>
+
+              <div class="atd-topic-main">
+                <div class="atd-topic-author">
+                  {% if topic.created_by_parent %}
+                    {{ topic.created_by_parent }}
+                  {% elif topic.created_by %}
+                    {{ topic.created_by }}
+                  {% else %}
+                    Unknown
+                  {% endif %}
+                </div>
+
+                <div class="atd-topic-meta">
+                  {% if topic.created_at %}
+                    Created {{ topic.created_at|date:"d M Y, H:i" }}
+                  {% endif %}
+                  {% if topic.last_activity_at %}
+                    • Last activity {{ topic.last_activity_at|date:"d M Y, H:i" }}
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <div class="atd-badges">
+              {% if forum %}
+                <span class="atd-badge">
+                  <i class="bi bi-collection"></i>
+                  <span>{{ forum }}</span>
+                </span>
+              {% endif %}
+
+              {% if topic.is_active %}
+                <span class="atd-badge is-active">
+                  <i class="bi bi-check-circle-fill"></i>
+                  <span>Active</span>
+                </span>
+              {% endif %}
+
+              {% if topic.is_hidden %}
+                <span class="atd-badge is-muted">
+                  <i class="bi bi-eye-slash-fill"></i>
+                  <span>Hidden</span>
+                </span>
+              {% endif %}
+
+              {% if topic.is_pinned %}
+                <span class="atd-badge">
+                  <i class="bi bi-pin-angle-fill"></i>
+                  <span>Pinned</span>
+                </span>
+              {% endif %}
+
+              {% if topic.status %}
+                <span class="atd-badge">
+                  <i class="bi bi-diagram-3"></i>
+                  <span>{{ topic.status }}</span>
+                </span>
+              {% endif %}
+            </div>
+
+            <div class="atd-topic-body">
+              {{ topic_body|default:"Hakuna body ya topic." }}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="atd-card">
+        <div class="atd-card-head">
+          <h2 class="atd-card-title">Replies</h2>
+          <p class="atd-card-sub">Majibu yote yaliyotumwa ndani ya mjadala huu.</p>
+        </div>
+
+        <div class="atd-card-body">
+          {% if replies %}
+            <div class="atd-replies">
+              {% for reply in replies %}
+                <article class="atd-reply">
+                  <div class="atd-reply-top">
+                    <div class="atd-reply-author-wrap">
+                      <div class="atd-reply-avatar">
+                        {% if reply.sender_parent %}
+                          {{ reply.sender_parent|stringformat:"s"|slice:":1"|upper }}
+                        {% elif reply.sender %}
+                          {{ reply.sender|stringformat:"s"|slice:":1"|upper }}
+                        {% else %}
+                          R
+                        {% endif %}
+                      </div>
+
+                      <div>
+                        <div class="atd-reply-author">
+                          {% if reply.sender_parent %}
+                            {{ reply.sender_parent }}
+                          {% elif reply.sender %}
+                            {{ reply.sender }}
+                          {% else %}
+                            Unknown
+                          {% endif %}
+                        </div>
+
+                        <div class="atd-reply-meta">
+                          {% if reply.sender_role %}
+                            Role: {{ reply.sender_role }}
+                          {% endif %}
+                          {% if reply.is_hidden %}
+                            • Hidden
+                          {% endif %}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="atd-reply-time">
+                      <i class="bi bi-clock-history"></i>
+                      <span>
+                        {% if reply.created_at %}
+                          {{ reply.created_at|date:"d M Y, H:i" }}
+                        {% else %}
+                          —
+                        {% endif %}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="atd-reply-body">
+                    {{ reply.body|default:"Hakuna body ya reply." }}
+                  </div>
+
+                  <div class="atd-actions">
+                    <form method="post" action="{% url 'academic:parent-engagement-reply-moderate' reply.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="{% if reply.is_hidden %}show{% else %}hide{% endif %}">
+                      <button type="submit" class="atd-btn atd-btn-soft">
+                        <i class="bi {% if reply.is_hidden %}bi-eye{% else %}bi-eye-slash{% endif %}"></i>
+                        <span>{% if reply.is_hidden %}Show{% else %}Hide{% endif %}</span>
+                      </button>
+                    </form>
+
+                    <form method="post" action="{% url 'academic:parent-engagement-reply-moderate' reply.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete">
+                      <button type="submit" class="atd-btn atd-btn-soft">
+                        <i class="bi bi-trash3"></i>
+                        <span>Delete</span>
+                      </button>
+                    </form>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="atd-empty">
+              Hakuna replies kwenye topic hii bado.
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="atd-side">
+      <div class="atd-side-sticky">
+
+        <section class="atd-card">
+          <div class="atd-card-head">
+            <h2 class="atd-card-title">Quick summary</h2>
+            <p class="atd-card-sub">Taarifa za haraka za topic hii.</p>
+          </div>
+
+          <div class="atd-card-body">
+            <div class="atd-mini-grid">
+              <div class="atd-mini">
+                <div class="atd-mini-label">Forum</div>
+                <div class="atd-mini-value">{{ forum|default:"—" }}</div>
+              </div>
+
+              <div class="atd-mini">
+                <div class="atd-mini-label">Replies count</div>
+                <div class="atd-mini-value">{{ replies|length }}</div>
+              </div>
+
+              <div class="atd-mini">
+                <div class="atd-mini-label">Created at</div>
+                <div class="atd-mini-value">
+                  {% if topic.created_at %}
+                    {{ topic.created_at|date:"d M Y, H:i" }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="atd-mini">
+                <div class="atd-mini-label">Last activity</div>
+                <div class="atd-mini-value">
+                  {% if topic.last_activity_at %}
+                    {{ topic.last_activity_at|date:"d M Y, H:i" }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {% if moderation_form %}
+          <section class="atd-card">
+            <div class="atd-card-head">
+              <h2 class="atd-card-title">Moderation panel</h2>
+              <p class="atd-card-sub">Badilisha status au visibility ya topic hii.</p>
+            </div>
+
+            <div class="atd-card-body">
+              <form method="post" action="{{ moderate_url }}" class="atd-form">
+                {% csrf_token %}
+
+                {% if moderation_form.non_field_errors %}
+                  <div class="atd-form-errors">
+                    {% for error in moderation_form.non_field_errors %}
+                      <div class="atd-error">{{ error }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                {% for field in moderation_form %}
+                  {% if field.field.widget.input_type == "checkbox" %}
+                    <label class="atd-check">
+                      {{ field }}
+                      <div class="atd-check-text">
+                        {{ field.label }}
+                        {% if field.help_text %}
+                          <div class="text-muted mt-1">{{ field.help_text }}</div>
+                        {% endif %}
+                      </div>
+                    </label>
+                    {% for error in field.errors %}
+                      <div class="atd-error">{{ error }}</div>
+                    {% endfor %}
+                  {% else %}
+                    <div class="atd-form-row">
+                      <label class="atd-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                      {{ field }}
+                      {% if field.help_text %}
+                        <div class="text-muted small">{{ field.help_text }}</div>
+                      {% endif %}
+                      {% for error in field.errors %}
+                        <div class="atd-error">{{ error }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endfor %}
+
+                <div class="atd-actions">
+                  <button type="submit" class="atd-btn atd-btn-primary">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>Save moderation</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+        {% else %}
+          <section class="atd-card">
+            <div class="atd-card-head">
+              <h2 class="atd-card-title">Quick actions</h2>
+              <p class="atd-card-sub">Moderation form haipo, lakini unaweza kurudi kwenye forum.</p>
+            </div>
+
+            <div class="atd-card-body">
+              <div class="atd-actions">
+                <a href="{{ back_url }}" class="atd-btn atd-btn-soft">
+                  <i class="bi bi-arrow-left"></i>
+                  <span>Back to forum</span>
+                </a>
+              </div>
+            </div>
+          </section>
+        {% endif %}
+
+      </div>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}

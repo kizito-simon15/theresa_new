@@ -1,0 +1,1003 @@
+{% extends "parents/base.html" %}
+
+{% block title %}Dashibodi ya Mzazi{% endblock %}
+{% block page_title %}Dashibodi ya Mzazi{% endblock %}
+{% block page_subtitle %}Fuatilia watoto wako, matokeo mapya, chats, challenges, forum na taarifa za shule kwa muonekano wa kisasa, safi na mobile-first.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pd-page{
+    display:grid;
+    gap:16px;
+  }
+
+  .pd-card{
+    background:var(--pp-card);
+    border:1px solid var(--pp-line-soft);
+    border-radius:28px;
+    box-shadow:var(--pp-shadow-soft);
+    overflow:hidden;
+  }
+
+  .pd-card-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    padding:18px 18px 0;
+  }
+
+  .pd-card-title{
+    margin:0;
+    font-size:16px;
+    font-weight:950;
+    letter-spacing:-.03em;
+    line-height:1.1;
+    color:var(--pp-text);
+  }
+
+  .pd-card-sub{
+    margin:6px 0 0;
+    font-size:11px;
+    line-height:1.65;
+    font-weight:800;
+    color:var(--pp-muted);
+  }
+
+  .pd-card-link{
+    min-height:34px;
+    padding:0 12px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    white-space:nowrap;
+    background:transparent;
+    border:1px solid var(--pp-line);
+    color:var(--pp-primary);
+    font-size:11px;
+    font-weight:950;
+    text-decoration:none;
+  }
+
+  .pd-overview{
+    padding:18px;
+    display:grid;
+    gap:14px;
+  }
+
+  .pd-overview-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .pd-overview-stat{
+    padding:14px 12px;
+    border:1px solid var(--pp-line);
+    border-radius:22px;
+    background:var(--pp-card);
+    min-width:0;
+  }
+
+  .pd-overview-stat strong{
+    display:block;
+    font-size:22px;
+    font-weight:950;
+    line-height:1;
+    color:var(--pp-text);
+    letter-spacing:-.04em;
+  }
+
+  .pd-overview-stat span{
+    display:block;
+    margin-top:7px;
+    font-size:10px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--pp-muted);
+  }
+
+  .pd-overview-stat.is-green strong{color:var(--pp-green)}
+  .pd-overview-stat.is-blue strong{color:var(--pp-primary)}
+  .pd-overview-stat.is-orange strong{color:var(--pp-orange)}
+  .pd-overview-stat.is-red strong{color:var(--pp-red)}
+
+  .pd-stories-wrap{
+    padding:14px 0 18px;
+  }
+
+  .pd-stories{
+    display:flex;
+    gap:14px;
+    overflow:auto;
+    padding:0 18px 2px;
+    scroll-snap-type:x proximity;
+    scrollbar-width:none;
+  }
+
+  .pd-stories::-webkit-scrollbar{display:none}
+
+  .pd-story{
+    flex:0 0 92px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    text-align:center;
+    color:var(--pp-text);
+    text-decoration:none;
+    scroll-snap-align:start;
+  }
+
+  .pd-story-ring{
+    width:80px;
+    height:80px;
+    padding:2px;
+    border-radius:999px;
+    border:2px solid var(--pp-line);
+    background:var(--pp-card);
+  }
+
+  .pd-story-ring.is-fresh{
+    border-color:var(--pp-primary);
+  }
+
+  .pd-story-core{
+    width:100%;
+    height:100%;
+    border-radius:999px;
+    background:var(--pp-card-2);
+    display:grid;
+    place-items:center;
+  }
+
+  .pd-story-initial{
+    font-size:20px;
+    font-weight:950;
+    color:var(--pp-primary);
+  }
+
+  .pd-story-name{
+    width:100%;
+    font-size:11px;
+    font-weight:900;
+    line-height:1.35;
+    color:var(--pp-text-soft);
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+
+  .pd-story-meta{
+    font-size:10px;
+    font-weight:800;
+    color:var(--pp-muted);
+    line-height:1.4;
+  }
+
+  .pd-quick-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    padding:18px;
+  }
+
+  .pd-quick{
+    min-height:112px;
+    padding:15px;
+    border-radius:24px;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:10px;
+    text-decoration:none;
+    color:inherit;
+    transition:.18s ease;
+  }
+
+  .pd-quick:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 26px rgba(15,23,42,.05);
+  }
+
+  .pd-quick-icon{
+    width:44px;
+    height:44px;
+    border-radius:17px;
+    display:grid;
+    place-items:center;
+    color:var(--pp-primary);
+    font-size:17px;
+    background:var(--pp-soft);
+    border:1px solid var(--pp-line);
+  }
+
+  .pd-quick-icon.is-green{color:var(--pp-green)}
+  .pd-quick-icon.is-red{color:var(--pp-red)}
+  .pd-quick-icon.is-orange{color:var(--pp-orange)}
+
+  .pd-quick-title{
+    font-size:13px;
+    font-weight:950;
+    line-height:1.3;
+    color:var(--pp-text);
+  }
+
+  .pd-quick-sub{
+    margin-top:4px;
+    font-size:11px;
+    font-weight:800;
+    line-height:1.6;
+    color:var(--pp-muted);
+  }
+
+  .pd-layout-2{
+    display:grid;
+    gap:16px;
+  }
+
+  .pd-student-grid{
+    display:grid;
+    gap:12px;
+    padding:18px;
+  }
+
+  .pd-student-card{
+    padding:15px;
+    border-radius:26px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    box-shadow:0 8px 18px rgba(15,23,42,.03);
+  }
+
+  .pd-student-top{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+  }
+
+  .pd-student-avatar{
+    width:56px;
+    height:56px;
+    border-radius:20px;
+    display:grid;
+    place-items:center;
+    color:var(--pp-primary);
+    font-size:20px;
+    font-weight:950;
+    flex:0 0 auto;
+    background:var(--pp-soft);
+    border:1px solid var(--pp-line);
+  }
+
+  .pd-student-main{
+    min-width:0;
+    flex:1 1 auto;
+  }
+
+  .pd-student-name{
+    font-size:15px;
+    font-weight:950;
+    line-height:1.1;
+    letter-spacing:-.02em;
+    color:var(--pp-text);
+  }
+
+  .pd-student-class{
+    margin-top:5px;
+    font-size:11px;
+    font-weight:850;
+    color:var(--pp-muted);
+  }
+
+  .pd-pill-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:12px;
+  }
+
+  .pd-pill{
+    min-height:31px;
+    padding:0 10px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:transparent;
+    border:1px solid var(--pp-line);
+    font-size:10px;
+    font-weight:900;
+    color:var(--pp-text-soft);
+    letter-spacing:.02em;
+    white-space:nowrap;
+  }
+
+  .pd-pill.is-good{color:var(--pp-green)}
+  .pd-pill.is-warn{color:var(--pp-orange)}
+  .pd-pill.is-bad{color:var(--pp-red)}
+
+  .pd-result-banner{
+    margin-top:14px;
+    padding:14px;
+    border-radius:22px;
+    background:var(--pp-card-2);
+    border:1px solid var(--pp-line);
+  }
+
+  .pd-result-label{
+    font-size:10px;
+    font-weight:950;
+    text-transform:uppercase;
+    letter-spacing:.07em;
+    color:var(--pp-muted);
+  }
+
+  .pd-result-main{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:8px;
+  }
+
+  .pd-result-score{
+    display:flex;
+    align-items:flex-end;
+    gap:8px;
+    min-width:0;
+  }
+
+  .pd-result-number{
+    font-size:31px;
+    line-height:1;
+    font-weight:950;
+    letter-spacing:-.05em;
+    color:var(--pp-green);
+  }
+
+  .pd-result-grade{
+    font-size:14px;
+    font-weight:950;
+    color:var(--pp-primary);
+    line-height:1.2;
+  }
+
+  .pd-mini-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:11px;
+    font-weight:950;
+    color:var(--pp-green);
+    white-space:nowrap;
+  }
+
+  .pd-result-meta{
+    margin-top:8px;
+    font-size:11px;
+    line-height:1.65;
+    color:var(--pp-muted);
+    font-weight:800;
+  }
+
+  .pd-position-line{
+    margin-top:6px;
+    font-size:11px;
+    font-weight:900;
+    color:var(--pp-green);
+    line-height:1.6;
+  }
+
+  .pd-student-actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-top:14px;
+  }
+
+  .pd-btn{
+    min-height:44px;
+    padding:0 12px;
+    border-radius:17px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:900;
+    border:1px solid var(--pp-line);
+    transition:.18s ease;
+    text-decoration:none;
+  }
+
+  .pd-btn:hover{
+    transform:translateY(-1px);
+  }
+
+  .pd-btn-primary{
+    color:var(--pp-primary);
+    background:var(--pp-soft);
+    border-color:var(--pp-line);
+  }
+
+  .pd-btn-soft{
+    background:transparent;
+    color:var(--pp-text);
+  }
+
+  .pd-feed{
+    display:grid;
+    gap:10px;
+    padding:18px;
+  }
+
+  .pd-feed-item{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    padding:13px;
+    border-radius:22px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    text-decoration:none;
+    color:inherit;
+    transition:.18s ease;
+  }
+
+  .pd-feed-item:hover{
+    transform:translateY(-1px);
+    box-shadow:0 12px 24px rgba(15,23,42,.04);
+  }
+
+  .pd-feed-icon{
+    width:42px;
+    height:42px;
+    border-radius:15px;
+    flex:0 0 auto;
+    display:grid;
+    place-items:center;
+    font-size:16px;
+    background:var(--pp-soft);
+    border:1px solid var(--pp-line);
+    color:var(--pp-primary);
+  }
+
+  .pd-feed-icon.is-green{color:var(--pp-green)}
+  .pd-feed-icon.is-red{color:var(--pp-red)}
+  .pd-feed-icon.is-orange{color:var(--pp-orange)}
+
+  .pd-feed-main{
+    min-width:0;
+    flex:1 1 auto;
+  }
+
+  .pd-feed-title{
+    font-size:13px;
+    font-weight:900;
+    line-height:1.4;
+    color:var(--pp-text);
+  }
+
+  .pd-feed-text{
+    margin-top:4px;
+    font-size:11px;
+    font-weight:800;
+    line-height:1.6;
+    color:var(--pp-muted);
+    word-break:break-word;
+  }
+
+  .pd-feed-time{
+    margin-top:6px;
+    font-size:10px;
+    font-weight:900;
+    color:var(--pp-muted);
+  }
+
+  .pd-feed-score{
+    margin-top:6px;
+    font-size:11px;
+    font-weight:950;
+    color:var(--pp-green);
+  }
+
+  .pd-topic-grid{
+    display:grid;
+    gap:10px;
+    padding:18px;
+  }
+
+  .pd-topic{
+    padding:14px;
+    border-radius:22px;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    text-decoration:none;
+    color:inherit;
+    transition:.18s ease;
+  }
+
+  .pd-topic:hover{
+    transform:translateY(-1px);
+    box-shadow:0 12px 24px rgba(15,23,42,.04);
+  }
+
+  .pd-topic-title{
+    font-size:13px;
+    font-weight:950;
+    line-height:1.45;
+    color:var(--pp-text);
+  }
+
+  .pd-topic-meta{
+    margin-top:6px;
+    font-size:11px;
+    font-weight:800;
+    color:var(--pp-muted);
+    line-height:1.65;
+  }
+
+  .pd-topic-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:11px;
+  }
+
+  .pd-topic-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:10px;
+    font-weight:900;
+    color:var(--pp-primary);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+
+  .pd-empty{
+    padding:24px 16px;
+    text-align:center;
+    color:var(--pp-muted);
+    font-size:12px;
+    font-weight:850;
+    line-height:1.75;
+    border:1px dashed var(--pp-line);
+    border-radius:22px;
+    background:var(--pp-card);
+    margin:18px;
+  }
+
+  @media (min-width: 768px){
+    .pd-page{gap:18px}
+    .pd-layout-2{
+      grid-template-columns:1.12fr .88fr;
+      align-items:start;
+    }
+    .pd-student-grid{
+      grid-template-columns:1fr 1fr;
+    }
+    .pd-topic-grid{
+      grid-template-columns:1fr 1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .pd-overview-grid{
+      grid-template-columns:repeat(2,1fr);
+    }
+    .pd-quick-grid{
+      padding:16px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pd-page">
+
+  <section class="pd-card">
+    <div class="pd-card-head">
+      <div>
+        <h3 class="pd-card-title">Muhtasari wa akaunti</h3>
+        <p class="pd-card-sub">Takwimu za haraka za messages, challenges, forum na notifications.</p>
+      </div>
+    </div>
+
+    <div class="pd-overview">
+      <div class="pd-overview-grid">
+        <div class="pd-overview-stat is-blue">
+          <strong>{{ parent_children_count|default:0 }}</strong>
+          <span>Watoto</span>
+        </div>
+        <div class="pd-overview-stat is-green">
+          <strong>{{ nav_message_count|default:0 }}</strong>
+          <span>Chats</span>
+        </div>
+        <div class="pd-overview-stat is-orange">
+          <strong>{{ nav_challenge_count|default:0 }}</strong>
+          <span>Challenges</span>
+        </div>
+        <div class="pd-overview-stat is-red">
+          <strong>{{ unread_notifications|default:0 }}</strong>
+          <span>Alerts</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pd-card">
+    <div class="pd-card-head">
+      <div>
+        <h3 class="pd-card-title">Watoto wako</h3>
+        <p class="pd-card-sub">Muonekano wa haraka kama stories — gusa kufungua taarifa ya mwanafunzi.</p>
+      </div>
+    </div>
+
+    {% if children_cards %}
+      <div class="pd-stories-wrap">
+        <div class="pd-stories">
+          {% for item in children_cards %}
+            <a href="{{ item.student_detail_url }}" class="pd-story">
+              <div class="pd-story-ring {% if item.has_new_result %}is-fresh{% endif %}">
+                <div class="pd-story-core">
+                  <span class="pd-story-initial">{{ item.student_initial|default:item.student_name|slice:":1"|upper }}</span>
+                </div>
+              </div>
+              <div class="pd-story-name">{{ item.student_name }}</div>
+              <div class="pd-story-meta">{{ item.class_name|default:"Darasa" }}</div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div class="pd-empty">
+        Hakuna mwanafunzi aliyepatikana kwenye akaunti hii kwa sasa.
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="pd-card">
+    <div class="pd-card-head">
+      <div>
+        <h3 class="pd-card-title">Quick actions</h3>
+        <p class="pd-card-sub">Njia za haraka kwenda sehemu muhimu kila siku.</p>
+      </div>
+    </div>
+
+    <div class="pd-quick-grid">
+      <a href="{{ messages_nav_url|default:'#' }}" class="pd-quick">
+        <div class="pd-quick-icon">
+          <i class="bi bi-chat-dots"></i>
+        </div>
+        <div>
+          <div class="pd-quick-title">Inbox na messages</div>
+          <div class="pd-quick-sub">Fungua mazungumzo, academic messages na updates zote.</div>
+        </div>
+      </a>
+
+      <a href="{{ thread_nav_url|default:'#' }}" class="pd-quick">
+        <div class="pd-quick-icon is-green">
+          <i class="bi bi-chat-square-text"></i>
+        </div>
+        <div>
+          <div class="pd-quick-title">Chats / Threads</div>
+          <div class="pd-quick-sub">Live school chats na private rooms za mawasiliano.</div>
+        </div>
+      </a>
+
+      <a href="{{ challenge_nav_url|default:'#' }}" class="pd-quick">
+        <div class="pd-quick-icon is-red">
+          <i class="bi bi-exclamation-diamond"></i>
+        </div>
+        <div>
+          <div class="pd-quick-title">Challenges</div>
+          <div class="pd-quick-sub">Fuatilia cases, rufaa na status updates za malalamiko.</div>
+        </div>
+      </a>
+
+      <a href="{{ forum_nav_url|default:'#' }}" class="pd-quick">
+        <div class="pd-quick-icon is-orange">
+          <i class="bi bi-people"></i>
+        </div>
+        <div>
+          <div class="pd-quick-title">Forum ya wazazi</div>
+          <div class="pd-quick-sub">Shiriki kwenye mijadala ya darasa na updates za jamii.</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <div class="pd-layout-2">
+
+    <section class="pd-card">
+      <div class="pd-card-head">
+        <div>
+          <h3 class="pd-card-title">Profiles za wanafunzi</h3>
+          <p class="pd-card-sub">Cards za kisasa zenye summary, result preview na vitendo vya haraka.</p>
+        </div>
+      </div>
+
+      {% if children_cards %}
+        <div class="pd-student-grid">
+          {% for item in children_cards %}
+            <article class="pd-student-card">
+              <div class="pd-student-top">
+                <div class="pd-student-avatar">{{ item.student_initial|default:item.student_name|slice:":1"|upper }}</div>
+
+                <div class="pd-student-main">
+                  <div class="pd-student-name">{{ item.student_name }}</div>
+                  <div class="pd-student-class">{{ item.class_name|default:"Darasa" }}</div>
+
+                  <div class="pd-pill-row">
+                    <span class="pd-pill">
+                      <i class="bi bi-chat-left-text"></i>
+                      {{ item.thread_count|default:0 }} chats
+                    </span>
+
+                    {% if item.thread_unread|default:0 > 0 %}
+                      <span class="pd-pill is-warn">
+                        <i class="bi bi-bell"></i>
+                        {{ item.thread_unread }} unread
+                      </span>
+                    {% endif %}
+
+                    {% if item.open_challenges|default:0 > 0 %}
+                      <span class="pd-pill is-bad">
+                        <i class="bi bi-exclamation-circle"></i>
+                        {{ item.open_challenges }} challenge
+                      </span>
+                    {% else %}
+                      <span class="pd-pill is-good">
+                        <i class="bi bi-check-circle"></i>
+                        no active challenge
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              {% if item.latest_result %}
+                <div class="pd-result-banner">
+                  <div class="pd-result-label">Matokeo ya karibuni</div>
+
+                  <div class="pd-result-main">
+                    <div class="pd-result-score">
+                      <span class="pd-result-number">{{ item.latest_result_average|default:"—" }}</span>
+                      <span class="pd-result-grade">{{ item.latest_result_letter|default:"—" }}</span>
+                    </div>
+
+                    {% if item.latest_result_position %}
+                      <span class="pd-mini-chip">
+                        <i class="bi bi-trophy"></i>
+                        nafasi {{ item.latest_result_position }}
+                      </span>
+                    {% endif %}
+                  </div>
+
+                  <div class="pd-result-meta">
+                    {% if item.latest_result_exam_name %}
+                      {{ item.latest_result_exam_name }}
+                    {% else %}
+                      Result summary
+                    {% endif %}
+                    {% if item.latest_result_term_name %} • {{ item.latest_result_term_name }}{% endif %}
+                    {% if item.latest_result_session_name %} • {{ item.latest_result_session_name }}{% endif %}
+                  </div>
+
+                  {% if item.latest_result_position_summary %}
+                    <div class="pd-position-line">{{ item.latest_result_position_summary }}</div>
+                  {% endif %}
+                </div>
+              {% else %}
+                <div class="pd-result-banner">
+                  <div class="pd-result-label">Matokeo ya karibuni</div>
+                  <div class="pd-result-meta">Bado hakuna result iliyopublished kwa mwanafunzi huyu.</div>
+                </div>
+              {% endif %}
+
+              <div class="pd-student-actions">
+                <a href="{{ item.student_detail_url }}" class="pd-btn pd-btn-primary">
+                  <i class="bi bi-person-vcard"></i>
+                  <span>Profile</span>
+                </a>
+                <a href="{{ item.history_url }}" class="pd-btn pd-btn-soft">
+                  <i class="bi bi-clock-history"></i>
+                  <span>History</span>
+                </a>
+                <a href="{{ item.messages_url }}" class="pd-btn pd-btn-soft">
+                  <i class="bi bi-chat-dots"></i>
+                  <span>Messages</span>
+                </a>
+                <a href="{{ item.challenges_url }}" class="pd-btn pd-btn-soft">
+                  <i class="bi bi-exclamation-diamond"></i>
+                  <span>Challenge</span>
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="pd-empty">
+          Hakuna profile za wanafunzi kuonyesha hapa kwa sasa.
+        </div>
+      {% endif %}
+    </section>
+
+    <div class="pd-page" style="gap:16px;">
+
+      <section class="pd-card">
+        <div class="pd-card-head">
+          <div>
+            <h3 class="pd-card-title">Notifications</h3>
+            <p class="pd-card-sub">Taarifa muhimu ambazo bado hujazisoma.</p>
+          </div>
+          <a href="{{ notification_nav_url|default:'#' }}" class="pd-card-link">
+            <i class="bi bi-bell"></i>
+            <span>Ona zote</span>
+          </a>
+        </div>
+
+        {% if notification_items %}
+          <div class="pd-feed">
+            {% for item in notification_items %}
+              <a href="{{ item.action_url|default:notification_nav_url|default:'#' }}" class="pd-feed-item">
+                <div class="pd-feed-icon {% if item.category == 'challenge_update' %}is-red{% elif item.category == 'announcement' %}is-orange{% elif item.category == 'new_message' %}is-green{% endif %}">
+                  {% if item.category == 'new_message' %}
+                    <i class="bi bi-chat-left-dots"></i>
+                  {% elif item.category == 'challenge_update' %}
+                    <i class="bi bi-exclamation-diamond"></i>
+                  {% elif item.category == 'forum_reply' %}
+                    <i class="bi bi-people"></i>
+                  {% elif item.category == 'announcement' %}
+                    <i class="bi bi-megaphone"></i>
+                  {% else %}
+                    <i class="bi bi-bell"></i>
+                  {% endif %}
+                </div>
+
+                <div class="pd-feed-main">
+                  <div class="pd-feed-title">{{ item.title }}</div>
+                  <div class="pd-feed-text">{{ item.body|default:"Update mpya imewasili." }}</div>
+                  <div class="pd-feed-time">{{ item.created_at|date:"d M Y, H:i" }}</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="pd-empty">
+            Hakuna notification mpya kwa sasa.
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="pd-card">
+        <div class="pd-card-head">
+          <div>
+            <h3 class="pd-card-title">Recent results</h3>
+            <p class="pd-card-sub">Muhtasari wa matokeo yaliyoonekana hivi karibuni.</p>
+          </div>
+        </div>
+
+        {% if recent_rows %}
+          <div class="pd-feed">
+            {% for row in recent_rows %}
+              <a href="{{ row.detail_url }}" class="pd-feed-item">
+                <div class="pd-feed-icon is-green">
+                  <i class="bi bi-graph-up-arrow"></i>
+                </div>
+
+                <div class="pd-feed-main">
+                  <div class="pd-feed-title">{{ row.student_name }} • {{ row.exam_name|default:row.window_name }}</div>
+                  <div class="pd-feed-text">{{ row.term_name }} • {{ row.session_name }}</div>
+                  <div class="pd-feed-score">
+                    {% if row.average %}Average {{ row.average }}{% endif %}
+                    {% if row.letter %} • Grade {{ row.letter }}{% endif %}
+                  </div>
+                  <div class="pd-feed-time">Fungua result detail</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="pd-empty">
+            Bado hakuna recent results zilizoonekana hapa.
+          </div>
+        {% endif %}
+      </section>
+
+    </div>
+  </div>
+
+  <div class="pd-layout-2">
+
+    <section class="pd-card">
+      <div class="pd-card-head">
+        <div>
+          <h3 class="pd-card-title">Trending forum topics</h3>
+          <p class="pd-card-sub">Mada za wazazi zinazojadiliwa hivi sasa.</p>
+        </div>
+        <a href="{{ forum_nav_url|default:'#' }}" class="pd-card-link">
+          <i class="bi bi-people"></i>
+          <span>Fungua forum</span>
+        </a>
+      </div>
+
+      {% if recent_forum_topics %}
+        <div class="pd-topic-grid">
+          {% for topic in recent_forum_topics %}
+            <a href="{% url 'parents:forum-topic-detail' topic.id %}" class="pd-topic">
+              <div class="pd-topic-title">{{ topic.title }}</div>
+              <div class="pd-topic-meta">
+                {% if topic.forum and topic.forum.student_class %}
+                  {{ topic.forum.student_class.name|default:topic.forum.student_class }}
+                {% else %}
+                  Darasa
+                {% endif %}
+                {% if topic.forum and topic.forum.subject %}
+                  • {{ topic.forum.subject.name|default:topic.forum.subject }}
+                {% endif %}
+              </div>
+              <div class="pd-topic-row">
+                <span class="pd-topic-tag">
+                  <i class="bi bi-chat-quote"></i>
+                  {{ topic.category|default:"general"|cut:"_" }}
+                </span>
+                <span class="pd-card-link" style="min-height:28px;padding:0 10px;">fungua</span>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="pd-empty">
+          Bado hakuna topic za forum za kuonyesha hapa.
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="pd-card">
+      <div class="pd-card-head">
+        <div>
+          <h3 class="pd-card-title">Community rooms</h3>
+          <p class="pd-card-sub">Forum za darasa na maeneo ya mijadala ya wazazi.</p>
+        </div>
+      </div>
+
+      {% if class_forum_cards %}
+        <div class="pd-topic-grid">
+          {% for item in class_forum_cards %}
+            <a href="{{ item.url }}" class="pd-topic">
+              <div class="pd-topic-title">{{ item.title }}</div>
+              <div class="pd-topic-meta">{{ item.description }}</div>
+
+              <div class="pd-pill-row">
+                <span class="pd-pill">
+                  <i class="bi bi-file-earmark-text"></i>
+                  {{ item.posts_count|default:0 }} posts
+                </span>
+                <span class="pd-pill">
+                  <i class="bi bi-people"></i>
+                  {{ item.members_count|default:0 }} members
+                </span>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="pd-empty">
+          Hakuna community forum iliyopatikana kwa sasa.
+        </div>
+      {% endif %}
+    </section>
+
+  </div>
+
+</div>
+{% endblock %}

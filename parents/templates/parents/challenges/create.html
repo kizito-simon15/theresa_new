@@ -1,0 +1,67 @@
+{% extends "parents/base.html" %}
+{% block title %}Challenge Mpya{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pcc-page{display:grid;gap:12px}
+  .pcc-card{border:1px solid var(--pp-line);border-radius:22px;background:linear-gradient(180deg,var(--pp-card),var(--pp-card-2));box-shadow:var(--pp-shadow);overflow:hidden}
+  .pcc-head{padding:15px;border-bottom:1px solid var(--pp-line);background:linear-gradient(180deg, rgba(245,158,11,.08), transparent)}
+  .pcc-head h2{margin:0;font-size:15px;font-weight:900;color:var(--pp-text)}
+  .pcc-head p{margin:5px 0 0;font-size:12px;color:var(--pp-muted);font-weight:700;line-height:1.6}
+  .pcc-body{padding:14px}
+  .pcc-form{display:grid;gap:12px}
+  .pcc-form label{display:block;margin-bottom:6px;font-size:12px;font-weight:900;color:var(--pp-text)}
+  .pcc-form input,.pcc-form textarea{
+    width:100%;border:1px solid var(--pp-line);background:var(--pp-card);color:var(--pp-text);
+    border-radius:18px;padding:.95rem 1rem;outline:none
+  }
+  .pcc-form textarea{min-height:130px;resize:vertical}
+  .pcc-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .pcc-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.82rem 1rem;border-radius:999px;border:1px solid var(--pp-line);background:var(--pp-card);font-size:12px;font-weight:900;color:var(--pp-text)}
+  .pcc-btn-primary{background:linear-gradient(135deg,var(--pp-orange),#f97316);color:#fff;border:none}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pcc-page">
+  <section class="pcc-card">
+    <div class="pcc-head">
+      <h2>{{ student }}</h2>
+      <p>Andika challenge yako kwa uwazi ili iwe rahisi kufuatiliwa.</p>
+    </div>
+    <div class="pcc-body">
+      <form method="post" class="pcc-form">
+        {% csrf_token %}
+        {{ form.subject_id }}
+        {{ form.window_id }}
+
+        <div>
+          <label for="{{ form.title.id_for_label }}">Kichwa cha challenge</label>
+          {{ form.title }}
+        </div>
+
+        <div>
+          <label for="{{ form.description.id_for_label }}">Maelezo ya challenge</label>
+          {{ form.description }}
+        </div>
+
+        <div>
+          <label for="{{ form.requested_action.id_for_label }}">Action unayotaka</label>
+          {{ form.requested_action }}
+        </div>
+
+        <div class="pcc-actions">
+          <button type="submit" class="pcc-btn pcc-btn-primary">
+            <i class="bi bi-send"></i>
+            Fungua challenge
+          </button>
+          <a href="{{ back_url }}" class="pcc-btn">
+            <i class="bi bi-arrow-left"></i>
+            Rudi
+          </a>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+{% block title %}📜 SMS History{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5f9;  --card:#ffffff50; --blur:14px; --rad:18px; --sh:0 6px 24px rgba(0,0,0,.12);
+  --c1:#6366f1;  --c2:#0ea5e9;     --ok:#22c55e; --err:#ef4444; --info:#3b82f6;
+}
+body{margin:0;background:var(--bg);font:15px/1.45 Inter,system-ui,sans-serif}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#0f172a,#2563eb);color:#fff;text-align:center;
+      padding:2rem 1rem;border-radius:0 0 var(--rad) var(--rad);box-shadow:var(--sh);
+      position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:inherit;filter:blur(60px);opacity:.35}
+.hero h2{position:relative;z-index:1;font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800}
+
+/* KPI strip */
+.kpi-strip{margin:-54px 0 1.8rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:center}
+.kpi{flex:1 1 150px;min-width:135px;padding:1.1rem;border-radius:var(--rad);color:#fff;text-align:center;
+     backdrop-filter:blur(var(--blur));box-shadow:var(--sh);font-weight:600}
+.kpi span{display:block;margin-top:.2rem;font-size:1.45rem;font-weight:800}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;
+          margin:0 0 1.6rem;padding:1.3rem;border-radius:var(--rad);
+          background:var(--card);backdrop-filter:blur(var(--blur));box-shadow:var(--sh)}
+.controls input,.controls select{min-width:150px;padding:.55rem 1rem;border:none;border-radius:26px;font-weight:600;background:#fff}
+.controls input:focus,.controls select:focus{outline:2px solid var(--c1)}
+.btn{border:none;border-radius:26px;padding:.55rem 1.4rem;font-weight:700;color:#fff;cursor:pointer;box-shadow:var(--sh);transition:.18s}
+.btn-main   {background:linear-gradient(135deg,var(--c1),var(--c2))}
+.btn-green  {background:linear-gradient(135deg,var(--ok),#4ade80)}
+.btn-gray   {background:linear-gradient(135deg,#334155,#64748b)}
+.btn-danger {background:var(--err)}
+.btn:hover  {filter:brightness(1.08)}
+
+/* table */
+.table-box{margin:0 0 1.6rem;border-radius:var(--rad);overflow-x:auto;
+           background:var(--card);backdrop-filter:blur(var(--blur));box-shadow:var(--sh)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.88rem}
+.tbl thead{background:linear-gradient(135deg,var(--ok),var(--info));color:#fff}
+.tbl th,.tbl td{white-space:nowrap;padding:.7rem 1rem}
+.tbl tbody tr:nth-child(even){background:#ffffff38}
+.tbl tbody tr:hover{background:#0ea5e92e}
+.msg{max-width:360px;white-space:normal}
+.sel-all{margin:0}
+
+/* empty */
+.empty{padding:2rem;text-align:center;color:#475569}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero"><h2>📜 SMS History</h2></div>
+
+<!-- KPIs -->
+<div class="kpi-strip">
+  <div class="kpi" style="background:linear-gradient(135deg,var(--ok),#4ade80)">
+    🟢 Sent <span>{{ total_sent|intcomma }}</span>
+  </div>
+  <div class="kpi" style="background:linear-gradient(135deg,var(--info),#60a5fa)">
+    👥 Recipients <span>{{ unique_recipients|intcomma }}</span>
+  </div>
+  <div class="kpi" style="background:linear-gradient(135deg,var(--err),#f87171)">
+    🔴 Failed <span>{{ total_failed|intcomma }}</span>
+  </div>
+</div>
+
+<!-- filter bar -->
+<div class="controls">
+  <input id="searchBox" type="text"  placeholder="Search name / number…">
+  <input id="dateFilter" type="date">
+  <select id="statusFilter">
+    <option value="">All Status</option><option>Sent</option><option>Failed</option>
+  </select>
+
+  <a href="{% url 'bursor:bursor_sms_send' %}" class="btn btn-main">✉️ Send SMS</a>
+  <a href="{% url 'bursor:bursor_sms_balance' %}" class="btn btn-green">💳 Check Balance</a>
+
+  <button id="btnFilter"  class="btn btn-main">🔍 Apply</button>
+  <button id="bulkDelete" class="btn btn-danger">🗑️ Delete Selected</button>
+</div>
+
+<!-- history table -->
+<div class="table-box">
+  <table class="tbl" id="smsTbl">
+    <thead>
+      <tr>
+        <th class="sel-all"><input id="selAll" type="checkbox"></th>
+        <th>Status</th><th>Date</th><th>First</th><th>Last</th><th>Number</th><th>Message</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for m in messages %}
+      <tr data-status="{{ m.status }}" data-date="{{ m.sent_date|date:'Y-m-d' }}"
+          data-search="{{ m.first_name }} {{ m.last_name }} {{ m.dest_addr }} {{ m.message }}">
+        <td><input class="rowCB" type="checkbox" value="{{ m.id }}"></td>
+        <td>{% if m.status|lower == 'sent' %}🟢 Sent{% else %}🔴 {{ m.status }}{% endif %}</td>
+        <td>{{ m.sent_date|date:"Y-m-d H:i" }}</td>
+        <td>{{ m.first_name }}</td><td>{{ m.last_name }}</td><td>{{ m.dest_addr }}</td>
+        <td class="msg">{{ m.message }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="empty">No messages found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const $$ = q => document.querySelectorAll(q);
+
+/* select-all */
+document.getElementById('selAll').addEventListener('change',e=>{
+  $$('.rowCB').forEach(cb=>cb.checked=e.target.checked);
+});
+
+/* filtering */
+function applyFilter(){
+  const t = document.getElementById('searchBox').value.toLowerCase();
+  const d = document.getElementById('dateFilter' ).value;
+  const s = document.getElementById('statusFilter').value;
+  $$('#smsTbl tbody tr').forEach(r=>{
+    const okT = r.dataset.search.toLowerCase().includes(t);
+    const okD = !d || r.dataset.date===d;
+    const okS = !s || r.dataset.status===s;
+    r.style.display = okT && okD && okS ? '' : 'none';
+  });
+}
+document.getElementById('btnFilter').onclick = applyFilter;
+document.getElementById('searchBox').oninput = applyFilter;
+
+/* bulk delete */
+function cookie(n){const m=document.cookie.match('(^|;)\\s*'+n+'=([^;]+)');return m?decodeURIComponent(m[2]):null;}
+const csrftoken = cookie('csrftoken');
+
+document.getElementById('bulkDelete').addEventListener('click',()=>{
+  const ids=[...$$('.rowCB:checked')].map(cb=>cb.value);
+  if(!ids.length||!confirm(`Delete ${ids.length} message(s)?`)) return;
+  const body=new URLSearchParams(); ids.forEach(id=>body.append('sms_ids',id));
+  fetch("{% url 'bursor:bursor_sms_bulk_delete' %}",{method:'POST',headers:{'X-CSRFToken':csrftoken},body})
+    .then(r=>r.ok?location.reload():alert('Delete failed'))
+    .catch(()=>alert('Network error'));
+});
+</script>
+{% endblock %}

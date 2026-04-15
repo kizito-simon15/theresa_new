@@ -1,0 +1,1333 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}
+  {% if form.instance.pk %}Edit Salary Slip{% else %}New Salary Slip{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:
+    radial-gradient(1050px 620px at 0% -10%, rgba(79,70,229,.10), transparent 46%),
+    radial-gradient(780px 460px at 100% 0%, rgba(6,182,212,.08), transparent 46%),
+    linear-gradient(180deg,#f7f8fc 0%,#f4f6fb 100%);
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --text:#0f172a;
+  --muted:#64748b;
+  --line:rgba(15,23,42,.10);
+  --line-2:rgba(148,163,184,.18);
+  --shadow:0 18px 40px rgba(15,23,42,.08);
+  --shadow-soft:0 10px 22px rgba(15,23,42,.06);
+
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --sky:#0ea5e9;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+}
+
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+}
+
+.salary-bleed{
+  width:100%;
+  padding:10px 10px 18px;
+}
+.salary-shell{
+  max-width:1260px;
+  margin:0 auto;
+}
+
+/* topbar */
+.sal-topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:.8rem;
+  flex-wrap:wrap;
+  margin-bottom:.8rem;
+}
+.sal-brand{
+  display:flex;
+  gap:.75rem;
+  align-items:flex-start;
+  min-width:0;
+}
+.sal-mark{
+  width:48px;
+  height:48px;
+  border-radius:15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:1rem;
+  font-weight:900;
+  background:linear-gradient(135deg, rgba(79,70,229,.98), rgba(124,58,237,.98));
+  box-shadow:0 14px 28px rgba(79,70,229,.22);
+  flex:0 0 auto;
+}
+.sal-title{
+  margin:0;
+  font-size:1.5rem;
+  line-height:1.04;
+  font-weight:900;
+  letter-spacing:-.04em;
+}
+.sal-sub{
+  margin:.3rem 0 0;
+  color:var(--muted);
+  font-size:.9rem;
+  font-weight:600;
+}
+.sal-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.42rem;
+  margin-top:.55rem;
+}
+.sal-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:.34rem;
+  padding:.38rem .62rem;
+  border-radius:999px;
+  border:1px solid var(--line-2);
+  background:rgba(255,255,255,.9);
+  color:#334155;
+  font-size:.67rem;
+  font-weight:900;
+  letter-spacing:.03em;
+  box-shadow:var(--shadow-soft);
+}
+.sal-tag.primary{
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+  border-color:rgba(79,70,229,.18);
+}
+.sal-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.48rem;
+}
+
+/* buttons */
+.sal-btn{
+  appearance:none;
+  border:none;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.4rem;
+  padding:.74rem .95rem;
+  border-radius:999px;
+  font-size:.82rem;
+  font-weight:900;
+  line-height:1;
+  cursor:pointer;
+  transition:transform .12s ease, filter .12s ease;
+  box-shadow:var(--shadow-soft);
+}
+.sal-btn:hover{transform:translateY(-1px);filter:brightness(.98)}
+.sal-btn-primary{
+  color:#fff;
+  background:linear-gradient(135deg,var(--indigo),var(--violet));
+}
+.sal-btn-soft{
+  color:var(--text);
+  background:rgba(255,255,255,.94);
+  border:1px solid var(--line);
+}
+
+/* main layout */
+.sal-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 330px;
+  gap:.75rem;
+}
+@media (max-width:1080px){
+  .sal-layout{grid-template-columns:1fr}
+}
+
+/* cards */
+.sal-main-card,
+.sal-mini-panel,
+.sal-summary{
+  background:rgba(255,255,255,.94);
+  border:1px solid rgba(255,255,255,.58);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);
+  overflow:hidden;
+}
+.sal-main-head{
+  padding:.9rem .95rem .85rem;
+  background:linear-gradient(135deg, rgba(79,70,229,.98), rgba(124,58,237,.98));
+  color:#fff;
+}
+.sal-main-head h3{
+  margin:0;
+  font-size:.96rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.sal-main-head p{
+  margin:.24rem 0 0;
+  opacity:.94;
+  font-size:.78rem;
+  font-weight:700;
+}
+.sal-main-body{
+  padding:.85rem;
+}
+
+/* alerts */
+.sal-alert{
+  margin-bottom:.75rem;
+  padding:.8rem .85rem;
+  border-radius:14px;
+  border:1px solid rgba(239,68,68,.18);
+  background:rgba(239,68,68,.08);
+  color:#991b1b;
+  font-weight:800;
+  font-size:.84rem;
+}
+.sal-alert ul{
+  margin:.42rem 0 0;
+  padding-left:1rem;
+}
+
+/* hero */
+.sal-hero-grid{
+  display:grid;
+  grid-template-columns:1fr .9fr;
+  gap:.75rem;
+  margin-bottom:.75rem;
+}
+@media (max-width:900px){
+  .sal-hero-grid{grid-template-columns:1fr}
+}
+.sal-mini-head{
+  padding:.78rem .85rem .72rem;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.sal-mini-head h4{
+  margin:0;
+  font-size:.9rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.sal-mini-head p{
+  margin:.2rem 0 0;
+  color:var(--muted);
+  font-size:.76rem;
+  font-weight:700;
+}
+.sal-mini-body{
+  padding:.8rem;
+}
+.sal-profile{
+  display:flex;
+  gap:.7rem;
+  align-items:center;
+}
+.sal-avatar{
+  width:50px;
+  height:50px;
+  border-radius:15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:1rem;
+  font-weight:900;
+  background:linear-gradient(135deg,var(--indigo),var(--sky));
+  box-shadow:0 12px 24px rgba(79,70,229,.16);
+  flex:0 0 auto;
+}
+.sal-profile h5{
+  margin:0;
+  font-size:.95rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.sal-profile p{
+  margin:.16rem 0 0;
+  color:var(--muted);
+  font-size:.76rem;
+  font-weight:700;
+}
+
+/* kv */
+.sal-kv-grid{
+  display:grid;
+  gap:.6rem;
+  grid-template-columns:1fr 1fr;
+  margin-top:.75rem;
+}
+@media (max-width:520px){
+  .sal-kv-grid{grid-template-columns:1fr}
+}
+.sal-kv{
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--card-soft);
+  padding:.68rem .72rem;
+}
+.sal-kv small{
+  display:block;
+  color:var(--muted);
+  font-size:.62rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:.16rem;
+}
+.sal-kv strong{
+  display:block;
+  font-size:.84rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+  word-break:break-word;
+}
+.sal-kv.i strong{color:var(--indigo)}
+.sal-kv.e strong{color:var(--emerald)}
+.sal-kv.r strong{color:var(--rose)}
+.sal-kv.a strong{color:#b45309}
+.sal-kv.s strong{color:var(--sky)}
+.sal-net-card{
+  border:1px solid rgba(16,185,129,.18);
+  background:linear-gradient(135deg, rgba(16,185,129,.08), rgba(6,182,212,.08));
+}
+.sal-net-card strong{
+  font-size:1rem;
+  color:#047857;
+}
+
+/* fieldsets */
+.sal-fs{
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:#fff;
+  padding:.8rem;
+  margin:0 0 .75rem;
+}
+.sal-fs legend{
+  padding:0 .42rem;
+  font-size:.78rem;
+  font-weight:900;
+  color:#334155;
+  letter-spacing:.03em;
+}
+.sal-form-grid{
+  display:grid;
+  gap:.75rem;
+  grid-template-columns:1fr;
+}
+.sal-form-grid.two{
+  grid-template-columns:1fr 1fr;
+}
+.sal-form-grid.three{
+  grid-template-columns:1fr 1fr 1fr;
+}
+@media (max-width:860px){
+  .sal-form-grid.two,
+  .sal-form-grid.three{grid-template-columns:1fr}
+}
+
+.sal-field{
+  display:flex;
+  flex-direction:column;
+  gap:.32rem;
+}
+.sal-field label{
+  font-size:.72rem;
+  font-weight:900;
+  color:var(--muted);
+  letter-spacing:.02em;
+}
+.sal-field input,
+.sal-field select,
+.sal-field textarea{
+  width:100%;
+  height:44px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--text);
+  padding:.74rem .84rem;
+  font-size:.88rem;
+  font-weight:800;
+  outline:none;
+  transition:.15s ease;
+}
+.sal-field textarea{
+  min-height:104px;
+  height:auto;
+  resize:vertical;
+}
+.sal-field input:focus,
+.sal-field select:focus,
+.sal-field textarea:focus{
+  border-color:rgba(79,70,229,.42);
+  box-shadow:0 0 0 4px rgba(79,70,229,.10);
+}
+.sal-field input[readonly]{
+  background:#f3f6fb;
+  color:#334155;
+  border-style:dashed;
+  cursor:not-allowed;
+}
+.sal-help{
+  font-size:.72rem;
+  color:var(--muted);
+  font-weight:700;
+  line-height:1.35;
+}
+.sal-help.warn{color:#b45309;font-weight:800}
+.sal-help.good{color:#047857;font-weight:800}
+.sal-help.bad{color:#b91c1c;font-weight:800}
+.sal-err{
+  font-size:.72rem;
+  color:#b91c1c;
+  font-weight:800;
+  line-height:1.3;
+}
+
+/* pills */
+.sal-pill-row{
+  display:flex;
+  gap:.42rem;
+  flex-wrap:wrap;
+  margin-top:.1rem;
+}
+.sal-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.3rem;
+  padding:.32rem .56rem;
+  border-radius:999px;
+  background:var(--card-soft);
+  border:1px solid var(--line);
+  color:#334155;
+  font-size:.64rem;
+  font-weight:900;
+}
+.sal-pill.primary{
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+  border-color:rgba(79,70,229,.16);
+}
+.sal-pill.emerald{
+  background:rgba(16,185,129,.08);
+  color:#047857;
+  border-color:rgba(16,185,129,.16);
+}
+.sal-pill.warn{
+  background:rgba(245,158,11,.08);
+  color:#92400e;
+  border-color:rgba(245,158,11,.16);
+}
+.sal-auto-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:.26rem;
+  margin-left:.36rem;
+  padding:.16rem .42rem;
+  border-radius:999px;
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+  border:1px solid rgba(79,70,229,.16);
+  font-size:.56rem;
+  font-weight:900;
+  letter-spacing:.05em;
+  vertical-align:middle;
+}
+
+/* deductions */
+.sal-ded-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:.7rem;
+  flex-wrap:wrap;
+  margin-bottom:.7rem;
+}
+.sal-ded-note{
+  color:var(--muted);
+  font-size:.78rem;
+  font-weight:800;
+}
+.sal-ded-list{
+  display:grid;
+  gap:.65rem;
+}
+.sal-ded-row{
+  display:grid;
+  grid-template-columns:1fr 160px auto;
+  gap:.65rem;
+  align-items:end;
+  padding:.72rem;
+  border-radius:15px;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fafcff);
+}
+@media (max-width:720px){
+  .sal-ded-row{grid-template-columns:1fr}
+}
+.sal-icon-btn{
+  height:44px;
+  width:46px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--rose);
+  cursor:pointer;
+  font-size:1.06rem;
+  font-weight:900;
+  transition:.12s ease;
+}
+.sal-icon-btn:hover{
+  background:rgba(239,68,68,.06);
+  transform:translateY(-1px);
+}
+.is-deleted{display:none}
+
+/* side */
+.sal-side{
+  position:sticky;
+  top:76px;
+  align-self:start;
+  display:grid;
+  gap:.75rem;
+}
+@media (max-width:1080px){
+  .sal-side{position:static}
+}
+.sal-summary-head{
+  padding:.82rem .85rem .76rem;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.sal-summary-head h4{
+  margin:0;
+  font-size:.9rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.sal-summary-head p{
+  margin:.18rem 0 0;
+  color:var(--muted);
+  font-size:.76rem;
+  font-weight:700;
+}
+.sal-summary-body{
+  padding:.8rem;
+  display:grid;
+  gap:.62rem;
+}
+
+/* actions */
+.sal-form-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:.5rem;
+  flex-wrap:wrap;
+  margin-top:.75rem;
+}
+
+/* status */
+.sal-status{
+  display:none;
+  align-items:center;
+  gap:.5rem;
+  margin-top:.75rem;
+  color:#334155;
+  font-size:.76rem;
+  font-weight:900;
+}
+.sal-status.on{display:flex}
+.sal-status .dot{
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  background:var(--indigo);
+  animation:salpulse 1s infinite;
+}
+@keyframes salpulse{
+  0%{opacity:.2}
+  50%{opacity:1}
+  100%{opacity:.2}
+}
+
+.sal-toast{
+  position:fixed;
+  right:12px;
+  bottom:12px;
+  z-index:80;
+  display:none;
+  max-width:70ch;
+  padding:.72rem .9rem;
+  border-radius:12px;
+  color:#fff;
+  background:#111827;
+  box-shadow:var(--shadow);
+  font-weight:800;
+  font-size:11px;
+}
+.sal-toast.on{display:block}
+.sal-toast.ok{background:#065f46}
+.sal-toast.bad{background:#991b1b}
+
+/* mobile tightening */
+@media (max-width:640px){
+  .salary-bleed{
+    padding:8px 8px 16px;
+  }
+  .sal-topbar{
+    gap:.65rem;
+    margin-bottom:.65rem;
+  }
+  .sal-brand{
+    gap:.62rem;
+  }
+  .sal-mark{
+    width:42px;
+    height:42px;
+    border-radius:13px;
+    font-size:.9rem;
+  }
+  .sal-title{
+    font-size:1.18rem;
+    line-height:1.06;
+  }
+  .sal-sub{
+    font-size:.82rem;
+  }
+  .sal-tags{
+    gap:.35rem;
+    margin-top:.42rem;
+  }
+  .sal-tag{
+    padding:.3rem .5rem;
+    font-size:.6rem;
+  }
+
+  .sal-actions{
+    width:100%;
+    gap:.4rem;
+  }
+  .sal-btn{
+    flex:1 1 calc(50% - .4rem);
+    min-height:40px;
+    padding:.66rem .74rem;
+    font-size:.76rem;
+  }
+
+  .sal-layout,
+  .sal-hero-grid{
+    gap:.65rem;
+  }
+
+  .sal-main-card,
+  .sal-mini-panel,
+  .sal-summary{
+    border-radius:15px;
+  }
+  .sal-main-head,
+  .sal-mini-head,
+  .sal-summary-head{
+    padding:.72rem .78rem;
+  }
+  .sal-main-body,
+  .sal-mini-body,
+  .sal-summary-body{
+    padding:.72rem;
+  }
+  .sal-fs{
+    padding:.72rem;
+    border-radius:14px;
+    margin-bottom:.65rem;
+  }
+
+  .sal-profile{
+    gap:.6rem;
+    align-items:flex-start;
+  }
+  .sal-avatar{
+    width:42px;
+    height:42px;
+    border-radius:13px;
+    font-size:.88rem;
+  }
+  .sal-profile h5{
+    font-size:.86rem;
+  }
+  .sal-profile p{
+    font-size:.72rem;
+  }
+
+  .sal-kv{
+    padding:.6rem .64rem;
+    border-radius:12px;
+  }
+  .sal-kv strong{
+    font-size:.8rem;
+  }
+
+  .sal-field input,
+  .sal-field select,
+  .sal-field textarea{
+    height:42px;
+    border-radius:12px;
+    padding:.68rem .74rem;
+    font-size:.84rem;
+  }
+  .sal-field textarea{
+    min-height:96px;
+  }
+
+  .sal-ded-row{
+    padding:.65rem;
+    border-radius:13px;
+  }
+  .sal-icon-btn{
+    height:42px;
+    width:44px;
+    border-radius:12px;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="salary-bleed">
+  <div class="salary-shell">
+
+    <div class="sal-topbar">
+      <div class="sal-brand">
+        <div class="sal-mark">₿</div>
+        <div>
+          <h1 class="sal-title">
+            {% if form.instance.pk %}Edit Salary Slip{% else %}New Salary Slip{% endif %}
+          </h1>
+          <p class="sal-sub">Smart payroll form with automatic defaults, live deductions, and a clean professional review panel before saving.</p>
+          <div class="sal-tags">
+            <span class="sal-tag primary">PAYROLL FORM</span>
+            <span class="sal-tag">Autofill defaults</span>
+            <span class="sal-tag">Staff salary locked</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sal-actions">
+        <a href="{% url 'salary-invoice-list' %}" class="sal-btn sal-btn-soft">← Back</a>
+        {% if form.instance.pk %}
+          <a href="{% url 'salary-invoice-detail' form.instance.pk %}" class="sal-btn sal-btn-soft">👁️ Detail</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="sal-layout">
+
+      <section class="sal-main-card">
+        <div class="sal-main-head">
+          <h3>{% if form.instance.pk %}Update Salary Slip{% else %}Create Salary Slip{% endif %}</h3>
+          <p>Select staff, load defaults, review calculations, and save confidently.</p>
+        </div>
+
+        <div class="sal-main-body">
+          {% if form.non_field_errors %}
+            <div class="sal-alert">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <div class="sal-hero-grid">
+            <div class="sal-mini-panel">
+              <div class="sal-mini-head">
+                <h4>Payroll Profile</h4>
+                <p>Quick staff snapshot from the selected payroll context.</p>
+              </div>
+              <div class="sal-mini-body">
+                <div class="sal-profile">
+                  <div class="sal-avatar" id="profileAvatar">?</div>
+                  <div>
+                    <h5 id="profileName">No staff selected</h5>
+                    <p id="profileMeta">Choose staff to load salary defaults</p>
+                  </div>
+                </div>
+
+                <div class="sal-kv-grid">
+                  <div class="sal-kv i">
+                    <small>HELSB Status</small>
+                    <strong id="profileHelsb">—</strong>
+                  </div>
+                  <div class="sal-kv a">
+                    <small>HELSB Rate</small>
+                    <strong id="profileHelsbRate">—</strong>
+                  </div>
+                  <div class="sal-kv s">
+                    <small>Default Basic</small>
+                    <strong id="profileBasic">—</strong>
+                  </div>
+                  <div class="sal-kv e">
+                    <small>Default Special</small>
+                    <strong id="profileSpecial">—</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sal-mini-panel">
+              <div class="sal-mini-head">
+                <h4>Quick Notes</h4>
+                <p>How this payroll form calculates the slip.</p>
+              </div>
+              <div class="sal-mini-body">
+                <div class="sal-pill-row">
+                  <span class="sal-pill primary">Taxable gross = basic + special allowance</span>
+                  <span class="sal-pill">Allowance added after statutory deductions</span>
+                  <span class="sal-pill warn">Extra deductions reduce final net pay</span>
+                  <span class="sal-pill emerald">Basic + special allowance come from Staff</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form method="post" novalidate id="salaryForm">
+            {% csrf_token %}
+            {{ deduction_formset.management_form }}
+
+            <fieldset class="sal-fs">
+              <legend>Staff & Period</legend>
+              <div class="sal-form-grid three">
+                <div class="sal-field">
+                  <label for="{{ form.budget.id_for_label }}">Budget</label>
+                  {{ form.budget }}
+                  <div class="sal-err">{{ form.budget.errors|striptags }}</div>
+                </div>
+
+                <div class="sal-field">
+                  <label for="{{ form.staff.id_for_label }}">Staff</label>
+                  {{ form.staff }}
+                  <div class="sal-help">Selecting staff loads default salary and HELSB info.</div>
+                  <div class="sal-err">{{ form.staff.errors|striptags }}</div>
+                </div>
+
+                <div class="sal-field">
+                  <label for="{{ form.month.id_for_label }}">Month</label>
+                  {{ form.month }}
+                  <div class="sal-err">{{ form.month.errors|striptags }}</div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="sal-fs">
+              <legend>Pay Elements</legend>
+
+              <div class="sal-form-grid two">
+                <div class="sal-field">
+                  <label for="{{ form.basic_salary.id_for_label }}">
+                    Basic Salary
+                    <span class="sal-auto-badge">AUTO FROM STAFF</span>
+                  </label>
+                  {{ form.basic_salary }}
+                  <div class="sal-help good" id="basicPreviewHint">Will load automatically from selected staff.</div>
+                  <div class="sal-err">{{ form.basic_salary.errors|striptags }}</div>
+                </div>
+
+                <div class="sal-field">
+                  <label for="{{ form.special_allowance.id_for_label }}">
+                    Special Allowance
+                    <span class="sal-auto-badge">AUTO FROM STAFF</span>
+                  </label>
+                  {{ form.special_allowance }}
+                  <div class="sal-help good" id="specialPreviewHint">Will load automatically from selected staff.</div>
+                  <div class="sal-err">{{ form.special_allowance.errors|striptags }}</div>
+                </div>
+
+                <div class="sal-field">
+                  <label for="{{ form.allowance.id_for_label }}">Other Allowance</label>
+                  {{ form.allowance }}
+                  <div class="sal-help">This is the allowance user may enter manually here.</div>
+                  <div class="sal-err">{{ form.allowance.errors|striptags }}</div>
+                </div>
+
+                <div class="sal-field">
+                  <label for="{{ form.paye_amount.id_for_label }}">PAYE Amount</label>
+                  {{ form.paye_amount }}
+                  <div class="sal-help">Manual PAYE figure used in net salary calculation.</div>
+                  <div class="sal-err">{{ form.paye_amount.errors|striptags }}</div>
+                </div>
+              </div>
+
+              <div class="sal-pill-row">
+                <span class="sal-pill primary">Basic salary and special allowance come from Staff profile</span>
+                <span class="sal-pill" id="grossHint">Gross preview: 0</span>
+              </div>
+            </fieldset>
+
+            <fieldset class="sal-fs">
+              <legend>Extra Deductions</legend>
+
+              <div class="sal-ded-head">
+                <div class="sal-ded-note">Add loan recovery, fine, advance recovery, or any other manual deductions here.</div>
+                <button type="button" class="sal-btn sal-btn-soft" id="addDedBtn">➕ Add Deduction</button>
+              </div>
+
+              <div class="sal-ded-list" id="dedList">
+                {% for f in deduction_formset.forms %}
+                  <div class="sal-ded-row" data-form-row>
+                    <div class="sal-field">
+                      <label>Reason</label>
+                      {{ f.reason }}
+                      <div class="sal-err">{{ f.reason.errors|striptags }}</div>
+                    </div>
+
+                    <div class="sal-field">
+                      <label>Amount</label>
+                      {{ f.amount }}
+                      <div class="sal-err">{{ f.amount.errors|striptags }}</div>
+                    </div>
+
+                    {{ f.id }}
+                    <div style="display:none">{{ f.DELETE }}</div>
+
+                    <button type="button" class="sal-icon-btn" data-remove title="Remove">×</button>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <template id="emptyDedTpl">
+                <div class="sal-ded-row" data-form-row>
+                  <div class="sal-field">
+                    <label>Reason</label>
+                    {{ deduction_formset.empty_form.reason }}
+                  </div>
+
+                  <div class="sal-field">
+                    <label>Amount</label>
+                    {{ deduction_formset.empty_form.amount }}
+                  </div>
+
+                  {{ deduction_formset.empty_form.id }}
+                  <div style="display:none">{{ deduction_formset.empty_form.DELETE }}</div>
+
+                  <button type="button" class="sal-icon-btn" data-remove title="Remove">×</button>
+                </div>
+              </template>
+            </fieldset>
+
+            <fieldset class="sal-fs">
+              <legend>Remarks</legend>
+              <div class="sal-field">
+                <label for="{{ form.remarks.id_for_label }}">Remarks</label>
+                {{ form.remarks }}
+                <div class="sal-help">Optional notes for this payroll slip.</div>
+                <div class="sal-err">{{ form.remarks.errors|striptags }}</div>
+              </div>
+            </fieldset>
+
+            <div class="sal-status" id="salStatus" aria-live="polite">
+              <span class="dot"></span>
+              <span id="salStatusMsg">Working…</span>
+            </div>
+
+            <div class="sal-form-actions">
+              <button type="submit" class="sal-btn sal-btn-primary" id="saveBtn">💾 Save Slip</button>
+              <a href="{% url 'salary-invoice-list' %}" class="sal-btn sal-btn-soft">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <aside class="sal-side">
+        <div class="sal-summary">
+          <div class="sal-summary-head">
+            <h4>Live Payroll Summary</h4>
+            <p>Review the numbers before saving.</p>
+          </div>
+
+          <div class="sal-summary-body">
+            <div class="sal-kv">
+              <small>Staff</small>
+              <strong id="sumStaff">—</strong>
+            </div>
+
+            <div class="sal-kv-grid">
+              <div class="sal-kv s">
+                <small>Month</small>
+                <strong id="sumMonth">—</strong>
+              </div>
+              <div class="sal-kv i">
+                <small>Budget</small>
+                <strong id="sumBudget">—</strong>
+              </div>
+            </div>
+
+            <div class="sal-kv-grid">
+              <div class="sal-kv i">
+                <small>Basic Salary</small>
+                <strong id="sumBasic">0</strong>
+              </div>
+              <div class="sal-kv a">
+                <small>Special Allowance</small>
+                <strong id="sumSpecial">0</strong>
+              </div>
+            </div>
+
+            <div class="sal-kv-grid">
+              <div class="sal-kv e">
+                <small>Allowance</small>
+                <strong id="sumAllowance">0</strong>
+              </div>
+              <div class="sal-kv s">
+                <small>Taxable Gross</small>
+                <strong id="sumGross">0</strong>
+              </div>
+            </div>
+
+            <div class="sal-kv-grid">
+              <div class="sal-kv i">
+                <small>NSSF</small>
+                <strong id="sumNssf">0</strong>
+              </div>
+              <div class="sal-kv a">
+                <small>WCF</small>
+                <strong id="sumWcf">0</strong>
+              </div>
+            </div>
+
+            <div class="sal-kv-grid">
+              <div class="sal-kv r">
+                <small>HELSB</small>
+                <strong id="sumHelsb">0</strong>
+              </div>
+              <div class="sal-kv r">
+                <small>PAYE</small>
+                <strong id="sumPaye">0</strong>
+              </div>
+            </div>
+
+            <div class="sal-kv r">
+              <small>Extra Deductions</small>
+              <strong id="sumExtra">0</strong>
+            </div>
+
+            <div class="sal-kv sal-net-card">
+              <small>Net Pay</small>
+              <strong id="sumNet">0</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</div>
+
+<div id="salToast" class="sal-toast" role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const money = (v) => {
+    const n = Number(v || 0);
+    return n.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2});
+  };
+
+  const qs = (sel, root=document) => root.querySelector(sel);
+  const qsa = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+  const toast = qs("#salToast");
+  const showToast = (msg, kind="") => {
+    if(!toast) return;
+    toast.textContent = msg;
+    toast.className = "sal-toast " + kind + " on";
+    setTimeout(() => toast.classList.remove("on"), 2200);
+  };
+
+  const setStatus = (msg=null) => {
+    const box = qs("#salStatus");
+    const txt = qs("#salStatusMsg");
+    if(!box || !txt) return;
+    if(msg){
+      txt.textContent = msg;
+      box.classList.add("on");
+    }else{
+      box.classList.remove("on");
+    }
+  };
+
+  const numFrom = (id) => {
+    const el = qs("#" + id);
+    if(!el) return 0;
+    const raw = (el.value ?? "").toString().replace(/,/g, "").trim();
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const txtSel = (id) => {
+    const el = qs("#" + id);
+    if(!el) return "—";
+    if(el.tagName === "SELECT"){
+      return el.options?.[el.selectedIndex]?.text?.trim() || "—";
+    }
+    return el.value || "—";
+  };
+
+  const avatarText = (name) => {
+    const parts = (name || "").split(/\s+/).filter(Boolean);
+    if(!parts.length) return "?";
+    if(parts.length === 1) return parts[0].slice(0,1).toUpperCase();
+    return (parts[0].slice(0,1) + parts[parts.length - 1].slice(0,1)).toUpperCase();
+  };
+
+  let hasHelsb = false;
+  let helsbRate = 0;
+  const NSSF_RATE = 0.10;
+  const WCF_RATE = 0.00;
+
+  function lockAutoFields(){
+    const basic = qs("#id_basic_salary");
+    const special = qs("#id_special_allowance");
+
+    [basic, special].forEach(el => {
+      if(!el) return;
+      el.setAttribute("readonly", "readonly");
+      el.setAttribute("autocomplete", "off");
+    });
+  }
+
+  function extraDedTotal(){
+    const rows = qsa("#dedList [data-form-row]").filter(r => !r.classList.contains("is-deleted"));
+    let total = 0;
+
+    rows.forEach(r => {
+      const del = qs('input[type="checkbox"][name$="-DELETE"]', r);
+      if(del && del.checked) return;
+      const amt = qs('input[name$="-amount"]', r);
+      total += Number((amt?.value || "0").toString().replace(/,/g, "")) || 0;
+    });
+
+    return total;
+  }
+
+  function updateProfile(){
+    const staffText = txtSel("id_staff");
+    const avatar = qs("#profileAvatar");
+    const profileName = qs("#profileName");
+    const profileMeta = qs("#profileMeta");
+    const pHelsb = qs("#profileHelsb");
+    const pHelsbRate = qs("#profileHelsbRate");
+    const pBasic = qs("#profileBasic");
+    const pSpecial = qs("#profileSpecial");
+
+    if(avatar) avatar.textContent = staffText === "—" ? "?" : avatarText(staffText);
+    if(profileName) profileName.textContent = staffText === "—" ? "No staff selected" : staffText;
+    if(profileMeta){
+      const month = txtSel("id_month");
+      const budget = txtSel("id_budget");
+      profileMeta.textContent = [month !== "—" ? month : null, budget !== "—" ? budget : null].filter(Boolean).join(" • ") || "Choose month and budget";
+    }
+
+    if(pHelsb) pHelsb.textContent = hasHelsb ? "Active" : "Not active";
+    if(pHelsbRate) pHelsbRate.textContent = hasHelsb ? (Number(helsbRate || 0) * 100).toFixed(1) + "%" : "0%";
+    if(pBasic) pBasic.textContent = money(numFrom("id_basic_salary"));
+    if(pSpecial) pSpecial.textContent = money(numFrom("id_special_allowance"));
+  }
+
+  function updateSummary(){
+    const basic = numFrom("id_basic_salary");
+    const special = numFrom("id_special_allowance");
+    const allowance = numFrom("id_allowance");
+    const paye = numFrom("id_paye_amount");
+
+    const taxableGross = basic + special;
+    const nssf = +(taxableGross * NSSF_RATE).toFixed(2);
+    const wcf  = +(taxableGross * WCF_RATE).toFixed(2);
+    const helsb = hasHelsb ? +(taxableGross * Number(helsbRate || 0)).toFixed(2) : 0;
+    const extra = +(extraDedTotal()).toFixed(2);
+    const net = +(taxableGross - (nssf + wcf + helsb + paye) + allowance - extra).toFixed(2);
+
+    const setText = (id, val) => {
+      const el = qs("#" + id);
+      if(el) el.textContent = val;
+    };
+
+    setText("sumStaff", txtSel("id_staff"));
+    setText("sumMonth", txtSel("id_month"));
+    setText("sumBudget", txtSel("id_budget"));
+
+    setText("sumBasic", money(basic));
+    setText("sumSpecial", money(special));
+    setText("sumAllowance", money(allowance));
+    setText("sumGross", money(taxableGross));
+    setText("sumNssf", money(nssf));
+    setText("sumWcf", money(wcf));
+    setText("sumHelsb", money(helsb));
+    setText("sumPaye", money(paye));
+    setText("sumExtra", money(extra));
+    setText("sumNet", money(net));
+
+    const grossHint = qs("#grossHint");
+    if(grossHint) grossHint.textContent = "Gross preview: " + money(taxableGross);
+
+    const basicHint = qs("#basicPreviewHint");
+    if(basicHint) basicHint.textContent = basic ? "Loaded from staff: " + money(basic) : "Will load automatically from selected staff.";
+
+    const specialHint = qs("#specialPreviewHint");
+    if(specialHint) specialHint.textContent = special ? "Loaded from staff: " + money(special) : "Will load automatically from selected staff.";
+
+    updateProfile();
+  }
+
+  function wireRow(row){
+    const removeBtn = qs("[data-remove]", row);
+    const del = qs('input[type="checkbox"][name$="-DELETE"]', row);
+
+    if(removeBtn){
+      removeBtn.addEventListener("click", () => {
+        if(del) del.checked = true;
+        row.classList.add("is-deleted");
+        updateSummary();
+      });
+    }
+
+    const amt = qs('input[name$="-amount"]', row);
+    const reason = qs('input[name$="-reason"]', row);
+
+    [amt, reason].forEach(el => {
+      if(el) el.addEventListener("input", updateSummary);
+      if(el) el.addEventListener("change", updateSummary);
+    });
+  }
+
+  (function initDeductionFormset(){
+    const addBtn = qs("#addDedBtn");
+    const list = qs("#dedList");
+    const tpl = qs("#emptyDedTpl");
+    const totalEl = qs('[name="deduction-TOTAL_FORMS"]');
+
+    if(!addBtn || !list || !tpl || !totalEl) return;
+
+    const renumberEmpty = (html, idx) => html.replaceAll("__prefix__", String(idx));
+
+    addBtn.addEventListener("click", () => {
+      const idx = Number(totalEl.value || 0);
+      const node = document.createElement("div");
+      node.innerHTML = renumberEmpty(tpl.innerHTML.trim(), idx);
+      const row = node.firstElementChild;
+      list.appendChild(row);
+      totalEl.value = idx + 1;
+      wireRow(row);
+      updateSummary();
+    });
+
+    qsa("[data-form-row]", list).forEach(wireRow);
+  })();
+
+  ["id_basic_salary","id_special_allowance","id_allowance","id_paye_amount","id_budget","id_staff","id_month"]
+    .forEach(id => {
+      const el = qs("#" + id);
+      if(el) el.addEventListener("input", updateSummary);
+      if(el) el.addEventListener("change", updateSummary);
+    });
+
+  async function fetchStaffDefaults(staffId){
+    const basic = qs("#id_basic_salary");
+    const special = qs("#id_special_allowance");
+
+    lockAutoFields();
+
+    if(!staffId) {
+      hasHelsb = false;
+      helsbRate = 0;
+
+      if(basic) basic.value = "";
+      if(special) special.value = "";
+
+      updateSummary();
+      updateProfile();
+      return;
+    }
+
+    setStatus("Loading staff defaults…");
+
+    try{
+      const r = await fetch(`/finance/api/staff/${staffId}/defaults/`);
+      if(!r.ok){
+        setStatus(null);
+        updateSummary();
+        updateProfile();
+        return;
+      }
+
+      const d = await r.json();
+
+      if(basic) basic.value = d.basic_salary != null ? d.basic_salary : "0";
+      if(special) special.value = d.special_allowance != null ? d.special_allowance : "0";
+
+      hasHelsb = !!d.has_helsb;
+      helsbRate = Number(d.helsb_rate || 0);
+
+      updateSummary();
+      updateProfile();
+      setStatus(null);
+      showToast("Staff salary defaults loaded", "ok");
+    }catch(e){
+      setStatus(null);
+      updateSummary();
+      updateProfile();
+    }
+  }
+
+  const staffSel = qs("#id_staff");
+  if(staffSel){
+    staffSel.addEventListener("change", () => fetchStaffDefaults(staffSel.value));
+  }
+
+  const form = qs("#salaryForm");
+  const saveBtn = qs("#saveBtn");
+
+  form?.addEventListener("submit", (e) => {
+    const staff = qs("#id_staff");
+    const month = qs("#id_month");
+    const budget = qs("#id_budget");
+    const basic = qs("#id_basic_salary");
+
+    if(!staff?.value || !month?.value || !budget?.value || Number(basic?.value || 0) <= 0){
+      e.preventDefault();
+      showToast("Please complete required fields first", "bad");
+      return;
+    }
+
+    if(saveBtn) saveBtn.disabled = true;
+    setStatus("Saving salary slip...");
+  });
+
+  lockAutoFields();
+
+  if(staffSel?.value){
+    fetchStaffDefaults(staffSel.value);
+  }else{
+    updateSummary();
+  }
+})();
+</script>
+{% endblock %}

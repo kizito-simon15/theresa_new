@@ -1,0 +1,1217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+  {% if object.pk %}Edit • {{ object.name }}{% else %}Create • Exam Window{% endif %}
+{% endblock %}
+
+{% block content %}
+{% include "results/_ui_assets.html" %}
+
+<div class="container-fluid mt-2 result-window-form">
+
+  <!-- HERO -->
+  <header class="rw-hero mb-3">
+    <div class="rw-hero-left">
+      <div class="rw-hero-chip">
+        <i class="bi bi-gear-wide-connected"></i>
+      </div>
+      <div>
+        <h1 class="rw-hero-title mb-1">
+          {% if object.pk %}Edit Exam Window{% else %}Create Exam Window{% endif %}
+        </h1>
+        <div class="rw-hero-sub">
+          {% if object.pk %}
+            <strong>{{ object.name }}</strong>
+            {% if object.session %} • {{ object.session }}{% endif %}
+            {% if object.term %} • {{ object.term }}{% endif %}
+            {% if object.exam_type %} • {{ object.exam_type }}{% endif %}
+          {% else %}
+            Define exam type, scope, entry dates and status for this exam window.
+          {% endif %}
+        </div>
+
+        {% if object.pk %}
+          <div class="rw-hero-badges mt-1">
+            {% with s=object.status|default:"DRAFT" %}
+              <span id="statusHeroPill"
+                    class="rw-status-pill {{ s|lower|escape }}">
+                <i class="bi"></i><span class="rw-status-text"></span>
+              </span>
+            {% endwith %}
+            {% if object.is_open_now %}
+              <span class="rw-live-pill">
+                <span class="rw-live-dot"></span>
+                Active now for entry
+              </span>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="rw-hero-right">
+      <a class="rw-pill rw-pill-ghost"
+         href="{% if object.pk %}{% url 'result:window-detail' object.pk %}{% else %}{% url 'result:window-list' %}{% endif %}">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back</span>
+      </a>
+
+      {% if object.pk %}
+        <a class="rw-pill rw-pill-outline" href="{% url 'result:window-status' object.pk %}">
+          <i class="bi bi-sliders2-vertical"></i>
+          <span>Status panel</span>
+        </a>
+        <a class="rw-pill rw-pill-danger js-confirm"
+           href="{% url 'result:window-delete' object.pk %}"
+           data-confirm="Delete '{{ object.name }}'? This cannot be undone.">
+          <i class="bi bi-trash3-fill"></i>
+          <span>Delete</span>
+        </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="row g-2">
+    <div class="col-lg-8">
+      <!-- FORM CARD -->
+      <div class="rw-card mb-2">
+        <div class="rw-card-head">
+          <div class="rw-head-main">
+            <h3 class="rw-head-title">
+              <i class="bi bi-ui-checks-grid"></i>
+              Exam window configuration
+            </h3>
+            <small class="rw-muted">
+              Set exam basics, scope, entry window and status.
+              Leave “Classes” / “Subjects” empty to apply to <strong>all</strong>.
+            </small>
+          </div>
+        </div>
+
+        <div class="rw-card-body rw-modern-form">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {{ form.media }}
+            <section class="rw-sect">
+              <div class="rw-sect-title">
+                <span class="rw-sect-chip">
+                  <i class="bi bi-info-circle"></i>
+                </span>
+                <div>
+                  <div class="rw-sect-label">Basics</div>
+                  <div class="rw-sect-sub">
+                    Name, exam type, session and term.
+                  </div>
+                </div>
+              </div>
+
+              <div class="rw-grid-two">
+                <label class="rw-field">
+                  <span class="rw-field-label">
+                    Name <span class="rw-required">*</span>
+                  </span>
+                  {{ form.name.errors }}
+                  <div class="rw-input-wrap">
+                    {{ form.name }}
+                  </div>
+                </label>
+
+                <label class="rw-field">
+                  <span class="rw-field-label">
+                    Exam type <span class="rw-required">*</span>
+                  </span>
+                  {{ form.exam_type.errors }}
+                  <div class="rw-select-wrap">
+                    {{ form.exam_type }}
+                  </div>
+                </label>
+
+                <label class="rw-field">
+                  <span class="rw-field-label">
+                    Session <span class="rw-required">*</span>
+                  </span>
+                  {{ form.session.errors }}
+                  <div class="rw-select-wrap">
+                    {{ form.session }}
+                  </div>
+                </label>
+
+                <label class="rw-field">
+                  <span class="rw-field-label">
+                    Term <span class="rw-required">*</span>
+                  </span>
+                  {{ form.term.errors }}
+                  <div class="rw-select-wrap">
+                    {{ form.term }}
+                  </div>
+                </label>
+              </div>
+            </section>
+            <section class="rw-sect">
+              <div class="rw-sect-title">
+                <span class="rw-sect-chip">
+                  <i class="bi bi-bounding-box"></i>
+                </span>
+                <div>
+                  <div class="rw-sect-label">Scope & weighting</div>
+                  <div class="rw-sect-sub">
+                    Choose which classes/subjects are covered and optional weighting.
+                  </div>
+                </div>
+              </div>
+
+              <div class="rw-grid-two">
+                <label class="rw-field rw-field-wide">
+                  <span class="rw-field-label">
+                    Classes (optional)
+                  </span>
+                  {{ form.classes.errors }}
+                  <div class="rw-select-wrap">
+                    {{ form.classes }}
+                  </div>
+                  <small class="rw-hint rw-muted">
+                    Leave empty to include <strong>all classes</strong>.
+                  </small>
+                </label>
+
+                <label class="rw-field rw-field-wide">
+                  <span class="rw-field-label">
+                    Subjects (optional)
+                  </span>
+                  {{ form.subjects.errors }}
+                  <div class="rw-select-wrap">
+                    {{ form.subjects }}
+                  </div>
+                  <small class="rw-hint rw-muted">
+                    Leave empty to include <strong>all subjects</strong>.
+                  </small>
+                </label>
+              </div>
+
+              <label class="rw-field rw-mt-1 rw-field-wide">
+                <span class="rw-field-label">
+                  Weighting scheme (optional)
+                </span>
+                {{ form.weighting.errors }}
+                <div class="rw-select-wrap">
+                  {{ form.weighting }}
+                </div>
+                <small class="rw-hint rw-muted">
+                  If set, enables component entry (e.g. CAT / FINAL) with defined weights.
+                </small>
+              </label>
+              {% if scope_formset %}
+              <div class="rw-scope-wrapper rw-mt-1">
+                <div class="rw-scope-head">
+                  <div>
+                    <div class="rw-scope-label">
+                      <i class="bi bi-diagram-3 me-1"></i> Scoped coverage (per class &amp; subject)
+                    </div>
+                    <div class="rw-scope-sub rw-muted">
+                      Optional advanced control: define exactly which class takes which subject
+                      (and teacher) in this window. If at least one row exists, these rows
+                      become the source of truth for coverage.
+                    </div>
+                  </div>
+                  <button type="button" id="rwScopeAddBtn" class="rw-pill rw-pill-soft">
+                    <i class="bi bi-plus-lg"></i> <span>Add class &amp; subject</span>
+                  </button>
+                </div>
+
+                {{ scope_formset.management_form }}
+                {{ scope_formset.non_form_errors }}
+
+                <div class="rw-scope-box">
+                  <div class="rw-scope-header-row">
+                    <span>Class</span>
+                    <span>Subject</span>
+                    <span>Teacher (optional)</span>
+                    <span class="text-end">Actions</span>
+                  </div>
+
+                  <div id="rwScopeRows" class="rw-scope-rows">
+                    {% for f in scope_formset.forms %}
+                      <div class="rw-scope-row">
+                        {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+                        <div style="display:none;">
+                          {# DELETE checkbox hidden but present for JS #}
+                          {% if f.DELETE %}{{ f.DELETE }}{% endif %}
+                        </div>
+
+                        <div class="rw-scope-cell">
+                          {{ f.student_class.errors }}
+                          <div class="rw-select-wrap">
+                            {{ f.student_class }}
+                          </div>
+                        </div>
+
+                        <div class="rw-scope-cell">
+                          {{ f.subject.errors }}
+                          <div class="rw-select-wrap">
+                            {{ f.subject }}
+                          </div>
+                        </div>
+
+                        <div class="rw-scope-cell">
+                          {{ f.teacher.errors }}
+                          <div class="rw-select-wrap">
+                            {{ f.teacher }}
+                          </div>
+                        </div>
+
+                        <div class="rw-scope-actions">
+                          <button type="button"
+                                  class="rw-link-danger rw-remove-scope">
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    {% empty %}
+                      {# No forms yet, Django will still render an empty extra form #}
+                    {% endfor %}
+                  </div>
+
+                  <div class="rw-scope-footer">
+                    <small id="rwScopeSummary" class="rw-muted"></small>
+                  </div>
+                </div>
+
+                {# Template for JS-added rows #}
+                <template id="rwScopeEmptyTemplate">
+                  <div class="rw-scope-row">
+                    {% with f=scope_formset.empty_form %}
+                      {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+                      <div style="display:none;">
+                        {% if f.DELETE %}{{ f.DELETE }}{% endif %}
+                      </div>
+
+                      <div class="rw-scope-cell">
+                        {{ f.student_class.errors }}
+                        <div class="rw-select-wrap">
+                          {{ f.student_class }}
+                        </div>
+                      </div>
+
+                      <div class="rw-scope-cell">
+                        {{ f.subject.errors }}
+                        <div class="rw-select-wrap">
+                          {{ f.subject }}
+                        </div>
+                      </div>
+
+                      <div class="rw-scope-cell">
+                        {{ f.teacher.errors }}
+                        <div class="rw-select-wrap">
+                          {{ f.teacher }}
+                        </div>
+                      </div>
+
+                      <div class="rw-scope-actions">
+                        <button type="button"
+                                class="rw-link-danger rw-remove-scope">
+                          Remove
+                        </button>
+                      </div>
+                    {% endwith %}
+                  </div>
+                </template>
+              </div>
+              {% endif %}
+            </section>
+
+            <section class="rw-sect">
+              <div class="rw-sect-title">
+                <span class="rw-sect-chip">
+                  <i class="bi bi-calendar3"></i>
+                </span>
+                <div>
+                  <div class="rw-sect-label">Entry window</div>
+                  <div class="rw-sect-sub">
+                    When teachers can enter or edit marks for this window.
+                  </div>
+                </div>
+              </div>
+
+              <div class="rw-grid-two">
+                <label class="rw-field">
+                  <span class="rw-field-label">
+                    Open from
+                  </span>
+                  {{ form.open_from.errors }}
+                  <div class="rw-input-wrap">
+                    {{ form.open_from }}
+                  </div>
+                  <small class="rw-hint rw-muted">
+                    Leave blank to open immediately when status is set to <strong>Open</strong>.
+                  </small>
+                </label>
+
+                <label class="rw-field">
+                  <span class="rw-field-label">
+                    Open to
+                  </span>
+                  {{ form.open_to.errors }}
+                  <div class="rw-input-wrap">
+                    {{ form.open_to }}
+                  </div>
+                  <small class="rw-hint rw-muted">
+                    Optional closing date; you can still manually close/lock the window later.
+                  </small>
+                </label>
+              </div>
+            </section>
+            <section class="rw-sect">
+              <div class="rw-sect-title">
+                <span class="rw-sect-chip">
+                  <i class="bi bi-flag"></i>
+                </span>
+                <div>
+                  <div class="rw-sect-label">Status</div>
+                  <div class="rw-sect-sub">
+                    Control whether entry is open, closed, locked or published.
+                  </div>
+                </div>
+              </div>
+
+              <div class="rw-grid-two">
+                <label class="rw-field rw-field-wide rw-status-wrapper" style="max-width:540px;">
+                  <span class="rw-field-label">
+                    Window status <span class="rw-required">*</span>
+                  </span>
+                  {{ form.status.errors }}
+
+                  <div id="rwStatusField" class="rw-status-field">
+                    <span id="statusPreview" class="rw-status-pill rw-status-pill-sm">
+                      <i class="bi"></i><span class="rw-status-text"></span>
+                    </span>
+
+                    <div class="rw-status-chips" role="radiogroup">
+                      <button type="button" class="rw-status-chip" data-status="DRAFT">
+                        <i class="bi bi-sun"></i> Draft
+                      </button>
+                      <button type="button" class="rw-status-chip" data-status="OPEN">
+                        <i class="bi bi-unlock"></i> Open
+                      </button>
+                      <button type="button" class="rw-status-chip" data-status="CLOSED">
+                        <i class="bi bi-door-closed"></i> Closed
+                      </button>
+                      <button type="button" class="rw-status-chip" data-status="LOCKED">
+                        <i class="bi bi-shield-lock"></i> Locked
+                      </button>
+                      <button type="button" class="rw-status-chip" data-status="PUBLISHED">
+                        <i class="bi bi-patch-check-fill"></i> Published
+                      </button>
+                    </div>
+
+                    <div class="rw-status-select-wrap">
+                      {{ form.status }}
+                    </div>
+                  </div>
+
+                  <small class="rw-hint rw-muted">
+                    Only the Academic Master / superuser should change this once teachers start entering marks.
+                  </small>
+                </label>
+              </div>
+
+              <div class="rw-status-legend mt-1">
+                <span class="rw-status-pill draft">
+                  <i class="bi bi-sun"></i> Draft
+                </span>
+                <span class="rw-status-pill open">
+                  <i class="bi bi-unlock"></i> Open
+                </span>
+                <span class="rw-status-pill closed">
+                  <i class="bi bi-door-closed"></i> Closed
+                </span>
+                <span class="rw-status-pill locked">
+                  <i class="bi bi-shield-lock"></i> Locked
+                </span>
+                <span class="rw-status-pill published">
+                  <i class="bi bi-patch-check-fill"></i> Published
+                </span>
+              </div>
+            </section>
+
+            <div class="rw-actions mt-3">
+              <button type="submit" class="rw-pill rw-pill-primary">
+                <i class="bi bi-check2-circle"></i>
+                <span>{% if object.pk %}Save changes{% else %}Create window{% endif %}</span>
+              </button>
+
+              <a class="rw-pill rw-pill-ghost"
+                 href="{% if object.pk %}{% url 'result:window-detail' object.pk %}{% else %}{% url 'result:window-list' %}{% endif %}">
+                <i class="bi bi-arrow-left"></i>
+                <span>Cancel</span>
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDE HELP / STATUS TIPS -->
+    <div class="col-lg-4">
+      <div class="rw-card mb-2">
+        <div class="rw-card-head">
+          <div class="rw-head-main">
+            <h3 class="rw-head-title">
+              <i class="bi bi-lightbulb"></i> Status guide
+            </h3>
+            <small class="rw-muted">What each status means for teachers &amp; results.</small>
+          </div>
+        </div>
+        <div class="rw-card-body rw-tips">
+          <div class="rw-tip">
+            <i class="bi bi-sun"></i>
+            <div>
+              <strong>Draft</strong><br>
+              Configure the window safely; teachers will not see it yet.
+            </div>
+          </div>
+          <div class="rw-tip">
+            <i class="bi bi-unlock"></i>
+            <div>
+              <strong>Open</strong><br>
+              Teachers can enter / edit marks for classes & subjects in scope.
+            </div>
+          </div>
+          <div class="rw-tip">
+            <i class="bi bi-door-closed"></i>
+            <div>
+              <strong>Closed</strong><br>
+              No more editing; moderators can review and approve submissions.
+            </div>
+          </div>
+          <div class="rw-tip">
+            <i class="bi bi-shield-lock"></i>
+            <div>
+              <strong>Locked</strong><br>
+              Freeze entries while preparing to publish final results.
+            </div>
+          </div>
+          <div class="rw-tip">
+            <i class="bi bi-patch-check-fill"></i>
+            <div>
+              <strong>Published</strong><br>
+              Aggregates are computed; broadsheets / student reports are visible.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% if object.pk %}
+      <div class="rw-card">
+        <div class="rw-card-head">
+          <div class="rw-head-main">
+            <h3 class="rw-head-title">
+              <i class="bi bi-clipboard-data"></i> Quick snapshot
+            </h3>
+          </div>
+        </div>
+        <div class="rw-card-body rw-snapshot">
+          <div class="rw-snap-row">
+            <span class="rw-snap-label">Window name</span>
+            <span class="rw-snap-value">{{ object.name|default:"—" }}</span>
+          </div>
+          <div class="rw-snap-row">
+            <span class="rw-snap-label">Exam type</span>
+            <span class="rw-snap-value">{{ object.exam_type|default:"—" }}</span>
+          </div>
+          <div class="rw-snap-row">
+            <span class="rw-snap-label">Session / Term</span>
+            <span class="rw-snap-value">
+              {{ object.session|default:"—" }}{% if object.term %} • {{ object.term }}{% endif %}
+            </span>
+          </div>
+          <div class="rw-snap-row">
+            <span class="rw-snap-label">Status</span>
+            <span class="rw-snap-value text-capitalize">{{ object.status|default:"DRAFT" }}</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+.result-window-form{
+  --rw-ink:#0f172a;
+  --rw-muted:#64748b;
+  --rw-paper:#ffffff;
+  --rw-soft:#f8fafc;
+  --rw-brd:#e5e7eb;
+  --rw-brand:#2563eb;
+  --rw-ok:#16a34a;
+  --rw-warn:#f59e0b;
+  --rw-bad:#ef4444;
+  --rw-violet:#4f46e5;
+  --rw-radius:16px;
+  color:var(--rw-ink);
+}
+.result-window-form .rw-muted{color:var(--rw-muted)!important}
+
+/* HERO */
+.rw-hero{
+  border-radius:18px;
+  padding:14px 16px;
+  background:linear-gradient(135deg,#020617 0%,#1e3a8a 40%,#2563eb 100%);
+  color:#fff;
+  box-shadow:0 12px 28px rgba(15,23,42,.45);
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.rw-hero-left{display:flex;gap:10px;align-items:flex-start}
+.rw-hero-chip{
+  width:40px;height:40px;border-radius:14px;
+  display:grid;place-items:center;
+  background:rgba(15,23,42,.5);
+  border:1px solid rgba(148,163,184,.65);
+  font-size:1.2rem;
+}
+.rw-hero-title{
+  font-size:1.3rem;
+  font-weight:900;
+  letter-spacing:.2px;
+  margin:0;
+}
+.rw-hero-sub{
+  font-size:.85rem;
+  opacity:.9;
+}
+.rw-hero-badges{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.25rem}
+.rw-hero-right{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.4rem;
+}
+.rw-live-pill{
+  display:inline-flex;align-items:center;gap:.35rem;
+  padding:.22rem .6rem;border-radius:999px;
+  background:#dcfce7;color:#065f46;
+  border:1px solid #bbf7d0;
+  font-size:.78rem;font-weight:800;
+}
+.rw-live-dot{
+  width:8px;height:8px;border-radius:999px;
+  background:#22c55e;
+  box-shadow:0 0 0 6px rgba(34,197,94,.2);
+}
+
+/* PILLS (buttons) */
+.rw-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  padding:.48rem .8rem;
+  border-radius:999px;
+  border:1px solid var(--rw-brd);
+  background:#fff;
+  font-size:.82rem;
+  font-weight:800;
+  text-decoration:none;
+  color:var(--rw-ink);
+  box-shadow:0 6px 16px rgba(15,23,42,.1);
+}
+.rw-pill i{font-size:.9rem}
+.rw-pill-ghost{background:#fff}
+.rw-pill-outline{
+  background:linear-gradient(180deg,#e0f2fe,#eff6ff);
+  border-color:#bfdbfe;
+}
+.rw-pill-primary{
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  border-color:transparent;
+  color:#fff;
+}
+.rw-pill-danger{
+  background:#fef2f2;
+  border-color:#fecaca;
+  color:#b91c1c;
+}
+.rw-pill-soft{
+  background:linear-gradient(135deg,#eef2ff,#e0f2fe);
+  border-color:#c7d2fe;
+  color:#1d4ed8;
+}
+
+/* CARDS */
+.rw-card{
+  background:var(--rw-paper);
+  border-radius:var(--rw-radius);
+  border:1px solid var(--rw-brd);
+  box-shadow:0 10px 24px rgba(15,23,42,.06);
+}
+.rw-card-head{
+  padding:10px 12px;
+  border-bottom:1px solid var(--rw-brd);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+}
+.rw-head-title{
+  font-size:.95rem;
+  font-weight:900;
+  margin:0;
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+}
+.rw-head-title i{font-size:1rem}
+.rw-card-body{padding:12px}
+
+/* FORM GRID */
+.rw-grid-two{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+@media (max-width:900px){
+  .rw-grid-two{grid-template-columns:1fr}
+  .rw-hero{flex-direction:column}
+  .rw-hero-right{justify-content:flex-start}
+}
+.rw-field{display:block}
+.rw-field-wide{grid-column:span 2}
+@media (max-width:900px){
+  .rw-field-wide{grid-column:span 1}
+}
+
+/* LABELS + INPUTS */
+.rw-field-label{
+  display:block;
+  font-size:.8rem;
+  font-weight:800;
+  color:#0f172a;
+  margin-bottom:.25rem;
+}
+.rw-required{color:#ef4444}
+.rw-input-wrap input,
+.rw-select-wrap select{
+  width:100%;
+  border-radius:12px;
+  border:1px solid var(--rw-brd);
+  padding:.6rem .85rem;
+  font-size:.88rem;
+  font-weight:600;
+  background:#fff;
+  color:var(--rw-ink);
+  outline:none;
+}
+.rw-input-wrap input:focus,
+.rw-select-wrap select:focus{
+  border-color:#2563eb;
+  box-shadow:0 0 0 1px rgba(37,99,235,.25);
+}
+.rw-select-wrap select{
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath fill='%2364758b' d='M4.646 6.646a.5.5 0 0 1 .708 0L8 9.293l2.646-2.647a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 0-.708'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right .6rem center;
+  background-size:14px;
+}
+.rw-select-compact select{
+  padding:.45rem .7rem;
+}
+.rw-hint{
+  display:block;
+  font-size:.78rem;
+  margin-top:.2rem;
+}
+
+/* SECTIONS */
+.rw-sect{
+  padding:8px 0;
+  border-top:1px dashed var(--rw-brd);
+  margin-top:8px;
+}
+.rw-sect:first-of-type{
+  border-top:0;
+  margin-top:0;
+}
+.rw-sect-title{
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+  margin-bottom:8px;
+}
+.rw-sect-chip{
+  width:28px;height:28px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  background:#eff6ff;
+  color:#1d4ed8;
+  font-size:.9rem;
+}
+.rw-sect-label{
+  font-size:.9rem;
+  font-weight:900;
+}
+.rw-sect-sub{
+  font-size:.78rem;
+  color:var(--rw-muted);
+}
+.rw-mt-1{margin-top:.4rem}
+
+/* STATUS PILLS */
+.rw-status-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.23rem .65rem;
+  border-radius:999px;
+  border:1px solid transparent;
+  font-size:.78rem;
+  font-weight:800;
+}
+.rw-status-pill-sm{margin-right:.35rem}
+.rw-status-pill i{font-size:.9rem}
+
+/* Colors for statuses (pills) */
+.rw-status-pill.draft{
+  background:#fff7ed;
+  border-color:#fed7aa;
+  color:#9a3412;
+}
+.rw-status-pill.open{
+  background:#dcfce7;
+  border-color:#bbf7d0;
+  color:#166534;
+}
+.rw-status-pill.closed{
+  background:#e5e7eb;
+  border-color:#d1d5db;
+  color:#374151;
+}
+.rw-status-pill.locked{
+  background:#ede9fe;
+  border-color:#ddd6fe;
+  color:#4c1d95;
+}
+.rw-status-pill.published{
+  background:#dbeafe;
+  border-color:#bfdbfe;
+  color:#1d4ed8;
+}
+.rw-status-legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.35rem;
+}
+
+/* STATUS field wrapper dynamic colors */
+.rw-status-field{
+  display:flex;
+  flex-direction:column;
+  gap:.35rem;
+  padding:.5rem .55rem;
+  border-radius:14px;
+  border:1px solid var(--rw-brd);
+  background:#f9fafb;
+}
+.rw-status-field.draft{
+  background:#fff7ed;
+  border-color:#fed7aa;
+}
+.rw-status-field.open{
+  background:#ecfdf3;
+  border-color:#bbf7d0;
+}
+.rw-status-field.closed{
+  background:#f3f4f6;
+  border-color:#d1d5db;
+}
+.rw-status-field.locked{
+  background:#f5f3ff;
+  border-color:#ddd6fe;
+}
+.rw-status-field.published{
+  background:#e0f2fe;
+  border-color:#bfdbfe;
+}
+
+/* Status chips */
+.rw-status-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.25rem;
+}
+.rw-status-chip{
+  border-radius:999px;
+  border:1px solid transparent;
+  padding:.2rem .6rem;
+  font-size:.78rem;
+  font-weight:700;
+  background:rgba(15,23,42,.04);
+  color:#334155;
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+  cursor:pointer;
+}
+.rw-status-chip i{font-size:.85rem}
+.rw-status-chip.active{
+  background:#0f172a;
+  color:#f9fafb;
+}
+.rw-status-select-wrap select{
+  position:absolute;
+  opacity:0;
+  pointer-events:none;
+  width:1px;height:1px;
+}
+
+/* ERROR STYLES */
+.errorlist{
+  list-style:none;
+  margin:0 0 .25rem;
+  padding:0;
+  font-size:.78rem;
+  color:#b91c1c;
+}
+.errorlist li::before{
+  content:"⚠ ";
+}
+
+/* TIPS & SNAPSHOT */
+.rw-tips{
+  display:flex;
+  flex-direction:column;
+  gap:.45rem;
+  font-size:.83rem;
+}
+.rw-tip{
+  display:flex;
+  gap:.5rem;
+}
+.rw-tip i{
+  margin-top:.15rem;
+  color:var(--rw-brand,#2563eb);
+}
+.rw-snapshot{
+  font-size:.83rem;
+  display:flex;
+  flex-direction:column;
+  gap:.35rem;
+}
+.rw-snap-row{
+  display:flex;
+  justify-content:space-between;
+  gap:.5rem;
+}
+.rw-snap-label{
+  color:var(--rw-muted);
+}
+.rw-snap-value{
+  font-weight:600;
+  text-align:right;
+}
+
+/* ACTIONS */
+.rw-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+}
+
+/* SCOPE (formset) */
+.rw-scope-wrapper{
+  margin-top:.6rem;
+}
+.rw-scope-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:.5rem;
+  margin-bottom:.4rem;
+}
+.rw-scope-label{
+  font-size:.83rem;
+  font-weight:800;
+}
+.rw-scope-sub{
+  font-size:.78rem;
+}
+.rw-scope-box{
+  border-radius:14px;
+  border:1px dashed var(--rw-brd);
+  background:var(--rw-soft);
+  padding:8px;
+}
+.rw-scope-header-row{
+  display:grid;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.3fr) 80px;
+  font-size:.78rem;
+  font-weight:700;
+  color:var(--rw-muted);
+  padding:0 4px 4px;
+}
+.rw-scope-rows{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.rw-scope-row{
+  display:grid;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.3fr) 80px;
+  gap:6px;
+  align-items:center;
+  padding:6px;
+  border-radius:12px;
+  background:#ffffff;
+  box-shadow:0 4px 10px rgba(15,23,42,.04);
+}
+.rw-scope-cell .rw-select-wrap select{
+  font-size:.82rem;
+}
+.rw-scope-actions{
+  text-align:right;
+}
+.rw-link-danger{
+  border:0;
+  background:transparent;
+  color:#b91c1c;
+  font-size:.78rem;
+  font-weight:700;
+  padding:0;
+  cursor:pointer;
+}
+.rw-link-danger:hover{text-decoration:underline}
+.rw-scope-footer{
+  padding-top:4px;
+  font-size:.78rem;
+}
+
+/* Responsive scope layout */
+@media (max-width:900px){
+  .rw-scope-header-row{
+    display:none;
+  }
+  .rw-scope-row{
+    grid-template-columns: minmax(0,1fr);
+  }
+  .rw-scope-actions{
+    text-align:left;
+  }
+}
+</style>
+
+<script>
+/**
+ * STATUS LOGIC – version mpya, inalinganisha chips na select bila kujali
+ * value ni uppercase au lowercase. Hii ndiyo ilikuwa inasababisha "Draft tu"
+ */
+(function(){
+  const sel        = document.getElementById("id_status");
+  const chips      = Array.from(document.querySelectorAll(".rw-status-chip"));
+  const preview    = document.getElementById("statusPreview");
+  const hero       = document.getElementById("statusHeroPill");
+  const fieldWrap  = document.getElementById("rwStatusField");
+
+  // Metadata ya icons + labels kwa keys zilizonormalize
+  const STATUS_META = {
+    draft:     { label: "Draft",     icon: "bi-sun",               pillClass: "draft" },
+    open:      { label: "Open",      icon: "bi-unlock",            pillClass: "open" },
+    closed:    { label: "Closed",    icon: "bi-door-closed",       pillClass: "closed" },
+    locked:    { label: "Locked",    icon: "bi-shield-lock",       pillClass: "locked" },
+    published: { label: "Published", icon: "bi-patch-check-fill",  pillClass: "published" }
+  };
+
+  function normalizeKey(raw){
+    if (!raw) return "draft";
+    const v = String(raw).toLowerCase();
+    if (v.includes("open"))      return "open";
+    if (v.includes("clos"))      return "closed";
+    if (v.includes("lock"))      return "locked";
+    if (v.includes("publish"))   return "published";
+    return "draft";
+  }
+
+  function clearStatusClasses(el){
+    if (!el) return;
+    ["draft","open","closed","locked","published"].forEach(c => el.classList.remove(c));
+  }
+
+  function paintPill(el, key){
+    if (!el) return;
+    const meta = STATUS_META[key] || STATUS_META.draft;
+    clearStatusClasses(el);
+    el.classList.add(meta.pillClass);
+
+    const icon = el.querySelector("i");
+    if (icon) {
+      icon.className = "bi " + meta.icon;
+    }
+
+    const txtNode =
+      el.querySelector(".rw-status-text") ||
+      el.querySelector("b") ||
+      null;
+    if (txtNode) {
+      txtNode.textContent = meta.label;
+    }
+  }
+
+  function activateChips(key){
+    chips.forEach(chip => {
+      const chipVal = chip.dataset.value || chip.dataset.status || chip.textContent;
+      const chipKey = normalizeKey(chipVal);
+      chip.classList.toggle("active", chipKey === key);
+    });
+  }
+
+  function applyVisualsFromValue(value){
+    const key = normalizeKey(value);
+    paintPill(preview, key);
+    paintPill(hero, key);
+    if (fieldWrap) {
+      clearStatusClasses(fieldWrap);
+      fieldWrap.classList.add(key);
+    }
+    activateChips(key);
+  }
+
+  // Map chips -> option values halisi kwenye <select>
+  if (sel) {
+    const options = Array.from(sel.options || []);
+    chips.forEach(chip => {
+      const desiredKey = normalizeKey(chip.dataset.status || chip.textContent);
+      const match = options.find(opt =>
+        normalizeKey(opt.value) === desiredKey ||
+        normalizeKey(opt.textContent) === desiredKey
+      );
+      if (match) {
+        chip.dataset.value = match.value; // Hii ndiyo value itakayo-submitwa
+      }
+    });
+
+    // Initial state (editing na create)
+    applyVisualsFromValue(sel.value || "draft");
+
+    sel.addEventListener("change", function(){
+      applyVisualsFromValue(sel.value);
+    });
+  } else {
+    // Fallback kama hakuna field (haipaswi kutokea, but just in case)
+    applyVisualsFromValue("draft");
+  }
+
+  // Click handlers za chips – zinabadilisha select.value
+  chips.forEach(chip => {
+    chip.addEventListener("click", function(){
+      const raw = chip.dataset.value || chip.dataset.status || chip.textContent;
+      if (sel) {
+        sel.value = raw;
+        // trigger change ili UI ipakwe upya
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      } else {
+        applyVisualsFromValue(raw);
+      }
+    });
+  });
+
+  // ---------- Delete confirmation for dangerous links ----------
+  document.querySelectorAll(".js-confirm").forEach(a => {
+    a.addEventListener("click", ev => {
+      if (!confirm(a.dataset.confirm || "Are you sure?")) {
+        ev.preventDefault();
+      }
+    });
+  });
+})();
+</script>
+
+{% if scope_formset %}
+<script>
+(function(){
+  // ---------- Scoped coverage formset (class + subject + teacher) ----------
+  const rowsContainer = document.getElementById("rwScopeRows");
+  const addBtn        = document.getElementById("rwScopeAddBtn");
+  const templateEl    = document.getElementById("rwScopeEmptyTemplate");
+  const summaryEl     = document.getElementById("rwScopeSummary");
+  const totalInput    = document.getElementById("id_{{ scope_formset.prefix }}-TOTAL_FORMS");
+
+  if (!rowsContainer || !templateEl || !totalInput) {
+    return;
+  }
+
+  function visibleRows(){
+    return Array.from(rowsContainer.querySelectorAll(".rw-scope-row")).filter(row => {
+      const del = row.querySelector("input[name$='-DELETE']");
+      return !del || !del.checked;
+    });
+  }
+
+  function refreshSummary(){
+    if (!summaryEl) return;
+    const count = visibleRows().length;
+    if (!count) {
+      summaryEl.textContent =
+        "No scoped coverage rows yet. Window will use the basic classes/subjects selection above.";
+    } else {
+      summaryEl.textContent =
+        count + " scoped coverage row" + (count > 1 ? "s" : "") + " configured.";
+    }
+  }
+
+  function attachRowHandlers(row){
+    if (!row) return;
+    const btn = row.querySelector(".rw-remove-scope");
+    if (btn) {
+      btn.addEventListener("click", function(){
+        const del = row.querySelector("input[name$='-DELETE']");
+        if (del) {
+          if (del.type === "checkbox") {
+            del.checked = true;
+          } else {
+            del.value = "on";
+          }
+        }
+        row.style.display = "none";
+        refreshSummary();
+      });
+    }
+  }
+
+  // Attach handlers to existing rows
+  visibleRows().forEach(attachRowHandlers);
+
+  if (addBtn) {
+    addBtn.addEventListener("click", function(){
+      const idx = parseInt(totalInput.value || "0", 10);
+      const proto = templateEl.content.firstElementChild.cloneNode(true);
+      // Replace __prefix__ in all attributes / names
+      proto.innerHTML = proto.innerHTML.replace(/__prefix__/g, idx);
+      rowsContainer.appendChild(proto);
+      totalInput.value = idx + 1;
+
+      // Auto-copy class from last visible row
+      const rows = visibleRows();
+      if (rows.length >= 2) {
+        const last = rows[rows.length - 2];
+        const lastClassSelect = last.querySelector("select[id*='student_class']");
+        const newClassSelect  = proto.querySelector("select[id*='student_class']");
+        if (lastClassSelect && newClassSelect) {
+          newClassSelect.value = lastClassSelect.value;
+        }
+      }
+
+      attachRowHandlers(proto);
+      refreshSummary();
+    });
+  }
+
+  refreshSummary();
+})();
+</script>
+{% endif %}
+
+{% endblock %}

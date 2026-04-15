@@ -1,0 +1,321 @@
+{% extends "academic/base.html" %}
+{% load humanize %}
+
+{% block title %}Academic • Assignments{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+:root{
+  --ink:#0f172a; --mut:#64748b; --paper:#fff; --wash:#f8fafc; --brd:#e5e7eb;
+  --brand:#2563eb; --vio:#7c3aed; --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+  --xs:.78rem; --sm:.88rem; --md:.96rem; --lg:1.08rem;
+}
+
+/* Header */
+.hero{background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 40%, #2563eb 100%);
+  color:#fff;border-radius:16px;box-shadow:0 8px 20px rgba(2,6,23,.22);padding:12px 14px}
+.hero .title{font-size:var(--lg);font-weight:900;margin:0}
+.hero .strap{font-size:var(--xs);opacity:.92}
+
+/* Toolbar */
+.cardx{background:var(--paper);border:1px solid var(--brd);border-radius:14px;box-shadow:0 10px 22px rgba(2,6,23,.06)}
+.cardx .head{position:sticky;top:0;z-index:5;background:#fff;padding:10px 12px;border-bottom:1px solid var(--brd);
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.cardx .body{padding:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:.45rem;border-radius:999px;padding:.5rem .85rem;font-weight:800;text-decoration:none}
+.pill-cta{background:linear-gradient(135deg,var(--brand),#60a5fa);color:#fff;box-shadow:0 8px 18px rgba(37,99,235,.28)}
+.pill-ghost{background:#fff;border:1px solid var(--brd);color:#0b2b61}
+.ios-filter{display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid var(--brd);border-radius:999px;padding:8px 12px}
+.ios-filter i{color:#64748b}
+.ios-filter input{border:0;background:transparent;outline:0;width:220px;font-size:.95rem}
+.ios-filter .clear{border:1px solid var(--brd);background:#fff;border-radius:8px;width:30px;height:30px;display:grid;place-items:center}
+.select{border:1px solid var(--brd);border-radius:999px;padding:.48rem .7rem;background:#fff}
+
+/* Grid + cards */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+@media (max-width:1200px){ .grid{grid-template-columns:repeat(9,1fr)} }
+@media (max-width:900px){  .grid{grid-template-columns:repeat(6,1fr)} }
+@media (max-width:640px){  .grid{grid-template-columns:repeat(1,1fr)} }
+
+.tcard{grid-column:span 6;display:flex;flex-direction:column;gap:8px;border:1px solid var(--brd);
+  border-radius:16px;background:linear-gradient(180deg,#fff,#f9fafb);padding:12px;position:relative}
+@media (max-width:900px){ .tcard{grid-column:span 6} }
+@media (max-width:640px){ .tcard{grid-column:span 1} }
+
+.thead{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.tgroup{display:flex;gap:10px;align-items:center}
+.tname{font-weight:900}
+.tmeta{font-size:var(--xs);color:var(--mut)}
+.badge{display:inline-flex;align-items:center;gap:.35rem;padding:.22rem .5rem;border-radius:999px;background:#eef2ff;color:#1e3a8a;font-weight:800;font-size:.72rem;border:1px solid #c7d2fe}
+.badge.ok{background:#dcfce7;border-color:#bbf7d0;color:#065f46}
+.badge.muted{background:#f1f5f9;border-color:#e5e7eb;color:#334155}
+
+/* Collapse */
+.toggle{all:unset;display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;border:1px solid var(--brd);border-radius:8px;padding:.25rem .45rem}
+.chev{transition:transform .18s ease}
+.collapsed .chev{transform:rotate(-90deg)}
+.collapsed + .cwrap{display:none}
+
+/* Class sections inside a teacher card */
+.cwrap{display:flex;flex-direction:column;gap:8px}
+.cline{border:1px dashed var(--brd);background:#fff;border-radius:12px;padding:8px 10px}
+.cline .cname{font-weight:800;color:#0b2b61}
+.sublist{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.subchip{display:inline-flex;align-items:center;gap:.35rem;padding:.28rem .55rem;border-radius:999px;background:#f8fafc;border:1px solid var(--brd);font-weight:700;font-size:.82rem}
+.subchip .act{font-size:.72rem}
+.actions{margin-left:auto;display:flex;gap:6px}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--brd);background:#fff;text-decoration:none}
+.iconbtn:hover{box-shadow:0 6px 16px rgba(2,6,23,.08)}
+.iconbtn.danger{border-color:#fecaca}
+.iconbtn.danger i{color:#dc2626}
+
+/* Empty */
+.empty{color:var(--mut);font-size:.9rem}
+
+/* helper */
+.tools-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+
+  <!-- HERO -->
+  <section class="hero mb-2">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <h2 class="title">📚 Subject Assignments</h2>
+        <div class="strap">Who teaches what • grouped by teacher</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="pill pill-cta" href="{% url 'academic:assign-create' %}">
+          <i class="bi bi-plus-circle"></i> New Assignment
+        </a>
+        <a class="pill pill-ghost" href="{% url 'academic:assign-bulk' %}">
+          <i class="bi bi-list-check"></i> Bulk add
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLBAR -->
+  <section class="cardx">
+    <div class="head">
+      <div class="tools-row">
+        <div class="ios-filter">
+          <i class="bi bi-search"></i>
+          <input id="q" type="search" inputmode="search" placeholder="Search teacher / class / subject…" aria-label="Quick search across teacher, class, and subject">
+          <span class="badge muted" id="shown" aria-live="polite">—</span>
+          <button type="button" id="clearClient" class="clear" title="Clear quick search" aria-label="Clear quick search">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <button type="button" class="pill pill-ghost" id="expAll"><i class="bi bi-arrows-expand"></i> Expand all</button>
+        <button type="button" class="pill pill-ghost" id="colAll"><i class="bi bi-arrows-collapse"></i> Collapse all</button>
+      </div>
+
+      <form method="get" class="toolbar" id="serverFilters">
+        <select name="class" class="select" aria-label="Filter by class">
+          <option value="">All classes</option>
+          {% for c in classes %}
+            <option value="{{ c.id }}" {% if request.GET.class == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+        <select name="subject" class="select" aria-label="Filter by subject">
+          <option value="">All subjects</option>
+          {% for s in subjects %}
+            <option value="{{ s.id }}" {% if request.GET.subject == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+        <!-- Optional 'active' server filter (matches earlier list view) -->
+        <select name="active" class="select" aria-label="Filter by active">
+          <option value="" {% if request.GET.active == "" %}selected{% endif %}>All</option>
+          <option value="true" {% if request.GET.active == "true" %}selected{% endif %}>Active</option>
+          <option value="false" {% if request.GET.active == "false" %}selected{% endif %}>Inactive</option>
+        </select>
+
+        <button class="pill pill-ghost" type="submit" title="Apply server filters"><i class="bi bi-funnel"></i> Filter</button>
+        <a class="pill pill-ghost" href="{% url 'academic:assign-list' %}" title="Reset server filters"><i class="bi bi-arrow-counterclockwise"></i> Reset</a>
+
+        <!-- small helpers -->
+        <button class="pill pill-ghost" type="button" id="copyLink" title="Copy current filter link"><i class="bi bi-link-45deg"></i> Copy link</button>
+        <button class="pill pill-ghost" type="button" id="printPage" title="Print"><i class="bi bi-printer"></i> Print</button>
+      </form>
+    </div>
+
+    <div class="body">
+      {% if assignments %}
+        {% regroup assignments|dictsort:"staff.full_name" by staff as teacher_groups %}
+        <div class="grid" id="cards">
+          {% for g in teacher_groups %}
+            {% with tname=g.grouper.full_name|stringformat:"s" %}
+            <article class="tcard" data-text="{{ tname|lower }}">
+              <div class="thead">
+                <div class="tgroup">
+                  <button type="button" class="toggle" aria-expanded="true" aria-controls="wrap-{{ forloop.counter0 }}">
+                    <span class="chev"><i class="bi bi-chevron-down"></i></span>
+                    <span class="tname">{{ tname }}</span>
+                  </button>
+                  <span class="tmeta">
+                    <span class="badge"><i class="bi bi-hash"></i> <span class="js-total">{{ g.list|length }}</span> subject{{ g.list|length|pluralize }}</span>
+                    <span class="badge ok js-a" style="display:none"><i class="bi bi-check2-circle"></i> 0 active</span>
+                    <span class="badge muted js-i" style="display:none"><i class="bi bi-slash-circle"></i> 0 inactive</span>
+                  </span>
+                </div>
+                <div class="actions"></div>
+              </div>
+
+              {% regroup g.list|dictsort:"student_class.name" by student_class as class_groups %}
+              <div class="cwrap" id="wrap-{{ forloop.counter0 }}">
+                {% for cg in class_groups %}
+                  <div class="cline" data-text="{{ cg.grouper.name|lower }}">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      <div class="cname"><i class="bi bi-people"></i> {{ cg.grouper.name }}</div>
+                      <span class="badge muted">{{ cg.list|length }} subj{{ cg.list|length|pluralize:"ect,ects" }}</span>
+                    </div>
+                    <div class="sublist">
+                      {% for a in cg.list %}
+                        <span class="subchip" data-text="{{ a.subject.name|lower }}" data-active="{% if a.active %}1{% else %}0{% endif %}">
+                          <i class="bi bi-book"></i> {{ a.subject.name }}
+                          {% if a.active %}<span class="act badge ok">Active</span>{% else %}<span class="act badge muted">Inactive</span>{% endif %}
+                          <span class="actions">
+                            <a class="iconbtn danger js-del" href="{% url 'academic:assign-delete' a.id %}" title="Delete {{ a.subject.name }}"><i class="bi bi-trash3-fill"></i></a>
+                          </span>
+                        </span>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </article>
+            {% endwith %}
+          {% endfor %}
+        </div>
+
+        <!-- No client results -->
+        <div id="noResults" class="card card-ios" style="display:none;margin-top:8px">
+          <div class="card-body d-flex align-items-center gap-2">
+            <i class="bi bi-search"></i>
+            <div>
+              <div class="fw-bold">No matching cards</div>
+              <div class="text-muted small">Try clearing quick search or adjusting filters.</div>
+            </div>
+            <div class="flex-fill"></div>
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'academic:assign-list' %}"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'academic:assign-create' %}"><i class="bi bi-plus-circle me-1"></i>New</a>
+          </div>
+        </div>
+      {% else %}
+        <div class="empty"><i class="bi bi-inbox"></i> No assignments yet.</div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const $ = (s, c=document)=>c.querySelector(s);
+  const $$ = (s, c=document)=>Array.from(c.querySelectorAll(s));
+
+  // Confirm deletes
+  document.addEventListener('click', e=>{
+    const a = e.target.closest('.js-del'); if(!a) return;
+    if(!confirm('Delete this assignment?')) e.preventDefault();
+  }, {passive:false});
+
+  // Buttons
+  const q = $('#q');
+  const clearBtn = $('#clearClient');
+  const shown = $('#shown');
+  const cards = $$('#cards .tcard');
+  const noRes = $('#noResults');
+  const expAll = $('#expAll');
+  const colAll = $('#colAll');
+  const copyLink = $('#copyLink');
+  const printPage = $('#printPage');
+  const selActive = $('#serverFilters select[name="active"]'); // server filter, also used as client hint
+
+  // prevent Enter from submitting quick search
+  q?.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') e.preventDefault(); });
+
+  // expand/collapse per teacher
+  cards.forEach(card=>{
+    const btn = $('.toggle', card);
+    const wrap = $('.cwrap', card);
+    if(!btn || !wrap) return;
+
+    const set = (isOpen)=>{ btn.setAttribute('aria-expanded', isOpen?'true':'false'); card.classList.toggle('collapsed', !isOpen); wrap.style.display = isOpen ? '' : 'none'; };
+    btn.addEventListener('click', ()=> set(btn.getAttribute('aria-expanded') !== 'true'));
+    set(true); // default open
+  });
+  expAll?.addEventListener('click', ()=> cards.forEach(c=>{ const b=$('.toggle',c); const w=$('.cwrap',c); if(b&&w){ b.setAttribute('aria-expanded','true'); c.classList.remove('collapsed'); w.style.display=''; }}));
+  colAll?.addEventListener('click', ()=> cards.forEach(c=>{ const b=$('.toggle',c); const w=$('.cwrap',c); if(b&&w){ b.setAttribute('aria-expanded','false'); c.classList.add('collapsed'); w.style.display='none'; }}));
+
+  // per-teacher active/inactive totals
+  cards.forEach(c=>{
+    const chips = $$('.subchip', c);
+    const act = chips.filter(x=>x.dataset.active === '1').length;
+    const ina = chips.length - act;
+    const aEl = $('.js-a', c), iEl = $('.js-i', c), tEl = $('.js-total', c);
+    if(tEl) tEl.textContent = chips.length;
+    if(aEl){ aEl.style.display='inline-flex'; aEl.innerHTML = '<i class="bi bi-check2-circle"></i> ' + act + ' active'; }
+    if(iEl){ iEl.style.display='inline-flex'; iEl.innerHTML = '<i class="bi bi-slash-circle"></i> ' + ina + ' inactive'; }
+  });
+
+  // Build searchable haystack per card
+  function hay(el){
+    const parts = [el.dataset.text||'']
+      .concat($$('[data-text]', el).map(x=>x.dataset.text||''));
+    return parts.join(' ');
+  }
+  const textCache = new Map(cards.map(c=>[c, hay(c)]));
+
+  // Client filtering
+  function apply(){
+    const t = (q?.value || '').trim().toLowerCase();
+    const activePref = selActive?.value || ''; // '', 'true', 'false'
+    let n = 0;
+
+    cards.forEach(c=>{
+      const hay = textCache.get(c);
+      // active hint: require at least one chip matching the preference
+      let activeOK = true;
+      if(activePref === 'true'){
+        activeOK = !!$('.subchip[data-active="1"]', c);
+      }else if(activePref === 'false'){
+        activeOK = !!$('.subchip[data-active="0"]', c);
+      }
+
+      const ok = (!t || hay.includes(t)) && activeOK;
+      c.style.display = ok ? '' : 'none';
+      if(ok) n++;
+    });
+
+    if(shown) shown.textContent = (n||0) + ' shown';
+    if(noRes) noRes.style.display = n === 0 ? '' : 'none';
+  }
+
+  q?.addEventListener('input', apply);
+  selActive?.addEventListener('change', apply);
+  clearBtn?.addEventListener('click', ()=>{ if(q){ q.value=''; apply(); }});
+
+  // utilities
+  copyLink?.addEventListener('click', async ()=>{
+    try{
+      await navigator.clipboard.writeText(location.href);
+      copyLink.innerHTML = '<i class="bi bi-clipboard-check"></i> Copied';
+      setTimeout(()=> copyLink.innerHTML = '<i class="bi bi-link-45deg"></i> Copy link', 1200);
+    }catch(e){}
+  });
+  printPage?.addEventListener('click', ()=> window.print());
+
+  apply(); // initial
+})();
+</script>
+{% endblock %}

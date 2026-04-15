@@ -1,0 +1,58 @@
+{#  finance/_style_snippet.html  #}
+{#  One place to keep the common Tailwind-like utility styles used across
+    the modern finance views.  Only variables / base rules -- component
+    specifics live in the individual templates.                      #}
+
+<style>
+:root{
+  --indigo:#4f46e5; --violet:#7c3aed; --amber:#f59e0b; --rose:#ef4444;
+  --sky:#0ea5e9; --emerald:#10b981; --slate:#64748b; --ink:#0f172a;
+  --paper:#f7f8fb; --card:#ffffff; --bdr:#e5e7eb; --radius:22px;
+  --ring:rgba(79,70,229,.15); --shadow:0 10px 30px rgba(2,8,23,.06);
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.page{padding:16px}@media(min-width:768px){.page{padding:24px}}
+
+a{transition:.15s} a:hover{opacity:.9}
+.btn{display:inline-flex;align-items:center;gap:.38rem;padding:.55rem 1.2rem;
+     font-size:.85rem;font-weight:700;border:none;border-radius:26px;color:#fff;
+     cursor:pointer;text-decoration:none}
+.btn-indigo{background:var(--indigo)} .btn-slate{background:var(--slate)}
+.btn-amber{background:var(--amber)}  .btn-rose{background:var(--rose)}
+.btn:hover{filter:brightness(.93)} .btn:focus{outline:none}
+
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--radius);
+      box-shadow:var(--shadow);overflow:hidden}
+.card-header{display:flex;align-items:center;gap:.65rem;padding:1rem 1.2rem;
+             background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff}
+.card-header h2{margin:0;font-weight:800;font-size:1.15rem;letter-spacing:.2px}
+.kicker{font-size:.82rem;color:#e2e8f0;opacity:.95}
+
+.form-control,.form-select{
+  border:1px solid var(--bdr);border-radius:999px;background:#fff;padding:.75rem 1rem;
+  font-size:.95rem;transition:.2s;outline:none;width:100%
+}
+textarea.form-control{border-radius:18px}
+.form-control:focus,.form-select:focus{box-shadow:0 0 0 4px var(--ring);border-color:var(--indigo)}
+
+.grid{display:grid;gap:1rem}
+.grid-2{grid-template-columns:1fr}
+.col-span-2{grid-column:1/-1}
+@media(min-width:768px){.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.label{font-weight:700;font-size:.85rem;color:var(--slate);margin-bottom:.35rem}
+
+.tbl-box{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}
+thead{background:#f1f5f9} th,td{padding:.6rem .9rem;white-space:nowrap;text-align:left}
+.num{text-align:right}
+
+.pager{display:flex;gap:.5rem;align-items:center;justify-content:center;margin:1rem 0}
+.pager .info{font-weight:700;color:#475569}
+
+.flash{animation:flashIn .6s} @keyframes flashIn{
+  from{background:#fef3c7} to{background:transparent}
+}
+</style>

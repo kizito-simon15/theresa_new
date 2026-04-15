@@ -1,0 +1,912 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+  {% include "results/_ui_assets.html" %}
+{% endblock %}
+
+{% block title %}
+  {% if mode == 'edit' %}Edit Cross-Window Scheme{% else %}New Cross-Window Scheme{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2 cw-form">
+
+  <!-- HERO -->
+  <header class="cw-hero mb-3">
+    <div class="cw-hero-left">
+      <div class="cw-hero-chip">
+        <i class="bi bi-shuffle"></i>
+      </div>
+      <div>
+        <h1 class="cw-hero-title mb-1">
+          {% if mode == 'edit' %}Edit combine scheme{% else %}New combine scheme{% endif %}
+        </h1>
+        <div class="cw-hero-sub">
+          Build how multiple exam windows are combined into a single
+          <strong>target exam type</strong>. Total weights must equal <strong>100%</strong>.
+        </div>
+        <div class="cw-hero-meta">
+          <span class="cw-meta-pill">
+            <i class="bi bi-bullseye"></i>
+            Target exam: <span class="cw-meta-strong">select below</span>
+          </span>
+          <span class="cw-meta-pill">
+            <i class="bi bi-bar-chart-line"></i>
+            Make sure current exam type is included if it contributes
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="cw-hero-right">
+      <a class="cw-pill cw-pill-ghost" href="{% url 'result:combine-list' %}">
+        <i class="bi bi-arrow-left"></i><span>Back to list</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="row g-2">
+    <!-- MAIN FORM -->
+    <div class="col-lg-8">
+      <div class="cw-card mb-2">
+        <div class="cw-card-head">
+          <div class="cw-head-main">
+            <h3 class="cw-head-title">
+              <i class="bi bi-diagram-3"></i>
+              Scheme details
+            </h3>
+            <small class="cw-muted">
+              Name your scheme, choose target exam type, optional class filter,
+              and define how other exam types contribute.
+            </small>
+          </div>
+        </div>
+
+        <div class="cw-card-body cw-modern-form">
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+              <div class="cw-error-block">
+                {{ form.non_field_errors }}
+              </div>
+            {% endif %}
+
+            <!-- BASICS -->
+            <section class="cw-sect">
+              <div class="cw-sect-title">
+                <span class="cw-sect-chip">
+                  <i class="bi bi-info-circle"></i>
+                </span>
+                <div>
+                  <div class="cw-sect-label">Basics</div>
+                  <div class="cw-sect-sub">
+                    A friendly name, target exam type and optional class restriction.
+                  </div>
+                </div>
+              </div>
+
+              <div class="cw-grid-two">
+                <label class="cw-field">
+                  <span class="cw-field-label">
+                    Name <span class="cw-required">*</span>
+                  </span>
+                  {{ form.name.errors }}
+                  <div class="cw-input-wrap">
+                    {{ form.name }}
+                  </div>
+                </label>
+
+                <label class="cw-field">
+                  <span class="cw-field-label">
+                    Target exam type <span class="cw-required">*</span>
+                  </span>
+                  {{ form.target_exam_type.errors }}
+                  <div class="cw-select-wrap">
+                    {{ form.target_exam_type }}
+                  </div>
+                </label>
+
+                <label class="cw-field">
+                  <span class="cw-field-label">
+                    Class (optional)
+                  </span>
+                  {{ form.student_class.errors }}
+                  <div class="cw-select-wrap">
+                    {{ form.student_class }}
+                  </div>
+                  <small class="cw-hint cw-muted">
+                    Leave blank to apply this scheme to <strong>all classes</strong>.
+                  </small>
+                </label>
+
+                <label class="cw-field cw-field-inline">
+                  <span class="cw-field-label">
+                    Active
+                  </span>
+                  {{ form.is_active.errors }}
+                  <label class="cw-switch">
+                    {{ form.is_active }}
+                    <span class="cw-switch-slider"></span>
+                  </label>
+                  <small class="cw-hint cw-muted">
+                    Only active schemes appear on the combined results dashboard.
+                  </small>
+                </label>
+              </div>
+            </section>
+
+            <!-- OPTIONS -->
+            <section class="cw-sect">
+              <div class="cw-sect-title">
+                <span class="cw-sect-chip">
+                  <i class="bi bi-sliders2"></i>
+                </span>
+                <div>
+                  <div class="cw-sect-label">Options</div>
+                  <div class="cw-sect-sub">
+                    Fine-tune how strict and term-sensitive the combination is.
+                  </div>
+                </div>
+              </div>
+
+              <div class="cw-chip-row">
+                <label class="cw-tag-toggle">
+                  {{ form.require_all_components }}
+                  <span class="cw-tag-body">
+                    <i class="bi bi-link-45deg"></i>
+                    <span class="cw-tag-title">Require all components</span>
+                    <span class="cw-tag-sub">
+                      If any component is missing for a subject, that subject is omitted.
+                    </span>
+                  </span>
+                </label>
+
+                <label class="cw-tag-toggle">
+                  {{ form.prefer_same_term }}
+                  <span class="cw-tag-body">
+                    <i class="bi bi-calendar3"></i>
+                    <span class="cw-tag-title">Prefer same term</span>
+                    <span class="cw-tag-sub">
+                      When multiple windows exist, pick those from the <strong>current term</strong> first.
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </section>
+
+            <!-- COMPONENTS -->
+            <section class="cw-sect">
+              <div class="cw-sect-title cw-sect-title--tight">
+                <span class="cw-sect-chip">
+                  <i class="bi bi-sliders"></i>
+                </span>
+                <div>
+                  <div class="cw-sect-label d-flex align-items-center gap-2">
+                    Components
+                    <span class="cw-total-pill">
+                      Total weight:
+                      <span id="totalPct" class="cw-total-value">0%</span>
+                    </span>
+                  </div>
+                  <div class="cw-sect-sub">
+                    Each row represents one <strong>source exam type</strong> and its contribution.
+                    Total must be exactly <strong>100%</strong>.
+                  </div>
+                </div>
+              </div>
+
+              {{ formset.management_form }}
+
+              <div class="cw-table-wrap mt-1">
+                <table class="cw-table">
+                  <thead>
+                    <tr>
+                      <th style="width:32%">Source exam type</th>
+                      <th>Label (optional)</th>
+                      <th style="width:130px" class="text-end">Weight %</th>
+                      <th style="width:60px"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="cw-rows">
+                    {% for f in formset %}
+                      <tr class="cw-row">
+                        <td>
+                          {{ f.source_exam_type.errors }}
+                          {{ f.source_exam_type }}
+                        </td>
+                        <td>
+                          {{ f.label.errors }}
+                          {{ f.label }}
+                        </td>
+                        <td class="text-end">
+                          {{ f.weight_pct.errors }}
+                          {{ f.weight_pct }}
+                        </td>
+                        <td class="text-center">
+                          {% if formset.can_delete %}
+                            <button type="button"
+                                    class="cw-icon-btn cw-icon-btn-danger cw-del-row"
+                                    title="Remove component">
+                              <i class="bi bi-trash"></i>
+                            </button>
+                            {{ f.DELETE }}
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="cw-chip-row mt-2">
+                <button type="button" class="cw-chip-action" id="cw-addRow">
+                  <i class="bi bi-plus"></i> Add component
+                </button>
+                <button type="button" class="cw-chip-action" id="cw-prefill4060">
+                  <i class="bi bi-magic"></i> Prefill 40 / 60 recipe
+                </button>
+              </div>
+            </section>
+
+            <!-- ACTIONS -->
+            <div class="cw-actions mt-3">
+              <button class="cw-pill cw-pill-primary" type="submit">
+                <i class="bi bi-save2"></i>
+                {% if mode == 'edit' %}
+                  <span>Save changes</span>
+                {% else %}
+                  <span>Create scheme</span>
+                {% endif %}
+              </button>
+              <a class="cw-pill cw-pill-ghost" href="{% url 'result:combine-list' %}">
+                <i class="bi bi-x"></i>
+                <span>Cancel</span>
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDE HELP -->
+    <div class="col-lg-4">
+      <!-- Quick recipes -->
+      <div class="cw-card mb-2">
+        <div class="cw-card-head">
+          <div class="cw-head-main">
+            <h3 class="cw-head-title">
+              <i class="bi bi-info-circle"></i>
+              Quick recipes
+            </h3>
+            <small class="cw-muted">
+              Common patterns you’ll probably use.
+            </small>
+          </div>
+        </div>
+        <div class="cw-card-body">
+          <div class="cw-chip-list">
+            <span class="cw-chip-pill">
+              <strong>Midterm:</strong> Test 40% + Midterm 60%
+            </span>
+            <span class="cw-chip-pill">
+              <strong>Terminal:</strong> Test 40% + Terminal 60%
+            </span>
+            <span class="cw-chip-pill">
+              <strong>Annual:</strong> Midterm 30% + Terminal 70%
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Behaviour guide -->
+      <div class="cw-card">
+        <div class="cw-card-head">
+          <div class="cw-head-main">
+            <h3 class="cw-head-title">
+              <i class="bi bi-question-circle"></i>
+              How schemes work
+            </h3>
+          </div>
+        </div>
+        <div class="cw-card-body cw-help-text">
+          <ul class="cw-help-list">
+            <li>
+              <strong>Source exam type</strong> is pulled from windows
+              that match the current session (and same term if enabled).
+            </li>
+            <li>
+              <strong>Weight %</strong> is applied to each subject’s final mark
+              before summing across components.
+            </li>
+            <li>
+              <strong>Require all components</strong> omits subjects if any
+              component is missing, making the average stricter.
+            </li>
+            <li>
+              <strong>Prefer same term</strong> chooses windows from
+              the current term when multiple options exist.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Row template for JS cloning -->
+<template id="cw-row-tpl">
+  <tr class="cw-row">
+    <td>__SOURCE__</td>
+    <td>__LABEL__</td>
+    <td class="text-end">__WEIGHT__</td>
+    <td class="text-center">
+      <button type="button"
+              class="cw-icon-btn cw-icon-btn-danger cw-del-row"
+              title="Remove component">
+        <i class="bi bi-trash"></i>
+      </button>
+      __DELETE__
+    </td>
+  </tr>
+</template>
+
+<style>
+.cw-form{
+  --cw-ink:#0f172a;
+  --cw-muted:#64748b;
+  --cw-paper:#ffffff;
+  --cw-soft:#f8fafc;
+  --cw-brd:#e5e7eb;
+  --cw-brand:#2563eb;
+  --cw-indigo:#4f46e5;
+  --cw-ok:#16a34a;
+  --cw-warn:#f59e0b;
+  --cw-bad:#ef4444;
+  --cw-radius:18px;
+  color:var(--cw-ink);
+}
+.cw-form .cw-muted{color:var(--cw-muted)!important}
+
+/* HERO */
+.cw-hero{
+  border-radius:var(--cw-radius);
+  padding:14px 16px;
+  background:linear-gradient(135deg,#020617 0%,#1d4ed8 40%,#4f46e5 100%);
+  color:#fff;
+  box-shadow:0 16px 32px rgba(15,23,42,.45);
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.cw-hero-left{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+}
+.cw-hero-chip{
+  width:40px;height:40px;border-radius:14px;
+  display:grid;place-items:center;
+  background:rgba(15,23,42,.6);
+  border:1px solid rgba(148,163,184,.7);
+  font-size:1.2rem;
+}
+.cw-hero-title{
+  font-size:1.25rem;
+  font-weight:900;
+  letter-spacing:.2px;
+  margin:0;
+}
+.cw-hero-sub{
+  font-size:.86rem;
+  opacity:.9;
+}
+.cw-hero-meta{
+  margin-top:.35rem;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.35rem;
+}
+.cw-meta-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.22rem .6rem;
+  border-radius:999px;
+  border:1px solid rgba(148,163,184,.7);
+  background:rgba(15,23,42,.55);
+  font-size:.76rem;
+}
+.cw-meta-pill i{font-size:.8rem}
+.cw-meta-strong{font-weight:700}
+.cw-hero-right{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+  align-items:center;
+}
+
+/* PILLS / BUTTONS */
+.cw-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  padding:.5rem .85rem;
+  border-radius:999px;
+  border:1px solid var(--cw-brd);
+  background:#fff;
+  font-size:.82rem;
+  font-weight:800;
+  text-decoration:none;
+  color:var(--cw-ink);
+  box-shadow:0 8px 20px rgba(15,23,42,.12);
+}
+.cw-pill i{font-size:.9rem}
+.cw-pill-ghost{
+  background:#fff;
+}
+.cw-pill-primary{
+  background:linear-gradient(135deg,var(--cw-brand),#1d4ed8);
+  border-color:transparent;
+  color:#fff;
+}
+
+/* CARDS */
+.cw-card{
+  background:var(--cw-paper);
+  border-radius:var(--cw-radius);
+  border:1px solid var(--cw-brd);
+  box-shadow:0 12px 28px rgba(15,23,42,.08);
+}
+.cw-card-head{
+  padding:10px 12px;
+  border-bottom:1px solid var(--cw-brd);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+}
+.cw-head-title{
+  margin:0;
+  font-size:.96rem;
+  font-weight:900;
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+}
+.cw-head-title i{font-size:1rem}
+.cw-card-body{
+  padding:12px 14px;
+  font-size:.86rem;
+}
+
+/* FORM GRID */
+.cw-grid-two{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+@media (max-width:900px){
+  .cw-hero{
+    flex-direction:column;
+  }
+  .cw-hero-right{
+    justify-content:flex-start;
+  }
+  .cw-grid-two{
+    grid-template-columns:1fr;
+  }
+}
+
+/* FIELDS */
+.cw-field-label{
+  display:block;
+  font-size:.8rem;
+  font-weight:800;
+  color:#0f172a;
+  margin-bottom:.25rem;
+}
+.cw-required{color:#ef4444}
+.cw-input-wrap input,
+.cw-select-wrap select{
+  width:100%;
+  border-radius:12px;
+  border:1px solid var(--cw-brd);
+  padding:.6rem .8rem;
+  font-size:.86rem;
+  font-weight:600;
+  background:#fff;
+  color:var(--cw-ink);
+}
+.cw-input-wrap input:focus,
+.cw-select-wrap select:focus{
+  border-color:var(--cw-brand);
+  box-shadow:0 0 0 1px rgba(37,99,235,.25);
+  outline:none;
+}
+.cw-select-wrap select{
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath fill='%2364758b' d='M4.646 6.646a.5.5 0 0 1 .708 0L8 9.293l2.646-2.647a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 0-.708'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right .6rem center;
+  background-size:14px;
+}
+.cw-hint{
+  display:block;
+  margin-top:.22rem;
+  font-size:.77rem;
+}
+.cw-field-inline{
+  display:flex;
+  flex-direction:column;
+  gap:.2rem;
+}
+
+/* TOGGLE SWITCH */
+.cw-switch{
+  position:relative;
+  display:inline-block;
+  width:42px;
+  height:24px;
+}
+.cw-switch input{
+  opacity:0;
+  width:0;
+  height:0;
+}
+.cw-switch-slider{
+  position:absolute;
+  cursor:pointer;
+  inset:0;
+  background:#e5e7eb;
+  border-radius:999px;
+  transition:.16s;
+}
+.cw-switch-slider::before{
+  content:"";
+  position:absolute;
+  height:18px;
+  width:18px;
+  left:3px;
+  top:3px;
+  background:#fff;
+  border-radius:999px;
+  box-shadow:0 2px 4px rgba(15,23,42,.3);
+  transition:.16s;
+}
+.cw-switch input:checked + .cw-switch-slider{
+  background:linear-gradient(135deg,var(--cw-brand),var(--cw-indigo));
+}
+.cw-switch input:checked + .cw-switch-slider::before{
+  transform:translateX(18px);
+}
+
+/* SECTIONS */
+.cw-sect{
+  padding:8px 0;
+  border-top:1px dashed var(--cw-brd);
+  margin-top:8px;
+}
+.cw-sect:first-of-type{
+  border-top:0;
+  margin-top:0;
+}
+.cw-sect-title{
+  display:flex;
+  align-items:flex-start;
+  gap:.6rem;
+  margin-bottom:8px;
+}
+.cw-sect-title--tight{margin-bottom:4px}
+.cw-sect-chip{
+  width:26px;height:26px;
+  border-radius:999px;
+  display:grid;place-items:center;
+  background:#eef2ff;
+  color:#3730a3;
+  font-size:.9rem;
+}
+.cw-sect-label{
+  font-size:.9rem;
+  font-weight:900;
+}
+.cw-sect-sub{
+  font-size:.78rem;
+  color:var(--cw-muted);
+}
+
+/* ERROR BLOCK */
+.cw-error-block{
+  background:#fee2e2;
+  border:1px solid #fecaca;
+  color:#7f1d1d;
+  border-radius:12px;
+  padding:.6rem .8rem;
+  font-size:.8rem;
+  margin-bottom:8px;
+}
+.errorlist{
+  margin:0;
+  padding-left:1.1rem;
+  font-size:.78rem;
+  color:#b91c1c;
+}
+
+/* TAG-LIKE CHECKBOXES */
+.cw-chip-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+}
+.cw-tag-toggle{
+  display:flex;
+  cursor:pointer;
+  align-items:flex-start;
+  gap:.45rem;
+  padding:.45rem .6rem;
+  border-radius:14px;
+  border:1px solid var(--cw-brd);
+  background:#f8fafc;
+  font-size:.8rem;
+}
+.cw-tag-toggle input[type="checkbox"]{
+  margin-top:.2rem;
+}
+.cw-tag-body{
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+}
+.cw-tag-body i{
+  font-size:.9rem;
+  color:var(--cw-brand);
+}
+.cw-tag-title{
+  font-weight:800;
+}
+.cw-tag-sub{
+  font-size:.76rem;
+  color:var(--cw-muted);
+}
+
+/* COMPONENT TABLE */
+.cw-table-wrap{overflow:auto}
+.cw-table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0 6px;
+  font-size:.84rem;
+}
+.cw-table thead th{
+  padding:0 .4rem 4px;
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  color:#475569;
+  font-weight:800;
+}
+.cw-table tbody tr.cw-row{
+  background:#f8fafc;
+}
+.cw-table tbody td{
+  padding:9px 10px;
+  border-top:1px solid var(--cw-brd);
+  border-bottom:1px solid var(--cw-brd);
+}
+.cw-table tbody td:first-child{
+  border-left:1px solid var(--cw-brd);
+  border-top-left-radius:12px;
+  border-bottom-left-radius:12px;
+}
+.cw-table tbody td:last-child{
+  border-right:1px solid var(--cw-brd);
+  border-top-right-radius:12px;
+  border-bottom-right-radius:12px;
+}
+
+/* ICON BUTTON */
+.cw-icon-btn{
+  border-radius:10px;
+  border:1px solid #e2e8f0;
+  background:#f1f5f9;
+  padding:6px 7px;
+  cursor:pointer;
+}
+.cw-icon-btn-danger i{color:#dc2626}
+.cw-icon-btn:hover{
+  background:#e5e7eb;
+}
+
+/* TOTAL PILL */
+.cw-total-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+  font-size:.78rem;
+  padding:.14rem .45rem;
+  border-radius:999px;
+  background:#eff6ff;
+  color:#1d4ed8;
+}
+.cw-total-value{
+  font-weight:900;
+}
+
+/* CHIP ACTIONS */
+.cw-chip-action{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.38rem .7rem;
+  border-radius:999px;
+  border:1px dashed var(--cw-brd);
+  background:#fff;
+  font-size:.8rem;
+  font-weight:800;
+  cursor:pointer;
+}
+.cw-chip-action i{font-size:.85rem}
+
+/* ACTIONS */
+.cw-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.45rem;
+}
+
+/* SIDE HELP */
+.cw-chip-list{
+  display:flex;
+  flex-direction:column;
+  gap:.35rem;
+  font-size:.8rem;
+}
+.cw-chip-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.3rem;
+  padding:.35rem .65rem;
+  border-radius:12px;
+  border:1px solid var(--cw-brd);
+  background:#f9fafb;
+}
+.cw-help-text{
+  font-size:.82rem;
+}
+.cw-help-list{
+  padding-left:1.1rem;
+  margin:0;
+}
+.cw-help-list li{
+  margin-bottom:.25rem;
+}
+</style>
+
+<script>
+(function(){
+  const prefix = "{{ formset.prefix }}";
+  const rowsEl = document.getElementById("cw-rows");
+  const addBtn = document.getElementById("cw-addRow");
+  const preBtn = document.getElementById("cw-prefill4060");
+  const totalInput = document.querySelector(`input[name="${prefix}-TOTAL_FORMS"]`);
+  const totalChip = document.getElementById("totalPct");
+  const tplEl = document.getElementById("cw-row-tpl");
+
+  // Empty-form widgets from server
+  const srcTpl = `{{ formset.empty_form.source_exam_type|escapejs }}`;
+  const labTpl = `{{ formset.empty_form.label|escapejs }}`;
+  const wgtTpl = `{{ formset.empty_form.weight_pct|escapejs }}`;
+  const delTpl = `{% if formset.can_delete %}{{ formset.empty_form.DELETE|escapejs }}{% endif %}`;
+
+  function rowHTML(i){
+    const src = srcTpl.replaceAll("__prefix__", i);
+    const lab = labTpl.replaceAll("__prefix__", i);
+    const wgt = wgtTpl.replaceAll("__prefix__", i);
+    const del = delTpl.replaceAll("__prefix__", i);
+    return tplEl.innerHTML
+      .replace("__SOURCE__", src)
+      .replace("__LABEL__", lab)
+      .replace("__WEIGHT__", wgt)
+      .replace("__DELETE__", del);
+  }
+
+  function recalc(){
+    if (!rowsEl || !totalChip) return;
+    const inputs = rowsEl.querySelectorAll(`input[name^="${prefix}-"][name$="-weight_pct"]`);
+    let t = 0;
+    inputs.forEach(i => {
+      const v = parseFloat(i.value || "");
+      if (!isNaN(v)) t += v;
+    });
+    totalChip.textContent = t.toFixed(2) + "%";
+    // highlight when != 100
+    if (Math.abs(t - 100) < 0.01){
+      totalChip.style.color = "#16a34a";
+    } else {
+      totalChip.style.color = "#b91c1c";
+    }
+  }
+
+  function addRow(){
+    if (!rowsEl || !totalInput) return;
+    const idx = parseInt(totalInput.value || "0", 10);
+    rowsEl.insertAdjacentHTML("beforeend", rowHTML(idx));
+    totalInput.value = idx + 1;
+    recalc();
+  }
+
+  // Ensure at least one row exists on new form
+  if (rowsEl && !rowsEl.querySelector("tr.cw-row") && totalInput){
+    addRow();
+  }
+
+  addBtn?.addEventListener("click", () => addRow());
+
+  rowsEl?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".cw-del-row");
+    if (!btn) return;
+    const tr = btn.closest("tr.cw-row");
+    if (!tr) return;
+    const del = tr.querySelector(`input[name^="${prefix}-"][name$="-DELETE"]`);
+    if (del){
+      del.checked = true;
+      tr.style.display = "none";
+    }
+    recalc();
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target.name && e.target.name.endsWith("-weight_pct")){
+      recalc();
+    }
+  });
+
+  // Prefill 40/60 recipe:
+  // first row => "Test 40%", second row => same as target exam type (60%).
+  preBtn?.addEventListener("click", () => {
+    if (!rowsEl || !totalInput) return;
+
+    while (parseInt(totalInput.value || "0", 10) < 2){
+      addRow();
+    }
+    const rows = rowsEl.querySelectorAll("tr.cw-row");
+    if (rows.length < 2) return;
+
+    const r0 = rows[0];
+    const r1 = rows[1];
+
+    const s0 = r0.querySelector(`select[name^="${prefix}-"][name$="-source_exam_type"]`);
+    const s1 = r1.querySelector(`select[name^="${prefix}-"][name$="-source_exam_type"]`);
+    const l0 = r0.querySelector(`input[name^="${prefix}-"][name$="-label"]`);
+    const l1 = r1.querySelector(`input[name^="${prefix}-"][name$="-label"]`);
+    const w0 = r0.querySelector(`input[name^="${prefix}-"][name$="-weight_pct"]`);
+    const w1 = r1.querySelector(`input[name^="${prefix}-"][name$="-weight_pct"]`);
+
+    function selectByText(sel, textPart){
+      if (!sel) return;
+      const t = (textPart || "").toLowerCase();
+      const opt = Array.from(sel.options || []).find(o => (o.text || "").toLowerCase().includes(t));
+      if (opt) sel.value = opt.value;
+    }
+
+    // try to pick a "Test" type for first row
+    selectByText(s0, "test");
+
+    const targetSel = document.querySelector('select[name="target_exam_type"]');
+    if (s1 && targetSel){
+      s1.value = targetSel.value;
+    }
+
+    if (l0) l0.value = "Test 40%";
+    if (l1) l1.value = "Exam 60%";
+    if (w0) w0.value = "40";
+    if (w1) w1.value = "60";
+
+    recalc();
+  });
+
+  recalc();
+})();
+</script>
+{% endblock %}

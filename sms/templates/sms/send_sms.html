@@ -1,0 +1,1053 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Send SMS{% endblock %}
+{% block page_title %}Send SMS{% endblock %}
+{% block page_subtitle %}Compose a message, choose guardians or staff, then send in one clean flow.{% endblock %}
+
+{% block breadcrumb %}
+<div class="crumb">
+    <a href="#">SMS</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>Send SMS</span>
+</div>
+{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'check_balance' %}" class="btn btn-outline">
+    <i class="bi bi-wallet2 me-1"></i> Balance
+</a>
+<a href="{% url 'sms_history' %}" class="btn btn-primary">
+    <i class="bi bi-clock-history me-1"></i> History
+</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .sms-summary{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:1rem;
+    margin-bottom:1rem;
+  }
+  .sms-summary-card{
+    padding:1rem 1.05rem;
+    border-radius:1.1rem;
+    border:1px solid var(--border);
+    background:linear-gradient(180deg, rgba(99,102,241,.10), rgba(99,102,241,.03));
+    box-shadow:var(--shadow);
+  }
+  .sms-summary-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+    margin-bottom:.55rem;
+  }
+  .sms-summary-label{
+    font-size:.78rem;
+    text-transform:uppercase;
+    letter-spacing:.10em;
+    color:var(--muted);
+    font-weight:800;
+  }
+  .sms-summary-icon{
+    width:38px;
+    height:38px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(99,102,241,.12);
+    border:1px solid rgba(99,102,241,.20);
+    color:var(--primary);
+    font-size:1rem;
+  }
+  .sms-summary-value{
+    font-size:1.6rem;
+    font-weight:900;
+    letter-spacing:-.03em;
+    line-height:1;
+  }
+  .sms-summary-note{
+    margin-top:.35rem;
+    color:var(--muted);
+    font-size:.83rem;
+  }
+
+  .composer-grid{
+    display:grid;
+    grid-template-columns:minmax(0, 1.25fr) minmax(320px, .75fr);
+    gap:1rem;
+    align-items:start;
+  }
+
+  .composer-card .card-hd,
+  .audience-card .card-hd{
+    padding:1rem 1rem .9rem;
+  }
+
+  .card-title-wrap h3{
+    margin:0;
+    font-size:1rem;
+    font-weight:900;
+    letter-spacing:-.02em;
+  }
+  .card-title-wrap p{
+    margin:.18rem 0 0;
+    color:var(--muted);
+    font-size:.88rem;
+  }
+
+  .composer-body,
+  .audience-body{
+    padding:1rem;
+  }
+
+  .field-label{
+    display:block;
+    margin:0 0 .45rem;
+    font-size:.86rem;
+    font-weight:800;
+    color:var(--text);
+  }
+
+  .field,
+  .select,
+  .textarea{
+    width:100%;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--text);
+    border-radius:14px;
+    padding:.82rem .95rem;
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .field:focus,
+  .select:focus,
+  .textarea:focus{
+    border-color:rgba(99,102,241,.55);
+    box-shadow:0 0 0 4px rgba(99,102,241,.14);
+  }
+  .textarea{
+    min-height:148px;
+    resize:vertical;
+  }
+
+  .hint-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    margin-top:.55rem;
+    flex-wrap:wrap;
+  }
+  .hint-text{
+    color:var(--muted);
+    font-size:.84rem;
+  }
+
+  .char-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    padding:.34rem .62rem;
+    border-radius:999px;
+    font-size:.78rem;
+    font-weight:800;
+    background:rgba(14,165,233,.10);
+    border:1px solid rgba(14,165,233,.20);
+    color:#0ea5e9;
+  }
+
+  .selection-box{
+    border:1px solid var(--border);
+    border-radius:1rem;
+    background:rgba(148,163,184,.04);
+    padding:.9rem;
+  }
+
+  .selection-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:.9rem;
+  }
+
+  .toggle-card{
+    border:1px solid var(--border);
+    border-radius:1rem;
+    background:var(--surface);
+    padding:.9rem;
+    transition:border-color .15s, box-shadow .15s, transform .08s;
+  }
+  .toggle-card.active{
+    border-color:rgba(99,102,241,.35);
+    box-shadow:0 0 0 4px rgba(99,102,241,.10);
+  }
+  .toggle-card label{
+    display:flex;
+    align-items:flex-start;
+    gap:.75rem;
+    cursor:pointer;
+    margin:0;
+  }
+  .toggle-card input[type="radio"]{
+    margin-top:.2rem;
+    accent-color:var(--primary);
+  }
+  .toggle-card-title{
+    font-weight:900;
+    margin-bottom:.15rem;
+  }
+  .toggle-card-sub{
+    color:var(--muted);
+    font-size:.84rem;
+  }
+
+  .audience-panel{
+    display:none;
+    margin-top:1rem;
+  }
+  .audience-panel.active{
+    display:block;
+  }
+
+  .panel-tools{
+    display:grid;
+    grid-template-columns:minmax(200px,1fr) minmax(180px,.8fr) auto auto;
+    gap:.75rem;
+    align-items:center;
+    margin-bottom:.9rem;
+  }
+
+  .panel-note{
+    display:flex;
+    align-items:flex-start;
+    gap:.6rem;
+    padding:.8rem .9rem;
+    border-radius:1rem;
+    background:rgba(14,165,233,.08);
+    border:1px solid rgba(14,165,233,.16);
+    color:var(--text);
+    margin-bottom:.9rem;
+    font-size:.86rem;
+  }
+  .panel-note i{
+    color:#0ea5e9;
+    margin-top:.1rem;
+  }
+
+  .mini-stats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:.75rem;
+    margin-bottom:.9rem;
+  }
+  .mini-stat{
+    border:1px solid var(--border);
+    border-radius:1rem;
+    padding:.8rem .9rem;
+    background:var(--surface);
+  }
+  .mini-stat .label{
+    font-size:.75rem;
+    text-transform:uppercase;
+    letter-spacing:.10em;
+    color:var(--muted);
+    font-weight:800;
+    margin-bottom:.3rem;
+  }
+  .mini-stat .value{
+    font-size:1.2rem;
+    font-weight:900;
+  }
+
+  .table-shell{
+    border:1px solid var(--border);
+    border-radius:1rem;
+    overflow:hidden;
+    background:var(--surface);
+  }
+  .table-top{
+    padding:.75rem .9rem;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    border-bottom:1px solid var(--border);
+    background:rgba(148,163,184,.05);
+  }
+  .table-top strong{
+    font-size:.9rem;
+  }
+  .table-top span{
+    color:var(--muted);
+    font-size:.83rem;
+  }
+
+  .audience-table-wrap{
+    max-height:460px;
+    overflow:auto;
+  }
+
+  .audience-table{
+    width:100%;
+    min-width:760px;
+    margin:0;
+  }
+  .audience-table thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:var(--surface);
+    white-space:nowrap;
+  }
+  .audience-table td{
+    vertical-align:middle;
+    padding:.85rem .9rem;
+    border-top:1px solid var(--border);
+  }
+  .audience-table tbody tr:hover{
+    background:rgba(99,102,241,.05);
+  }
+
+  .check-cell{
+    width:52px;
+  }
+  .row-check{
+    width:18px;
+    height:18px;
+    accent-color:var(--primary);
+  }
+
+  .person-name{
+    font-weight:800;
+    line-height:1.25;
+  }
+  .person-sub{
+    margin-top:.15rem;
+    color:var(--muted);
+    font-size:.84rem;
+  }
+
+  .class-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:.28rem .58rem;
+    border-radius:999px;
+    font-size:.76rem;
+    font-weight:800;
+    background:rgba(99,102,241,.10);
+    border:1px solid rgba(99,102,241,.18);
+    color:var(--primary);
+  }
+
+  .phone-stack{
+    display:flex;
+    flex-direction:column;
+    gap:.35rem;
+    font-size:.86rem;
+  }
+  .phone-stack span{
+    color:var(--text);
+  }
+  .phone-stack small{
+    color:var(--muted);
+  }
+
+  .side-card{
+    border:1px solid var(--border);
+    border-radius:1rem;
+    background:rgba(148,163,184,.04);
+    padding:1rem;
+    margin-bottom:1rem;
+  }
+  .side-card:last-child{
+    margin-bottom:0;
+  }
+  .side-card h4{
+    margin:0 0 .25rem;
+    font-size:.95rem;
+    font-weight:900;
+  }
+  .side-card p{
+    margin:0;
+    color:var(--muted);
+    font-size:.86rem;
+    line-height:1.5;
+  }
+
+  .recipient-metrics{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:.75rem;
+    margin-top:.9rem;
+  }
+
+  .metric-box{
+    border:1px solid var(--border);
+    border-radius:1rem;
+    background:var(--surface);
+    padding:.85rem .9rem;
+  }
+  .metric-box .label{
+    color:var(--muted);
+    font-size:.78rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-weight:800;
+    margin-bottom:.3rem;
+  }
+  .metric-box .value{
+    font-size:1.25rem;
+    font-weight:900;
+  }
+
+  .action-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+    margin-top:1rem;
+    flex-wrap:wrap;
+  }
+  .action-row .left-note{
+    color:var(--muted);
+    font-size:.84rem;
+  }
+  .action-row .btn-row{
+    display:flex;
+    gap:.65rem;
+    flex-wrap:wrap;
+  }
+
+  .empty-inline{
+    display:none;
+    padding:1rem;
+    text-align:center;
+    color:var(--muted);
+    border-top:1px solid var(--border);
+  }
+
+  @media (max-width:1199.98px){
+    .composer-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width:991.98px){
+    .sms-summary{
+      grid-template-columns:1fr;
+      gap:.75rem;
+    }
+    .selection-grid,
+    .mini-stats,
+    .recipient-metrics{
+      grid-template-columns:1fr;
+    }
+    .panel-tools{
+      grid-template-columns:1fr 1fr;
+    }
+  }
+
+  @media (max-width:767.98px){
+    .composer-body,
+    .audience-body{
+      padding:.85rem;
+    }
+    .panel-tools{
+      grid-template-columns:1fr;
+    }
+    .action-row{
+      align-items:flex-start;
+      flex-direction:column;
+    }
+    .action-row .btn-row{
+      width:100%;
+    }
+    .action-row .btn-row .btn{
+      flex:1 1 auto;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sms-summary">
+    <div class="sms-summary-card">
+        <div class="sms-summary-top">
+            <div class="sms-summary-label">Students</div>
+            <span class="sms-summary-icon"><i class="bi bi-mortarboard"></i></span>
+        </div>
+        <div class="sms-summary-value">{{ students|length|intcomma }}</div>
+        <div class="sms-summary-note">Active students available for guardian messaging</div>
+    </div>
+
+    <div class="sms-summary-card">
+        <div class="sms-summary-top">
+            <div class="sms-summary-label">Staff</div>
+            <span class="sms-summary-icon"><i class="bi bi-people"></i></span>
+        </div>
+        <div class="sms-summary-value">{{ staff|length|intcomma }}</div>
+        <div class="sms-summary-note">Active staff members available for direct SMS</div>
+    </div>
+
+    <div class="sms-summary-card">
+        <div class="sms-summary-top">
+            <div class="sms-summary-label">Classes</div>
+            <span class="sms-summary-icon"><i class="bi bi-collection"></i></span>
+        </div>
+        <div class="sms-summary-value">{{ classes|length|intcomma }}</div>
+        <div class="sms-summary-note">Use class targeting for quick guardian broadcast</div>
+    </div>
+</div>
+
+<form method="post" action="{% url 'send_sms_form' %}" id="smsForm">
+    {% csrf_token %}
+
+    <div class="composer-grid">
+        <div class="app-card composer-card">
+            <div class="card-hd">
+                <div class="card-title-wrap">
+                    <h3>Compose Message</h3>
+                    <p>Write your SMS and choose the audience before sending.</p>
+                </div>
+                <span class="badge-soft info">
+                    <i class="bi bi-chat-dots"></i> ST.TH-AVILA
+                </span>
+            </div>
+
+            <div class="composer-body">
+                <div class="mb-3">
+                    <label for="message" class="field-label">Message</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        class="textarea"
+                        placeholder="Type the message you want to send..."
+                        required
+                    ></textarea>
+                    <div class="hint-row">
+                        <div class="hint-text">
+                            Keep the message clear and concise. Multiple SMS units may be used for long messages.
+                        </div>
+                        <span class="char-pill">
+                            <i class="bi bi-text-paragraph"></i>
+                            <span id="charCount">0</span> chars
+                        </span>
+                    </div>
+                </div>
+
+                <div class="selection-box">
+                    <label class="field-label">Recipient Group</label>
+                    <div class="selection-grid">
+                        <div class="toggle-card" data-target="students">
+                            <label for="recipient_students">
+                                <input type="radio" name="recipient_type" id="recipient_students" value="students">
+                                <div>
+                                    <div class="toggle-card-title">Parents / Guardians</div>
+                                    <div class="toggle-card-sub">Send to guardian numbers linked to selected students or an entire class.</div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="toggle-card" data-target="staff">
+                            <label for="recipient_staff">
+                                <input type="radio" name="recipient_type" id="recipient_staff" value="staff">
+                                <div>
+                                    <div class="toggle-card-title">Staff</div>
+                                    <div class="toggle-card-sub">Send directly to selected active staff members.</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="studentsPanel" class="audience-panel">
+                    <div class="panel-note">
+                        <i class="bi bi-info-circle"></i>
+                        <div>
+                            Select a class for bulk guardian delivery, or tick individual students below. If you do both, duplicate phone numbers are removed before sending.
+                        </div>
+                    </div>
+
+                    <div class="mini-stats">
+                        <div class="mini-stat">
+                            <div class="label">Students</div>
+                            <div class="value">{{ students|length|intcomma }}</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="label">Classes</div>
+                            <div class="value">{{ classes|length|intcomma }}</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="label">Selected</div>
+                            <div class="value" id="studentSelectedCount">0</div>
+                        </div>
+                    </div>
+
+                    <div class="panel-tools">
+                        <input type="text" id="studentSearch" class="field" placeholder="Search student name, guardian phone, or class...">
+                        <select id="studentClassFilter" name="class_id" class="select">
+                            <option value="">No class selected</option>
+                            {% for cls in classes %}
+                            <option value="{{ cls.id }}">{{ cls.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" class="btn btn-outline" id="studentSelectVisible">
+                            <i class="bi bi-check2-square me-1"></i> Select Visible
+                        </button>
+                        <button type="button" class="btn btn-outline" id="studentClearVisible">
+                            <i class="bi bi-square me-1"></i> Clear Visible
+                        </button>
+                    </div>
+
+                    <div class="table-shell">
+                        <div class="table-top">
+                            <div>
+                                <strong>Students / Guardians</strong>
+                                <span class="d-block">Choose individual students for guardian SMS</span>
+                            </div>
+                            <label class="d-inline-flex align-items-center gap-2 mb-0">
+                                <input type="checkbox" id="studentSelAll" class="row-check">
+                                <span class="text-muted small">Select all visible</span>
+                            </label>
+                        </div>
+
+                        <div class="audience-table-wrap">
+                            <table class="table audience-table" id="studentTable">
+                                <thead>
+                                    <tr>
+                                        <th class="check-cell"></th>
+                                        <th>Student</th>
+                                        <th>Class</th>
+                                        <th>Guardian 1</th>
+                                        <th>Guardian 2</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for stu in students %}
+                                    <tr
+                                        data-row="student"
+                                        data-search="{{ stu.firstname }} {{ stu.middle_name }} {{ stu.surname }} {{ stu.current_class.name|default:'' }} {{ stu.guardian1_mobile_number }} {{ stu.guardian2_mobile_number }}"
+                                    >
+                                        <td>
+                                            <input type="checkbox" name="student_recipients" value="{{ stu.id }}" class="row-check student-cb">
+                                        </td>
+                                        <td>
+                                            <div class="person-name">{{ stu.firstname }} {{ stu.middle_name }} {{ stu.surname }}</div>
+                                            <div class="person-sub">Student ID: {{ stu.registration_number|default:"-" }}</div>
+                                        </td>
+                                        <td>
+                                            <span class="class-pill">
+                                                <i class="bi bi-bookmark"></i>
+                                                {{ stu.current_class.name|default:"—" }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="phone-stack">
+                                                <span>{{ stu.guardian1_mobile_number|default:"—" }}</span>
+                                                <small>Primary guardian</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="phone-stack">
+                                                <span>{{ stu.guardian2_mobile_number|default:"—" }}</span>
+                                                <small>Secondary guardian</small>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            <div id="studentEmpty" class="empty-inline">No students match the current filter.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="staffPanel" class="audience-panel">
+                    <div class="panel-note">
+                        <i class="bi bi-info-circle"></i>
+                        <div>
+                            Choose the staff members you want to message. Only checked staff records will be sent.
+                        </div>
+                    </div>
+
+                    <div class="mini-stats">
+                        <div class="mini-stat">
+                            <div class="label">Staff</div>
+                            <div class="value">{{ staff|length|intcomma }}</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="label">Selected</div>
+                            <div class="value" id="staffSelectedCount">0</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="label">Sender</div>
+                            <div class="value" style="font-size:1rem;">ST.TH-AVILA</div>
+                        </div>
+                    </div>
+
+                    <div class="panel-tools">
+                        <input type="text" id="staffSearch" class="field" placeholder="Search staff name or mobile number...">
+                        <div></div>
+                        <button type="button" class="btn btn-outline" id="staffSelectVisible">
+                            <i class="bi bi-check2-square me-1"></i> Select Visible
+                        </button>
+                        <button type="button" class="btn btn-outline" id="staffClearVisible">
+                            <i class="bi bi-square me-1"></i> Clear Visible
+                        </button>
+                    </div>
+
+                    <div class="table-shell">
+                        <div class="table-top">
+                            <div>
+                                <strong>Staff List</strong>
+                                <span class="d-block">Choose one or more staff recipients</span>
+                            </div>
+                            <label class="d-inline-flex align-items-center gap-2 mb-0">
+                                <input type="checkbox" id="staffSelAll" class="row-check">
+                                <span class="text-muted small">Select all visible</span>
+                            </label>
+                        </div>
+
+                        <div class="audience-table-wrap">
+                            <table class="table audience-table" id="staffTable">
+                                <thead>
+                                    <tr>
+                                        <th class="check-cell"></th>
+                                        <th>Name</th>
+                                        <th>Mobile Number</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for s in staff %}
+                                    <tr
+                                        data-row="staff"
+                                        data-search="{{ s.firstname }} {{ s.middle_name }} {{ s.surname }} {{ s.mobile_number }}"
+                                    >
+                                        <td>
+                                            <input type="checkbox" name="staff_recipients" value="{{ s.id }}" class="row-check staff-cb">
+                                        </td>
+                                        <td>
+                                            <div class="person-name">{{ s.firstname }} {{ s.middle_name }} {{ s.surname }}</div>
+                                            <div class="person-sub">Active staff record</div>
+                                        </td>
+                                        <td>
+                                            <div class="phone-stack">
+                                                <span>{{ s.mobile_number|default:"—" }}</span>
+                                                <small>Direct staff line</small>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            <div id="staffEmpty" class="empty-inline">No staff match the current filter.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <div class="left-note">
+                        Review the message and selected audience before sending.
+                    </div>
+                    <div class="btn-row">
+                        <a href="{% url 'sms_history' %}" class="btn btn-outline">
+                            <i class="bi bi-clock-history me-1"></i> SMS History
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send me-1"></i> Send SMS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-card audience-card">
+            <div class="card-hd">
+                <div class="card-title-wrap">
+                    <h3>Send Preview</h3>
+                    <p>Quick summary before submission.</p>
+                </div>
+            </div>
+
+            <div class="audience-body">
+                <div class="side-card">
+                    <h4>Sender ID</h4>
+                    <p>Your outgoing SMS sender name is <strong>ST.TH-AVILA</strong>.</p>
+                </div>
+
+                <div class="side-card">
+                    <h4>Current Audience</h4>
+                    <p id="currentAudienceText">Choose Parents / Guardians or Staff to begin selecting recipients.</p>
+
+                    <div class="recipient-metrics">
+                        <div class="metric-box">
+                            <div class="label">Checked Rows</div>
+                            <div class="value" id="checkedRowsMetric">0</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="label">Class Selected</div>
+                            <div class="value" id="classSelectedMetric">No</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="side-card">
+                    <h4>Message Size</h4>
+                    <p>Character count updates live while you type.</p>
+
+                    <div class="recipient-metrics">
+                        <div class="metric-box">
+                            <div class="label">Characters</div>
+                            <div class="value" id="charsMetric">0</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="label">Estimated Units</div>
+                            <div class="value" id="unitsMetric">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="side-card">
+                    <h4>Tips</h4>
+                    <p>
+                        For guardians, you may choose a class and also tick individual students. Duplicate phone numbers are removed automatically before sending.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const radios = document.querySelectorAll('input[name="recipient_type"]');
+    const toggleCards = document.querySelectorAll('.toggle-card');
+    const studentsPanel = document.getElementById('studentsPanel');
+    const staffPanel = document.getElementById('staffPanel');
+    const messageBox = document.getElementById('message');
+    const charCount = document.getElementById('charCount');
+    const charsMetric = document.getElementById('charsMetric');
+    const unitsMetric = document.getElementById('unitsMetric');
+    const currentAudienceText = document.getElementById('currentAudienceText');
+    const classSelectedMetric = document.getElementById('classSelectedMetric');
+    const checkedRowsMetric = document.getElementById('checkedRowsMetric');
+
+    const studentSearch = document.getElementById('studentSearch');
+    const studentClassFilter = document.getElementById('studentClassFilter');
+    const studentTable = document.getElementById('studentTable');
+    const studentSelAll = document.getElementById('studentSelAll');
+    const studentEmpty = document.getElementById('studentEmpty');
+    const studentSelectedCount = document.getElementById('studentSelectedCount');
+
+    const staffSearch = document.getElementById('staffSearch');
+    const staffTable = document.getElementById('staffTable');
+    const staffSelAll = document.getElementById('staffSelAll');
+    const staffEmpty = document.getElementById('staffEmpty');
+    const staffSelectedCount = document.getElementById('staffSelectedCount');
+
+    function smsUnits(text) {
+        const len = (text || '').length;
+        return len ? Math.ceil(len / 160) : 0;
+    }
+
+    function updateMessageMetrics() {
+        const len = (messageBox?.value || '').length;
+        const units = smsUnits(messageBox?.value || '');
+        if (charCount) charCount.textContent = len;
+        if (charsMetric) charsMetric.textContent = len;
+        if (unitsMetric) unitsMetric.textContent = units;
+    }
+
+    function selectedAudience() {
+        return document.querySelector('input[name="recipient_type"]:checked')?.value || '';
+    }
+
+    function visibleRows(table, rowSelector) {
+        if (!table) return [];
+        return [...table.querySelectorAll(rowSelector)].filter(row => row.style.display !== 'none');
+    }
+
+    function checkedCount(selector) {
+        return document.querySelectorAll(selector + ':checked').length;
+    }
+
+    function updateSideMetrics() {
+        const audience = selectedAudience();
+
+        if (audience === 'students') {
+            const selected = checkedCount('.student-cb');
+            if (currentAudienceText) currentAudienceText.textContent = 'Parents / Guardians selected. You can target a class and also tick individual students.';
+            if (checkedRowsMetric) checkedRowsMetric.textContent = selected;
+            if (studentSelectedCount) studentSelectedCount.textContent = selected;
+            if (classSelectedMetric) classSelectedMetric.textContent = studentClassFilter?.value ? 'Yes' : 'No';
+        } else if (audience === 'staff') {
+            const selected = checkedCount('.staff-cb');
+            if (currentAudienceText) currentAudienceText.textContent = 'Staff selected. Only checked staff rows will receive the message.';
+            if (checkedRowsMetric) checkedRowsMetric.textContent = selected;
+            if (staffSelectedCount) staffSelectedCount.textContent = selected;
+            if (classSelectedMetric) classSelectedMetric.textContent = 'N/A';
+        } else {
+            if (currentAudienceText) currentAudienceText.textContent = 'Choose Parents / Guardians or Staff to begin selecting recipients.';
+            if (checkedRowsMetric) checkedRowsMetric.textContent = '0';
+            if (classSelectedMetric) classSelectedMetric.textContent = 'No';
+        }
+    }
+
+    function syncCardStates() {
+        const audience = selectedAudience();
+        toggleCards.forEach(card => {
+            card.classList.toggle('active', card.dataset.target === audience);
+        });
+
+        studentsPanel?.classList.toggle('active', audience === 'students');
+        staffPanel?.classList.toggle('active', audience === 'staff');
+        updateSideMetrics();
+    }
+
+    function filterStudentRows() {
+        if (!studentTable) return;
+        const term = (studentSearch?.value || '').toLowerCase().trim();
+        const classText = studentClassFilter?.options[studentClassFilter.selectedIndex]?.text?.toLowerCase() || '';
+
+        let shown = 0;
+        studentTable.querySelectorAll('tbody tr[data-row="student"]').forEach(row => {
+            const haystack = (row.dataset.search || '').toLowerCase();
+            const okTerm = !term || haystack.includes(term);
+            const okClass = !studentClassFilter?.value || haystack.includes(classText);
+            const show = okTerm && okClass;
+            row.style.display = show ? '' : 'none';
+            if (show) shown += 1;
+        });
+
+        if (studentEmpty) studentEmpty.style.display = shown ? 'none' : 'block';
+        syncSelectAll(studentTable, '.student-cb', studentSelAll);
+    }
+
+    function filterStaffRows() {
+        if (!staffTable) return;
+        const term = (staffSearch?.value || '').toLowerCase().trim();
+
+        let shown = 0;
+        staffTable.querySelectorAll('tbody tr[data-row="staff"]').forEach(row => {
+            const haystack = (row.dataset.search || '').toLowerCase();
+            const show = !term || haystack.includes(term);
+            row.style.display = show ? '' : 'none';
+            if (show) shown += 1;
+        });
+
+        if (staffEmpty) staffEmpty.style.display = shown ? 'none' : 'block';
+        syncSelectAll(staffTable, '.staff-cb', staffSelAll);
+    }
+
+    function syncSelectAll(table, checkboxSelector, selectAllBox) {
+        if (!table || !selectAllBox) return;
+        const rows = visibleRows(table, 'tbody tr');
+        const checks = rows.map(row => row.querySelector(checkboxSelector)).filter(Boolean);
+
+        if (!checks.length) {
+            selectAllBox.checked = false;
+            selectAllBox.indeterminate = false;
+            return;
+        }
+
+        const checked = checks.filter(cb => cb.checked).length;
+        selectAllBox.checked = checked === checks.length;
+        selectAllBox.indeterminate = checked > 0 && checked < checks.length;
+    }
+
+    function toggleVisible(table, checkboxSelector, checked) {
+        visibleRows(table, 'tbody tr').forEach(row => {
+            const cb = row.querySelector(checkboxSelector);
+            if (cb) cb.checked = checked;
+        });
+        updateSideMetrics();
+        syncSelectAll(table, checkboxSelector, table === studentTable ? studentSelAll : staffSelAll);
+    }
+
+    radios.forEach(radio => {
+        radio.addEventListener('change', syncCardStates);
+    });
+
+    messageBox?.addEventListener('input', updateMessageMetrics);
+
+    studentSearch?.addEventListener('input', filterStudentRows);
+    staffSearch?.addEventListener('input', filterStaffRows);
+    studentClassFilter?.addEventListener('change', function () {
+        filterStudentRows();
+        updateSideMetrics();
+    });
+
+    document.getElementById('studentSelectVisible')?.addEventListener('click', function () {
+        toggleVisible(studentTable, '.student-cb', true);
+    });
+    document.getElementById('studentClearVisible')?.addEventListener('click', function () {
+        toggleVisible(studentTable, '.student-cb', false);
+    });
+    document.getElementById('staffSelectVisible')?.addEventListener('click', function () {
+        toggleVisible(staffTable, '.staff-cb', true);
+    });
+    document.getElementById('staffClearVisible')?.addEventListener('click', function () {
+        toggleVisible(staffTable, '.staff-cb', false);
+    });
+
+    studentSelAll?.addEventListener('change', function () {
+        toggleVisible(studentTable, '.student-cb', studentSelAll.checked);
+    });
+    staffSelAll?.addEventListener('change', function () {
+        toggleVisible(staffTable, '.staff-cb', staffSelAll.checked);
+    });
+
+    document.querySelectorAll('.student-cb, .staff-cb').forEach(cb => {
+        cb.addEventListener('change', function () {
+            updateSideMetrics();
+            syncSelectAll(studentTable, '.student-cb', studentSelAll);
+            syncSelectAll(staffTable, '.staff-cb', staffSelAll);
+        });
+    });
+
+    document.getElementById('smsForm')?.addEventListener('submit', function (e) {
+        const audience = selectedAudience();
+        const message = (messageBox?.value || '').trim();
+        const studentChecked = checkedCount('.student-cb');
+        const staffChecked = checkedCount('.staff-cb');
+        const classSelected = studentClassFilter?.value || '';
+
+        if (!message) {
+            e.preventDefault();
+            alert('Please enter a message.');
+            return;
+        }
+
+        if (!audience) {
+            e.preventDefault();
+            alert('Please choose a recipient group.');
+            return;
+        }
+
+        if (audience === 'students' && !studentChecked && !classSelected) {
+            e.preventDefault();
+            alert('Choose a class or select at least one student.');
+            return;
+        }
+
+        if (audience === 'staff' && !staffChecked) {
+            e.preventDefault();
+            alert('Select at least one staff member.');
+            return;
+        }
+    });
+
+    updateMessageMetrics();
+    filterStudentRows();
+    filterStaffRows();
+    syncCardStates();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+{% load humanize static %}
+{% block title %}Salary Approvals{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+:root{
+  --ink:#0f172a; --mut:#64748b; --paper:#fff; --wash:#f8fafc; --brd:#e5e7eb;
+  --brand:#2563eb; --ok:#16a34a; --bad:#ef4444; --warn:#f59e0b;
+  --xs:.82rem; --sm:.94rem; --md:1.02rem;
+}
+body{color:var(--ink); background:var(--wash)}
+.muted{color:var(--mut)!important}
+.nowrap{white-space:nowrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,"Courier New",monospace}
+.fs-sm{font-size:var(--sm)} .fs-md{font-size:var(--md)}
+
+.hero{background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 36%, #2563eb 100%);
+      color:#fff;border-radius:16px;box-shadow:0 8px 20px rgba(2,6,23,.22);padding:14px 16px}
+.hero h1{margin:0;font-weight:900;font-size:1.22rem}
+.links{display:flex;flex-wrap:wrap;gap:.6rem}
+
+.btnx{display:inline-flex;gap:.45rem;align-items:center;border:1px solid #dbeafe;background:#eef2ff;color:#1e40af;
+      padding:.5rem .8rem;border-radius:999px;font-weight:800;text-decoration:none;line-height:1}
+.btnx.brand{background:linear-gradient(135deg,#2563eb,#3b82f6);border-color:transparent;color:#fff}
+.btnx.danger{background:linear-gradient(135deg,#ef4444,#f97316);border-color:transparent;color:#fff}
+.btnx.soft{background:#f8fafc} .btnx.ghost{background:#fff} .btnx:disabled{opacity:.55;pointer-events:none}
+.btnx.xs{padding:.36rem .7rem;font-size:.86rem}
+
+.cardx{background:var(--paper);border:1px solid var(--brd);border-radius:14px;box-shadow:0 10px 22px rgba(2,6,23,.06)}
+.cardx .head{padding:12px 14px;border-bottom:1px solid var(--brd);
+             display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.cardx .body{padding:14px}
+
+.filters{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.filters .col {grid-column: span 3}
+@media (max-width:1100px){ .filters .col{grid-column: span 6} }
+@media (max-width:640px){  .filters .col{grid-column: span 12} }
+.input, select{width:100%;border:1px solid var(--brd);background:#fff;border-radius:10px;padding:.62rem .7rem;font-size:var(--sm)}
+.note{font-size:.8rem;color:#475569}
+.badge-soft{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:.22rem .6rem;font-size:.78rem}
+
+.table-modern{width:100%;border-collapse:separate;border-spacing:0 8px}
+.table-modern thead th{font-size:.82rem;color:#475569;font-weight:800;padding:0 .4rem 6px}
+.table-modern tbody tr{background:#f8fafc} .table-modern tbody tr:hover{background:#eef2ff}
+.table-modern tbody td{padding:10px 12px;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd);
+                       font-size:.94rem;vertical-align:middle}
+.table-modern tbody td:first-child{border-left:1px solid var(--brd);border-top-left-radius:10px;border-bottom-left-radius:10px}
+.table-modern tbody td:last-child {border-right:1px solid var(--brd);border-top-right-radius:10px;border-bottom-right-radius:10px}
+.sticky-wrap{overflow:auto}
+.row-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+input.mini{width:150px}
+
+.group-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.group-left{display:flex;align-items:center;gap:.7rem}
+.group-cal{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eef2ff;border:1px solid #e0e7ff;color:#1e40af}
+.group-title{font-weight:900;font-size:1.02rem}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+
+  <!-- HERO -->
+  <section class="hero mb-3">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1><i class="bi bi-cash-coin me-1"></i> Salary Approvals</h1>
+        <div class="mt-1 fs-sm" style="opacity:.9">Approve or reject payslips — clean, focused list.</div>
+      </div>
+      <div class="links">
+        <span class="btnx soft" title="Pending"><i class="bi bi-hourglass-split"></i> {{ counts.pending|default:0 }}</span>
+        <span class="btnx soft" title="Approved"><i class="bi bi-check2-circle"></i> {{ counts.approved|default:0 }}</span>
+        <span class="btnx soft" title="Rejected"><i class="bi bi-x-octagon"></i> {{ counts.rejected|default:0 }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTERS -->
+  <section class="cardx mb-2">
+    <div class="head">
+      <div class="fw-bold"><i class="bi bi-funnel"></i> Filter</div>
+      <small class="muted">Narrow down approvals</small>
+    </div>
+    <div class="body">
+      <form method="get" class="filters">
+        <div class="col">
+          <label class="form-label small mb-1">Status</label>
+          <select name="status">
+            {% with s=filters.status %}
+              <option value="" {% if not s %}selected{% endif %}>All</option>
+              <option value="PENDING"  {% if s == 'PENDING'  %}selected{% endif %}>Pending</option>
+              <option value="APPROVED" {% if s == 'APPROVED' %}selected{% endif %}>Approved</option>
+              <option value="REJECTED" {% if s == 'REJECTED' %}selected{% endif %}>Rejected</option>
+            {% endwith %}
+          </select>
+        </div>
+        <div class="col">
+          <label class="form-label small mb-1">Month</label>
+          <input class="input" type="month" name="month" value="{{ filters.month|default:'' }}">
+        </div>
+        {% if is_admin %}
+        <div class="col">
+          <label class="form-label small mb-1">Approver</label>
+          <input class="input" type="text" name="approver" value="{{ filters.approver|default:'' }}" placeholder="me / ID / @username">
+        </div>
+        {% endif %}
+        <div class="col">
+          <label class="form-label small mb-1">Search</label>
+          <input class="input" type="text" name="q" value="{{ filters.q|default:'' }}" placeholder="Staff name, ID, job, dept…">
+        </div>
+
+        <div class="col" style="grid-column: span 12">
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btnx brand" type="submit"><i class="bi bi-search"></i> Apply</button>
+            <a class="btnx" href="{% url 'salary-approval-list' %}"><i class="bi bi-x-circle"></i> Reset</a>
+            <span class="badge-soft">Total (page): {{ counts.pending|add:counts.approved|add:counts.rejected|default:0 }}</span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- GROUPS (per month) -->
+  {% if groups %}
+    {% for g in groups %}
+    <section class="cardx mb-3">
+      <div class="head">
+        <div class="group-head">
+          <div class="group-left">
+            <div class="group-cal"><i class="bi bi-calendar3"></i></div>
+            <div>
+              <div class="group-title">{{ g.month|date:"F Y" }}</div>
+              <div class="muted fs-sm">Pending {{ g.pending }} • Approved {{ g.approved }} • Rejected {{ g.rejected }}</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <span class="badge-soft"><i class="bi bi-wallet2"></i> Total Net {{ g.total_net|intcomma }}</span>
+        </div>
+      </div>
+
+      <div class="body sticky-wrap">
+        <table class="table-modern">
+          <thead>
+            <tr>
+              <th>Slip</th>
+              <th>Staff</th>
+              <th>Job / Dept</th>
+              <th>Issued</th>
+              <th class="nowrap">Net</th>
+              <th>Status</th>
+              <th>Assigned</th>
+              <th style="min-width:280px">Comment</th>
+              <th>Decided</th>
+              <th class="nowrap">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for a in g.items %}
+            {% with inv=a.invoice s=inv.staff %}
+            <tr
+              data-approval-id="{{ a.pk|default:'-' }}"
+              data-status="{{ a.status }}"
+              data-invoice-id="{{ inv.id }}"
+              data-month="{{ inv.month|date:'Y-m-01' }}"
+            >
+              <td>
+                <div class="fw-bold mono">#{{ inv.id }}</div>
+                <div class="note">Slip ID: {{ inv.id }}</div>
+              </td>
+              <td>
+                <div class="fw-bold fs-md">{{ a.staff_full|default:"—" }}</div>
+                <div class="note">{{ a.staff_code|default:"—" }}</div>
+              </td>
+              <td>
+                <div class="note fw-bold fs-sm">{{ s.job_title|default:"—" }}</div>
+                <div class="note">Dept: {{ s.department|default:"—" }}</div>
+              </td>
+              <td class="nowrap">{{ inv.issued_date|date:"d M Y" }}</td>
+              <td class="nowrap mono">{{ inv.net_salary|intcomma }}</td>
+              <td class="nowrap">
+                {% include "finance/salary_approvals/_status_badge.html" with status=a.status size="xs" variant="soft" show_icon=1 pulse=1 %}
+              </td>
+              <td class="nowrap">
+                {% if a.approver %}
+                  <span class="badge-soft"><i class="bi bi-at"></i> {{ a.approver.username }}</span>
+                {% else %}<span class="muted">—</span>{% endif %}
+              </td>
+              <td class="text-truncate" title="{{ a.comment }}">{{ a.comment|default:"—" }}</td>
+              <td class="muted nowrap">
+                {% if a.decided_at %}{{ a.decided_at|date:"d M Y, H:i" }}{% else %}—{% endif %}
+              </td>
+              <td>
+                <div class="row-actions">
+                  {% if a.pk %}
+                    <a class="btnx xs soft" href="{% url 'salary-approval-detail' a.pk %}" title="Open">
+                      <i class="bi bi-eye"></i> Open
+                    </a>
+
+                    {% if a.user_can_act %}
+                      <form action="{% url 'salary-approval-action' a.pk %}" method="post" style="display:inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="approve">
+                        <button class="btnx xs brand" type="submit" title="Approve">
+                          <i class="bi bi-check2"></i> Approve
+                        </button>
+                      </form>
+
+                      <form action="{% url 'salary-approval-action' a.pk %}" method="post"
+                            class="js-reject-form" style="display:inline-flex;gap:.4rem;align-items:center">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reject">
+                        <input class="input mini js-reject-note" type="text" name="comment"
+                               placeholder="Reason (optional)" style="display:none">
+                        <button class="btnx xs danger js-reject-btn" type="submit" title="Reject">
+                          <i class="bi bi-x-lg"></i> Reject
+                        </button>
+                        <button class="btnx xs soft js-reject-toggle" type="button" title="Add note">
+                          <i class="bi bi-pencil-square"></i>
+                        </button>
+                      </form>
+                    {% else %}
+                      <span class="note">on another approver’s queue</span>
+                    {% endif %}
+                  {% else %}
+                    <span class="btnx xs ghost" title="No approval record yet" disabled>
+                      <i class="bi bi-exclamation-circle"></i> No approval
+                    </span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endwith %}
+          {% empty %}
+            <tr><td colspan="10" class="muted">No approvals in this month.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endfor %}
+  {% else %}
+    <section class="cardx"><div class="body muted">No approvals to show.</div></section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* Toggle inline reject note input */
+document.addEventListener('click', function(e){
+  const t = e.target.closest('.js-reject-toggle');
+  if(!t) return;
+  const form = t.closest('.js-reject-form');
+  const note = form.querySelector('.js-reject-note');
+  if(note.style.display === 'none' || !note.style.display){ note.style.display=''; note.focus(); }
+  else { note.style.display='none'; note.value=''; }
+});
+
+/* Live-patch when a teacher decides (works with both BroadcastChannel + localStorage) */
+(function(){
+  function labelFor(s){ s=(s||'').toUpperCase(); return s==='APPROVED'?'Approved':s==='REJECTED'?'Rejected':'Pending'; }
+  function classFor(s){ s=(s||'').toUpperCase(); return s==='APPROVED'?'ok':s==='REJECTED'?'bad':'warn'; }
+
+  function applyChange(payload){
+    if(!payload) return;
+    const id = payload.id || payload.approval_id;
+    const row = document.querySelector('tr[data-approval-id="'+id+'"]');
+    if(!row) return;
+    const before = (row.getAttribute('data-status')||'').toUpperCase();
+    const s = (payload.status||'').toUpperCase();
+    if(!s || before===s) return;
+
+    row.setAttribute('data-status', s);
+
+    // badge
+    const badge = row.querySelector('[data-badge="status"]');
+    if (badge){
+      badge.textContent = labelFor(s);
+      badge.dataset.status = s;
+      badge.classList.remove('status-ok','status-bad','status-warn');
+      badge.classList.add('status-'+classFor(s));
+    }
+
+    // decided at
+    const decidedCell = row.querySelector('td:nth-last-child(2)');
+    if (decidedCell && payload.decided_at){
+      decidedCell.textContent = new Date(payload.decided_at).toLocaleString();
+      decidedCell.classList.remove('muted');
+    }
+  }
+
+  try{
+    const bc = new BroadcastChannel('salary-approval-bus');
+    bc.onmessage = (e)=>{ if (e?.data?.type === 'approval-updated') applyChange(e.data.payload); };
+  }catch(_){} // ignore if unsupported
+
+  window.addEventListener('storage', (e)=>{
+    if (e.key === 'salary_approval_changed' && e.newValue){
+      try{ applyChange(JSON.parse(e.newValue)); }catch(_){}
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{# Bursor version of apps/finance/templates/finance/_invoice_summary.html #}
+{% load humanize %}
+
+{# Be flexible: support either `inv` or `invoice`, and/or precomputed numbers #}
+{% with obj=inv|default:invoice %}
+<table class="table table-sm mb-0 align-middle">
+  <tbody>
+    <tr>
+      <th scope="row" class="w-25 text-muted">Invoice&nbsp;#</th>
+      <td class="fw-semibold">{{ obj.invoice_number }}</td>
+    </tr>
+
+    <tr>
+      <th scope="row" class="text-muted">Student</th>
+      <td>{{ obj.student.firstname }} {{ obj.student.surname }}</td>
+    </tr>
+
+    <tr>
+      <th scope="row" class="text-muted">Expected</th>
+      <td>
+        {# prefer precomputed `expected` from context; else fall back to model #}
+        {% if expected is not None %}
+          {{ expected|intcomma }}&nbsp;TZS
+        {% else %}
+          {{ obj.expected_amount|intcomma }}&nbsp;TZS
+        {% endif %}
+      </td>
+    </tr>
+
+    <tr>
+      <th scope="row" class="text-muted">Paid</th>
+      <td>
+        {% if total_paid is not None %}
+          {{ total_paid|intcomma }}&nbsp;TZS
+        {% else %}
+          {{ obj.amount_paid|intcomma }}&nbsp;TZS
+        {% endif %}
+      </td>
+    </tr>
+
+    <tr>
+      <th scope="row" class="text-muted">Balance</th>
+      <td>
+        {# prefer `balance` from context; else model balance/overall_balance #}
+        {% if balance is not None %}
+          {{ balance|intcomma }}&nbsp;TZS
+        {% elif obj.overall_balance is not None %}
+          {{ obj.overall_balance|intcomma }}&nbsp;TZS
+        {% else %}
+          {{ obj.balance|intcomma }}&nbsp;TZS
+        {% endif %}
+      </td>
+    </tr>
+
+    {% if obj.due_date %}
+    <tr>
+      <th scope="row" class="text-muted">Due&nbsp;date</th>
+      <td>{{ obj.due_date|date:"d M Y" }}</td>
+    </tr>
+    {% endif %}
+  </tbody>
+</table>
+{% endwith %}

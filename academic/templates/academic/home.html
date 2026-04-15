@@ -1,0 +1,941 @@
+{% extends "academic/base.html" %}
+{% load humanize tz %}
+
+{% block title %}Academic • Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root{
+    --ink:#0f172a; --mut:#64748b; --paper:#ffffff; --wash:#f6f7fb; --brd:#e5e7eb;
+    --brand:#2563eb; --brand2:#4f46e5; --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+    --shadow:0 14px 30px rgba(2,6,23,.08);
+    --r-lg:22px; --r-md:16px;
+    --xs:.82rem; --sm:.92rem; --md:1rem;
+  }
+
+  html.dark{
+    --ink:#e5e7eb; --mut:#94a3b8; --paper:#0f172a; --wash:#0b1220; --brd:#1f2937;
+    --shadow:0 18px 36px rgba(0,0,0,.28);
+  }
+
+  html,body{background:var(--wash); color:var(--ink)}
+  .muted{color:var(--mut)!important}
+  .cardx{
+    background:var(--paper);
+    border:1px solid var(--brd);
+    border-radius:var(--r-lg);
+    box-shadow:var(--shadow);
+  }
+  .cardx .head{
+    padding:14px 16px;
+    border-bottom:1px solid var(--brd);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .cardx .body{padding:16px}
+
+  .hero{
+    background:
+      radial-gradient(1000px 360px at 12% 10%, rgba(59,130,246,.28), transparent 55%),
+      radial-gradient(800px 280px at 90% 10%, rgba(79,70,229,.22), transparent 52%),
+      linear-gradient(135deg,#0b1222 0%, #132349 42%, #1d4ed8 100%);
+    color:#fff;
+    border-radius:var(--r-lg);
+    box-shadow:0 18px 44px rgba(2,6,23,.22);
+    padding:18px 18px;
+  }
+  .hero h1{
+    margin:0;
+    font-weight:900;
+    letter-spacing:.2px;
+    font-size:clamp(1.15rem,2vw,1.6rem);
+  }
+  .hero .sub{opacity:.92}
+  .hero .right{
+    display:flex;
+    gap:.6rem;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:flex-end;
+  }
+
+  .btnx{
+    display:inline-flex;
+    gap:.45rem;
+    align-items:center;
+    justify-content:center;
+    padding:.55rem .9rem;
+    border-radius:999px;
+    font-weight:800;
+    text-decoration:none;
+    line-height:1;
+    border:1px solid rgba(255,255,255,.20);
+    color:#fff;
+    background:rgba(255,255,255,.12);
+    transition:.14s transform, .14s filter, .14s background;
+  }
+  .btnx:hover{
+    transform:translateY(-1px);
+    filter:brightness(.98);
+    background:rgba(255,255,255,.16);
+    color:#fff;
+  }
+  .btnx.solid{
+    border-color:transparent;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));
+  }
+
+  .hero-chip-wrap{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem;
+    margin-top:12px;
+  }
+  .hero-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.42rem;
+    padding:.35rem .7rem;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.10);
+    font-size:.78rem;
+    font-weight:800;
+  }
+
+  .ring-pie{
+    --pct:0%;
+    --tone:#22c55e;
+    position:relative;
+    width:76px;
+    height:76px;
+    border-radius:50%;
+    background:conic-gradient(var(--tone) var(--pct), rgba(255,255,255,.18) 0);
+    box-shadow:0 14px 28px rgba(0,0,0,.22);
+  }
+  .ring-pie::after{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border-radius:50%;
+    background:#0d172c;
+    border:1px solid rgba(255,255,255,.14);
+  }
+  .ring-pie span{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    z-index:1;
+    font-size:.95rem;
+    font-weight:900;
+    color:#fff;
+  }
+
+  .kpis{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    gap:12px;
+    margin-top:14px;
+  }
+  .kpi{
+    grid-column:span 3;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:16px;
+    padding:12px 14px;
+  }
+  .kpi .lbl{
+    font-size:var(--xs);
+    opacity:.92;
+    font-weight:800;
+  }
+  .kpi .val{
+    font-size:1.22rem;
+    font-weight:900;
+    margin-top:2px;
+  }
+
+  .metric-grid{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    gap:12px;
+  }
+  .metric{
+    grid-column:span 3;
+    position:relative;
+    overflow:hidden;
+    border-radius:18px;
+    padding:15px;
+    background:var(--paper);
+    border:1px solid var(--brd);
+    box-shadow:var(--shadow);
+  }
+  .metric::before{
+    content:"";
+    position:absolute;
+    right:-28px;
+    top:-28px;
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(37,99,235,.15), transparent 68%);
+  }
+  .metric-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .metric-icon{
+    width:44px;
+    height:44px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    font-size:1.1rem;
+    color:#fff;
+  }
+  .metric-icon.blue{background:linear-gradient(135deg,#2563eb,#4f46e5)}
+  .metric-icon.green{background:linear-gradient(135deg,#16a34a,#22c55e)}
+  .metric-icon.orange{background:linear-gradient(135deg,#f59e0b,#f97316)}
+  .metric-icon.red{background:linear-gradient(135deg,#ef4444,#f97316)}
+
+  .metric-link{
+    width:34px;
+    height:34px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    color:var(--ink);
+    border:1px solid var(--brd);
+    background:#f8fafc;
+    text-decoration:none;
+  }
+  html.dark .metric-link{background:#111827;color:var(--ink)}
+
+  .metric-label{
+    color:var(--mut);
+    font-size:.78rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+  .metric-value{
+    margin-top:4px;
+    font-size:1.5rem;
+    line-height:1;
+    font-weight:900;
+    color:var(--ink);
+  }
+  .metric-sub{
+    margin-top:8px;
+    font-size:.82rem;
+    color:var(--mut);
+  }
+
+  .grid2{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    gap:12px;
+  }
+  .col8{grid-column:span 8}
+  .col4{grid-column:span 4}
+
+  .action-grid{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    gap:12px;
+  }
+  .link-card{
+    grid-column:span 3;
+    background:#fff;
+    border:1px solid var(--brd);
+    border-radius:18px;
+    box-shadow:0 10px 24px rgba(2,6,23,.06);
+    padding:14px;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    text-decoration:none;
+    color:var(--ink);
+    transition:.14s transform, .14s box-shadow, .14s border-color;
+  }
+  html.dark .link-card{background:var(--paper)}
+  .link-card:hover{
+    transform:translateY(-1px);
+    border-color:#c7d2fe;
+    box-shadow:0 14px 30px rgba(2,6,23,.08);
+    color:var(--ink);
+  }
+  .link-card.ok{
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+    color:#fff;
+    border-color:transparent;
+  }
+  .link-card.warn{
+    background:linear-gradient(135deg,#f59e0b,#f97316);
+    color:#fff;
+    border-color:transparent;
+  }
+  .link-card.brand{
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    color:#fff;
+    border-color:transparent;
+  }
+  .link-card.danger{
+    background:linear-gradient(135deg,#ef4444,#f97316);
+    color:#fff;
+    border-color:transparent;
+  }
+
+  .link-ic{
+    width:42px;
+    height:42px;
+    border-radius:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.05rem;
+    background:#eef2ff;
+    border:1px solid #e0e7ff;
+    color:#1e40af;
+    flex-shrink:0;
+  }
+  .link-card.ok .link-ic,
+  .link-card.warn .link-ic,
+  .link-card.brand .link-ic,
+  .link-card.danger .link-ic{
+    background:rgba(255,255,255,.16);
+    border-color:rgba(255,255,255,.16);
+    color:#fff;
+  }
+
+  .link-t{font-weight:900}
+  .link-s{font-size:var(--xs); color:var(--mut)}
+  .link-card.ok .link-s,
+  .link-card.warn .link-s,
+  .link-card.brand .link-s,
+  .link-card.danger .link-s{color:rgba(255,255,255,.88)}
+
+  .soft-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:.24rem .6rem;
+    border-radius:999px;
+    font-size:.76rem;
+    font-weight:800;
+    border:1px solid var(--brd);
+    background:#f8fafc;
+    color:var(--ink);
+  }
+  html.dark .soft-badge{background:#111827}
+
+  .pub-row{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 0;
+    border-bottom:1px dashed var(--brd);
+  }
+  .pub-row:last-child{border-bottom:none}
+
+  .timeline{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .timeline-item{
+    display:flex;
+    gap:10px;
+  }
+  .timeline-dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#2563eb,#f97316);
+    margin-top:8px;
+    box-shadow:0 0 0 5px rgba(37,99,235,.10);
+    flex-shrink:0;
+  }
+  .timeline-card{
+    flex:1;
+    border-radius:16px;
+    padding:12px;
+    background:#f8fafc;
+    border:1px solid var(--brd);
+  }
+  html.dark .timeline-card{background:#111827}
+
+  .scheme-pill{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    padding:12px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid var(--brd);
+  }
+  html.dark .scheme-pill{background:#111827}
+  .scheme-icon{
+    width:40px;
+    height:40px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(135deg, rgba(37,99,235,.14), rgba(79,70,229,.14));
+    color:var(--brand);
+    flex-shrink:0;
+  }
+
+  .mini-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    padding:.56rem .8rem;
+    border-radius:14px;
+    border:1px solid var(--brd);
+    background:#fff;
+    color:var(--ink);
+    font-size:.8rem;
+    font-weight:800;
+    text-decoration:none;
+  }
+  html.dark .mini-btn{background:#111827;color:var(--ink)}
+
+  .chart-wrap{height:320px}
+  .chart-wrap.sm{height:280px}
+
+  @media(max-width:1100px){
+    .kpi{grid-column:span 6}
+    .metric{grid-column:span 6}
+    .link-card{grid-column:span 6}
+    .col8,.col4{grid-column:span 12}
+  }
+  @media(max-width:640px){
+    .kpi,.metric,.link-card{grid-column:span 12}
+    .chart-wrap{height:280px}
+    .chart-wrap.sm{height:240px}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+
+  <section class="hero">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+      <div>
+        <h1><i class="bi bi-speedometer2 me-1"></i> Academic Dashboard</h1>
+        <div class="sub mt-1">
+          {% if current_session %}<strong>{{ current_session }}</strong>{% endif %}
+          {% if current_term %}<span class="mx-1">•</span>{{ current_term }}{% endif %}
+          {% if current_exam %}<span class="mx-1">•</span>{{ current_exam }}{% endif %}
+        </div>
+
+        <div class="hero-chip-wrap">
+          {% if exam_window %}
+            <span class="hero-chip">
+              {% if entry_is_open %}
+                <i class="bi bi-unlock-fill"></i> {{ exam_window.name }} • Open
+              {% else %}
+                <i class="bi bi-lock-fill"></i> {{ exam_window.name }} • Closed
+              {% endif %}
+            </span>
+          {% endif %}
+
+          {% if published_reports_count %}
+            <span class="hero-chip">
+              <i class="bi bi-patch-check-fill"></i> {{ published_reports_count|intcomma }} published
+            </span>
+          {% endif %}
+
+          {% if approval_count %}
+            <span class="hero-chip">
+              <i class="bi bi-hourglass-split"></i> {{ approval_count|intcomma }} pending
+            </span>
+          {% endif %}
+
+          {% if cw_active_count %}
+            <span class="hero-chip">
+              <i class="bi bi-diagram-3-fill"></i> {{ cw_active_count|intcomma }} combined
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="ring-pie" id="progressPie">
+          <span id="progressLabel">0%</span>
+        </div>
+
+        <button class="btnx" type="button" class="js-theme-toggle">
+          <i class="bi bi-moon-stars"></i> Theme
+        </button>
+
+        <a class="btnx solid" href="{{ kpi_links.windows|default:'#' }}">
+          <i class="bi bi-calendar-week"></i> Windows
+        </a>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="lbl">Assignments</div>
+        <div class="val">{{ assignments_count|default:0|intcomma }}</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Subjects</div>
+        <div class="val">{{ open_subjects_count|default:0|intcomma }}</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Pending</div>
+        <div class="val">{{ approval_count|default:0|intcomma }}</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Published</div>
+        <div class="val">{{ published_reports_count|default:0|intcomma }}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="metric-grid mt-3" aria-label="Key metrics">
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-icon blue"><i class="bi bi-people-fill"></i></div>
+        <a href="{{ kpi_links.assignments|default:'#' }}" class="metric-link"><i class="bi bi-arrow-up-right"></i></a>
+      </div>
+      <div class="metric-label">Assignments</div>
+      <div class="metric-value">{{ assignments_count|default:0|intcomma }}</div>
+      <div class="metric-sub">Teaching ownership across classes and subjects.</div>
+    </div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-icon green"><i class="bi bi-journal-richtext"></i></div>
+        <a href="{{ kpi_links.subjects|default:'#' }}" class="metric-link"><i class="bi bi-arrow-up-right"></i></a>
+      </div>
+      <div class="metric-label">Active Subjects</div>
+      <div class="metric-value">{{ open_subjects_count|default:0|intcomma }}</div>
+      <div class="metric-sub">Subjects currently active in the present cycle.</div>
+    </div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-icon orange"><i class="bi bi-hourglass-split"></i></div>
+        <a href="{% if is_master %}{{ kpi_links.pending|default:'#' }}{% else %}{{ kpi_links.entry|default:'#' }}{% endif %}" class="metric-link"><i class="bi bi-arrow-up-right"></i></a>
+      </div>
+      <div class="metric-label">Pending Entries</div>
+      <div class="metric-value">{{ approval_count|default:0|intcomma }}</div>
+      <div class="metric-sub">Awaiting approval, moderation, or completion.</div>
+    </div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-icon red"><i class="bi bi-patch-check-fill"></i></div>
+        <a href="{{ kpi_links.published|default:'#' }}" class="metric-link"><i class="bi bi-arrow-up-right"></i></a>
+      </div>
+      <div class="metric-label">Published Windows</div>
+      <div class="metric-value">{{ published_reports_count|default:0|intcomma }}</div>
+      <div class="metric-sub">Released results ready for viewing and export.</div>
+    </div>
+  </section>
+
+  <section class="cardx mt-3">
+    <div class="head">
+      <div class="fw-bold"><i class="bi bi-lightning-charge me-1"></i> Quick Navigation</div>
+      <span class="muted small">Dynamic shortcuts based on available academic data</span>
+    </div>
+    <div class="body">
+      <div class="action-grid">
+
+        {% if published_reports_count %}
+        <a class="link-card ok" href="{{ kpi_links.published|default:'#' }}">
+          <div class="link-ic"><i class="bi bi-bar-chart-steps"></i></div>
+          <div>
+            <div class="link-t">View Results</div>
+            <div class="link-s">{{ published_reports_count|intcomma }} published window{{ published_reports_count|pluralize }}</div>
+          </div>
+        </a>
+        {% endif %}
+
+        {% if cw_active_count %}
+        <a class="link-card brand" href="{% url 'academic:combined-index' %}">
+          <div class="link-ic"><i class="bi bi-diagram-3-fill"></i></div>
+          <div>
+            <div class="link-t">Combined Results</div>
+            <div class="link-s">{{ cw_active_count|intcomma }} active combine scheme{{ cw_active_count|pluralize }}</div>
+          </div>
+        </a>
+        {% endif %}
+
+        {% if is_master %}
+        <a class="link-card {% if approval_count %}warn{% endif %}" href="{{ kpi_links.pending|default:'#' }}">
+          <div class="link-ic"><i class="bi bi-clipboard-check"></i></div>
+          <div>
+            <div class="link-t">Moderation</div>
+            <div class="link-s">
+              {% if approval_count %}
+                {{ approval_count|intcomma }} entry{{ approval_count|pluralize }} waiting approval
+              {% else %}
+                Review moderation queue
+              {% endif %}
+            </div>
+          </div>
+        </a>
+        {% else %}
+        <a class="link-card" href="{{ kpi_links.entry|default:'#' }}">
+          <div class="link-ic"><i class="bi bi-pencil-square"></i></div>
+          <div>
+            <div class="link-t">Enter Scores</div>
+            <div class="link-s">Pick window, class, and subjects</div>
+          </div>
+        </a>
+        {% endif %}
+
+        {% if rejected_count %}
+        <a class="link-card danger" href="{{ kpi_links.rejected|default:'#' }}">
+          <div class="link-ic"><i class="bi bi-x-octagon-fill"></i></div>
+          <div>
+            <div class="link-t">Rejected Entries</div>
+            <div class="link-s">{{ rejected_count|intcomma }} rejected row{{ rejected_count|pluralize }}</div>
+          </div>
+        </a>
+        {% endif %}
+
+        <a class="link-card" href="{{ kpi_links.windows|default:'#' }}">
+          <div class="link-ic"><i class="bi bi-calendar-range-fill"></i></div>
+          <div>
+            <div class="link-t">Exam Windows</div>
+            <div class="link-s">Create, edit, and control entry lifecycle</div>
+          </div>
+        </a>
+
+        <a class="link-card" href="{{ kpi_links.assignments|default:'#' }}">
+          <div class="link-ic"><i class="bi bi-people"></i></div>
+          <div>
+            <div class="link-t">Teaching Assignments</div>
+            <div class="link-s">Classes, teachers, and subjects</div>
+          </div>
+        </a>
+
+        {% if can_publish and publish_post_url %}
+        <form method="post" action="{{ publish_post_url }}" style="grid-column:span 3;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="publish">
+          <button type="submit" class="link-card ok w-100 text-start border-0">
+            <div class="link-ic"><i class="bi bi-megaphone-fill"></i></div>
+            <div>
+              <div class="link-t">Publish Results</div>
+              <div class="link-s">{{ approved_in_window|default:0|intcomma }} approved row{{ approved_in_window|pluralize }}</div>
+            </div>
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="grid2 mt-3">
+    <section class="cardx col8">
+      <div class="head">
+        <div class="fw-bold"><i class="bi bi-patch-check-fill me-1"></i> Published Reports</div>
+        <span class="muted small">Latest released windows</span>
+      </div>
+      <div class="body">
+        {% if published_windows %}
+          {% for w in published_windows|slice:":7" %}
+            <div class="pub-row">
+              <div>
+                <div class="soft-badge">
+                  <i class="bi bi-check2-circle"></i> {{ w.window__exam_type__name }}
+                </div>
+                <div class="mt-2 fw-bold">{{ w.window__name }}</div>
+                <div class="muted small">{{ w.window__session__name }} • {{ w.window__term__name }}</div>
+              </div>
+              <div class="text-end">
+                <div class="fw-bold">{{ w.n|intcomma }}</div>
+                <div class="muted small">avg {{ w.avg|default:0|floatformat:1 }}</div>
+              </div>
+            </div>
+          {% endfor %}
+
+          {% if published_by_exam %}
+          <hr class="my-3" style="border-color:var(--brd);opacity:1;">
+          <div class="d-flex flex-wrap gap-2">
+            {% for g in published_by_exam %}
+              <span class="soft-badge">
+                {{ g.exam }} • {{ g.count }}
+                <span class="muted small">(avg {{ g.avg }})</span>
+              </span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% else %}
+          <div class="muted">Nothing has been published yet.</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="cardx col4">
+      <div class="head">
+        <div class="fw-bold"><i class="bi bi-clock-history me-1"></i> Recent Activity</div>
+      </div>
+      <div class="body">
+        {% if recent_activity %}
+          <div class="timeline">
+            {% for r in recent_activity|slice:":5" %}
+              <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div class="timeline-card">
+                  <div class="fw-bold">{{ r.title }}</div>
+                  {% if r.meta %}<div class="muted small mt-1">{{ r.meta }}</div>{% endif %}
+                  <div class="muted small mt-1">{{ r.time_ago }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="muted">No recent activity yet.</div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <div class="grid2 mt-3">
+    <section class="cardx col4">
+      <div class="head">
+        <div class="fw-bold"><i class="bi bi-layers-half me-1"></i> Combined Schemes</div>
+        <span class="muted small">Active schemes</span>
+      </div>
+      <div class="body">
+        {% if cw_schemes %}
+          <div class="d-flex flex-column gap-2">
+            {% for s in cw_schemes %}
+              <div class="scheme-pill">
+                <div class="scheme-icon">
+                  <i class="bi bi-diagram-3"></i>
+                </div>
+                <div class="flex-grow-1">
+                  <div class="fw-bold">{{ s.name }}</div>
+                  <div class="muted small mt-1">
+                    Target: {{ s.target_exam_type.name }}
+                    {% if s.student_class %} • {{ s.student_class.name }}{% else %} • all classes{% endif %}
+                  </div>
+                  <div class="muted small mt-1">
+                    {% for c in s.components.all %}
+                      {{ c.source_exam_type.name }} ({{ c.weight_pct }}%){% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+                <a href="{% url 'academic:combine-edit' s.id %}" class="mini-btn">
+                  <i class="bi bi-pencil"></i> Edit
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+
+          <hr class="my-3" style="border-color:var(--brd);opacity:1;">
+          <div class="d-flex flex-wrap gap-2">
+            <a class="mini-btn" href="{% url 'academic:combine-create' %}">
+              <i class="bi bi-plus-circle"></i> Create
+            </a>
+            <a class="mini-btn" href="{% url 'academic:combine-list' %}">
+              <i class="bi bi-collection"></i> Manage
+            </a>
+            <span class="soft-badge">{{ cw_active_count|default:0 }} active • {{ cw_total|default:0 }} total</span>
+          </div>
+        {% else %}
+          <div class="muted">No combined schemes created yet.</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="cardx col8">
+      <div class="head">
+        <div class="fw-bold"><i class="bi bi-bar-chart-line-fill me-1"></i> Top Subject Averages</div>
+        <span class="muted small">Current window • max 6 subjects</span>
+      </div>
+      <div class="body">
+        {% if chart_subjects %}
+          <div class="chart-wrap">
+            <canvas id="homeAvgChart"></canvas>
+          </div>
+        {% else %}
+          <div class="muted">No averages available yet for the current window.</div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <div class="grid2 mt-3">
+    <section class="cardx col12">
+      <div class="head">
+        <div class="fw-bold"><i class="bi bi-pie-chart-fill me-1"></i> Entry Status</div>
+        <div class="d-flex gap-2 flex-wrap">
+          {% if is_master %}
+          <a href="{{ kpi_links.rejected|default:'#' }}" class="mini-btn">
+            <i class="bi bi-eye"></i> View rejected
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="body">
+        <div class="row g-3 align-items-center">
+          <div class="col-lg-5">
+            <div class="chart-wrap sm">
+              <canvas id="homeStatusChart"></canvas>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="row g-2">
+              <div class="col-6 col-md-3">
+                <div class="soft-badge justify-content-center w-100">Draft: {{ chart_status.draft|default:0 }}</div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="soft-badge justify-content-center w-100">Submitted: {{ chart_status.submitted|default:0 }}</div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="soft-badge justify-content-center w-100">Approved: {{ chart_status.approved|default:0 }}</div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="soft-badge justify-content-center w-100">Rejected: {{ chart_status.rejected|default:0 }}</div>
+              </div>
+            </div>
+
+            <div class="mt-3 muted">
+              Hii section inaonyesha hali ya entries kwenye current window: draft, submitted, approved, na rejected.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</div>
+
+{% if chart_status %}
+  {{ chart_status|json_script:"status-data" }}
+{% else %}
+  <script id="status-data" type="application/json">{}</script>
+{% endif %}
+
+{% if chart_subjects %}
+  {{ chart_subjects|json_script:"avg-data" }}
+{% else %}
+  <script id="avg-data" type="application/json">[]</script>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const statusData = JSON.parse(document.getElementById("status-data")?.textContent || "{}");
+  const avgData = JSON.parse(document.getElementById("avg-data")?.textContent || "[]");
+
+  const total =
+    (statusData.draft || 0) +
+    (statusData.submitted || 0) +
+    (statusData.approved || 0) +
+    (statusData.rejected || 0);
+
+  const approved = statusData.approved || 0;
+  const pct = total ? Math.round((approved * 100) / total) : 0;
+
+  const pie = document.getElementById("progressPie");
+  const label = document.getElementById("progressLabel");
+
+  if (pie) {
+    pie.style.setProperty("--pct", pct + "%");
+    let tone = "#94a3b8";
+    if (pct >= 80) tone = "#22c55e";
+    else if (pct >= 50) tone = "#f59e0b";
+    else if (pct > 0) tone = "#ef4444";
+    pie.style.setProperty("--tone", tone);
+  }
+  if (label) label.textContent = pct + "%";
+
+  const dark = document.documentElement.getAttribute("data-theme") === "dark" || document.body.classList.contains("dark");
+  const tickColor = dark ? "#94a3b8" : "#64748b";
+  const gridColor = dark ? "rgba(148,163,184,.12)" : "rgba(15,23,42,.08)";
+
+  const statusCanvas = document.getElementById("homeStatusChart");
+  if (statusCanvas && window.Chart) {
+    new Chart(statusCanvas, {
+      type: "doughnut",
+      data: {
+        labels: ["Draft", "Submitted", "Approved", "Rejected"],
+        datasets: [{
+          data: [
+            statusData.draft || 0,
+            statusData.submitted || 0,
+            statusData.approved || 0,
+            statusData.rejected || 0
+          ],
+          backgroundColor: ["#94a3b8", "#f59e0b", "#22c55e", "#ef4444"],
+          borderWidth: 0,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "66%",
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              color: tickColor,
+              usePointStyle: true,
+              boxWidth: 10,
+              padding: 16,
+              font: { weight: "700" }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  const avgCanvas = document.getElementById("homeAvgChart");
+  if (avgCanvas && window.Chart && Array.isArray(avgData) && avgData.length) {
+    const top = avgData.slice(0, 6);
+    new Chart(avgCanvas, {
+      type: "bar",
+      data: {
+        labels: top.map(x => x.label),
+        datasets: [{
+          data: top.map(x => x.value),
+          borderRadius: 10,
+          borderSkipped: false,
+          backgroundColor: ["#2563eb","#4f46e5","#0ea5e9","#16a34a","#f59e0b","#ef4444"],
+          maxBarThickness: 36
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: tickColor, font: { weight: "700" } }
+          },
+          y: {
+            beginAtZero: true,
+            max: 100,
+            grid: { color: gridColor },
+            ticks: { color: tickColor, font: { weight: "700" } }
+          }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

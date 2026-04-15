@@ -1,0 +1,1038 @@
+{% extends "academic/base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if scheme %}Edit Weighting Scheme{% else %}New Weighting Scheme{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .wsf-shell{
+    --wsf-text:#0f172a;
+    --wsf-muted:#64748b;
+    --wsf-line:#e2e8f0;
+    --wsf-soft:#f8fafc;
+    --wsf-soft-blue:#eef2ff;
+    --wsf-soft-green:#ecfdf5;
+    --wsf-soft-orange:#fff7ed;
+    --wsf-soft-red:#fef2f2;
+    --wsf-blue:#1d4ed8;
+    --wsf-indigo:#4338ca;
+    --wsf-cyan:#0891b2;
+    --wsf-green:#15803d;
+    --wsf-orange:#c2410c;
+    --wsf-red:#b91c1c;
+    --wsf-shadow:0 12px 28px rgba(15,23,42,.06);
+    --wsf-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--wsf-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .wsf-shell{
+    --wsf-text:#e5e7eb;
+    --wsf-muted:#94a3b8;
+    --wsf-line:rgba(255,255,255,.10);
+    --wsf-soft:#111827;
+    --wsf-soft-blue:#172036;
+    --wsf-soft-green:#0f1f17;
+    --wsf-soft-orange:#26180f;
+    --wsf-soft-red:#261313;
+    --wsf-shadow:0 16px 34px rgba(0,0,0,.28);
+    --wsf-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .wsf-btn{
+    border-radius:999px !important;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+  }
+
+  .wsf-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--wsf-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+    color:#fff;
+    padding:16px 18px;
+    margin-bottom:10px;
+  }
+
+  .wsf-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .wsf-hero-title{
+    font-size:22px;
+    font-weight:800;
+    line-height:1.1;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .wsf-hero-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .wsf-hero-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .wsf-hero-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    font-size:10px;
+    font-weight:800;
+    border-radius:999px;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(8px);
+  }
+
+  .wsf-hero-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .wsf-hero-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.5rem .85rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.4rem;
+  }
+
+  .wsf-hero-btn-soft{
+    color:#eff6ff !important;
+    border:1px solid rgba(255,255,255,.22) !important;
+    background:rgba(255,255,255,.08) !important;
+  }
+
+  .wsf-hero-btn-blue{
+    color:#fff !important;
+    border:none !important;
+    background:linear-gradient(135deg,#2563eb,#3b82f6) !important;
+  }
+
+  .wsf-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .wsf-summary-box{
+    border:1px solid var(--wsf-line);
+    background:var(--wsf-soft);
+    padding:10px 12px;
+    border-radius:12px;
+    min-height:72px;
+    box-shadow:var(--wsf-shadow);
+  }
+
+  .wsf-summary-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--wsf-muted);
+    text-transform:uppercase;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .wsf-summary-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--wsf-text);
+    line-height:1.15;
+  }
+
+  .wsf-card{
+    border:1px solid var(--wsf-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--wsf-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .wsf-card{
+    background:#0f172a;
+  }
+
+  .wsf-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:11px 14px;
+    border-bottom:1px solid var(--wsf-line);
+    background:var(--wsf-soft);
+  }
+
+  .wsf-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--wsf-text);
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .wsf-card-head span{
+    font-size:10px;
+    color:var(--wsf-muted);
+    font-weight:700;
+  }
+
+  .wsf-card-body{
+    padding:12px;
+  }
+
+  .wsf-form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 10px;
+  }
+
+  .wsf-span-2{ grid-column:span 2; }
+
+  .wsf-field{ min-width:0; }
+
+  .wsf-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--wsf-muted);
+    text-transform:uppercase;
+    margin-bottom:6px;
+    letter-spacing:.45px;
+  }
+
+  .wsf-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .wsf-field select,
+  .wsf-field textarea{
+    width:100%;
+    border-radius:14px !important;
+    border:1px solid var(--wsf-line) !important;
+    background:#ffffff !important;
+    color:var(--wsf-text) !important;
+    padding:.62rem .78rem !important;
+    min-height:44px !important;
+    font-size:.90rem !important;
+    font-weight:700 !important;
+    line-height:1.35 !important;
+    box-shadow:none !important;
+    outline:none !important;
+  }
+
+  html[data-theme="dark"] .wsf-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  html[data-theme="dark"] .wsf-field select,
+  html[data-theme="dark"] .wsf-field textarea{
+    background:#111827 !important;
+    color:#e5e7eb !important;
+  }
+
+  .wsf-switch{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-height:44px;
+  }
+
+  .wsf-switch input[type="checkbox"]{
+    width:18px;
+    height:18px;
+  }
+
+  .wsf-help{
+    margin-top:5px;
+    font-size:10px;
+    color:var(--wsf-muted);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .wsf-error{
+    margin-top:5px;
+    font-size:11px;
+    color:var(--wsf-red);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .wsf-alert{
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:10px;
+    font-size:12px;
+    border:1px solid #fecaca;
+    background:#fee2e2;
+    color:#991b1b;
+  }
+
+  .wsf-class-toolbar{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+
+  .wsf-search{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid var(--wsf-line);
+    background:#fff;
+    border-radius:12px;
+    min-height:42px;
+    padding:0 12px;
+    min-width:260px;
+    flex:1 1 320px;
+  }
+
+  html[data-theme="dark"] .wsf-search{
+    background:#111827;
+  }
+
+  .wsf-search input{
+    border:none !important;
+    outline:none !important;
+    box-shadow:none !important;
+    background:transparent !important;
+    color:var(--wsf-text) !important;
+    width:100%;
+    min-height:40px;
+    padding:0 !important;
+    font-weight:700;
+  }
+
+  .wsf-mini-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .wsf-mini-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    padding:7px 11px;
+    border-radius:999px;
+    border:1px solid var(--wsf-line);
+    background:#fff;
+    color:var(--wsf-text);
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+  }
+
+  html[data-theme="dark"] .wsf-mini-btn{
+    background:#111827;
+  }
+
+  .wsf-count-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:6px 10px;
+    border-radius:999px;
+    background:var(--wsf-soft-blue);
+    border:1px solid #bfdbfe;
+    color:var(--wsf-blue);
+    font-size:11px;
+    font-weight:800;
+  }
+
+  .wsf-class-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+  }
+
+  .wsf-class-item{
+    border:1px solid var(--wsf-line);
+    border-radius:12px;
+    background:var(--wsf-soft);
+    padding:8px 10px;
+  }
+
+  .wsf-class-item label{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    margin:0;
+    font-size:12px;
+    font-weight:700;
+    color:var(--wsf-text);
+  }
+
+  .wsf-class-item input[type="checkbox"]{
+    width:18px;
+    height:18px;
+    margin-top:1px;
+  }
+
+  .wsf-components-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+
+  .wsf-total-box{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .wsf-ring{
+    --pct:0;
+    --ring-color:#10b981;
+    width:62px;
+    height:62px;
+    border-radius:999px;
+    display:grid;
+    place-items:center;
+    font-weight:900;
+    font-size:.88rem;
+    background:
+      radial-gradient(farthest-side,#fff 79%,transparent 80% 100%),
+      conic-gradient(var(--ring-color) calc(var(--pct)*1%), #e5e7eb 0);
+    border:1px solid var(--wsf-line);
+  }
+
+  html[data-theme="dark"] .wsf-ring{
+    background:
+      radial-gradient(farthest-side,#111827 79%,transparent 80% 100%),
+      conic-gradient(var(--ring-color) calc(var(--pct)*1%), rgba(255,255,255,.12) 0);
+  }
+
+  .wsf-ring.warn{ --ring-color:#f59e0b; }
+  .wsf-ring.bad{ --ring-color:#ef4444; }
+
+  .wsf-table-wrap{
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .wsf-table{
+    width:100%;
+    min-width:760px;
+    border-collapse:separate;
+    border-spacing:0 8px;
+  }
+
+  .wsf-table thead th{
+    font-size:.74rem;
+    color:#475569;
+    font-weight:800;
+    padding:0 .4rem 6px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+  }
+
+  .wsf-table tbody tr{
+    background:#f8fafc;
+  }
+
+  .wsf-table td{
+    padding:10px 12px;
+    border-top:1px solid var(--wsf-line);
+    border-bottom:1px solid var(--wsf-line);
+    vertical-align:top;
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .wsf-table td{
+    background:#111827;
+  }
+
+  .wsf-table td:first-child{
+    border-left:1px solid var(--wsf-line);
+    border-top-left-radius:12px;
+    border-bottom-left-radius:12px;
+  }
+
+  .wsf-table td:last-child{
+    border-right:1px solid var(--wsf-line);
+    border-top-right-radius:12px;
+    border-bottom-right-radius:12px;
+  }
+
+  .wsf-icon-btn{
+    background:var(--wsf-soft);
+    border:1px solid var(--wsf-line);
+    border-radius:10px;
+    padding:8px 10px;
+    cursor:pointer;
+    color:var(--wsf-text);
+  }
+
+  .wsf-icon-btn-danger{
+    color:var(--wsf-red);
+    background:var(--wsf-soft-red);
+    border-color:#fecaca;
+  }
+
+  .wsf-row-errors{
+    margin-top:6px;
+    font-size:11px;
+    color:var(--wsf-red);
+    font-weight:700;
+    line-height:1.45;
+  }
+
+  .wsf-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:12px;
+  }
+
+  @media (max-width: 900px){
+    .wsf-summary-grid,
+    .wsf-class-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .wsf-form-grid{
+      grid-template-columns:1fr;
+    }
+
+    .wsf-span-2{
+      grid-column:span 1;
+    }
+  }
+
+  @media (max-width: 640px){
+    .wsf-summary-grid,
+    .wsf-class-grid{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 wsf-shell">
+
+  <section class="wsf-hero">
+    <div class="wsf-hero-row">
+      <div>
+        <h1 class="wsf-hero-title">
+          <i class="bi bi-sliders me-1"></i>
+          {% if scheme %}EDIT WEIGHTING SCHEME{% else %}NEW WEIGHTING SCHEME{% endif %}
+        </h1>
+        <p class="wsf-hero-sub">
+          Define score components and make sure the total reaches exactly 100%.
+        </p>
+
+        <div class="wsf-hero-chip-row">
+          <span class="wsf-hero-chip"><i class="bi bi-calculator"></i> Total must equal <strong>100%</strong></span>
+          <span class="wsf-hero-chip"><i class="bi bi-mortarboard"></i> Supports one or many classes</span>
+          <span class="wsf-hero-chip"><i class="bi bi-diagram-3"></i> Component-based grading</span>
+        </div>
+      </div>
+
+      <div class="wsf-hero-actions">
+        <a class="btn wsf-hero-btn wsf-hero-btn-soft" href="{% url 'academic:weighting-list' %}">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wsf-summary-grid">
+    <div class="wsf-summary-box">
+      <div class="wsf-summary-label">Mode</div>
+      <div class="wsf-summary-value">{% if scheme %}Edit{% else %}Create{% endif %}</div>
+    </div>
+    <div class="wsf-summary-box">
+      <div class="wsf-summary-label">Classes</div>
+      <div class="wsf-summary-value" id="classCountBox">0 selected</div>
+    </div>
+    <div class="wsf-summary-box">
+      <div class="wsf-summary-label">Components</div>
+      <div class="wsf-summary-value" id="componentCountBox">0 rows</div>
+    </div>
+    <div class="wsf-summary-box">
+      <div class="wsf-summary-label">Total Weight</div>
+      <div class="wsf-summary-value" id="totalPctText">0%</div>
+    </div>
+  </div>
+
+  {% if form.non_field_errors %}
+    <div class="wsf-alert">
+      {% for err in form.non_field_errors %}
+        <div>{{ err }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" id="wsForm" novalidate>
+    {% csrf_token %}
+
+    {% for hidden in form.hidden_fields %}
+      {{ hidden }}
+    {% endfor %}
+
+    <section class="wsf-card">
+      <div class="wsf-card-head">
+        <h3><i class="bi bi-ui-checks-grid"></i> Scheme Details</h3>
+        <span>Basic information about this weighting scheme</span>
+      </div>
+
+      <div class="wsf-card-body">
+        <div class="wsf-form-grid">
+          <div class="wsf-field">
+            <label class="wsf-label" for="{{ form.name.id_for_label }}">Name</label>
+            {{ form.name }}
+            {% for e in form.name.errors %}<div class="wsf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="wsf-field">
+            <label class="wsf-label" for="{{ form.exam_type.id_for_label }}">Exam Type</label>
+            {{ form.exam_type }}
+            {% for e in form.exam_type.errors %}<div class="wsf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="wsf-field">
+            <label class="wsf-label">Active</label>
+            <div class="wsf-switch">
+              {{ form.is_active }}
+              <span>Enable this scheme for use</span>
+            </div>
+            {% for e in form.is_active.errors %}<div class="wsf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="wsf-field">
+            <label class="wsf-label">Stored Class Link</label>
+            <div class="wsf-help">
+              The hidden student_class field is kept for single-class save compatibility.
+            </div>
+            <div style="display:none;">
+              {{ form.student_class }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wsf-card">
+      <div class="wsf-card-head">
+        <h3><i class="bi bi-mortarboard"></i> Apply to Classes</h3>
+        <span>Select none for all classes, one for one class, many to clone by class</span>
+      </div>
+
+      <div class="wsf-card-body">
+        <div class="wsf-class-toolbar">
+          <div class="wsf-search">
+            <i class="bi bi-search"></i>
+            <input id="clsSearch" type="search" placeholder="Search classes…">
+          </div>
+
+          <div class="wsf-mini-actions">
+            <button type="button" class="wsf-mini-btn" id="clsSelectAll">
+              <i class="bi bi-check2-all"></i> Select all
+            </button>
+            <button type="button" class="wsf-mini-btn" id="clsClear">
+              <i class="bi bi-eraser"></i> Clear
+            </button>
+            <button type="button" class="wsf-mini-btn" id="clsInvert">
+              <i class="bi bi-arrow-repeat"></i> Invert
+            </button>
+            <span class="wsf-count-chip">
+              <i class="bi bi-check2-circle"></i>
+              <span id="clsSelectedCount">0</span> selected
+            </span>
+          </div>
+        </div>
+
+        <div class="wsf-class-grid" id="clsGrid">
+          {% for checkbox in form.apply_classes %}
+            <div class="wsf-class-item">
+              <label for="{{ checkbox.id_for_label }}">
+                {{ checkbox.tag }}
+                <span>{{ checkbox.choice_label }}</span>
+              </label>
+            </div>
+          {% empty %}
+            <div class="text-muted">No classes available.</div>
+          {% endfor %}
+        </div>
+
+        {% for e in form.apply_classes.errors %}
+          <div class="wsf-error mt-2">{{ e }}</div>
+        {% endfor %}
+
+        <div class="wsf-help">
+          Select none to apply to all classes. Select many to create one scheme per class using the same components.
+        </div>
+      </div>
+    </section>
+
+    <section class="wsf-card">
+      <div class="wsf-card-head">
+        <h3><i class="bi bi-diagram-3"></i> Components</h3>
+        <span>Each component contributes to the total weighting</span>
+      </div>
+
+      <div class="wsf-card-body">
+        <div class="wsf-components-head">
+          <div>
+            <div class="fw-bold">Weight Summary</div>
+            <div class="wsf-help">The total must be exactly 100% before saving.</div>
+          </div>
+
+          <div class="wsf-total-box">
+            <div class="wsf-ring" id="totalRing"><span id="totalRingText">0%</span></div>
+          </div>
+        </div>
+
+        {{ formset.management_form }}
+
+        {% if formset.non_form_errors %}
+          <div class="wsf-alert mb-2">
+            {% for err in formset.non_form_errors %}
+              <div>{{ err }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="wsf-table-wrap">
+          <table class="wsf-table">
+            <thead>
+              <tr>
+                <th style="width:130px;">Code</th>
+                <th>Label</th>
+                <th style="width:150px;">Out Of</th>
+                <th style="width:150px;">Weight %</th>
+                <th style="width:80px;" class="text-center">Action</th>
+              </tr>
+            </thead>
+
+            <tbody id="wsRows">
+              {% for f in formset %}
+                <tr class="ws-row">
+                  {% for hidden in f.hidden_fields %}
+                    {{ hidden }}
+                  {% endfor %}
+
+                  <td>
+                    {{ f.code }}
+                    {% for e in f.code.errors %}<div class="wsf-row-errors">{{ e }}</div>{% endfor %}
+                  </td>
+
+                  <td>
+                    {{ f.label }}
+                    {% for e in f.label.errors %}<div class="wsf-row-errors">{{ e }}</div>{% endfor %}
+                  </td>
+
+                  <td>
+                    {{ f.out_of }}
+                    {% for e in f.out_of.errors %}<div class="wsf-row-errors">{{ e }}</div>{% endfor %}
+                  </td>
+
+                  <td>
+                    {{ f.weight_pct }}
+                    {% for e in f.weight_pct.errors %}<div class="wsf-row-errors">{{ e }}</div>{% endfor %}
+                  </td>
+
+                  <td class="text-center">
+                    {% if formset.can_delete %}
+                      <button type="button" class="wsf-icon-btn wsf-icon-btn-danger ws-del" title="Remove">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                      <div style="display:none;">{{ f.DELETE }}</div>
+                    {% else %}
+                      <span class="text-muted">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+
+                {% if f.non_field_errors %}
+                  <tr class="ws-row-errors-wrap">
+                    <td colspan="5">
+                      <div class="wsf-row-errors">
+                        {% for err in f.non_field_errors %}
+                          <div>{{ err }}</div>
+                        {% endfor %}
+                      </div>
+                    </td>
+                  </tr>
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="wsf-actions">
+          <button type="button" class="btn btn-outline-primary wsf-btn" id="wsAdd">
+            <i class="bi bi-plus"></i> Add component
+          </button>
+
+          <button type="button" class="btn btn-outline-secondary wsf-btn" id="wsPrefill">
+            <i class="bi bi-magic"></i> Prefill 40 / 60
+          </button>
+        </div>
+
+        <div class="wsf-actions">
+          <button class="btn btn-primary wsf-btn" id="saveBtn" type="submit">
+            <i class="bi bi-save2"></i>
+            {% if scheme %}Save changes{% else %}Save scheme{% endif %}
+          </button>
+
+          <a class="btn btn-outline-secondary wsf-btn" href="{% url 'academic:weighting-list' %}">
+            Cancel
+          </a>
+        </div>
+      </div>
+    </section>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const classBoxes = Array.from(document.querySelectorAll('#clsGrid input[type="checkbox"]'));
+  const classItems = Array.from(document.querySelectorAll('#clsGrid .wsf-class-item'));
+  const clsSearch = document.getElementById('clsSearch');
+  const clsSelectedCount = document.getElementById('clsSelectedCount');
+  const classCountBox = document.getElementById('classCountBox');
+  const hiddenStudentClass = document.querySelector('[name="student_class"]');
+
+  function syncPrimaryClass(){
+    const ids = classBoxes.filter(b => b.checked).map(b => b.value);
+    if (hiddenStudentClass) hiddenStudentClass.value = ids[0] || '';
+  }
+
+  function updateClassCount(){
+    const count = classBoxes.filter(b => b.checked).length;
+    if (clsSelectedCount) clsSelectedCount.textContent = count;
+    if (classCountBox) classCountBox.textContent = count ? (count + ' selected') : 'All classes';
+    syncPrimaryClass();
+  }
+
+  function filterClasses(){
+    const needle = (clsSearch?.value || '').toLowerCase().trim();
+    classItems.forEach(item => {
+      const txt = (item.textContent || '').toLowerCase();
+      item.style.display = (!needle || txt.includes(needle)) ? '' : 'none';
+    });
+  }
+
+  document.getElementById('clsSelectAll')?.addEventListener('click', function(){
+    classBoxes.forEach(b => {
+      if (b.closest('.wsf-class-item')?.style.display !== 'none') b.checked = true;
+    });
+    updateClassCount();
+  });
+
+  document.getElementById('clsClear')?.addEventListener('click', function(){
+    classBoxes.forEach(b => b.checked = false);
+    updateClassCount();
+  });
+
+  document.getElementById('clsInvert')?.addEventListener('click', function(){
+    classBoxes.forEach(b => {
+      if (b.closest('.wsf-class-item')?.style.display !== 'none') b.checked = !b.checked;
+    });
+    updateClassCount();
+  });
+
+  clsSearch?.addEventListener('input', filterClasses);
+
+  classBoxes.forEach(b => {
+    b.addEventListener('change', updateClassCount);
+  });
+
+  const rows = document.getElementById('wsRows');
+  const totalForms = document.querySelector('input[name$="-TOTAL_FORMS"]');
+  const saveBtn = document.getElementById('saveBtn');
+  const totalRing = document.getElementById('totalRing');
+  const totalRingText = document.getElementById('totalRingText');
+  const totalPctText = document.getElementById('totalPctText');
+  const componentCountBox = document.getElementById('componentCountBox');
+
+  const emptyCode = `{{ formset.empty_form.code|escapejs }}`;
+  const emptyLabel = `{{ formset.empty_form.label|escapejs }}`;
+  const emptyOutOf = `{{ formset.empty_form.out_of|escapejs }}`;
+  const emptyWeight = `{{ formset.empty_form.weight_pct|escapejs }}`;
+  const emptyDelete = `{% if formset.can_delete %}{{ formset.empty_form.DELETE|escapejs }}{% endif %}`;
+
+  function replacePrefix(html, index){
+    return html.replace(/__prefix__/g, index);
+  }
+
+  function visibleComponentRows(){
+    return Array.from(rows.querySelectorAll('tr.ws-row')).filter(row => row.style.display !== 'none');
+  }
+
+  function weightInputs(){
+    return visibleComponentRows().map(row => row.querySelector('input[name$="-weight_pct"]')).filter(Boolean);
+  }
+
+  function recalc(){
+    let total = 0;
+
+    weightInputs().forEach(input => {
+      const v = parseFloat(input.value || '');
+      if (!isNaN(v)) total += v;
+    });
+
+    const rounded = Math.round(total * 100) / 100;
+    const activeRows = visibleComponentRows().length;
+    const isOk = Math.abs(rounded - 100) < 0.01 && activeRows > 0;
+
+    if (componentCountBox) componentCountBox.textContent = activeRows + (activeRows === 1 ? ' row' : ' rows');
+    if (totalPctText) totalPctText.textContent = rounded.toFixed(2) + '%';
+    if (totalRingText) totalRingText.textContent = rounded.toFixed(0) + '%';
+
+    if (totalRing){
+      totalRing.style.setProperty('--pct', String(Math.max(0, Math.min(100, Math.round(rounded)))));
+      totalRing.classList.remove('warn', 'bad');
+
+      if (rounded === 100){
+      } else if (rounded > 0 && rounded < 100){
+        totalRing.classList.add('warn');
+      } else {
+        totalRing.classList.add('bad');
+      }
+    }
+
+    if (saveBtn){
+      saveBtn.disabled = !isOk;
+      saveBtn.style.opacity = isOk ? '1' : '.65';
+      saveBtn.title = isOk ? '' : 'Total must be exactly 100% and at least one component row must exist.';
+    }
+  }
+
+  function addRow(){
+    const index = parseInt(totalForms.value || '0', 10);
+
+    const html = `
+      <tr class="ws-row">
+        <td>${replacePrefix(emptyCode, index)}</td>
+        <td>${replacePrefix(emptyLabel, index)}</td>
+        <td>${replacePrefix(emptyOutOf, index)}</td>
+        <td>${replacePrefix(emptyWeight, index)}</td>
+        <td class="text-center">
+          {% if formset.can_delete %}
+            <button type="button" class="wsf-icon-btn wsf-icon-btn-danger ws-del" title="Remove">
+              <i class="bi bi-trash"></i>
+            </button>
+            <div style="display:none;">${replacePrefix(emptyDelete, index)}</div>
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </td>
+      </tr>
+    `;
+
+    rows.insertAdjacentHTML('beforeend', html);
+    totalForms.value = index + 1;
+    recalc();
+  }
+
+  document.getElementById('wsAdd')?.addEventListener('click', addRow);
+
+  rows?.addEventListener('click', function(e){
+    const btn = e.target.closest('.ws-del');
+    if (!btn) return;
+
+    const row = btn.closest('tr.ws-row');
+    if (!row) return;
+
+    const delField = row.querySelector('input[name$="-DELETE"]');
+    if (delField) delField.checked = true;
+
+    row.style.display = 'none';
+    recalc();
+  });
+
+  document.addEventListener('input', function(e){
+    if (e.target && e.target.name && e.target.name.endsWith('-weight_pct')){
+      const v = parseFloat(e.target.value || '');
+      if (!isNaN(v)){
+        if (v < 0) e.target.value = 0;
+        if (v > 100) e.target.value = 100;
+      }
+      recalc();
+    }
+  });
+
+  document.getElementById('wsPrefill')?.addEventListener('click', function(){
+    while (visibleComponentRows().length < 2){
+      addRow();
+    }
+
+    const currentRows = visibleComponentRows();
+    const first = currentRows[0];
+    const second = currentRows[1];
+
+    if (first){
+      const code = first.querySelector('input[name$="-code"]');
+      const label = first.querySelector('input[name$="-label"]');
+      const outOf = first.querySelector('input[name$="-out_of"]');
+      const weight = first.querySelector('input[name$="-weight_pct"]');
+
+      if (code) code.value = 'CAT';
+      if (label) label.value = 'Continuous Assessment';
+      if (outOf) outOf.value = '40';
+      if (weight) weight.value = '40';
+    }
+
+    if (second){
+      const code = second.querySelector('input[name$="-code"]');
+      const label = second.querySelector('input[name$="-label"]');
+      const outOf = second.querySelector('input[name$="-out_of"]');
+      const weight = second.querySelector('input[name$="-weight_pct"]');
+
+      if (code) code.value = 'EXAM';
+      if (label) label.value = 'Final Exam';
+      if (outOf) outOf.value = '60';
+      if (weight) weight.value = '60';
+    }
+
+    recalc();
+  });
+
+  if (!rows.querySelector('tr.ws-row')){
+    addRow();
+  }
+
+  updateClassCount();
+  filterClasses();
+  recalc();
+})();
+</script>
+{% endblock %}

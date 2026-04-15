@@ -1,0 +1,288 @@
+{% extends "academic/base.html" %}
+{% block title %}
+  {% if object %}Edit Student{% else %}Register Student{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .asf-shell{
+    --asf-text:#0f172a; --asf-muted:#64748b; --asf-line:#e2e8f0; --asf-soft:#f8fafc;
+    --asf-shadow:0 12px 28px rgba(15,23,42,.06);
+    color:var(--asf-text); font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+  .asf-hero{
+    border-radius:18px; padding:16px 18px; margin-bottom:10px; color:#fff;
+    box-shadow:0 18px 40px rgba(15,23,42,.12);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+  }
+  .asf-hero-row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .asf-title{font-size:22px;font-weight:800;margin:0 0 4px}
+  .asf-sub{font-size:12px;opacity:.92;margin:0}
+  .asf-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .asf-btn{
+    border-radius:999px !important;font-weight:800 !important;padding:.52rem .88rem !important;
+    display:inline-flex !important;align-items:center;gap:.45rem;text-decoration:none;
+  }
+  .asf-btn-soft{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.22)!important;color:#eff6ff!important}
+  .asf-btn-green{background:linear-gradient(135deg,#22c55e,#16a34a)!important;border:none!important;color:#fff!important}
+  .asf-card{border:1px solid var(--asf-line);border-radius:14px;background:#fff;box-shadow:var(--asf-shadow);overflow:hidden;margin-bottom:10px}
+  .asf-card-head{padding:11px 14px;border-bottom:1px solid var(--asf-line);background:var(--asf-soft);font-size:13px;font-weight:800}
+  .asf-card-body{padding:12px}
+  .asf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+  .asf-span-2{grid-column:span 2}
+  .asf-label{display:block;font-size:10px;font-weight:800;color:var(--asf-muted);text-transform:uppercase;margin-bottom:6px}
+  .asf-shell input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .asf-shell select,
+  .asf-shell textarea{
+    width:100%;border-radius:14px !important;border:1px solid var(--asf-line) !important;background:#fff !important;
+    color:var(--asf-text) !important;padding:.62rem .78rem !important;min-height:44px !important;
+    font-size:.90rem !important;font-weight:700 !important;box-shadow:none !important;outline:none !important;
+  }
+  .asf-shell textarea{min-height:110px !important;resize:vertical}
+  .asf-shell input:focus,.asf-shell select:focus,.asf-shell textarea:focus{
+    border-color:rgba(79,70,229,.55) !important;box-shadow:0 0 0 .25rem rgba(79,70,229,.12) !important;
+  }
+  .asf-shell input[type="checkbox"]{width:18px;height:18px}
+  .asf-checkline{display:flex;align-items:center;gap:8px;min-height:44px}
+  .asf-error{margin-top:5px;font-size:11px;color:#b91c1c;font-weight:700}
+  .asf-help{margin-top:5px;font-size:10px;color:var(--asf-muted);font-weight:700}
+  .asf-alert{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+  .asf-actions-bottom{display:flex;gap:8px;flex-wrap:wrap}
+  @media (max-width: 768px){ .asf-grid{grid-template-columns:1fr}.asf-span-2{grid-column:span 1} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 asf-shell">
+
+  {% if form.non_field_errors %}
+    <div class="asf-alert">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <section class="asf-hero">
+    <div class="asf-hero-row">
+      <div>
+        <h1 class="asf-title">
+          {% if object %}<i class="bi bi-pencil-square me-1"></i> EDIT STUDENT{% else %}<i class="bi bi-person-plus me-1"></i> REGISTER STUDENT{% endif %}
+        </h1>
+        <p class="asf-sub">Academic student registration form</p>
+      </div>
+
+      <div class="asf-actions">
+        <a href="{% url 'academic:student-list' %}" class="btn asf-btn asf-btn-soft">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+        <button type="submit" form="studentForm" class="btn asf-btn asf-btn-green">
+          <i class="bi bi-save"></i>
+          {% if object %}Update Student{% else %}Save Student{% endif %}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <form id="studentForm" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <section class="asf-card">
+      <div class="asf-card-head">Basic Information</div>
+      <div class="asf-card-body">
+        <div class="asf-grid">
+          <div>
+            <label class="asf-label" for="{{ form.registration_number.id_for_label }}">Registration Number</label>
+            {{ form.registration_number }}
+            {% for e in form.registration_number.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div>
+            <label class="asf-label" for="{{ form.current_status.id_for_label }}">Current Status</label>
+            {{ form.current_status }}
+            {% for e in form.current_status.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div>
+            <label class="asf-label" for="{{ form.firstname.id_for_label }}">First Name</label>
+            {{ form.firstname }}
+            {% for e in form.firstname.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div>
+            <label class="asf-label" for="{{ form.middle_name.id_for_label }}">Middle Name</label>
+            {{ form.middle_name }}
+            {% for e in form.middle_name.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div>
+            <label class="asf-label" for="{{ form.surname.id_for_label }}">Surname</label>
+            {{ form.surname }}
+            {% for e in form.surname.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div>
+            <label class="asf-label" for="{{ form.gender.id_for_label }}">Gender</label>
+            {{ form.gender }}
+            {% for e in form.gender.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div>
+            <label class="asf-label" for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
+            {{ form.date_of_birth }}
+            {% for e in form.date_of_birth.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div>
+            <label class="asf-label" for="{{ form.category.id_for_label }}">Category</label>
+            {{ form.category }}
+            {% for e in form.category.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="asf-card">
+      <div class="asf-card-head">Academic Placement</div>
+      <div class="asf-card-body">
+        <div class="asf-grid">
+          <div>
+            <label class="asf-label" for="{{ form.current_class.id_for_label }}">Current Class</label>
+            {{ form.current_class }}
+            {% for e in form.current_class.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div>
+            <label class="asf-label" for="{{ form.date_of_admission.id_for_label }}">Date of Admission</label>
+            {{ form.date_of_admission }}
+            {% for e in form.date_of_admission.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div>
+            <label class="asf-label" for="{{ form.completed.id_for_label }}">Completed</label>
+            <div class="asf-checkline">
+              {{ form.completed }}
+              <span>Mark student as completed</span>
+            </div>
+            {% for e in form.completed.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div>
+            <label class="asf-label" for="{{ form.parent_student_id.id_for_label }}">Parent Student ID</label>
+            {{ form.parent_student_id }}
+            {% for e in form.parent_student_id.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="asf-card">
+      <div class="asf-card-head">Guardian Contacts</div>
+      <div class="asf-card-body">
+        <div class="asf-grid">
+          <div>
+            <label class="asf-label" for="{{ form.guardian1_mobile_number.id_for_label }}">Guardian 1 Mobile</label>
+            {{ form.guardian1_mobile_number }}
+            {% for e in form.guardian1_mobile_number.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div>
+            <label class="asf-label" for="{{ form.guardian2_mobile_number.id_for_label }}">Guardian 2 Mobile</label>
+            {{ form.guardian2_mobile_number }}
+            {% for e in form.guardian2_mobile_number.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="asf-span-2">
+            <label class="asf-label" for="{{ form.address.id_for_label }}">Address</label>
+            {{ form.address }}
+            {% for e in form.address.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="asf-card">
+      <div class="asf-card-head">NHIF Information</div>
+      <div class="asf-card-body">
+        <div class="asf-grid">
+          <div class="asf-span-2">
+            <label class="asf-label" for="{{ form.has_nhif.id_for_label }}">Has NHIF</label>
+            <div class="asf-checkline">
+              {{ form.has_nhif }}
+              <span>Student has NHIF coverage</span>
+            </div>
+            {% for e in form.has_nhif.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div id="nhifSourceWrap">
+            <label class="asf-label" for="{{ form.nhif_source.id_for_label }}">NHIF Source</label>
+            {{ form.nhif_source }}
+            {% for e in form.nhif_source.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div id="nhifNumberWrap">
+            <label class="asf-label" for="{{ form.nhif_number.id_for_label }}">NHIF Number</label>
+            {{ form.nhif_number }}
+            {% for e in form.nhif_number.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="asf-card">
+      <div class="asf-card-head">Other Details</div>
+      <div class="asf-card-body">
+        <div class="asf-grid">
+          <div>
+            <label class="asf-label" for="{{ form.passport.id_for_label }}">Passport Photo</label>
+            {{ form.passport }}
+            {% for e in form.passport.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="asf-span-2">
+            <label class="asf-label" for="{{ form.others.id_for_label }}">Additional Information</label>
+            {{ form.others }}
+            {% for e in form.others.errors %}<div class="asf-error">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="asf-actions-bottom mb-4">
+      <button type="submit" class="btn btn-primary asf-btn">
+        <i class="bi bi-save"></i>
+        {% if object %}Update Student{% else %}Register Student{% endif %}
+      </button>
+      <a href="{% url 'academic:student-list' %}" class="btn btn-outline-secondary asf-btn">
+        <i class="bi bi-x-circle"></i> Cancel
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const hasNhif = document.getElementById('id_has_nhif');
+  const nhifSource = document.getElementById('id_nhif_source');
+  const nhifNumber = document.getElementById('id_nhif_number');
+  const wraps = [
+    document.getElementById('nhifSourceWrap'),
+    document.getElementById('nhifNumberWrap')
+  ];
+
+  function syncNhif(){
+    const on = !!hasNhif?.checked;
+    wraps.forEach(w => { if (w) w.style.opacity = on ? '1' : '.55'; });
+    if (nhifSource) nhifSource.disabled = !on;
+    if (nhifNumber) nhifNumber.disabled = !on;
+  }
+
+  hasNhif?.addEventListener('change', syncNhif);
+  syncNhif();
+})();
+</script>
+{% endblock %}

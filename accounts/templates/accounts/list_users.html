@@ -1,0 +1,1681 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Accounts • Users{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .aul-shell{
+    --aul-text:#0f172a;
+    --aul-muted:#64748b;
+    --aul-line:#e2e8f0;
+    --aul-soft:#f8fafc;
+    --aul-blue:#1d4ed8;
+    --aul-indigo:#4338ca;
+    --aul-cyan:#0891b2;
+    --aul-green:#15803d;
+    --aul-orange:#c2410c;
+    --aul-red:#b91c1c;
+    --aul-amber:#b45309;
+    --aul-shadow:0 12px 28px rgba(15,23,42,.06);
+    --aul-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--aul-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .aul-shell{
+    --aul-text:#e5e7eb;
+    --aul-muted:#94a3b8;
+    --aul-line:rgba(255,255,255,.10);
+    --aul-soft:#111827;
+    --aul-shadow:0 16px 34px rgba(0,0,0,.28);
+    --aul-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .aul-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    padding:16px 18px;
+    margin-bottom:10px;
+    color:#fff;
+    box-shadow:var(--aul-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+  }
+
+  .aul-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .aul-title{
+    font-size:22px;
+    font-weight:800;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .aul-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .aul-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .aul-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+  }
+
+  .aul-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .aul-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.54rem .92rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+    border:none;
+    cursor:pointer;
+  }
+
+  .aul-btn-soft{
+    background:rgba(255,255,255,.08)!important;
+    border:1px solid rgba(255,255,255,.22)!important;
+    color:#eff6ff!important;
+  }
+
+  .aul-btn-green{
+    background:linear-gradient(135deg,#22c55e,#16a34a)!important;
+    border:none!important;
+    color:#fff!important;
+  }
+
+  .aul-btn-white{
+    background:#fff!important;
+    color:#0f172a!important;
+    border:none!important;
+  }
+
+  .aul-kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .aul-kpi{
+    border:1px solid var(--aul-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--aul-shadow);
+    padding:12px;
+  }
+
+  html[data-theme="dark"] .aul-kpi{
+    background:#0f172a;
+  }
+
+  .aul-kpi-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--aul-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .aul-kpi-value{
+    font-size:20px;
+    font-weight:800;
+    line-height:1.05;
+  }
+
+  .aul-card{
+    border:1px solid var(--aul-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--aul-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .aul-card{
+    background:#0f172a;
+  }
+
+  .aul-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--aul-line);
+    background:var(--aul-soft);
+    flex-wrap:wrap;
+  }
+
+  .aul-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .aul-card-body{
+    padding:12px;
+  }
+
+  .aul-toolbar{
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) 200px 200px auto auto;
+    gap:10px;
+    align-items:end;
+    margin-bottom:12px;
+  }
+
+  .aul-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--aul-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .aul-input,
+  .aul-select{
+    width:100%;
+    min-height:44px;
+    border:1px solid var(--aul-line);
+    border-radius:12px;
+    background:#fff;
+    padding:.62rem .85rem;
+    font-size:13px;
+    font-weight:700;
+    color:var(--aul-text);
+    outline:none;
+  }
+
+  html[data-theme="dark"] .aul-input,
+  html[data-theme="dark"] .aul-select{
+    background:#111827;
+    color:#e5e7eb;
+  }
+
+  .aul-input:focus,
+  .aul-select:focus{
+    border-color:rgba(79,70,229,.45);
+    box-shadow:0 0 0 .22rem rgba(79,70,229,.10);
+  }
+
+  .aul-chip-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    border-radius:999px;
+    padding:.62rem .92rem;
+    border:1px solid var(--aul-line);
+    background:#fff;
+    color:var(--aul-text);
+    font-size:12px;
+    font-weight:800;
+    text-decoration:none;
+    cursor:pointer;
+  }
+
+  html[data-theme="dark"] .aul-chip-btn{
+    background:#111827;
+  }
+
+  .aul-chip-btn.is-on{
+    background:#eef2ff;
+    border-color:#c7d2fe;
+    color:#3730a3;
+  }
+
+  .aul-tabs{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+
+  .aul-tab{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    border-radius:999px;
+    padding:.58rem .90rem;
+    border:1px solid var(--aul-line);
+    background:#fff;
+    color:var(--aul-text);
+    font-size:12px;
+    font-weight:800;
+    text-decoration:none;
+  }
+
+  html[data-theme="dark"] .aul-tab{
+    background:#111827;
+  }
+
+  .aul-tab.active{
+    background:#eef2ff;
+    border-color:#c7d2fe;
+    color:#3730a3;
+  }
+
+  .aul-count-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:22px;
+    height:22px;
+    border-radius:999px;
+    padding:0 7px;
+    font-size:10px;
+    font-weight:900;
+    background:#dbeafe;
+    color:#1d4ed8;
+  }
+
+  .aul-section-head{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .aul-role-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 8px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .aul-role-teacher{ background:#dbeafe; color:#1d4ed8; border-color:#bfdbfe; }
+  .aul-role-headteacher{ background:#cffafe; color:#0e7490; border-color:#a5f3fc; }
+  .aul-role-bursor{ background:#ffedd5; color:#9a3412; border-color:#fdba74; }
+  .aul-role-secretary{ background:#fef3c7; color:#92400e; border-color:#fcd34d; }
+  .aul-role-academic{ background:#e0e7ff; color:#4338ca; border-color:#c7d2fe; }
+  .aul-role-parent{ background:#dcfce7; color:#166534; border-color:#bbf7d0; }
+
+  .aul-ghost-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    border:1px solid var(--aul-line);
+    background:#fff;
+    color:var(--aul-text);
+    padding:.55rem .84rem;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:800;
+    text-decoration:none;
+    cursor:pointer;
+  }
+
+  html[data-theme="dark"] .aul-ghost-btn{
+    background:#111827;
+  }
+
+  .aul-table-wrap{
+    overflow:auto;
+  }
+
+  .aul-table{
+    width:100%;
+    min-width:1100px;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+
+  .aul-table thead th{
+    text-transform:uppercase;
+    font-size:10px;
+    font-weight:800;
+    padding:10px 8px;
+    border-bottom:1px solid var(--aul-line);
+    background:linear-gradient(90deg,#1d4ed8 0,#4338ca 50%,#06b6d4 100%);
+    color:#fff;
+    white-space:nowrap;
+    text-align:left;
+  }
+
+  .aul-table tbody td{
+    padding:11px 8px;
+    border-bottom:1px solid var(--aul-line);
+    vertical-align:middle;
+  }
+
+  .aul-table tbody tr:hover{
+    background:#f8fbff;
+  }
+
+  html[data-theme="dark"] .aul-table tbody tr:hover{
+    background:#111827;
+  }
+
+  .aul-name{
+    font-weight:800;
+    color:var(--aul-text);
+  }
+
+  .aul-subline{
+    font-size:11px;
+    color:var(--aul-muted);
+    margin-top:2px;
+    line-height:1.45;
+  }
+
+  .aul-user{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .aul-avatar{
+    width:38px;
+    height:38px;
+    border-radius:999px;
+    display:grid;
+    place-items:center;
+    font-size:15px;
+    color:#fff;
+    font-weight:900;
+    background:linear-gradient(135deg,#1d4ed8,#4338ca);
+    flex:0 0 auto;
+  }
+
+  .aul-status{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 8px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .aul-status-on{ background:#dcfce7; color:#166534; border-color:#bbf7d0; }
+  .aul-status-off{ background:#fee2e2; color:#b91c1c; border-color:#fecaca; }
+
+  .aul-switch{
+    position:relative;
+    display:inline-block;
+    width:48px;
+    height:28px;
+  }
+
+  .aul-switch input{
+    opacity:0;
+    width:0;
+    height:0;
+    position:absolute;
+  }
+
+  .aul-slider{
+    position:absolute;
+    inset:0;
+    border-radius:999px;
+    background:#dbe3ef;
+    transition:.18s;
+    cursor:pointer;
+    border:1px solid var(--aul-line);
+  }
+
+  .aul-slider::before{
+    content:"";
+    position:absolute;
+    top:2px;
+    left:2px;
+    width:22px;
+    height:22px;
+    border-radius:999px;
+    background:#fff;
+    box-shadow:0 1px 4px rgba(0,0,0,.20);
+    transition:.18s;
+  }
+
+  .aul-switch input:checked + .aul-slider{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+  }
+
+  .aul-switch input:checked + .aul-slider::before{
+    transform:translateX(20px);
+  }
+
+  .aul-actions-mini{
+    display:flex;
+    gap:6px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+  }
+
+  .aul-link{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:7px 10px;
+    border-radius:999px;
+    text-decoration:none;
+    font-weight:800;
+    font-size:11px;
+    border:1px solid var(--aul-line);
+    color:var(--aul-text);
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .aul-link{
+    background:#111827;
+  }
+
+  .aul-link-danger{
+    color:#b91c1c;
+    border-color:#fecaca;
+    background:#fff7f7;
+  }
+
+  html[data-theme="dark"] .aul-link-danger{
+    background:#1f1315;
+  }
+
+  .aul-empty{
+    text-align:center;
+    padding:20px;
+    color:var(--aul-muted);
+    font-weight:700;
+  }
+
+  .aul-empty-row{
+    display:none;
+  }
+
+  .aul-mobile-cards{
+    display:none;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .aul-user-card{
+    border:1px solid var(--aul-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--aul-shadow);
+    padding:12px;
+  }
+
+  html[data-theme="dark"] .aul-user-card{
+    background:#111827;
+  }
+
+  .aul-card-meta{
+    display:grid;
+    gap:6px;
+    margin-top:8px;
+  }
+
+  .aul-card-line{
+    font-size:12px;
+    color:var(--aul-muted);
+    line-height:1.45;
+  }
+
+  .aul-card-line strong{
+    color:var(--aul-text);
+  }
+
+  .aul-card-actions{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+
+  @media (max-width: 1200px){
+    .aul-toolbar{
+      grid-template-columns:1fr 1fr 1fr;
+    }
+    .aul-mobile-cards{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 768px){
+    .aul-kpi-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .aul-toolbar{
+      grid-template-columns:1fr;
+    }
+    .aul-table-wrap{
+      display:none;
+    }
+    .aul-mobile-cards{
+      display:grid;
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 560px){
+    .aul-kpi-grid{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 aul-shell">
+
+  <section class="aul-hero">
+    <div class="aul-hero-row">
+      <div>
+        <h1 class="aul-title"><i class="bi bi-people-fill me-1"></i> USER ACCOUNTS</h1>
+        <p class="aul-sub">Manage all school system accounts with a cleaner, faster and mobile-friendly workspace.</p>
+
+        <div class="aul-chip-row">
+          <span class="aul-chip"><i class="bi bi-person-badge"></i> Scope: <strong>{{ account_type|default:"all"|upper }}</strong></span>
+          <span class="aul-chip"><i class="bi bi-collection"></i> Loaded: <strong id="heroLoadedCount">{{ users|length }}</strong></span>
+          <span class="aul-chip"><i class="bi bi-funnel"></i> Visible: <strong id="heroVisibleCount">{{ users|length }}</strong></span>
+        </div>
+      </div>
+
+      <div class="aul-actions">
+        <a href="{% url 'select_user_type' %}" class="aul-btn aul-btn-green">
+          <i class="bi bi-plus-circle"></i> New User
+        </a>
+        <a href="{% url 'accounts_dashboard' %}" class="aul-btn aul-btn-soft">
+          <i class="bi bi-bar-chart-line"></i> Dashboard
+        </a>
+        <a href="{% url 'export_users_csv' account_type|default:'all' %}" class="aul-btn aul-btn-white">
+          <i class="bi bi-download"></i> Export CSV
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="aul-kpi-grid">
+    <div class="aul-kpi">
+      <div class="aul-kpi-label">Loaded Accounts</div>
+      <div class="aul-kpi-value">{{ users|length }}</div>
+    </div>
+    <div class="aul-kpi">
+      <div class="aul-kpi-label">Teachers</div>
+      <div class="aul-kpi-value">{{ teacher_users|length }}</div>
+    </div>
+    <div class="aul-kpi">
+      <div class="aul-kpi-label">Parents</div>
+      <div class="aul-kpi-value">{{ parent_users|length }}</div>
+    </div>
+    <div class="aul-kpi">
+      <div class="aul-kpi-label">Academics</div>
+      <div class="aul-kpi-value">{{ academic_users|length }}</div>
+    </div>
+  </div>
+
+  <div class="aul-tabs">
+    <a href="{% url 'list_users' %}" class="aul-tab {% if account_type == 'all' %}active{% endif %}">
+      <i class="bi bi-grid-3x3-gap"></i> All
+      <span class="aul-count-badge">{{ users|length }}</span>
+    </a>
+    <a href="{% url 'list_users' %}?account_type=teacher" class="aul-tab {% if account_type == 'teacher' %}active{% endif %}">
+      <i class="bi bi-mortarboard"></i> Teachers
+      <span class="aul-count-badge">{{ teacher_users|length }}</span>
+    </a>
+    <a href="{% url 'list_users' %}?account_type=headteacher" class="aul-tab {% if account_type == 'headteacher' %}active{% endif %}">
+      <i class="bi bi-person-badge"></i> Head-Teachers
+      <span class="aul-count-badge">{{ headteacher_users|length }}</span>
+    </a>
+    <a href="{% url 'list_users' %}?account_type=bursor" class="aul-tab {% if account_type == 'bursor' %}active{% endif %}">
+      <i class="bi bi-cash-stack"></i> Bursors
+      <span class="aul-count-badge">{{ bursor_users|length }}</span>
+    </a>
+    <a href="{% url 'list_users' %}?account_type=secretary" class="aul-tab {% if account_type == 'secretary' %}active{% endif %}">
+      <i class="bi bi-journal-text"></i> Secretaries
+      <span class="aul-count-badge">{{ secretary_users|length }}</span>
+    </a>
+    <a href="{% url 'list_users' %}?account_type=academic" class="aul-tab {% if account_type == 'academic' %}active{% endif %}">
+      <i class="bi bi-book-half"></i> Academics
+      <span class="aul-count-badge">{{ academic_users|length }}</span>
+    </a>
+    <a href="{% url 'list_users' %}?account_type=parent" class="aul-tab {% if account_type == 'parent' %}active{% endif %}">
+      <i class="bi bi-people"></i> Parents
+      <span class="aul-count-badge">{{ parent_users|length }}</span>
+    </a>
+  </div>
+
+  {% if messages %}
+    <section class="aul-card">
+      <div class="aul-card-body">
+        {% for message in messages %}
+          <div class="aul-empty" style="padding:10px 12px; text-align:left;">{{ message }}</div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="aul-card">
+    <div class="aul-card-head">
+      <h3><i class="bi bi-funnel me-1"></i> Quick Filters</h3>
+      <span id="visibleSummary">{{ users|length }} visible</span>
+    </div>
+
+    <div class="aul-card-body">
+      <div class="aul-toolbar">
+        <div>
+          <label class="aul-label">Search</label>
+          <input type="text" id="searchInput" class="aul-input" placeholder="Search by username, full name, student or staff">
+        </div>
+
+        <div>
+          <label class="aul-label">Status</label>
+          <select id="statusFilter" class="aul-select">
+            <option value="">All status</option>
+            <option value="active">Active only</option>
+            <option value="inactive">Inactive only</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="aul-label">Role</label>
+          <select id="roleFilter" class="aul-select">
+            <option value="">All roles</option>
+            <option value="teacher">Teacher</option>
+            <option value="headteacher">Head-Teacher</option>
+            <option value="bursor">Bursor</option>
+            <option value="secretary">Secretary</option>
+            <option value="academic">Academic</option>
+            <option value="parent">Parent</option>
+          </select>
+        </div>
+
+        <div class="d-flex gap-2 align-items-end flex-wrap">
+          <button type="button" class="aul-chip-btn" id="resetBtn">
+            <i class="bi bi-arrow-counterclockwise"></i> Reset
+          </button>
+        </div>
+
+        <div class="d-flex gap-2 align-items-end flex-wrap">
+          <span class="aul-chip-btn is-on" id="scopeChip">
+            <i class="bi bi-check2-circle"></i> {{ account_type|default:"all"|title }} scope
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if account_type == 'all' or account_type == 'teacher' %}
+  <section class="aul-card aul-section" data-role-section="teacher">
+    <div class="aul-card-head">
+      <div class="aul-section-head">
+        <h3><i class="bi bi-mortarboard-fill"></i> Teachers</h3>
+        <span class="aul-role-badge aul-role-teacher">Teacher</span>
+        <span class="aul-count-badge section-counter">{{ teacher_users|length }}</span>
+      </div>
+      <form method="post" action="{% url 'toggle_all_teachers_status' %}">
+        {% csrf_token %}
+        <button type="submit" class="aul-ghost-btn">
+          <i class="bi bi-toggle2-on"></i> Toggle All
+        </button>
+      </form>
+    </div>
+
+    <div class="aul-card-body">
+      <div class="aul-table-wrap">
+        <table class="aul-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Staff Name</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in teacher_users %}
+            <tr class="js-user-row"
+                data-role="teacher"
+                data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+                data-search="{{ user.username|lower }} {% if user.staff %}{{ user.staff.firstname|default:''|lower }} {{ user.staff.middle_name|default:''|lower }} {{ user.staff.surname|default:''|lower }}{% endif %}">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="aul-user">
+                  <div class="aul-avatar"><i class="bi bi-person"></i></div>
+                  <div>
+                    <div class="aul-name">{{ user.username }}</div>
+                    <div class="aul-subline">Teacher account</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="aul-name">
+                  {% if user.staff %}
+                    {{ user.staff.firstname }} {{ user.staff.middle_name|default:'' }} {{ user.staff.surname }}
+                  {% else %}—{% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <form method="post" action="{% url 'toggle_teacher_status' user.id %}">
+                    {% csrf_token %}
+                    <label class="aul-switch">
+                      <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                      <span class="aul-slider"></span>
+                    </label>
+                  </form>
+                  {% if user.is_active %}
+                    <span class="aul-status aul-status-on">Active</span>
+                  {% else %}
+                    <span class="aul-status aul-status-off">Inactive</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="aul-actions-mini">
+                  <a href="{% url 'update_teacher_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+                  <form method="post" action="{% url 'delete_teacher_user' user.pk %}" onsubmit="return confirm('Delete this teacher user?');">
+                    {% csrf_token %}
+                    <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr class="section-empty-static">
+              <td colspan="5" class="aul-empty">No teacher users found.</td>
+            </tr>
+            {% endfor %}
+            <tr class="aul-empty-row js-empty-row">
+              <td colspan="5" class="aul-empty">No matching teacher users.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="aul-mobile-cards">
+        {% for user in teacher_users %}
+        <div class="aul-user-card js-user-card"
+             data-role="teacher"
+             data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+             data-search="{{ user.username|lower }} {% if user.staff %}{{ user.staff.firstname|default:''|lower }} {{ user.staff.middle_name|default:''|lower }} {{ user.staff.surname|default:''|lower }}{% endif %}">
+          <div class="aul-user">
+            <div class="aul-avatar"><i class="bi bi-person"></i></div>
+            <div>
+              <div class="aul-name">{{ user.username }}</div>
+              <div class="aul-subline">Teacher account</div>
+            </div>
+          </div>
+
+          <div class="aul-card-meta">
+            <div class="aul-card-line"><strong>Staff:</strong>
+              {% if user.staff %}{{ user.staff.firstname }} {{ user.staff.middle_name|default:'' }} {{ user.staff.surname }}{% else %}—{% endif %}
+            </div>
+            <div class="aul-card-line"><strong>Status:</strong>
+              {% if user.is_active %}<span class="aul-status aul-status-on">Active</span>{% else %}<span class="aul-status aul-status-off">Inactive</span>{% endif %}
+            </div>
+          </div>
+
+          <div class="aul-card-actions">
+            <form method="post" action="{% url 'toggle_teacher_status' user.id %}">
+              {% csrf_token %}
+              <label class="aul-switch">
+                <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                <span class="aul-slider"></span>
+              </label>
+            </form>
+            <a href="{% url 'update_teacher_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+            <form method="post" action="{% url 'delete_teacher_user' user.pk %}" onsubmit="return confirm('Delete this teacher user?');">
+              {% csrf_token %}
+              <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if account_type == 'all' or account_type == 'headteacher' %}
+  <section class="aul-card aul-section" data-role-section="headteacher">
+    <div class="aul-card-head">
+      <div class="aul-section-head">
+        <h3><i class="bi bi-person-badge-fill"></i> Head-Teachers</h3>
+        <span class="aul-role-badge aul-role-headteacher">Head-Teacher</span>
+        <span class="aul-count-badge section-counter">{{ headteacher_users|length }}</span>
+      </div>
+      <form method="post" action="{% url 'toggle_all_headteachers_status' %}">
+        {% csrf_token %}
+        <button type="submit" class="aul-ghost-btn">
+          <i class="bi bi-toggle2-on"></i> Toggle All
+        </button>
+      </form>
+    </div>
+
+    <div class="aul-card-body">
+      <div class="aul-table-wrap">
+        <table class="aul-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Staff Name</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in headteacher_users %}
+            <tr class="js-user-row"
+                data-role="headteacher"
+                data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+                data-search="{{ user.username|lower }} {% if user.staff %}{{ user.staff.firstname|default:''|lower }} {{ user.staff.middle_name|default:''|lower }} {{ user.staff.surname|default:''|lower }}{% endif %}">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="aul-user">
+                  <div class="aul-avatar"><i class="bi bi-person"></i></div>
+                  <div>
+                    <div class="aul-name">{{ user.username }}</div>
+                    <div class="aul-subline">Head-Teacher account</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="aul-name">
+                  {% if user.staff %}
+                    {{ user.staff.firstname }} {{ user.staff.middle_name|default:'' }} {{ user.staff.surname }}
+                  {% else %}—{% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <form method="post" action="{% url 'toggle_headteacher_status' user.id %}">
+                    {% csrf_token %}
+                    <label class="aul-switch">
+                      <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                      <span class="aul-slider"></span>
+                    </label>
+                  </form>
+                  {% if user.is_active %}
+                    <span class="aul-status aul-status-on">Active</span>
+                  {% else %}
+                    <span class="aul-status aul-status-off">Inactive</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="aul-actions-mini">
+                  <a href="{% url 'update_headteacher_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+                  <form method="post" action="{% url 'delete_headteacher_user' user.pk %}" onsubmit="return confirm('Delete this head-teacher user?');">
+                    {% csrf_token %}
+                    <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr class="section-empty-static">
+              <td colspan="5" class="aul-empty">No head-teacher users found.</td>
+            </tr>
+            {% endfor %}
+            <tr class="aul-empty-row js-empty-row">
+              <td colspan="5" class="aul-empty">No matching head-teacher users.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="aul-mobile-cards">
+        {% for user in headteacher_users %}
+        <div class="aul-user-card js-user-card"
+             data-role="headteacher"
+             data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+             data-search="{{ user.username|lower }} {% if user.staff %}{{ user.staff.firstname|default:''|lower }} {{ user.staff.middle_name|default:''|lower }} {{ user.staff.surname|default:''|lower }}{% endif %}">
+          <div class="aul-user">
+            <div class="aul-avatar"><i class="bi bi-person"></i></div>
+            <div>
+              <div class="aul-name">{{ user.username }}</div>
+              <div class="aul-subline">Head-Teacher account</div>
+            </div>
+          </div>
+
+          <div class="aul-card-meta">
+            <div class="aul-card-line"><strong>Staff:</strong>
+              {% if user.staff %}{{ user.staff.firstname }} {{ user.staff.middle_name|default:'' }} {{ user.staff.surname }}{% else %}—{% endif %}
+            </div>
+            <div class="aul-card-line"><strong>Status:</strong>
+              {% if user.is_active %}<span class="aul-status aul-status-on">Active</span>{% else %}<span class="aul-status aul-status-off">Inactive</span>{% endif %}
+            </div>
+          </div>
+
+          <div class="aul-card-actions">
+            <form method="post" action="{% url 'toggle_headteacher_status' user.id %}">
+              {% csrf_token %}
+              <label class="aul-switch">
+                <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                <span class="aul-slider"></span>
+              </label>
+            </form>
+            <a href="{% url 'update_headteacher_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+            <form method="post" action="{% url 'delete_headteacher_user' user.pk %}" onsubmit="return confirm('Delete this head-teacher user?');">
+              {% csrf_token %}
+              <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if account_type == 'all' or account_type == 'bursor' %}
+  <section class="aul-card aul-section" data-role-section="bursor">
+    <div class="aul-card-head">
+      <div class="aul-section-head">
+        <h3><i class="bi bi-cash-stack"></i> Bursors</h3>
+        <span class="aul-role-badge aul-role-bursor">Bursor</span>
+        <span class="aul-count-badge section-counter">{{ bursor_users|length }}</span>
+      </div>
+      <form method="post" action="{% url 'toggle_all_bursors_status' %}">
+        {% csrf_token %}
+        <button type="submit" class="aul-ghost-btn">
+          <i class="bi bi-toggle2-on"></i> Toggle All
+        </button>
+      </form>
+    </div>
+
+    <div class="aul-card-body">
+      <div class="aul-table-wrap">
+        <table class="aul-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Staff Name</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in bursor_users %}
+            <tr class="js-user-row"
+                data-role="bursor"
+                data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+                data-search="{{ user.username|lower }} {% if user.staff %}{{ user.staff.firstname|default:''|lower }} {{ user.staff.middle_name|default:''|lower }} {{ user.staff.surname|default:''|lower }}{% endif %}">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="aul-user">
+                  <div class="aul-avatar"><i class="bi bi-person"></i></div>
+                  <div>
+                    <div class="aul-name">{{ user.username }}</div>
+                    <div class="aul-subline">Bursor account</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="aul-name">
+                  {% if user.staff %}
+                    {{ user.staff.firstname }} {{ user.staff.middle_name|default:'' }} {{ user.staff.surname }}
+                  {% else %}—{% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <form method="post" action="{% url 'toggle_bursor_status' user.id %}">
+                    {% csrf_token %}
+                    <label class="aul-switch">
+                      <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                      <span class="aul-slider"></span>
+                    </label>
+                  </form>
+                  {% if user.is_active %}
+                    <span class="aul-status aul-status-on">Active</span>
+                  {% else %}
+                    <span class="aul-status aul-status-off">Inactive</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="aul-actions-mini">
+                  <a href="{% url 'update_bursor_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+                  <form method="post" action="{% url 'delete_bursor_user' user.pk %}" onsubmit="return confirm('Delete this bursor user?');">
+                    {% csrf_token %}
+                    <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr class="section-empty-static">
+              <td colspan="5" class="aul-empty">No bursor users found.</td>
+            </tr>
+            {% endfor %}
+            <tr class="aul-empty-row js-empty-row">
+              <td colspan="5" class="aul-empty">No matching bursor users.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="aul-mobile-cards">
+        {% for user in bursor_users %}
+        <div class="aul-user-card js-user-card"
+             data-role="bursor"
+             data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+             data-search="{{ user.username|lower }} {% if user.staff %}{{ user.staff.firstname|default:''|lower }} {{ user.staff.middle_name|default:''|lower }} {{ user.staff.surname|default:''|lower }}{% endif %}">
+          <div class="aul-user">
+            <div class="aul-avatar"><i class="bi bi-person"></i></div>
+            <div>
+              <div class="aul-name">{{ user.username }}</div>
+              <div class="aul-subline">Bursor account</div>
+            </div>
+          </div>
+
+          <div class="aul-card-meta">
+            <div class="aul-card-line"><strong>Staff:</strong>
+              {% if user.staff %}{{ user.staff.firstname }} {{ user.staff.middle_name|default:'' }} {{ user.staff.surname }}{% else %}—{% endif %}
+            </div>
+            <div class="aul-card-line"><strong>Status:</strong>
+              {% if user.is_active %}<span class="aul-status aul-status-on">Active</span>{% else %}<span class="aul-status aul-status-off">Inactive</span>{% endif %}
+            </div>
+          </div>
+
+          <div class="aul-card-actions">
+            <form method="post" action="{% url 'toggle_bursor_status' user.id %}">
+              {% csrf_token %}
+              <label class="aul-switch">
+                <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                <span class="aul-slider"></span>
+              </label>
+            </form>
+            <a href="{% url 'update_bursor_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+            <form method="post" action="{% url 'delete_bursor_user' user.pk %}" onsubmit="return confirm('Delete this bursor user?');">
+              {% csrf_token %}
+              <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if account_type == 'all' or account_type == 'secretary' %}
+  <section class="aul-card aul-section" data-role-section="secretary">
+    <div class="aul-card-head">
+      <div class="aul-section-head">
+        <h3><i class="bi bi-journal-text"></i> Secretaries</h3>
+        <span class="aul-role-badge aul-role-secretary">Secretary</span>
+        <span class="aul-count-badge section-counter">{{ secretary_users|length }}</span>
+      </div>
+      <form method="post" action="{% url 'toggle_all_secretaries_status' %}">
+        {% csrf_token %}
+        <button type="submit" class="aul-ghost-btn">
+          <i class="bi bi-toggle2-on"></i> Toggle All
+        </button>
+      </form>
+    </div>
+
+    <div class="aul-card-body">
+      <div class="aul-table-wrap">
+        <table class="aul-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Staff Name</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in secretary_users %}
+            <tr class="js-user-row"
+                data-role="secretary"
+                data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+                data-search="{{ user.username|lower }} {% if user.staff %}{{ user.staff.firstname|default:''|lower }} {{ user.staff.middle_name|default:''|lower }} {{ user.staff.surname|default:''|lower }}{% endif %}">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="aul-user">
+                  <div class="aul-avatar"><i class="bi bi-person"></i></div>
+                  <div>
+                    <div class="aul-name">{{ user.username }}</div>
+                    <div class="aul-subline">Secretary account</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="aul-name">
+                  {% if user.staff %}
+                    {{ user.staff.firstname }} {{ user.staff.middle_name|default:'' }} {{ user.staff.surname }}
+                  {% else %}—{% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <form method="post" action="{% url 'toggle_secretary_status' user.id %}">
+                    {% csrf_token %}
+                    <label class="aul-switch">
+                      <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                      <span class="aul-slider"></span>
+                    </label>
+                  </form>
+                  {% if user.is_active %}
+                    <span class="aul-status aul-status-on">Active</span>
+                  {% else %}
+                    <span class="aul-status aul-status-off">Inactive</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="aul-actions-mini">
+                  <a href="{% url 'update_secretary_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+                  <form method="post" action="{% url 'delete_secretary_user' user.pk %}" onsubmit="return confirm('Delete this secretary user?');">
+                    {% csrf_token %}
+                    <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr class="section-empty-static">
+              <td colspan="5" class="aul-empty">No secretary users found.</td>
+            </tr>
+            {% endfor %}
+            <tr class="aul-empty-row js-empty-row">
+              <td colspan="5" class="aul-empty">No matching secretary users.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="aul-mobile-cards">
+        {% for user in secretary_users %}
+        <div class="aul-user-card js-user-card"
+             data-role="secretary"
+             data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+             data-search="{{ user.username|lower }} {% if user.staff %}{{ user.staff.firstname|default:''|lower }} {{ user.staff.middle_name|default:''|lower }} {{ user.staff.surname|default:''|lower }}{% endif %}">
+          <div class="aul-user">
+            <div class="aul-avatar"><i class="bi bi-person"></i></div>
+            <div>
+              <div class="aul-name">{{ user.username }}</div>
+              <div class="aul-subline">Secretary account</div>
+            </div>
+          </div>
+
+          <div class="aul-card-meta">
+            <div class="aul-card-line"><strong>Staff:</strong>
+              {% if user.staff %}{{ user.staff.firstname }} {{ user.staff.middle_name|default:'' }} {{ user.staff.surname }}{% else %}—{% endif %}
+            </div>
+            <div class="aul-card-line"><strong>Status:</strong>
+              {% if user.is_active %}<span class="aul-status aul-status-on">Active</span>{% else %}<span class="aul-status aul-status-off">Inactive</span>{% endif %}
+            </div>
+          </div>
+
+          <div class="aul-card-actions">
+            <form method="post" action="{% url 'toggle_secretary_status' user.id %}">
+              {% csrf_token %}
+              <label class="aul-switch">
+                <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                <span class="aul-slider"></span>
+              </label>
+            </form>
+            <a href="{% url 'update_secretary_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+            <form method="post" action="{% url 'delete_secretary_user' user.pk %}" onsubmit="return confirm('Delete this secretary user?');">
+              {% csrf_token %}
+              <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if account_type == 'all' or account_type == 'academic' %}
+  <section class="aul-card aul-section" data-role-section="academic">
+    <div class="aul-card-head">
+      <div class="aul-section-head">
+        <h3><i class="bi bi-book-half"></i> Academics</h3>
+        <span class="aul-role-badge aul-role-academic">Academic</span>
+        <span class="aul-count-badge section-counter">{{ academic_users|length }}</span>
+      </div>
+      <form method="post" action="{% url 'toggle_all_academics_status' %}">
+        {% csrf_token %}
+        <button type="submit" class="aul-ghost-btn">
+          <i class="bi bi-toggle2-on"></i> Toggle All
+        </button>
+      </form>
+    </div>
+
+    <div class="aul-card-body">
+      <div class="aul-table-wrap">
+        <table class="aul-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Staff Name</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in academic_users %}
+            <tr class="js-user-row"
+                data-role="academic"
+                data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+                data-search="{{ user.username|lower }} {% if user.staff %}{{ user.staff.firstname|default:''|lower }} {{ user.staff.middle_name|default:''|lower }} {{ user.staff.surname|default:''|lower }}{% endif %}">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="aul-user">
+                  <div class="aul-avatar"><i class="bi bi-person"></i></div>
+                  <div>
+                    <div class="aul-name">{{ user.username }}</div>
+                    <div class="aul-subline">Academic account</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="aul-name">
+                  {% if user.staff %}
+                    {{ user.staff.firstname }} {{ user.staff.middle_name|default:'' }} {{ user.staff.surname }}
+                  {% else %}—{% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <form method="post" action="{% url 'toggle_academic_status' user.id %}">
+                    {% csrf_token %}
+                    <label class="aul-switch">
+                      <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                      <span class="aul-slider"></span>
+                    </label>
+                  </form>
+                  {% if user.is_active %}
+                    <span class="aul-status aul-status-on">Active</span>
+                  {% else %}
+                    <span class="aul-status aul-status-off">Inactive</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="aul-actions-mini">
+                  <a href="{% url 'update_academic_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+                  <form method="post" action="{% url 'delete_academic_user' user.pk %}" onsubmit="return confirm('Delete this academic user?');">
+                    {% csrf_token %}
+                    <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr class="section-empty-static">
+              <td colspan="5" class="aul-empty">No academic users found.</td>
+            </tr>
+            {% endfor %}
+            <tr class="aul-empty-row js-empty-row">
+              <td colspan="5" class="aul-empty">No matching academic users.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="aul-mobile-cards">
+        {% for user in academic_users %}
+        <div class="aul-user-card js-user-card"
+             data-role="academic"
+             data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+             data-search="{{ user.username|lower }} {% if user.staff %}{{ user.staff.firstname|default:''|lower }} {{ user.staff.middle_name|default:''|lower }} {{ user.staff.surname|default:''|lower }}{% endif %}">
+          <div class="aul-user">
+            <div class="aul-avatar"><i class="bi bi-person"></i></div>
+            <div>
+              <div class="aul-name">{{ user.username }}</div>
+              <div class="aul-subline">Academic account</div>
+            </div>
+          </div>
+
+          <div class="aul-card-meta">
+            <div class="aul-card-line"><strong>Staff:</strong>
+              {% if user.staff %}{{ user.staff.firstname }} {{ user.staff.middle_name|default:'' }} {{ user.staff.surname }}{% else %}—{% endif %}
+            </div>
+            <div class="aul-card-line"><strong>Status:</strong>
+              {% if user.is_active %}<span class="aul-status aul-status-on">Active</span>{% else %}<span class="aul-status aul-status-off">Inactive</span>{% endif %}
+            </div>
+          </div>
+
+          <div class="aul-card-actions">
+            <form method="post" action="{% url 'toggle_academic_status' user.id %}">
+              {% csrf_token %}
+              <label class="aul-switch">
+                <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                <span class="aul-slider"></span>
+              </label>
+            </form>
+            <a href="{% url 'update_academic_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+            <form method="post" action="{% url 'delete_academic_user' user.pk %}" onsubmit="return confirm('Delete this academic user?');">
+              {% csrf_token %}
+              <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if account_type == 'all' or account_type == 'parent' %}
+  <section class="aul-card aul-section" data-role-section="parent">
+    <div class="aul-card-head">
+      <div class="aul-section-head">
+        <h3><i class="bi bi-people-fill"></i> Parents</h3>
+        <span class="aul-role-badge aul-role-parent">Parent</span>
+        <span class="aul-count-badge section-counter">{{ parent_users|length }}</span>
+      </div>
+      <form method="post" action="{% url 'toggle_all_parents_status' %}">
+        {% csrf_token %}
+        <button type="submit" class="aul-ghost-btn">
+          <i class="bi bi-toggle2-on"></i> Toggle All
+        </button>
+      </form>
+    </div>
+
+    <div class="aul-card-body">
+      <div class="aul-table-wrap">
+        <table class="aul-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Parent Name</th>
+              <th>Linked Student</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in parent_users %}
+            <tr class="js-user-row"
+                data-role="parent"
+                data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+                data-search="{{ user.username|lower }} {{ user.parent_first_name|default:''|lower }} {{ user.parent_middle_name|default:''|lower }} {{ user.parent_last_name|default:''|lower }} {% if user.student %}{{ user.student.firstname|default:''|lower }} {{ user.student.middle_name|default:''|lower }} {{ user.student.surname|default:''|lower }}{% endif %}">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="aul-user">
+                  <div class="aul-avatar"><i class="bi bi-person"></i></div>
+                  <div>
+                    <div class="aul-name">{{ user.username }}</div>
+                    <div class="aul-subline">Parent account</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="aul-name">
+                  {% if user.parent_first_name or user.parent_middle_name or user.parent_last_name %}
+                    {{ user.parent_first_name|default:'' }} {{ user.parent_middle_name|default:'' }} {{ user.parent_last_name|default:'' }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="aul-name">
+                  {% if user.student %}
+                    {{ user.student.firstname }} {{ user.student.middle_name|default:'' }} {{ user.student.surname }}
+                  {% else %}—{% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <form method="post" action="{% url 'toggle_parent_status' user.id %}">
+                    {% csrf_token %}
+                    <label class="aul-switch">
+                      <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                      <span class="aul-slider"></span>
+                    </label>
+                  </form>
+                  {% if user.is_active %}
+                    <span class="aul-status aul-status-on">Active</span>
+                  {% else %}
+                    <span class="aul-status aul-status-off">Inactive</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="aul-actions-mini">
+                  <a href="{% url 'update_parent_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+                  <form method="post" action="{% url 'delete_parent_user' user.pk %}" onsubmit="return confirm('Delete this parent user?');">
+                    {% csrf_token %}
+                    <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr class="section-empty-static">
+              <td colspan="6" class="aul-empty">No parent users found.</td>
+            </tr>
+            {% endfor %}
+            <tr class="aul-empty-row js-empty-row">
+              <td colspan="6" class="aul-empty">No matching parent users.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="aul-mobile-cards">
+        {% for user in parent_users %}
+        <div class="aul-user-card js-user-card"
+             data-role="parent"
+             data-status="{% if user.is_active %}active{% else %}inactive{% endif %}"
+             data-search="{{ user.username|lower }} {{ user.parent_first_name|default:''|lower }} {{ user.parent_middle_name|default:''|lower }} {{ user.parent_last_name|default:''|lower }} {% if user.student %}{{ user.student.firstname|default:''|lower }} {{ user.student.middle_name|default:''|lower }} {{ user.student.surname|default:''|lower }}{% endif %}">
+          <div class="aul-user">
+            <div class="aul-avatar"><i class="bi bi-person"></i></div>
+            <div>
+              <div class="aul-name">{{ user.username }}</div>
+              <div class="aul-subline">Parent account</div>
+            </div>
+          </div>
+
+          <div class="aul-card-meta">
+            <div class="aul-card-line"><strong>Parent:</strong>
+              {% if user.parent_first_name or user.parent_middle_name or user.parent_last_name %}
+                {{ user.parent_first_name|default:'' }} {{ user.parent_middle_name|default:'' }} {{ user.parent_last_name|default:'' }}
+              {% else %}—{% endif %}
+            </div>
+            <div class="aul-card-line"><strong>Student:</strong>
+              {% if user.student %}{{ user.student.firstname }} {{ user.student.middle_name|default:'' }} {{ user.student.surname }}{% else %}—{% endif %}
+            </div>
+            <div class="aul-card-line"><strong>Status:</strong>
+              {% if user.is_active %}<span class="aul-status aul-status-on">Active</span>{% else %}<span class="aul-status aul-status-off">Inactive</span>{% endif %}
+            </div>
+          </div>
+
+          <div class="aul-card-actions">
+            <form method="post" action="{% url 'toggle_parent_status' user.id %}">
+              {% csrf_token %}
+              <label class="aul-switch">
+                <input type="checkbox" {% if user.is_active %}checked{% endif %} onchange="this.form.submit()">
+                <span class="aul-slider"></span>
+              </label>
+            </form>
+            <a href="{% url 'update_parent_user' user.pk %}" class="aul-link"><i class="bi bi-pencil"></i> Edit</a>
+            <form method="post" action="{% url 'delete_parent_user' user.pk %}" onsubmit="return confirm('Delete this parent user?');">
+              {% csrf_token %}
+              <button type="submit" class="aul-link aul-link-danger"><i class="bi bi-trash"></i> Delete</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const searchInput = document.getElementById('searchInput');
+  const statusFilter = document.getElementById('statusFilter');
+  const roleFilter = document.getElementById('roleFilter');
+  const resetBtn = document.getElementById('resetBtn');
+
+  const visibleSummary = document.getElementById('visibleSummary');
+  const heroVisibleCount = document.getElementById('heroVisibleCount');
+
+  const currentScope = "{{ account_type|default:'' }}";
+
+  function matchElement(el){
+    const q = (searchInput.value || '').trim().toLowerCase();
+    const status = (statusFilter.value || '').trim().toLowerCase();
+    const role = (roleFilter.value || '').trim().toLowerCase();
+
+    const haystack = (el.dataset.search || '');
+    const rowStatus = (el.dataset.status || '');
+    const rowRole = (el.dataset.role || '');
+
+    const okQ = !q || haystack.includes(q);
+    const okS = !status || rowStatus === status;
+    const okR = !role || rowRole === role;
+
+    return okQ && okS && okR;
+  }
+
+  function applyFilters(){
+    let totalVisible = 0;
+
+    document.querySelectorAll('.aul-section').forEach(section => {
+      const sectionRole = section.dataset.roleSection || '';
+      const rows = Array.from(section.querySelectorAll('.js-user-row'));
+      const cards = Array.from(section.querySelectorAll('.js-user-card'));
+      const emptyRow = section.querySelector('.js-empty-row');
+      const staticEmpty = section.querySelector('.section-empty-static');
+      const counter = section.querySelector('.section-counter');
+
+      let roleSectionVisible = true;
+      const selectedRole = (roleFilter.value || '').trim().toLowerCase();
+
+      if(selectedRole && sectionRole !== selectedRole){
+        roleSectionVisible = false;
+      }
+
+      if(!roleSectionVisible){
+        section.style.display = 'none';
+        return;
+      }
+
+      section.style.display = '';
+      let sectionVisible = 0;
+
+      rows.forEach(row => {
+        const show = matchElement(row);
+        row.style.display = show ? '' : 'none';
+        if(show) sectionVisible++;
+      });
+
+      cards.forEach(card => {
+        const show = matchElement(card);
+        card.style.display = show ? '' : 'none';
+      });
+
+      if(counter){
+        counter.textContent = sectionVisible;
+      }
+
+      if(staticEmpty){
+        staticEmpty.style.display = rows.length ? 'none' : '';
+      }
+
+      if(emptyRow){
+        emptyRow.style.display = (rows.length && sectionVisible === 0) ? 'table-row' : 'none';
+      }
+
+      totalVisible += sectionVisible;
+    });
+
+    if(visibleSummary){
+      visibleSummary.textContent = totalVisible + ' visible';
+    }
+    if(heroVisibleCount){
+      heroVisibleCount.textContent = totalVisible;
+    }
+  }
+
+  function resetFilters(){
+    searchInput.value = '';
+    statusFilter.value = '';
+    if(currentScope && currentScope !== 'all'){
+      roleFilter.value = currentScope;
+    }else{
+      roleFilter.value = '';
+    }
+    applyFilters();
+  }
+
+  function debounce(fn, wait){
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), wait);
+    };
+  }
+
+  const debouncedApply = debounce(applyFilters, 150);
+
+  if(currentScope && currentScope !== 'all'){
+    roleFilter.value = currentScope;
+  }
+
+  searchInput && searchInput.addEventListener('input', debouncedApply);
+  statusFilter && statusFilter.addEventListener('change', applyFilters);
+  roleFilter && roleFilter.addEventListener('change', applyFilters);
+  resetBtn && resetBtn.addEventListener('click', resetFilters);
+
+  applyFilters();
+})();
+</script>
+{% endblock %}

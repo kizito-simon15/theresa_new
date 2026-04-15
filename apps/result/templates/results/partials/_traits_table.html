@@ -1,0 +1,38 @@
+{% load static %}
+<div class="card shadow-sm">
+  <div class="card-header bg-light fw-semibold">Tabia, Kazi na Mwenendo</div>
+  <div class="card-body">
+    {{ formset.management_form }}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead class="table-light">
+          <tr>
+            <th style="width:56%">Kigezo (Attribute)</th>
+            <th style="width:14%">Daraja</th>
+            <th style="width:30%">Maoni (optional)</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for f in formset.forms %}
+          {{ f.id }}
+          <tr>
+            <td>
+              {{ f.attribute }}
+              {% comment %}
+                Attribute field is disabled in form; that’s OK for editing.
+              {% endcomment %}
+            </td>
+            <td>{{ f.grade }}</td>
+            <td>{{ f.remark }}</td>
+          </tr>
+          {% if f.non_field_errors %}
+            <tr><td colspan="3" class="text-danger small">{{ f.non_field_errors }}</td></tr>
+          {% endif %}
+        {% empty %}
+          <tr><td colspan="3" class="text-muted">No attributes found. Ensure Conduct Attributes are active in setup.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,423 @@
+{# templates/cards/card_base.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% block card_title %}Result Cards • Elements Lakezone SMS{% endblock %}{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+  <style>
+    /* ---------- iOS-like controls ---------- */
+    .ios-input,
+    .ios-select,
+    .form-control.ios-input,
+    .form-select.ios-select{
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      padding: .45rem .9rem;
+      font-size: .9rem;
+      transition: border-color .18s, box-shadow .18s, background-color .18s, transform .08s;
+      background: #f9fafb;
+    }
+    .ios-input:focus,
+    .ios-select:focus{
+      background:#ffffff;
+      border-color:#2563eb;
+      box-shadow:0 0 0 1px rgba(37,99,235,.12),0 8px 20px rgba(15,23,42,.08);
+      outline:none;
+      transform:translateY(-0.5px);
+    }
+
+    .ios-switch{
+      width: 2.75rem;
+      height: 1.45rem;
+      position: relative;
+      appearance:none;
+      -webkit-appearance:none;
+      background:#e5e7eb;
+      border-radius:999px;
+      transition:background .18s, box-shadow .18s;
+      border:none;
+      cursor:pointer;
+    }
+    .ios-switch::before{
+      content:"";
+      position:absolute;
+      top:2px;
+      left:2px;
+      width:1.05rem;
+      height:1.05rem;
+      border-radius:999px;
+      background:#ffffff;
+      box-shadow:0 1px 4px rgba(15,23,42,.2);
+      transition:transform .18s;
+    }
+    .ios-switch:checked{
+      background:linear-gradient(135deg,#22c55e,#16a34a);
+      box-shadow:0 0 0 2px rgba(34,197,94,.25);
+    }
+    .ios-switch:checked::before{
+      transform:translateX(1.25rem);
+    }
+
+    /* ---------- Cards layout shell ---------- */
+    .cards-page{
+      padding: .85rem 0 1.8rem;
+    }
+    .cards-shell{
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .cards-hero{
+      border-radius: 24px;
+      padding: 1.4rem 1.6rem 1.2rem;
+      background: radial-gradient(circle at top left,#eff6ff 0,#ffffff 45%,#f9fafb 100%);
+      border: 1px solid rgba(148,163,184,.4);
+      box-shadow:
+        0 18px 40px rgba(15,23,42,.18),
+        0 0 0 1px rgba(255,255,255,.7) inset;
+      display:flex;
+      flex-direction:column;
+      gap:.9rem;
+    }
+
+    .cards-header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:1.1rem;
+      flex-wrap:wrap;
+    }
+    .cards-header-main{flex:1 1 auto;}
+
+    .cards-breadcrumb{
+      font-size:.72rem;
+      text-transform:uppercase;
+      letter-spacing:.18em;
+      color:#9ca3af;
+      margin-bottom:.25rem;
+    }
+
+    .cards-heading-line{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:.45rem;
+      margin-bottom:.15rem;
+    }
+    .cards-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      padding:.18rem .7rem;
+      border-radius:999px;
+      font-size:.7rem;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      border:1px solid rgba(59,130,246,.3);
+      background:linear-gradient(135deg,#dbeafe,#eff6ff);
+      color:#1d4ed8;
+    }
+    .cards-chip-dot{
+      width:7px;height:7px;border-radius:999px;
+      background:#22c55e;
+      box-shadow:0 0 0 4px rgba(34,197,94,.18);
+    }
+    .cards-subbadge{
+      font-size:.7rem;
+      padding:.2rem .7rem;
+      border-radius:999px;
+      background:rgba(15,23,42,.03);
+      border:1px solid rgba(148,163,184,.55);
+      color:#4b5563;
+    }
+    .cards-heading{
+      margin:0;
+      font-size:1.5rem;
+      font-weight:800;
+      letter-spacing:.01em;
+      color:#020617;
+    }
+    .cards-subtitle{
+      margin:.2rem 0 0;
+      font-size:.9rem;
+      color:#6b7280;
+      max-width:640px;
+    }
+
+    .cards-header-actions{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      gap:.45rem;
+    }
+    .btn-pill{
+      border-radius:999px!important;
+      font-size:.8rem;
+      padding:.38rem .95rem;
+      border-width:1px;
+    }
+    .btn-soft{
+      background:rgba(15,23,42,.02);
+      border-color:#e5e7eb;
+      color:#0f172a;
+    }
+    .btn-soft:hover{
+      background:rgba(59,130,246,.06);
+      border-color:#60a5fa;
+    }
+    .btn-primary{
+      box-shadow:0 10px 26px rgba(37,99,235,.35);
+    }
+
+    .cards-body{
+      margin-top:1rem;
+    }
+
+    .panel{
+      border-radius:20px;
+      background:#ffffff;
+      border:1px solid #e5e7eb;
+      box-shadow:0 10px 26px rgba(15,23,42,.08);
+    }
+    .panel-main{
+      background:linear-gradient(135deg,#eff6ff,#ffffff);
+      border-color:#dbeafe;
+    }
+    .panel-header{
+      padding:.9rem 1rem .35rem;
+    }
+    .panel-header h2{
+      font-size:.95rem;
+      font-weight:700;
+      margin:0 0 .15rem;
+      color:#0f172a;
+    }
+    .panel-subtitle{
+      margin:0;
+      font-size:.78rem;
+      color:#6b7280;
+    }
+    .panel-body{
+      padding:.5rem 1rem 1rem;
+    }
+
+    .cards-layout-split{
+      display:grid;
+      grid-template-columns:minmax(0,1.55fr) minmax(0,1.05fr);
+      gap:1rem;
+    }
+    .cards-layout-full{
+      display:flex;
+      flex-direction:column;
+      gap:1rem;
+    }
+    @media (max-width: 991.98px){
+      .cards-header{flex-direction:column-reverse;}
+      .cards-layout-split{grid-template-columns:minmax(0,1fr);}
+    }
+
+    .cards-empty{
+      padding:2.8rem 1rem 2.5rem;
+      text-align:center;
+      border-radius:18px;
+      border:1px dashed rgba(148,163,184,.7);
+      background:rgba(248,250,252,.85);
+    }
+    .cards-empty-title{
+      font-size:1.3rem;
+      font-weight:800;
+      margin-bottom:.3rem;
+      color:#020617;
+    }
+    .cards-empty-text{
+      max-width:420px;
+      margin:0 auto;
+      font-size:.88rem;
+      color:#6b7280;
+    }
+
+    .metric-row{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+      gap:.75rem;
+    }
+    .metric-card{
+      padding:.7rem .8rem .65rem;
+      border-radius:16px;
+      background:#f9fafb;
+      border:1px solid #e5e7eb;
+      position:relative;
+      overflow:hidden;
+      transition:transform .12s, box-shadow .18s, border-color .18s, background .18s;
+    }
+    .metric-card::before{
+      content:"";
+      position:absolute;
+      inset:0 auto auto 0;
+      width:40%;
+      height:3px;
+      background:linear-gradient(90deg,#22c55e,#3b82f6);
+      opacity:.75;
+    }
+    .metric-card-strong{
+      background:linear-gradient(135deg,#fef2f2,#fff7ed);
+      border-color:#fecaca;
+    }
+    .metric-card-strong::before{
+      background:linear-gradient(90deg,#f97316,#ef4444);
+    }
+    .metric-card:hover{
+      transform:translateY(-1px);
+      box-shadow:0 10px 26px rgba(15,23,42,.14);
+      background:#ffffff;
+      border-color:#c7d2fe;
+    }
+    .metric-label{
+      font-size:.7rem;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      color:#6b7280;
+      margin-bottom:.1rem;
+    }
+    .metric-value{
+      font-size:1.35rem;
+      font-weight:800;
+      color:#020617;
+      margin-bottom:.1rem;
+    }
+    .metric-foot{
+      font-size:.75rem;
+      color:#4b5563;
+    }
+
+    .pill-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.3rem;
+      padding:.16rem .55rem;
+      border-radius:999px;
+      font-size:.72rem;
+      border:1px solid #e5e7eb;
+      background:#f9fafb;
+      color:#374151;
+    }
+    .pill-badge.green{
+      background:#dcfce7;
+      border-color:#bbf7d0;
+      color:#166534;
+    }
+    .pill-badge.blue{
+      background:#dbeafe;
+      border-color:#bfdbfe;
+      color:#1d4ed8;
+    }
+    .pill-badge.amber{
+      background:#fef3c7;
+      border-color:#fde68a;
+      color:#92400e;
+    }
+
+    .chip-status{
+      display:inline-flex;
+      align-items:center;
+      gap:.3rem;
+      padding:.14rem .52rem;
+      border-radius:999px;
+      font-size:.72rem;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+    }
+    .chip-status.draft{background:#f9fafb;color:#6b7280;border:1px solid #e5e7eb;}
+    .chip-status.ready{background:#ecfeff;color:#155e75;border:1px solid #a5f3fc;}
+    .chip-status.printed{background:#dcfce7;color:#166534;border:1px solid #bbf7d0;}
+    .chip-status.archived{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;}
+
+    .ios-form-section-title{
+      font-size:.85rem;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.14em;
+      color:#9ca3af;
+      margin-bottom:.35rem;
+    }
+
+    .ios-field-label{
+      font-size:.8rem;
+      font-weight:600;
+      color:#4b5563;
+      margin-bottom:.05rem;
+    }
+    .ios-field-help{
+      font-size:.75rem;
+      color:#9ca3af;
+    }
+
+    .badge-soft{
+      border-radius:999px;
+      padding:.16rem .5rem;
+      font-size:.72rem;
+      background:#f9fafb;
+      border:1px solid #e5e7eb;
+      color:#4b5563;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="cards-page">
+  <div class="cards-shell">
+    <div class="cards-hero">
+      <header class="cards-header">
+        <div class="cards-header-main">
+          <div class="cards-breadcrumb">
+            {% block cards_breadcrumb %}RESULT CARDS · ENGINE{% endblock %}
+          </div>
+
+          <div class="cards-heading-line">
+            <span class="cards-chip">
+              <span class="cards-chip-dot"></span>
+              {% block cards_chip_label %}Result Cards{% endblock %}
+            </span>
+            <span class="cards-subbadge">
+              {% block cards_subbadge %}Templates · Batches · Printing{% endblock %}
+            </span>
+          </div>
+
+          <h1 class="cards-heading">
+            {% block cards_heading %}Result Cards{% endblock %}
+          </h1>
+          <p class="cards-subtitle">
+            {% block cards_subtitle %}
+              Manage result card templates, batches, term dates and student behaviour info in one smooth flow.
+            {% endblock %}
+          </p>
+        </div>
+
+        <div class="cards-header-actions">
+          {% block cards_header_actions %}{% endblock %}
+        </div>
+      </header>
+    </div>
+
+    <section class="cards-body mt-3">
+      {% block cards_content %}
+      <div class="panel">
+        <div class="panel-body">
+          <div class="cards-empty">
+            <div class="cards-empty-title">Karibu kwenye Result Cards 🚀</div>
+            <p class="cards-empty-text">
+              Anza kwa kuunda <strong>Result card template</strong>, kisha tengeneza <strong>batch</strong> na baadaye
+              jaza tabia &amp; maoni ya wanafunzi kabla ya kuchapisha kadi.
+            </p>
+          </div>
+        </div>
+      </div>
+      {% endblock %}
+    </section>
+  </div>
+</div>
+
+{% block cards_scripts %}{% endblock %}
+{% endblock %}

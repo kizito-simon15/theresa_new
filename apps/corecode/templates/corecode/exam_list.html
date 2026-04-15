@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Exam Types{% endblock %}
+{% block extra_css %}{% include "corecode/_styles.html" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+  <section class="hero mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <h2 class="t-title">Exam Types</h2>
+        <div class="t-sub">Manage exam types and current flag.</div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'management_home' %}" class="pill-btn pill-outline">← Back to Management</a>
+        <a href="{% url 'exam-create' %}" class="pill-btn pill-primary">＋ New Exam Type</a>
+      </div>
+    </div>
+
+    <div class="mt-2">
+      <input id="examFilter" class="control w-100" type="search" placeholder="Search exam type…">
+    </div>
+  </section>
+
+  <div class="cardx">
+    <div class="head d-flex align-items-center justify-content-between gap-2">
+      <div class="ttl">All Exam Types</div>
+      <div class="muted t-small">Total: {{ object_list|length }}</div>
+    </div>
+    <div class="body">
+      <div class="table-responsive">
+        <table class="table-modern" id="examTable">
+          <thead>
+            <tr>
+              <th style="min-width:220px;">Name</th>
+              <th style="width:160px;">Status</th>
+              <th class="text-end" style="width:220px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for obj in object_list %}
+              <tr class="exam-row">
+                <td><strong class="exam-name">{{ obj.name }}</strong></td>
+                <td>
+                  {% if obj.current %}
+                    <span class="badge bg-success">Current</span>
+                  {% else %}
+                    <span class="badge bg-light text-dark">Inactive</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a class="link-soft" href="{% url 'exam-update' pk=obj.pk %}">Edit</a>
+                  {% if not obj.current %}
+                    <span class="muted mx-1">|</span>
+                    <a class="link-soft text-danger" href="{% url 'exam-delete' pk=obj.pk %}">Delete</a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="muted t-small">No exam types yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="cardx mt-2">
+    <div class="head"><div class="ttl">Quick add</div></div>
+    <div class="body">
+      <form method="post" action="{% url 'exam-create' %}" novalidate>
+        {% csrf_token %}
+        <div class="row g-2 align-items-end">
+          <div class="col-md-7">
+            <label class="fw-bold">Name <span class="text-danger">*</span></label>
+            {{ form.name }}
+          </div>
+          <div class="col-md-5">
+            <label class="fw-bold d-block">Set as current</label>
+            <label class="switch m-0">
+              {{ form.current }}
+              <span class="t-small muted ms-2">Make this the active exam</span>
+            </label>
+          </div>
+        </div>
+        <button class="pill-btn pill-primary mt-2" type="submit">Add</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const input = document.getElementById("examFilter");
+  const rows = document.querySelectorAll("#examTable .exam-row");
+  if(!input) return;
+
+  input.addEventListener("input", () => {
+    const q = (input.value || "").toLowerCase().trim();
+    rows.forEach(r => {
+      const nameEl = r.querySelector(".exam-name");
+      const txt = (nameEl ? nameEl.textContent : "").toLowerCase();
+      r.style.display = (!q || txt.includes(q)) ? "" : "none";
+    });
+  });
+})();
+</script>
+{% endblock %}

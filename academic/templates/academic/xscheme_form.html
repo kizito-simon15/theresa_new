@@ -1,0 +1,989 @@
+{% extends "academic/base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit{% else %}New{% endif %} Cross-Window Scheme{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .xsf-shell{
+    --xsf-text:#0f172a;
+    --xsf-muted:#64748b;
+    --xsf-line:#e2e8f0;
+    --xsf-soft:#f8fafc;
+    --xsf-soft-blue:#eef2ff;
+    --xsf-soft-green:#ecfdf5;
+    --xsf-soft-orange:#fff7ed;
+    --xsf-soft-red:#fef2f2;
+    --xsf-blue:#1d4ed8;
+    --xsf-indigo:#4338ca;
+    --xsf-cyan:#0891b2;
+    --xsf-green:#15803d;
+    --xsf-orange:#c2410c;
+    --xsf-red:#b91c1c;
+    --xsf-shadow:0 12px 28px rgba(15,23,42,.06);
+    --xsf-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--xsf-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .xsf-shell{
+    --xsf-text:#e5e7eb;
+    --xsf-muted:#94a3b8;
+    --xsf-line:rgba(255,255,255,.10);
+    --xsf-soft:#111827;
+    --xsf-soft-blue:#172036;
+    --xsf-soft-green:#0f1f17;
+    --xsf-soft-orange:#26180f;
+    --xsf-soft-red:#261313;
+    --xsf-shadow:0 16px 34px rgba(0,0,0,.28);
+    --xsf-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .xsf-btn{
+    border-radius:999px !important;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+  }
+
+  .xsf-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--xsf-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+    color:#fff;
+    padding:16px 18px;
+    margin-bottom:10px;
+  }
+
+  .xsf-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .xsf-hero-title{
+    font-size:22px;
+    font-weight:800;
+    line-height:1.1;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .xsf-hero-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .xsf-hero-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .xsf-hero-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    font-size:10px;
+    font-weight:800;
+    border-radius:999px;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(8px);
+  }
+
+  .xsf-hero-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .xsf-hero-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.5rem .85rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.4rem;
+  }
+
+  .xsf-hero-btn-soft{
+    color:#eff6ff !important;
+    border:1px solid rgba(255,255,255,.22) !important;
+    background:rgba(255,255,255,.08) !important;
+  }
+
+  .xsf-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .xsf-summary-box{
+    border:1px solid var(--xsf-line);
+    background:var(--xsf-soft);
+    padding:10px 12px;
+    border-radius:12px;
+    min-height:72px;
+    box-shadow:var(--xsf-shadow);
+  }
+
+  .xsf-summary-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--xsf-muted);
+    text-transform:uppercase;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .xsf-summary-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--xsf-text);
+    line-height:1.15;
+  }
+
+  .xsf-card{
+    border:1px solid var(--xsf-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--xsf-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .xsf-card{
+    background:#0f172a;
+  }
+
+  .xsf-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:11px 14px;
+    border-bottom:1px solid var(--xsf-line);
+    background:var(--xsf-soft);
+  }
+
+  .xsf-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--xsf-text);
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .xsf-card-head span{
+    font-size:10px;
+    color:var(--xsf-muted);
+    font-weight:700;
+  }
+
+  .xsf-card-body{
+    padding:12px;
+  }
+
+  .xsf-form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 10px;
+  }
+
+  .xsf-span-2{ grid-column:span 2; }
+
+  .xsf-field{ min-width:0; }
+
+  .xsf-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--xsf-muted);
+    text-transform:uppercase;
+    margin-bottom:6px;
+    letter-spacing:.45px;
+  }
+
+  .xsf-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .xsf-field select,
+  .xsf-field textarea{
+    width:100%;
+    border-radius:14px !important;
+    border:1px solid var(--xsf-line) !important;
+    background:#ffffff !important;
+    color:var(--xsf-text) !important;
+    padding:.62rem .78rem !important;
+    min-height:44px !important;
+    font-size:.90rem !important;
+    font-weight:700 !important;
+    line-height:1.35 !important;
+    box-shadow:none !important;
+    outline:none !important;
+  }
+
+  html[data-theme="dark"] .xsf-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  html[data-theme="dark"] .xsf-field select,
+  html[data-theme="dark"] .xsf-field textarea{
+    background:#111827 !important;
+    color:#e5e7eb !important;
+  }
+
+  .xsf-switch-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+  }
+
+  .xsf-switch-box{
+    border:1px solid var(--xsf-line);
+    border-radius:12px;
+    background:var(--xsf-soft);
+    padding:10px 12px;
+    min-height:72px;
+  }
+
+  .xsf-switch-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:6px;
+  }
+
+  .xsf-switch-title{
+    font-size:11px;
+    font-weight:800;
+    color:var(--xsf-text);
+  }
+
+  .xsf-switch-note{
+    font-size:10px;
+    color:var(--xsf-muted);
+    font-weight:700;
+    line-height:1.45;
+  }
+
+  .xsf-toggle{
+    --h:28px;
+    position:relative;
+    display:inline-block;
+    width:50px;
+    height:var(--h);
+    flex:0 0 auto;
+  }
+
+  .xsf-toggle input{
+    opacity:0;
+    width:0;
+    height:0;
+    position:absolute;
+  }
+
+  .xsf-toggle i{
+    position:absolute;
+    inset:0;
+    border-radius:999px;
+    background:#dbe3ef;
+    transition:.18s;
+  }
+
+  .xsf-toggle i::before{
+    content:"";
+    position:absolute;
+    top:2px;
+    left:2px;
+    width:24px;
+    height:24px;
+    border-radius:999px;
+    background:#fff;
+    box-shadow:0 1px 4px rgba(0,0,0,.20);
+    transition:.18s;
+  }
+
+  .xsf-toggle input:checked + i{
+    background:linear-gradient(135deg,var(--xsf-indigo),var(--xsf-cyan));
+  }
+
+  .xsf-toggle input:checked + i::before{
+    transform:translateX(22px);
+  }
+
+  .xsf-help{
+    margin-top:5px;
+    font-size:10px;
+    color:var(--xsf-muted);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .xsf-error{
+    margin-top:5px;
+    font-size:11px;
+    color:var(--xsf-red);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .xsf-alert{
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:10px;
+    font-size:12px;
+    border:1px solid #fecaca;
+    background:#fee2e2;
+    color:#991b1b;
+  }
+
+  .xsf-components-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+
+  .xsf-total-wrap{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .xsf-ring{
+    --pct:0;
+    --ring-color:#10b981;
+    width:64px;
+    height:64px;
+    border-radius:999px;
+    display:grid;
+    place-items:center;
+    font-weight:900;
+    font-size:.88rem;
+    background:
+      radial-gradient(farthest-side,#fff 79%,transparent 80% 100%),
+      conic-gradient(var(--ring-color) calc(var(--pct)*1%), #e5e7eb 0);
+    border:1px solid var(--xsf-line);
+  }
+
+  html[data-theme="dark"] .xsf-ring{
+    background:
+      radial-gradient(farthest-side,#111827 79%,transparent 80% 100%),
+      conic-gradient(var(--ring-color) calc(var(--pct)*1%), rgba(255,255,255,.12) 0);
+  }
+
+  .xsf-ring.warn{ --ring-color:#f59e0b; }
+  .xsf-ring.bad{ --ring-color:#ef4444; }
+
+  .xsf-mini-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:10px;
+  }
+
+  .xsf-mini-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    padding:8px 12px;
+    border-radius:999px;
+    border:1px solid var(--xsf-line);
+    background:#fff;
+    color:var(--xsf-text);
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+  }
+
+  html[data-theme="dark"] .xsf-mini-btn{
+    background:#111827;
+  }
+
+  .xsf-table-wrap{
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .xsf-table{
+    width:100%;
+    min-width:760px;
+    border-collapse:separate;
+    border-spacing:0 8px;
+  }
+
+  .xsf-table thead th{
+    font-size:.74rem;
+    color:#475569;
+    font-weight:800;
+    padding:0 .4rem 6px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+  }
+
+  .xsf-table tbody tr{
+    background:#f8fafc;
+  }
+
+  .xsf-table td{
+    padding:10px 12px;
+    border-top:1px solid var(--xsf-line);
+    border-bottom:1px solid var(--xsf-line);
+    vertical-align:top;
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .xsf-table td{
+    background:#111827;
+  }
+
+  .xsf-table td:first-child{
+    border-left:1px solid var(--xsf-line);
+    border-top-left-radius:12px;
+    border-bottom-left-radius:12px;
+  }
+
+  .xsf-table td:last-child{
+    border-right:1px solid var(--xsf-line);
+    border-top-right-radius:12px;
+    border-bottom-right-radius:12px;
+  }
+
+  .xsf-icon-btn{
+    background:var(--xsf-soft);
+    border:1px solid var(--xsf-line);
+    border-radius:10px;
+    padding:8px 10px;
+    cursor:pointer;
+    color:var(--xsf-text);
+  }
+
+  .xsf-icon-btn-danger{
+    color:var(--xsf-red);
+    background:var(--xsf-soft-red);
+    border-color:#fecaca;
+  }
+
+  .xsf-row-errors{
+    margin-top:6px;
+    font-size:11px;
+    color:var(--xsf-red);
+    font-weight:700;
+    line-height:1.45;
+  }
+
+  .xsf-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:12px;
+  }
+
+  .xsf-sticky{
+    position:sticky;
+    bottom:.6rem;
+    margin-top:.35rem;
+    z-index:20;
+  }
+
+  .xsf-sticky-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:.75rem;
+    padding:.75rem .9rem;
+    border-top:1px solid var(--xsf-line);
+    background:linear-gradient(180deg, rgba(255,255,255,0), #fff 35%);
+    backdrop-filter:blur(10px);
+    border-radius:0 0 14px 14px;
+  }
+
+  html[data-theme="dark"] .xsf-sticky-bar{
+    background:linear-gradient(180deg, rgba(17,24,39,0), #0f172a 35%);
+  }
+
+  @media (max-width: 1000px){
+    .xsf-summary-grid,
+    .xsf-switch-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 760px){
+    .xsf-form-grid,
+    .xsf-summary-grid,
+    .xsf-switch-grid{
+      grid-template-columns:1fr;
+    }
+
+    .xsf-span-2{
+      grid-column:span 1;
+    }
+
+    .xsf-sticky-bar{
+      flex-direction:column;
+      align-items:stretch;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 xsf-shell">
+
+  <section class="xsf-hero">
+    <div class="xsf-hero-row">
+      <div>
+        <h1 class="xsf-hero-title">
+          <i class="bi bi-intersect me-1"></i>
+          {% if mode == 'edit' %}EDIT CROSS-WINDOW SCHEME{% else %}NEW CROSS-WINDOW SCHEME{% endif %}
+        </h1>
+        <p class="xsf-hero-sub">
+          Combine marks from multiple exam windows into one target exam type using weighted components.
+        </p>
+
+        <div class="xsf-hero-chip-row">
+          <span class="xsf-hero-chip"><i class="bi bi-calculator"></i> Total must equal <strong>100%</strong></span>
+          <span class="xsf-hero-chip"><i class="bi bi-diagram-3"></i> Multi-window combination</span>
+          <span class="xsf-hero-chip"><i class="bi bi-mortarboard"></i> Optional class targeting</span>
+        </div>
+      </div>
+
+      <div class="xsf-hero-actions">
+        <a class="btn xsf-hero-btn xsf-hero-btn-soft" href="{% url 'academic:combine-list' %}">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="xsf-summary-grid">
+    <div class="xsf-summary-box">
+      <div class="xsf-summary-label">Mode</div>
+      <div class="xsf-summary-value">{% if mode == 'edit' %}Edit{% else %}Create{% endif %}</div>
+    </div>
+    <div class="xsf-summary-box">
+      <div class="xsf-summary-label">Target Exam</div>
+      <div class="xsf-summary-value" id="targetExamPreview">—</div>
+    </div>
+    <div class="xsf-summary-box">
+      <div class="xsf-summary-label">Components</div>
+      <div class="xsf-summary-value" id="componentCountBox">0 rows</div>
+    </div>
+    <div class="xsf-summary-box">
+      <div class="xsf-summary-label">Total Weight</div>
+      <div class="xsf-summary-value" id="totalPctText">0%</div>
+    </div>
+  </div>
+
+  {% if form.non_field_errors %}
+    <div class="xsf-alert">
+      {% for err in form.non_field_errors %}
+        <div>{{ err }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" class="xsf-card" id="schemeForm" novalidate>
+    {% csrf_token %}
+
+    <div class="xsf-card-head">
+      <h3><i class="bi bi-ui-checks-grid"></i> Scheme Setup</h3>
+      <span>Basic details and source windows for the combination</span>
+    </div>
+
+    <div class="xsf-card-body">
+      <div class="xsf-form-grid">
+        <div class="xsf-field">
+          <label class="xsf-label" for="{{ form.name.id_for_label }}">Scheme Name</label>
+          {{ form.name }}
+          {% for e in form.name.errors %}<div class="xsf-error">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="xsf-field">
+          <label class="xsf-label" for="{{ form.target_exam_type.id_for_label }}">Target Exam Type</label>
+          {{ form.target_exam_type }}
+          {% for e in form.target_exam_type.errors %}<div class="xsf-error">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="xsf-field">
+          <label class="xsf-label" for="{{ form.student_class.id_for_label }}">Class (Optional)</label>
+          {{ form.student_class }}
+          <div class="xsf-help">Leave empty to allow this scheme across all classes.</div>
+          {% for e in form.student_class.errors %}<div class="xsf-error">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="xsf-field">
+          <label class="xsf-label">Activation</label>
+          <div class="xsf-help">Enable or disable this scheme for use in result processing.</div>
+          <div class="xsf-switch-box" style="margin-top:6px;">
+            <div class="xsf-switch-head">
+              <div class="xsf-switch-title">Scheme is active</div>
+              <label class="xsf-toggle">
+                {{ form.is_active }}
+                <i></i>
+              </label>
+            </div>
+            <div class="xsf-switch-note">Inactive schemes stay saved but are not used.</div>
+          </div>
+          {% for e in form.is_active.errors %}<div class="xsf-error">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="xsf-switch-grid mt-3">
+        <div class="xsf-switch-box">
+          <div class="xsf-switch-head">
+            <div class="xsf-switch-title">Require all components</div>
+            <label class="xsf-toggle">
+              {{ form.require_all_components }}
+              <i></i>
+            </label>
+          </div>
+          <div class="xsf-switch-note">When enabled, all source components must be available before totaling.</div>
+          {% for e in form.require_all_components.errors %}<div class="xsf-error">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="xsf-switch-box">
+          <div class="xsf-switch-head">
+            <div class="xsf-switch-title">Prefer same term</div>
+            <label class="xsf-toggle">
+              {{ form.prefer_same_term }}
+              <i></i>
+            </label>
+          </div>
+          <div class="xsf-switch-note">Prefer source windows from the same academic term when resolving components.</div>
+          {% for e in form.prefer_same_term.errors %}<div class="xsf-error">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="xsf-switch-box">
+          <div class="xsf-switch-head">
+            <div class="xsf-switch-title">Combination logic</div>
+          </div>
+          <div class="xsf-switch-note">
+            Define source exam types below and assign the weight for each one.
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-3">
+
+      <div class="xsf-components-head">
+        <div>
+          <div class="fw-bold">Components</div>
+          <div class="xsf-help">Each source exam type contributes a percentage to the final total.</div>
+        </div>
+
+        <div class="xsf-total-wrap">
+          <div class="xsf-ring" id="ring"><span id="ringText">0%</span></div>
+          <div class="xsf-help mb-0">Total weight</div>
+        </div>
+      </div>
+
+      {{ formset.management_form }}
+
+      {% if formset.non_form_errors %}
+        <div class="xsf-alert">
+          {% for err in formset.non_form_errors %}
+            <div>{{ err }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="xsf-mini-actions">
+        <button type="button" class="xsf-mini-btn" id="addRow">
+          <i class="bi bi-plus"></i> Add component
+        </button>
+
+        <button type="button" class="xsf-mini-btn" id="prefill4060">
+          <i class="bi bi-magic"></i> Prefill 40 / 60
+        </button>
+
+        <span class="xsf-help">Green ring means your total is exactly 100%.</span>
+      </div>
+
+      <div class="xsf-table-wrap">
+        <table class="xsf-table">
+          <thead>
+            <tr>
+              <th>Source Exam Type</th>
+              <th>Label</th>
+              <th style="width:170px;">Weight %</th>
+              <th style="width:80px;" class="text-center">Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="rows">
+            {% for f in formset %}
+              <tr class="xsf-row">
+                {% for hidden in f.hidden_fields %}
+                  {{ hidden }}
+                {% endfor %}
+
+                <td>
+                  {{ f.source_exam_type }}
+                  {% for e in f.source_exam_type.errors %}<div class="xsf-row-errors">{{ e }}</div>{% endfor %}
+                </td>
+
+                <td>
+                  {{ f.label }}
+                  {% for e in f.label.errors %}<div class="xsf-row-errors">{{ e }}</div>{% endfor %}
+                </td>
+
+                <td>
+                  {{ f.weight_pct }}
+                  {% for e in f.weight_pct.errors %}<div class="xsf-row-errors">{{ e }}</div>{% endfor %}
+                </td>
+
+                <td class="text-center">
+                  {% if formset.can_delete %}
+                    <button type="button" class="xsf-icon-btn xsf-icon-btn-danger del-row" title="Remove">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                    <div style="display:none;">{{ f.DELETE }}</div>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+
+              {% if f.non_field_errors %}
+                <tr class="xsf-row-errors-wrap">
+                  <td colspan="4">
+                    <div class="xsf-row-errors">
+                      {% for err in f.non_field_errors %}
+                        <div>{{ err }}</div>
+                      {% endfor %}
+                    </div>
+                  </td>
+                </tr>
+              {% endif %}
+            {% empty %}
+              <tr class="xsf-row-empty">
+                <td colspan="4" class="text-muted">No components yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="xsf-sticky">
+      <div class="xsf-sticky-bar">
+        <span class="xsf-help">Save when the total weight reads exactly 100%.</span>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-primary xsf-btn" type="submit" id="saveBtn">
+            <i class="bi bi-save2"></i>
+            {% if mode == 'edit' %}Save changes{% else %}Create scheme{% endif %}
+          </button>
+
+          <a class="btn btn-outline-secondary xsf-btn" href="{% url 'academic:combine-list' %}">
+            <i class="bi bi-x"></i> Cancel
+          </a>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <template id="row-tpl">
+    <tr class="xsf-row">
+      <td>__SOURCE__</td>
+      <td>__LABEL__</td>
+      <td>__WEIGHT__</td>
+      <td class="text-center">
+        <button type="button" class="xsf-icon-btn xsf-icon-btn-danger del-row" title="Remove">
+          <i class="bi bi-trash"></i>
+        </button>
+        __DELETE__
+      </td>
+    </tr>
+  </template>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const prefix = "{{ formset.prefix }}";
+  const rows = document.getElementById('rows');
+  const addBtn = document.getElementById('addRow');
+  const prefillBtn = document.getElementById('prefill4060');
+  const totalForms = document.querySelector(`input[name="${prefix}-TOTAL_FORMS"]`);
+  const ring = document.getElementById('ring');
+  const ringText = document.getElementById('ringText');
+  const totalPctText = document.getElementById('totalPctText');
+  const componentCountBox = document.getElementById('componentCountBox');
+  const saveBtn = document.getElementById('saveBtn');
+  const targetExam = document.querySelector('select[name="target_exam_type"]');
+  const targetExamPreview = document.getElementById('targetExamPreview');
+
+  const srcTpl = `{{ formset.empty_form.source_exam_type|escapejs }}`;
+  const labTpl = `{{ formset.empty_form.label|escapejs }}`;
+  const wgtTpl = `{{ formset.empty_form.weight_pct|escapejs }}`;
+  const delTpl = `{% if formset.can_delete %}{{ formset.empty_form.DELETE|escapejs }}{% endif %}`;
+  const rowTpl = document.getElementById('row-tpl').innerHTML;
+
+  function replacePrefix(html, index){
+    return html.replace(/__prefix__/g, index);
+  }
+
+  function rowHTML(i){
+    return rowTpl
+      .replace('__SOURCE__', replacePrefix(srcTpl, i))
+      .replace('__LABEL__', replacePrefix(labTpl, i))
+      .replace('__WEIGHT__', replacePrefix(wgtTpl, i))
+      .replace('__DELETE__', replacePrefix(delTpl, i));
+  }
+
+  function visibleRows(){
+    return Array.from(rows.querySelectorAll('.xsf-row')).filter(row => row.style.display !== 'none');
+  }
+
+  function updateTargetPreview(){
+    if (!targetExamPreview || !targetExam) return;
+    const txt = targetExam.options[targetExam.selectedIndex]?.text || '—';
+    targetExamPreview.textContent = txt.trim() || '—';
+  }
+
+  function recalc(){
+    const inputs = visibleRows()
+      .map(row => row.querySelector(`input[name^="${prefix}-"][name$="-weight_pct"]`))
+      .filter(Boolean);
+
+    let total = 0;
+    inputs.forEach(input => {
+      const v = parseFloat(input.value || '');
+      if (!isNaN(v)) total += v;
+    });
+
+    const rounded = Math.round(total * 100) / 100;
+    const pct = Math.max(0, Math.min(100, Math.round(rounded)));
+    const rowCount = visibleRows().length;
+    const ok = Math.abs(rounded - 100) < 0.01 && rowCount > 0;
+
+    if (ringText) ringText.textContent = rounded.toFixed(0) + '%';
+    if (totalPctText) totalPctText.textContent = rounded.toFixed(2) + '%';
+    if (componentCountBox) componentCountBox.textContent = rowCount + (rowCount === 1 ? ' row' : ' rows');
+
+    if (ring){
+      ring.style.setProperty('--pct', pct);
+      ring.classList.remove('warn', 'bad');
+
+      if (rounded === 100){
+      } else if (rounded > 0 && rounded < 100){
+        ring.classList.add('warn');
+      } else {
+        ring.classList.add('bad');
+      }
+    }
+
+    if (saveBtn){
+      saveBtn.disabled = !ok;
+      saveBtn.style.opacity = ok ? '1' : '.65';
+      saveBtn.title = ok ? '' : 'Total must be exactly 100% and at least one component row must remain.';
+    }
+  }
+
+  function addRow(){
+    const i = parseInt(totalForms.value || '0', 10);
+    rows.insertAdjacentHTML('beforeend', rowHTML(i));
+    totalForms.value = i + 1;
+    recalc();
+  }
+
+  function markDeleted(row){
+    const del = row.querySelector(`input[name^="${prefix}-"][name$="-DELETE"]`);
+    if (del) del.checked = true;
+    row.style.display = 'none';
+  }
+
+  addBtn?.addEventListener('click', function(){
+    const emptyRow = rows.querySelector('.xsf-row-empty');
+    if (emptyRow) emptyRow.remove();
+    addRow();
+  });
+
+  rows?.addEventListener('click', function(e){
+    const btn = e.target.closest('.del-row');
+    if (!btn) return;
+    const row = btn.closest('.xsf-row');
+    if (!row) return;
+    markDeleted(row);
+    recalc();
+  });
+
+  document.addEventListener('input', function(e){
+    if (e.target && e.target.name && e.target.name.endsWith('-weight_pct')){
+      const v = parseFloat(e.target.value || '');
+      if (!isNaN(v)){
+        if (v < 0) e.target.value = 0;
+        if (v > 100) e.target.value = 100;
+      }
+      recalc();
+    }
+  });
+
+  targetExam?.addEventListener('change', updateTargetPreview);
+
+  prefillBtn?.addEventListener('click', function(){
+    while (visibleRows().length < 2){
+      const emptyRow = rows.querySelector('.xsf-row-empty');
+      if (emptyRow) emptyRow.remove();
+      addRow();
+    }
+
+    const [r0, r1] = visibleRows();
+    if (!r0 || !r1) return;
+
+    const s0 = r0.querySelector(`select[name^="${prefix}-"][name$="-source_exam_type"]`);
+    const s1 = r1.querySelector(`select[name^="${prefix}-"][name$="-source_exam_type"]`);
+    const l0 = r0.querySelector(`input[name^="${prefix}-"][name$="-label"]`);
+    const l1 = r1.querySelector(`input[name^="${prefix}-"][name$="-label"]`);
+    const w0 = r0.querySelector(`input[name^="${prefix}-"][name$="-weight_pct"]`);
+    const w1 = r1.querySelector(`input[name^="${prefix}-"][name$="-weight_pct"]`);
+
+    function byText(sel, txt){
+      if (!sel) return;
+      const needle = (txt || '').toLowerCase();
+      const opt = Array.from(sel.options).find(o => (o.text || '').toLowerCase().includes(needle));
+      if (opt) sel.value = opt.value;
+    }
+
+    byText(s0, 'test');
+    if (s1 && targetExam) s1.value = targetExam.value;
+
+    if (l0) l0.value = 'Test 40%';
+    if (l1) l1.value = 'Exam 60%';
+    if (w0) w0.value = '40';
+    if (w1) w1.value = '60';
+
+    recalc();
+  });
+
+  if (!rows.querySelector('.xsf-row')){
+    const emptyRow = rows.querySelector('.xsf-row-empty');
+    if (emptyRow) emptyRow.remove();
+    addRow();
+  }
+
+  updateTargetPreview();
+  recalc();
+})();
+</script>
+{% endblock %}

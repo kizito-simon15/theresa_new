@@ -1,0 +1,583 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Seasonal Purchases{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────────────────
+   Seasonal Purchases — Scoped UI (prevents base override)
+   Focus: Remaining Kg is visually dominant (teal/green)
+   ───────────────────────────────────────────────────────── */
+
+.sea-purchases{
+  --pri:#1e3a8a;
+  --pri2:#2563eb;
+  --ok:#16a34a;
+  --teal:#14b8a6;
+  --teal2:#0d9488;
+  --mut:#64748b;
+  --line:#e5e7eb;
+  --bg:#f1f5f9;
+  --card:#ffffff;
+  --rad:18px;
+  --ink:#0f172a;
+  --soft:#f8fafc;
+  --hover:#eef2ff;
+
+  /* request (filter labels/text) */
+  --sky: deepskyblue;
+  --sky2:#0284c7;
+
+  /* Remaining highlight */
+  --rem-bg: rgba(20,184,166,.10);
+  --rem-br: rgba(20,184,166,.35);
+  --rem-ink: #0f766e;
+
+  --danger:#dc2626;
+  --warn:#d97706;
+}
+
+.sea-purchases, .sea-purchases *{font-family:Inter,system-ui,sans-serif}
+.sea-purchases{color:var(--ink)}
+.sea-purchases .card{
+  background:var(--card);
+  border-radius:var(--rad);
+  box-shadow:0 10px 28px rgba(2,6,23,.10);
+  overflow:hidden;
+  margin-top:.9rem;
+  border:1px solid rgba(148,163,184,.35);
+}
+
+/* Header */
+.sea-purchases .banner{
+  display:flex;gap:.6rem;align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,var(--pri),var(--pri2));
+  padding:1rem 1.25rem;
+  flex-wrap:wrap;
+}
+.sea-purchases .banner h2{
+  margin:0;color:#fff;font-weight:900;
+  font-size:clamp(1.1rem,3.6vw,1.55rem);
+  letter-spacing:.2px;
+  display:flex;align-items:center;gap:.55rem;
+}
+.sea-purchases .actions{display:flex;gap:.45rem;flex-wrap:wrap}
+
+/* Buttons */
+.sea-purchases .btn{
+  border:none;border-radius:999px;padding:.52rem 1.0rem;
+  font-weight:900;font-size:.82rem;cursor:pointer;
+  transition:.15s;color:#fff;text-decoration:none;
+  display:inline-flex;align-items:center;gap:.45rem;
+  box-shadow:0 8px 18px rgba(2,6,23,.12);
+}
+.sea-purchases .btn:hover{filter:brightness(.94);transform:translateY(-1px)}
+.sea-purchases .btn:active{transform:translateY(0)}
+.sea-purchases .btn-back{background:#111827}
+.sea-purchases .btn-new{background:#10b981}
+.sea-purchases .btn-ghost{background:rgba(255,255,255,.18)}
+.sea-purchases .btn-ghost:hover{background:rgba(255,255,255,.26)}
+
+/* Filter area */
+.sea-purchases .subbar{
+  padding:.9rem 1.25rem 0;
+  background:linear-gradient(180deg,#ffffff, #ffffff 55%, rgba(248,250,252,.7));
+  border-bottom:1px solid rgba(148,163,184,.25);
+}
+.sea-purchases .form-row{
+  display:grid;
+  grid-template-columns: 220px 180px 150px 150px 180px 150px 150px 120px 100px;
+  gap:.55rem;
+  align-items:end;
+}
+@media (max-width: 1200px){
+  .sea-purchases .form-row{grid-template-columns: 1fr 1fr 1fr; }
+}
+@media (max-width: 720px){
+  .sea-purchases .form-row{grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px){
+  .sea-purchases .form-row{grid-template-columns: 1fr; }
+}
+
+.sea-purchases .field label{
+  display:block;
+  font-size:.78rem;
+  font-weight:900;
+  margin:0 0 .25rem .25rem;
+  color:var(--sky);
+  letter-spacing:.15px;
+}
+.sea-purchases .form-row input,
+.sea-purchases .form-row select{
+  width:100%;
+  border:1px solid rgba(2,132,199,.35);
+  border-radius:999px;
+  padding:.50rem .90rem;
+  background:#fff;
+  font-size:.88rem;
+  color:var(--sky);
+  font-weight:800;
+  outline:none;
+  box-shadow:0 1px 0 rgba(2,6,23,.03);
+}
+.sea-purchases .form-row input::placeholder{
+  color:var(--sky);
+  opacity:.95;
+  font-weight:800;
+}
+.sea-purchases .form-row select option{ color:#0f172a; }
+.sea-purchases .form-row input:focus,
+.sea-purchases .form-row select:focus{
+  border-color:var(--sky);
+  box-shadow:0 0 0 4px rgba(0,191,255,.18);
+}
+.sea-purchases .apply-wrap{display:flex;justify-content:flex-start}
+.sea-purchases .apply-btn{
+  border-radius:14px;
+  padding:.60rem 1.05rem;
+  background:linear-gradient(135deg,#10b981,#22c55e);
+  box-shadow:0 10px 20px rgba(16,185,129,.22);
+}
+.sea-purchases .apply-btn:hover{filter:brightness(.95)}
+
+/* KPIs */
+.sea-purchases .kpis{
+  display:flex;gap:.6rem;flex-wrap:wrap;
+  margin:.75rem 0 1.0rem;
+}
+.sea-purchases .kpi{
+  background:#fff;
+  border:1px solid rgba(148,163,184,.28);
+  border-radius:14px;
+  padding:.48rem .75rem;
+  font-weight:900;
+  font-size:.82rem;
+  box-shadow:0 6px 16px rgba(2,6,23,.06);
+}
+.sea-purchases .kpi span{color:var(--pri)}
+
+/* ✅ Remaining KPI (dominant) */
+.sea-purchases .kpi.remaining{
+  border-color: var(--rem-br);
+  background: linear-gradient(135deg, rgba(20,184,166,.12), rgba(34,197,94,.10));
+  box-shadow: 0 10px 24px rgba(20,184,166,.18);
+}
+.sea-purchases .kpi.remaining .lbl{
+  color:#064e3b;
+  letter-spacing:.2px;
+}
+.sea-purchases .kpi.remaining .val{
+  color: var(--rem-ink);
+  font-size: 1.05rem;
+  font-weight: 1000;
+  margin-left:.35rem;
+}
+
+/* Month group header */
+.sea-purchases .group{padding:.8rem 1.25rem}
+.sea-purchases .ghead{
+  display:flex;gap:.6rem;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;margin:.2rem 0 .55rem;
+}
+.sea-purchases .ghead h3{
+  margin:0;
+  font-weight:1000;
+  color:var(--pri);
+  font-size:clamp(1.05rem, 3.8vw, 1.7rem);
+  letter-spacing:.2px;
+}
+.sea-purchases .meta{
+  display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;
+  color:#334155;font-size:.86rem;
+}
+.sea-purchases .chip{
+  border:1px solid rgba(148,163,184,.35);
+  background:#fff;
+  padding:.22rem .55rem;
+  border-radius:999px;
+  font-weight:900;
+}
+
+/* Table */
+.sea-purchases .table-wrap{
+  overflow-x:auto;
+  border:1px solid rgba(148,163,184,.28);
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 10px 22px rgba(2,6,23,.05);
+}
+.sea-purchases table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:.85rem;
+  min-width:1040px;
+}
+.sea-purchases thead th{
+  background:linear-gradient(180deg, #ffffff, #f8fafc);
+  border-bottom:1px solid rgba(148,163,184,.28);
+  color:#0f172a;
+  font-weight:1000;
+  padding:.62rem .65rem;
+}
+.sea-purchases th, .sea-purchases td{
+  padding:.62rem .65rem;
+  border-bottom:1px solid rgba(148,163,184,.22);
+  vertical-align:middle;
+}
+.sea-purchases tbody tr:nth-child(odd){background:#fbfdff}
+.sea-purchases tbody tr:hover{background:var(--hover)}
+.sea-purchases .right{text-align:right}
+.sea-purchases .nowrap{white-space:nowrap}
+
+/* ✅ Remaining column header highlight */
+.sea-purchases th.rem-head{
+  color: var(--rem-ink);
+}
+
+/* ✅ Remaining value highlight */
+.sea-purchases .rem-box{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:.45rem;
+  padding:.24rem .55rem;
+  border-radius: 999px;
+  border:1px solid var(--rem-br);
+  background: var(--rem-bg);
+  font-weight: 1000;
+  color: var(--rem-ink);
+  min-width: 128px;
+}
+.sea-purchases .rem-box .unit{
+  font-weight: 900;
+  color:#0f172a;
+  opacity:.65;
+  font-size:.78rem;
+}
+.sea-purchases .rem-box.zero{
+  border-color: rgba(220,38,38,.35);
+  background: rgba(220,38,38,.08);
+  color: var(--danger);
+}
+.sea-purchases .rem-flag{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:.12rem .45rem;
+  border-radius:999px;
+  font-size:.72rem;
+  font-weight:1000;
+  border:1px solid rgba(220,38,38,.30);
+  background: rgba(220,38,38,.08);
+  color: var(--danger);
+}
+
+/* icons */
+.sea-purchases .ico{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:999px;border:1px solid;
+  font-size:.78rem;line-height:1;margin-left:.35rem;
+  transform:translateY(1px);
+}
+.sea-purchases .ico.proc{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.sea-purchases .ico.direct{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.sea-purchases .ico.u{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.sea-purchases .ico.p{background:#e0e7ff;color:#1e3a8a;border-color:#c7d2fe}
+.sea-purchases .ico.d{background:#dcfce7;color:#166534;border-color:#a7f3d0}
+
+/* unit pills */
+.sea-purchases .pill{
+  display:inline-flex;align-items:center;gap:.35rem;
+  padding:.18rem .55rem;border-radius:999px;
+  border:1px solid #dbeafe;background:#eff6ff;color:#1e3a8a;
+  font-weight:1000;font-size:.72rem;line-height:1;
+  margin-left:.45rem;
+}
+.sea-purchases .pill.kg{border-color:#bbf7d0;background:#ecfdf5;color:#065f46}
+.sea-purchases .pill.bag{border-color:#fde68a;background:#fffbeb;color:#92400e}
+
+/* actions */
+.sea-purchases .act{display:flex;gap:.28rem}
+.sea-purchases .icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:999px;
+  background:#f1f5f9;color:#111827;text-decoration:none;font-size:.92rem;
+  border:1px solid rgba(148,163,184,.30);
+  transition:.12s;
+}
+.sea-purchases .icon-btn:hover{background:#e2e8f0;transform:translateY(-1px)}
+.sea-purchases .icon-btn:active{transform:translateY(0)}
+
+/* pagination */
+.sea-purchases .pager{
+  padding:.9rem 1.25rem 1.1rem;
+  color:#475569;font-size:.9rem;
+  display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;
+}
+.sea-purchases .pager a,.sea-purchases .pager span.p{
+  border:1px solid rgba(148,163,184,.35);
+  padding:.30rem .65rem;border-radius:12px;text-decoration:none;
+  background:#fff;
+}
+.sea-purchases .pager a{color:#1f2937;font-weight:900}
+.sea-purchases .pager .p.current{
+  background:#1e3a8a;color:#fff;border-color:#1e3a8a;font-weight:1000
+}
+
+@media (max-width: 640px){
+  .sea-purchases table{min-width:980px}
+}
+
+@media print{
+  .sea-purchases .banner,.sea-purchases .subbar,.sea-purchases .pager,.sea-purchases .icon-btn{display:none}
+  .sea-purchases{background:#fff}
+  .sea-purchases .card{box-shadow:none}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sea-purchases">
+  <div class="card">
+    <div class="banner">
+      <h2>🌾 Seasonal Purchases</h2>
+      <div class="actions">
+        <a href="{% url 'seasonalproduct_list' %}" class="btn btn-back">← Products</a>
+        <a href="{% url 'seasonalpurchase_create' %}" class="btn btn-new">➕ New purchase</a>
+        <a href="{% url 'processed_inventory' %}" class="btn btn-ghost">📊 Processed</a>
+        <a href="?{% if qstring %}{{ qstring }}&{% endif %}export=csv" class="btn btn-ghost">⬇️ CSV</a>
+      </div>
+    </div>
+
+    <div class="subbar">
+      <form method="get" class="form-row">
+        <div class="field">
+          <label>Search</label>
+          <input name="q" value="{{ filters.q }}" placeholder="Product / Budget..." />
+        </div>
+
+        <div class="field">
+          <label>Product</label>
+          <select name="product" onchange="this.form.submit()">
+            <option value="">All products</option>
+            {% for p in products %}
+              <option value="{{ p.pk }}" {% if filters.product|add:'' == p.pk|add:'' %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Processable</label>
+          <select name="processable" onchange="this.form.submit()">
+            <option value="" {% if not filters.processable %}selected{% endif %}>All</option>
+            <option value="yes" {% if filters.processable == 'yes' %}selected{% endif %}>Processable</option>
+            <option value="no" {% if filters.processable == 'no' %}selected{% endif %}>Unprocessable</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Status</label>
+          <select name="status" onchange="this.form.submit()">
+            <option value="all" {% if filters.status == 'all' %}selected{% endif %}>Any status</option>
+            <option value="unprocessed" {% if filters.status == 'unprocessed' %}selected{% endif %}>Unprocessed</option>
+            <option value="partial" {% if filters.status == 'partial' %}selected{% endif %}>Partial</option>
+            <option value="processed" {% if filters.status == 'processed' %}selected{% endif %}>Processed</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Budget</label>
+          <select name="budget" onchange="this.form.submit()">
+            <option value="">All budgets</option>
+            {% for b in budgets %}
+              <option value="{{ b.pk }}" {% if filters.budget|add:'' == b.pk|add:'' %}selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label>From</label>
+          <input type="date" name="from" value="{{ filters.from }}">
+        </div>
+
+        <div class="field">
+          <label>To</label>
+          <input type="date" name="to" value="{{ filters.to }}">
+        </div>
+
+        <div class="field">
+          <label>Per page</label>
+          <select name="per" onchange="this.form.submit()">
+            {% for p in per_choices %}
+              <option value="{{ p }}" {% if filters.per == p|stringformat:"s" %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="apply-wrap">
+          <button class="btn apply-btn" type="submit">Apply</button>
+        </div>
+      </form>
+
+      <div class="kpis">
+        <div class="kpi">Bags <span>{{ totals.bags|default:0|intcomma }}</span></div>
+        <div class="kpi">Kilograms <span>{{ totals.qty_kg|floatformat:3|intcomma }}</span></div>
+        <div class="kpi">Processed <span>{{ totals.used_kg|floatformat:3|intcomma }}</span></div>
+
+        {# ✅ Remaining is the main focus #}
+        <div class="kpi remaining">
+          <span class="lbl">Remaining</span>
+          <span class="val">{{ totals.balance_kg|floatformat:3|intcomma }}</span>
+          <span style="font-weight:900;color:#0f172a;opacity:.6;margin-left:.15rem;">kg</span>
+        </div>
+
+        <div class="kpi">Spent (TZS) <span>{{ totals.spent|floatformat:0|intcomma }}</span></div>
+      </div>
+    </div>
+
+    {% regroup rows by month as groups %}
+
+    {% for g in groups %}
+      <section class="group">
+        <div class="ghead">
+          <h3>{{ g.grouper|date:"F Y" }}</h3>
+          <div class="meta">
+            <span class="chip">{{ g.list|length }} records</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Product</th>
+                <th class="right">Bags</th>
+                <th class="right">Kg</th>
+                <th class="right">Processed Kg</th>
+                <th class="right rem-head">Remaining Kg</th>
+                <th class="right">Price</th>
+                <th class="right">Cost</th>
+                <th>Budget</th>
+                <th>Doc</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for r in g.list %}
+                <tr>
+                  <td>{{ forloop.counter }}</td>
+                  <td class="nowrap">{{ r.date|date:"d M Y" }}</td>
+
+                  <td class="nowrap">
+                    {{ r.product.name }}
+
+                    {% if r.product.processable %}
+                      <span class="ico proc" title="Processable (can be processed)">⚙️</span>
+                    {% else %}
+                      <span class="ico direct" title="Direct use (not processable)">🍽️</span>
+                    {% endif %}
+
+                    {% if r.product.processable %}
+                      {% if r.status_str == 'unprocessed' %}
+                        <span class="ico u" title="Unprocessed">⏳</span>
+                      {% elif r.status_str == 'processed' %}
+                        <span class="ico d" title="Processed">✅</span>
+                      {% else %}
+                        <span class="ico p" title="Partial">🧩</span>
+                      {% endif %}
+                    {% endif %}
+                  </td>
+
+                  <td class="right">{{ r.bags_count|default_if_none:0 }}</td>
+
+                  <td class="right nowrap">
+                    {% if r.qty_kg and r.qty_kg > 0 %}
+                      {{ r.qty_kg|floatformat:3|intcomma }}
+
+                      {% with u=r.purchase_unit|default:''|lower %}
+                        {% if u == "kg" %}
+                          <span class="pill kg" title="Entered as total KG (Per KG)">KG</span>
+                        {% else %}
+                          {% if r.bag_weight_eff and r.bag_weight_eff > 0 %}
+                            <span class="pill bag" title="Bag weight used to compute total KG">
+                              {{ r.bag_weight_eff|floatformat:2 }}kg/bag
+                            </span>
+                          {% endif %}
+                        {% endif %}
+                      {% endwith %}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+
+                  <td class="right">
+                    {% if r.product.processable %}
+                      {{ r.processed_kg|floatformat:3|intcomma }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+
+                  {# ✅ Remaining highlighted (teal/green), red when 0 #}
+                  <td class="right">
+                    {% if r.remaining_kg and r.remaining_kg > 0 %}
+                      <span class="rem-box" title="Remaining stock (kg)">
+                        {{ r.remaining_kg|floatformat:3|intcomma }} <span class="unit">kg</span>
+                      </span>
+                    {% else %}
+                      <span class="rem-box zero" title="No stock remaining">
+                        {{ r.remaining_kg|default:0|floatformat:3|intcomma }} <span class="unit">kg</span>
+                      </span>
+                      <span class="rem-flag">OUT</span>
+                    {% endif %}
+                  </td>
+
+                  <td class="right">{{ r.price_per_unit|floatformat:0|intcomma }}</td>
+                  <td class="right">{{ r.total_cost|floatformat:0|intcomma }}</td>
+                  <td class="nowrap">{{ r.budget.name }}</td>
+
+                  <td>
+                    {% if r.invoice_file %}
+                      <a href="{{ r.invoice_file.url }}" target="_blank" title="Open invoice">📄</a>
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+
+                  <td class="act">
+                    <a class="icon-btn" href="{% url 'seasonalpurchase_update' r.pk %}" title="Edit">✏️</a>
+                    <a class="icon-btn" href="{% url 'seasonalpurchase_delete' r.pk %}" title="Delete">🗑️</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% empty %}
+      <p style="padding:1rem 1.25rem">No purchases found.</p>
+    {% endfor %}
+
+    {% if is_paginated %}
+      <div class="pager">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if qstring %}&{{ qstring }}{% endif %}">« Prev</a>
+        {% endif %}
+
+        <span class="p current">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if qstring %}&{{ qstring }}{% endif %}">Next »</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

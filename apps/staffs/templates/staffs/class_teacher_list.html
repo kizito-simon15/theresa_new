@@ -1,0 +1,775 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Class Teacher Assignments{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ctl-primary:#16a34a;
+  --ctl-secondary:#d97706;
+  --ctl-indigo:#4338ca;
+  --ctl-bg:#f1f5f9;
+  --ctl-card:#ffffff;
+  --ctl-line:#e5e7eb;
+  --ctl-text:#0f172a;
+  --ctl-muted:#64748b;
+  --ctl-success:#166534;
+  --ctl-success-bg:#dcfce7;
+  --ctl-success-br:#bbf7d0;
+  --ctl-danger:#b91c1c;
+  --ctl-danger-bg:#fee2e2;
+  --ctl-danger-br:#fecaca;
+  --ctl-info:#0284c7;
+  --ctl-shadow:0 12px 28px rgba(15,23,42,.08);
+  --ctl-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+}
+
+body{
+  background:var(--ctl-bg);
+  font-family:'Inter',sans-serif;
+}
+
+.ctl-shell{
+  color:var(--ctl-text);
+}
+
+.ctl-hero{
+  border-radius:0 0 18px 18px;
+  padding:1.1rem 1rem 1rem;
+  color:#fff;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(34,197,94,.22), transparent 28%),
+    radial-gradient(circle at 100% 0%, rgba(251,191,36,.20), transparent 30%),
+    linear-gradient(135deg, #166534 0%, #16a34a 45%, #d97706 100%);
+  box-shadow:var(--ctl-shadow-lg);
+}
+
+.ctl-hero-row{
+  display:flex;
+  justify-content:space-between;
+  gap:1rem;
+  flex-wrap:wrap;
+  align-items:flex-start;
+}
+
+.ctl-title{
+  margin:0;
+  font-size:clamp(1.2rem,4vw,1.8rem);
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+}
+
+.ctl-sub{
+  margin:.35rem 0 0;
+  font-size:.9rem;
+  opacity:.94;
+}
+
+.ctl-chip-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+  margin-top:.8rem;
+}
+
+.ctl-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.4rem;
+  padding:.42rem .8rem;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.10);
+  color:#fff;
+  font-size:.76rem;
+  font-weight:800;
+}
+
+.ctl-actions{
+  display:flex;
+  gap:.6rem;
+  flex-wrap:wrap;
+}
+
+.ctl-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.45rem;
+  border:none;
+  border-radius:999px;
+  padding:.72rem 1rem;
+  font-size:.88rem;
+  font-weight:800;
+  text-decoration:none;
+  transition:.2s ease;
+  cursor:pointer;
+}
+
+.ctl-btn:hover{
+  transform:translateY(-1px);
+}
+
+.ctl-btn-soft{
+  color:#fff;
+  background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.18);
+}
+
+.ctl-btn-soft:hover{
+  color:#fff;
+  background:rgba(255,255,255,.16);
+}
+
+.ctl-btn-primary{
+  color:#fff;
+  background:linear-gradient(135deg,#16a34a,#15803d);
+}
+
+.ctl-wrap{
+  padding:1rem;
+}
+
+.ctl-kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:.8rem;
+  margin-bottom:1rem;
+}
+
+.ctl-kpi{
+  background:var(--ctl-card);
+  border:1px solid var(--ctl-line);
+  border-radius:16px;
+  padding:.95rem 1rem;
+  box-shadow:var(--ctl-shadow);
+}
+
+.ctl-kpi-label{
+  font-size:.72rem;
+  font-weight:800;
+  color:var(--ctl-muted);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  margin-bottom:.35rem;
+}
+
+.ctl-kpi-value{
+  font-size:1.45rem;
+  font-weight:800;
+  line-height:1.05;
+}
+
+.ctl-card{
+  background:var(--ctl-card);
+  border:1px solid var(--ctl-line);
+  border-radius:18px;
+  box-shadow:var(--ctl-shadow);
+  overflow:hidden;
+}
+
+.ctl-card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding:.95rem 1rem;
+  border-bottom:1px solid var(--ctl-line);
+  background:#fff;
+}
+
+.ctl-card-title{
+  margin:0;
+  font-size:1rem;
+  font-weight:800;
+}
+
+.ctl-card-sub{
+  margin:.2rem 0 0;
+  color:var(--ctl-muted);
+  font-size:.83rem;
+  font-weight:600;
+}
+
+.ctl-count{
+  font-size:.8rem;
+  color:var(--ctl-muted);
+  font-weight:800;
+}
+
+.ctl-card-body{
+  padding:1rem;
+}
+
+.ctl-controls{
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) auto auto auto auto auto;
+  gap:.7rem;
+  align-items:end;
+  margin-bottom:1rem;
+}
+
+.ctl-field label{
+  display:block;
+  font-size:.7rem;
+  font-weight:800;
+  color:var(--ctl-muted);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  margin-bottom:.35rem;
+}
+
+.ctl-input{
+  width:100%;
+  min-height:44px;
+  border:1px solid var(--ctl-line);
+  border-radius:12px;
+  padding:.7rem .9rem;
+  font-size:.9rem;
+  font-weight:600;
+  outline:none;
+  background:#fff;
+  color:var(--ctl-text);
+}
+
+.ctl-input:focus{
+  border-color:#86efac;
+  box-shadow:0 0 0 3px rgba(22,163,74,.10);
+}
+
+.ctl-chip-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.45rem;
+  min-height:44px;
+  border:1px solid var(--ctl-line);
+  background:#fff7ed;
+  color:#9a3412;
+  border-radius:999px;
+  padding:.65rem .95rem;
+  font-size:.82rem;
+  font-weight:800;
+  cursor:pointer;
+  transition:.2s ease;
+}
+
+.ctl-chip-btn:hover{
+  background:#ffedd5;
+}
+
+.ctl-chip-btn.alt{
+  background:#eff6ff;
+  color:#1d4ed8;
+}
+
+.ctl-table-wrap{
+  overflow:auto;
+  border:1px solid var(--ctl-line);
+  border-radius:16px;
+}
+
+.ctl-table{
+  width:100%;
+  min-width:860px;
+  border-collapse:collapse;
+  background:#fff;
+}
+
+.ctl-table thead th{
+  background:linear-gradient(90deg,#166534 0,#16a34a 50%,#d97706 100%);
+  color:#fff;
+  font-size:.74rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  padding:.85rem .8rem;
+  text-align:left;
+  white-space:nowrap;
+}
+
+.ctl-table tbody td{
+  padding:.9rem .8rem;
+  border-bottom:1px solid var(--ctl-line);
+  font-size:.9rem;
+  vertical-align:middle;
+}
+
+.ctl-table tbody tr:nth-child(even){
+  background:#fafafa;
+}
+
+.ctl-table tbody tr:hover{
+  background:#f0fdf4;
+}
+
+.ctl-class{
+  font-weight:800;
+  color:var(--ctl-text);
+}
+
+.ctl-subline{
+  margin-top:.18rem;
+  font-size:.76rem;
+  color:var(--ctl-muted);
+  font-weight:600;
+}
+
+.ctl-status{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.34rem .7rem;
+  border-radius:999px;
+  font-size:.75rem;
+  font-weight:800;
+  border:1px solid transparent;
+}
+
+.ctl-status.active{
+  background:var(--ctl-success-bg);
+  color:var(--ctl-success);
+  border-color:var(--ctl-success-br);
+}
+
+.ctl-status.inactive{
+  background:var(--ctl-danger-bg);
+  color:var(--ctl-danger);
+  border-color:var(--ctl-danger-br);
+}
+
+.ctl-mini-actions{
+  display:flex;
+  gap:.45rem;
+  flex-wrap:wrap;
+}
+
+.ctl-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.35rem;
+  min-width:36px;
+  min-height:36px;
+  border-radius:999px;
+  text-decoration:none;
+  font-size:.82rem;
+  font-weight:800;
+  border:1px solid var(--ctl-line);
+  transition:.2s ease;
+}
+
+.ctl-link.edit{
+  background:#dcfce7;
+  color:#166534;
+  border-color:#bbf7d0;
+}
+
+.ctl-link.delete{
+  background:#fee2e2;
+  color:#b91c1c;
+  border-color:#fecaca;
+}
+
+.ctl-link:hover{
+  transform:translateY(-1px);
+}
+
+.ctl-cards{
+  display:none;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.85rem;
+}
+
+.ctl-item{
+  border:1px solid var(--ctl-line);
+  border-radius:16px;
+  background:#fff;
+  box-shadow:var(--ctl-shadow);
+  padding:1rem;
+}
+
+.ctl-item h4{
+  margin:0 0 .45rem;
+  font-size:1rem;
+  font-weight:800;
+  color:#166534;
+}
+
+.ctl-item p{
+  margin:.26rem 0;
+  color:#334155;
+  font-size:.88rem;
+}
+
+.ctl-item p strong{
+  color:var(--ctl-text);
+}
+
+.ctl-item-actions{
+  display:flex;
+  gap:.45rem;
+  flex-wrap:wrap;
+  margin-top:.8rem;
+}
+
+.ctl-empty{
+  text-align:center;
+  color:var(--ctl-muted);
+  font-weight:700;
+  padding:1.25rem;
+}
+
+@media (max-width:1100px){
+  .ctl-controls{
+    grid-template-columns:1fr 1fr 1fr;
+  }
+  .ctl-cards{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .ctl-kpi-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (max-width:768px){
+  .ctl-controls{
+    grid-template-columns:1fr;
+  }
+  .ctl-cards{
+    grid-template-columns:1fr;
+  }
+}
+
+@media (max-width:560px){
+  .ctl-kpi-grid{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const searchInput = document.getElementById('searchInput');
+  const tableBody = document.getElementById('assignmentRows');
+  const tableWrap = document.getElementById('tableWrap');
+  const cardWrap = document.getElementById('cardWrap');
+  const toggleBtn = document.getElementById('viewToggleBtn');
+  const visibleCount = document.getElementById('visibleCount');
+
+  const sortBtns = {
+    klass: document.getElementById('sortClassBtn'),
+    teacher: document.getElementById('sortTeacherBtn'),
+    session: document.getElementById('sortSessionBtn'),
+    term: document.getElementById('sortTermBtn'),
+  };
+
+  const pref = key => (localStorage.getItem(key) ?? 'true') === 'true';
+
+  const state = {
+    klassAsc: pref('ct_klassAsc'),
+    teacherAsc: pref('ct_teacherAsc'),
+    sessionAsc: pref('ct_sessionAsc'),
+    termAsc: pref('ct_termAsc'),
+    tableView: pref('ct_tableView'),
+  };
+
+  function tableRows() {
+    return Array.from(document.querySelectorAll('#assignmentRows tr[data-id]'));
+  }
+
+  function cards() {
+    return Array.from(document.querySelectorAll('#cardWrap .ctl-item[data-id]'));
+  }
+
+  function setBtnText(btn, label, asc) {
+    if (!btn) return;
+    btn.innerHTML = `${label} ${asc ? '▲' : '▼'}`;
+  }
+
+  function matches(el) {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    const hay = (el.dataset.haystack || '').toLowerCase();
+    return !q || hay.includes(q);
+  }
+
+  function sortElements(elements, key, asc) {
+    return elements.sort((a, b) => {
+      const av = (a.dataset[key] || '').toLowerCase();
+      const bv = (b.dataset[key] || '').toLowerCase();
+      return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+    });
+  }
+
+  function applyFilters() {
+    const rows = tableRows();
+    const cardEls = cards();
+
+    rows.forEach(row => {
+      row.style.display = matches(row) ? '' : 'none';
+    });
+
+    cardEls.forEach(card => {
+      card.style.display = matches(card) ? '' : 'none';
+    });
+
+    const totalVisible = rows.filter(r => r.style.display !== 'none').length;
+    if (visibleCount) {
+      visibleCount.textContent = `${totalVisible} visible`;
+    }
+  }
+
+  function repaint(sortKey = null) {
+    if (sortKey) {
+      const asc = state[`${sortKey}Asc`];
+      const keyMap = {
+        klass: 'className',
+        teacher: 'teacher',
+        session: 'session',
+        term: 'term',
+      };
+
+      sortElements(tableRows(), keyMap[sortKey], asc).forEach(row => tableBody.appendChild(row));
+      sortElements(cards(), keyMap[sortKey], asc).forEach(card => cardWrap.appendChild(card));
+
+      state[`${sortKey}Asc`] = !state[`${sortKey}Asc`];
+      localStorage.setItem(`ct_${sortKey}Asc`, state[`${sortKey}Asc`]);
+      setBtnText(sortBtns[sortKey], sortKey.charAt(0).toUpperCase() + sortKey.slice(1), state[`${sortKey}Asc`]);
+    }
+    applyFilters();
+  }
+
+  function updateView() {
+    if (state.tableView) {
+      tableWrap.style.display = 'block';
+      cardWrap.style.display = 'none';
+      toggleBtn.innerHTML = '<i class="bi bi-grid-3x3-gap"></i> Card View';
+    } else {
+      tableWrap.style.display = 'none';
+      cardWrap.style.display = 'grid';
+      toggleBtn.innerHTML = '<i class="bi bi-table"></i> Table View';
+    }
+  }
+
+  function debounce(fn, delay = 180) {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), delay);
+    };
+  }
+
+  setBtnText(sortBtns.klass, 'Class', state.klassAsc);
+  setBtnText(sortBtns.teacher, 'Teacher', state.teacherAsc);
+  setBtnText(sortBtns.session, 'Session', state.sessionAsc);
+  setBtnText(sortBtns.term, 'Term', state.termAsc);
+
+  sortBtns.klass?.addEventListener('click', () => repaint('klass'));
+  sortBtns.teacher?.addEventListener('click', () => repaint('teacher'));
+  sortBtns.session?.addEventListener('click', () => repaint('session'));
+  sortBtns.term?.addEventListener('click', () => repaint('term'));
+
+  searchInput?.addEventListener('input', debounce(applyFilters));
+
+  toggleBtn?.addEventListener('click', () => {
+    state.tableView = !state.tableView;
+    localStorage.setItem('ct_tableView', state.tableView);
+    updateView();
+  });
+
+  updateView();
+  applyFilters();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+{% with assignments=assignments|default:object_list %}
+<div class="ctl-shell">
+  <section class="ctl-hero">
+    <div class="ctl-hero-row">
+      <div>
+        <h1 class="ctl-title">👩‍🏫 Class Teacher Assignments</h1>
+        <p class="ctl-sub">
+          Manage teachers responsible for classes in the selected academic period.
+        </p>
+
+        <div class="ctl-chip-row">
+          {% if current_session %}
+            <span class="ctl-chip">📅 Session: <strong>{{ current_session }}</strong></span>
+          {% endif %}
+          {% if current_term %}
+            <span class="ctl-chip">🗂️ Term: <strong>{{ current_term }}</strong></span>
+          {% endif %}
+          <span class="ctl-chip">📘 Assignments: <strong>{{ assignments|length }}</strong></span>
+        </div>
+      </div>
+
+      <div class="ctl-actions">
+        <a href="{% url 'staff-list' %}" class="ctl-btn ctl-btn-soft">👥 Staff</a>
+        <a href="{% url 'class-teacher-create' %}" class="ctl-btn ctl-btn-primary">➕ New Assignment</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="ctl-wrap">
+    {% regroup assignments by student_class as class_groups %}
+    {% regroup assignments by staff as teacher_groups %}
+
+    <section class="ctl-kpi-grid">
+      <div class="ctl-kpi">
+        <div class="ctl-kpi-label">Classes Covered</div>
+        <div class="ctl-kpi-value">{{ class_groups|length }}</div>
+      </div>
+      <div class="ctl-kpi">
+        <div class="ctl-kpi-label">Assigned Teachers</div>
+        <div class="ctl-kpi-value">{{ teacher_groups|length }}</div>
+      </div>
+      <div class="ctl-kpi">
+        <div class="ctl-kpi-label">Active Assignments</div>
+        <div class="ctl-kpi-value">
+          {% for a in assignments %}{% if a.is_active %}1{% endif %}{% empty %}{% endfor %}
+          {{ assignments|dictsort:"is_active"|length }}
+        </div>
+      </div>
+      <div class="ctl-kpi">
+        <div class="ctl-kpi-label">Current Period</div>
+        <div class="ctl-kpi-value" style="font-size:1rem;">
+          {% if current_term %}{{ current_term }}{% else %}—{% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="ctl-card">
+      <div class="ctl-card-head">
+        <div>
+          <h3 class="ctl-card-title">Assignment Register</h3>
+          <p class="ctl-card-sub">Search, sort and manage class-teacher assignments</p>
+        </div>
+        <div class="ctl-count" id="visibleCount">{{ assignments|length }} visible</div>
+      </div>
+
+      <div class="ctl-card-body">
+        <div class="ctl-controls">
+          <div class="ctl-field">
+            <label for="searchInput">Search</label>
+            <input
+              id="searchInput"
+              class="ctl-input"
+              type="text"
+              placeholder="Search by class, teacher, session or term"
+            >
+          </div>
+
+          <button id="sortClassBtn" class="ctl-chip-btn" type="button">Class ▲</button>
+          <button id="sortTeacherBtn" class="ctl-chip-btn" type="button">Teacher ▲</button>
+          <button id="sortSessionBtn" class="ctl-chip-btn alt" type="button">Session ▲</button>
+          <button id="sortTermBtn" class="ctl-chip-btn alt" type="button">Term ▲</button>
+          <button id="viewToggleBtn" class="ctl-chip-btn" type="button">
+            <i class="bi bi-grid-3x3-gap"></i> Card View
+          </button>
+        </div>
+
+        <div class="ctl-table-wrap" id="tableWrap">
+          <table class="ctl-table">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Teacher</th>
+                <th>Session</th>
+                <th>Term</th>
+                <th>Status</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="assignmentRows">
+              {% for a in assignments %}
+              <tr
+                data-id="{{ a.pk }}"
+                data-class-name="{{ a.student_class }}"
+                data-teacher="{{ a.staff.firstname }} {{ a.staff.surname }}"
+                data-session="{{ a.academic_session }}"
+                data-term="{{ a.academic_term }}"
+                data-haystack="{{ a.student_class }} {{ a.staff.firstname }} {{ a.staff.middle_name }} {{ a.staff.surname }} {{ a.academic_session }} {{ a.academic_term }}"
+              >
+                <td>
+                  <div class="ctl-class">{{ a.student_class }}</div>
+                  <div class="ctl-subline">Class teacher role</div>
+                </td>
+                <td>
+                  <div class="ctl-class">
+                    {{ a.staff.firstname }} {{ a.staff.middle_name }} {{ a.staff.surname }}
+                  </div>
+                  <div class="ctl-subline">{{ a.staff.staff_id }}</div>
+                </td>
+                <td>{{ a.academic_session }}</td>
+                <td>{{ a.academic_term }}</td>
+                <td>
+                  {% if a.is_active %}
+                    <span class="ctl-status active">Active</span>
+                  {% else %}
+                    <span class="ctl-status inactive">Inactive</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="ctl-mini-actions" style="justify-content:flex-end;">
+                    <a href="{% url 'class-teacher-update' a.pk %}" class="ctl-link edit" title="Edit">✏️</a>
+                    <a href="{% url 'class-teacher-delete' a.pk %}" class="ctl-link delete" title="Delete">🗑️</a>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="6" class="ctl-empty">No class-teacher assignments yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ctl-cards" id="cardWrap">
+          {% for a in assignments %}
+          <div
+            class="ctl-item"
+            data-id="{{ a.pk }}"
+            data-class-name="{{ a.student_class }}"
+            data-teacher="{{ a.staff.firstname }} {{ a.staff.surname }}"
+            data-session="{{ a.academic_session }}"
+            data-term="{{ a.academic_term }}"
+            data-haystack="{{ a.student_class }} {{ a.staff.firstname }} {{ a.staff.middle_name }} {{ a.staff.surname }} {{ a.academic_session }} {{ a.academic_term }}"
+          >
+            <h4>{{ a.student_class }}</h4>
+            <p><strong>Teacher:</strong> {{ a.staff.firstname }} {{ a.staff.middle_name }} {{ a.staff.surname }}</p>
+            <p><strong>Session:</strong> {{ a.academic_session }}</p>
+            <p><strong>Term:</strong> {{ a.academic_term }}</p>
+            <p>
+              <strong>Status:</strong>
+              {% if a.is_active %}
+                <span class="ctl-status active">Active</span>
+              {% else %}
+                <span class="ctl-status inactive">Inactive</span>
+              {% endif %}
+            </p>
+
+            <div class="ctl-item-actions">
+              <a href="{% url 'class-teacher-update' a.pk %}" class="ctl-link edit">✏️ Edit</a>
+              <a href="{% url 'class-teacher-delete' a.pk %}" class="ctl-link delete">🗑️ Delete</a>
+            </div>
+          </div>
+          {% empty %}
+          <div class="ctl-empty">No class-teacher assignments yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

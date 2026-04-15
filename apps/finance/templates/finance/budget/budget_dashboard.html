@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Budget Dashboard • Analytics{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root{
+    --card:#ffffff; --ink:#0f172a; --muted:#64748b; --bdr:#e5eaf1;
+    --indigo:#4f46e5; --rose:#ef4444; --emerald:#10b981; --amber:#f59e0b; --purple:#7c3aed;
+  }
+  .head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:.45rem;background:var(--indigo);color:#fff;border:1px solid var(--indigo);
+       border-radius:.75rem;padding:.55rem .95rem;font-weight:800;text-decoration:none}
+  .btn:hover{filter:brightness(.98)}
+  .btn-outline{background:#fff;color:var(--indigo)}
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.85rem;margin-top:1rem}
+  .kpi{background:var(--card);border:1px solid var(--bdr);border-radius:1rem;padding:.9rem 1rem;position:relative;overflow:hidden;
+       box-shadow:0 10px 28px rgba(2,8,23,.06)}
+  .kpi small{display:block;color:var(--muted);font:700 .72rem/1 Inter;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.25rem}
+  .kpi .val{font:800 1.45rem/1 Inter}
+  .neg{color:var(--rose)} .pos{color:var(--emerald)}
+  .chip{display:inline-block;border:1px dashed var(--bdr);border-radius:999px;padding:.25rem .6rem;font-size:.78rem;color:var(--muted)}
+  .panel{background:var(--card);border:1px solid var(--bdr);border-radius:1rem;padding:1rem;box-shadow:0 10px 28px rgba(2,8,23,.06)}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
+  .square{max-width:460px;margin-inline:auto}
+  .wide{grid-column:1/-1}
+  .tbl-wrap{margin-top:1rem;border:1px solid var(--bdr);border-radius:1rem;overflow:auto;background:#fff}
+  table{width:100%;border-collapse:collapse}
+  thead th{background:#f3f6fb;color:#0f172a}
+  th,td{padding:.85rem .95rem;border-bottom:1px solid var(--bdr);white-space:nowrap}
+  td.num,th.num{text-align:right}
+  .bar{height:.5rem;background:#e5e7eb;border-radius:999px;overflow:hidden}
+  .bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),#34d399)}
+  .muted{color:var(--muted)}
+  .link{color:#4f46e5;text-decoration:none}
+  .link:hover{text-decoration:underline}
+  .row-break{background:#fafbff}
+  .row-break td{padding-top:0;padding-bottom:1rem}
+  .box{border:1px dashed var(--bdr);border-radius:.7rem;padding:.55rem .65rem;background:#fff}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="head">
+  <div>
+    <h1 style="margin:0;font-weight:800;font-size:1.4rem">🧮 Budget Dashboard</h1>
+    <div class="muted" style="margin-top:.25rem">Allocation, utilisation, and run-rate per envelope.</div>
+  </div>
+  <div class="toolbar" style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <a href="{% url 'budget-create' %}" class="btn">➕ New Budget</a>
+    <a href="{% url 'budget-list' %}" class="btn btn-outline">View List</a>
+  </div>
+</div>
+
+{# KPI tiles #}
+{% widthratio total_used total_alloc|default:1 100 as used_pct %}
+<div class="kpis">
+  <div class="kpi"><small>Allocated</small><div class="val">{{ total_alloc|default:0|floatformat:2|intcomma }}</div></div>
+  <div class="kpi"><small>Used</small><div class="val neg">{{ total_used|default:0|floatformat:2|intcomma }}</div></div>
+  <div class="kpi">
+    <small>Remaining</small>
+    {% with rem=total_remain|default:0 %}
+      <div class="val {% if rem < 0 %}neg{% else %}pos{% endif %}">{{ rem|floatformat:2|intcomma }}</div>
+    {% endwith %}
+  </div>
+  <div class="kpi"><small>Utilisation %</small><div class="val" style="color:#f59e0b">{{ used_pct|floatformat:0 }}%</div></div>
+  <div class="kpi"><small>Envelopes</small><div class="val" style="color:#7c3aed">{{ budgets|length }}</div></div>
+</div>
+
+{# Categories chips (labels from pie) #}
+{% if pie_labels and pie_labels|length %}
+<div class="panel" style="margin-top:1rem">
+  <div class="muted" style="font:700 .75rem/1 Inter; text-transform:uppercase; letter-spacing:.08em; margin-bottom:.35rem">Categories</div>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+    {% for label in pie_labels %}<span class="chip">{{ label }}</span>{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{# Charts #}
+<div class="grid2">
+  <div class="panel"><canvas id="bar"></canvas></div>
+  <div class="panel square"><canvas id="donut"></canvas></div>
+  <div class="panel wide"><canvas id="line"></canvas></div>
+  <div class="panel square wide"><canvas id="pie"></canvas></div>
+</div>
+
+{# Table (same rows as list) #}
+<div class="panel" style="margin-top:1rem">
+  <div class="tbl-wrap">
+    <table aria-label="Budgets">
+      <thead>
+        <tr>
+          <th>Envelope</th>
+          <th>Session</th>
+          <th class="num">Allocated</th>
+          <th class="num">Used</th>
+          <th class="num">Remaining</th>
+          <th style="text-align:center">%</th>
+          <th style="text-align:center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for b in budgets %}
+        <tr>
+          <td>
+            <div style="font-weight:700">{{ b.obj.name }}</div>
+            {% if b.parts %}<a class="link" data-toggle="bd-{{ forloop.counter }}">View breakdown</a>{% endif %}
+          </td>
+          <td class="muted">{{ b.obj.session }}</td>
+          <td class="num">{{ b.alloc|floatformat:2|intcomma }}</td>
+          <td class="num"><span class="neg">{{ b.used|floatformat:2|intcomma }}</span></td>
+          <td class="num">
+            {% with r=b.remain %}
+              <span class="{% if r < 0 %}neg{% else %}pos{% endif %}">{{ r|floatformat:2|intcomma }}</span>
+            {% endwith %}
+          </td>
+          <td style="text-align:center">
+            <div class="bar" title="{% if b.alloc > 0 %}{% widthratio b.used b.alloc 100 %}{% else %}0{% endif %}%">
+              <span style="width:{% if b.alloc > 0 %}{% widthratio b.used b.alloc 100 %}{% else %}0{% endif %}%;
+                           {% if b.alloc > 0 and b.used|floatformat:2|add:'0' > b.alloc|floatformat:2|add:'0' %}background:linear-gradient(90deg,var(--rose),#fb7185){% endif %}">
+              </span>
+            </div>
+            <div class="muted" style="font-size:.75rem;margin-top:.25rem">
+              {% if b.alloc > 0 %}{% widthratio b.used b.alloc 100 %}{% else %}0{% endif %}%
+            </div>
+          </td>
+          <td style="text-align:center;white-space:nowrap">
+            <a class="link" href="{% url 'budget-update' b.obj.id %}" title="Edit">✏ Edit</a>
+            <span class="muted">•</span>
+            <a class="link" style="color:#ef4444" href="{% url 'budget-delete' b.obj.id %}" title="Delete">🗑 Delete</a>
+          </td>
+        </tr>
+
+        {% if b.parts %}
+        <tr id="bd-{{ forloop.counter }}" class="row-break" style="display:none">
+          <td colspan="7">
+            <div style="display:grid;gap:.6rem;grid-template-columns:repeat(5,minmax(0,1fr))">
+              <div class="box"><div class="muted" style="font-size:.78rem">Salaries</div><div>{{ b.parts.salaries|default:0|floatformat:2|intcomma }}</div></div>
+              <div class="box"><div class="muted" style="font-size:.78rem">Ops (Expense Sheets)</div><div>{{ b.parts.ops|default:0|floatformat:2|intcomma }}</div></div>
+              <div class="box"><div class="muted" style="font-size:.78rem">Seasonal Purchases</div><div>{{ b.parts.seasonal|default:0|floatformat:2|intcomma }}</div></div>
+              <div class="box"><div class="muted" style="font-size:.78rem">Kitchen Purchases</div><div>{{ b.parts.kitchen|default:0|floatformat:2|intcomma }}</div></div>
+              <div class="box"><div class="muted" style="font-size:.78rem">Processing Fees</div><div>{{ b.parts.processing_fees|default:0|floatformat:2|intcomma }}</div></div>
+            </div>
+          </td>
+        </tr>
+        {% endif %}
+      {% empty %}
+        <tr><td colspan="7" class="muted" style="text-align:center;padding:2rem">No budgets found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+(() => {
+  // Toggle breakdown rows
+  document.querySelectorAll('[data-toggle]').forEach(a=>{
+    a.addEventListener('click', ()=>{
+      const row = document.getElementById(a.getAttribute('data-toggle'));
+      if (row) row.style.display = row.style.display === 'none' ? '' : 'none';
+    });
+  });
+
+  // Data from view
+  const labels      = {{ labels       | default:"[]" | safe }};
+  const allocSeries = {{ alloc_series | default:"[]" | safe }};
+  const usedSeries  = {{ used_series  | default:"[]" | safe }};
+  const remSeries   = {{ rem_series   | default:"[]" | safe }};
+  const lineLabels  = {{ line_labels  | default:"[]" | safe }};
+  const lineSeries  = {{ line_series  | default:"[]" | safe }};
+  const pieLabels   = {{ pie_labels   | default:"[]" | safe }};
+  const pieSeries   = {{ pie_series   | default:"[]" | safe }};
+  const totalUsed   = {{ total_used   | default:"0" }};
+  const totalRemain = {{ total_remain | default:"0" }};
+
+  const fmt = v => Number(v).toLocaleString();
+
+  new Chart(document.getElementById('bar'),{
+    type:'bar',
+    data:{labels, datasets:[
+      {label:'Allocated', data:allocSeries, backgroundColor:'rgba(79,70,229,.85)', borderRadius:8},
+      {label:'Used',      data:usedSeries,  backgroundColor:'rgba(239,68,68,.85)', borderRadius:8},
+      {label:'Remaining', data:remSeries,   backgroundColor:'rgba(16,185,129,.85)', borderRadius:8}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index', intersect:false},
+      plugins:{legend:{position:'bottom', labels:{usePointStyle:true}},
+               tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`}}},
+      scales:{x:{grid:{display:false}}, y:{beginAtZero:true, ticks:{callback:v=>fmt(v)}}}
+    }
+  });
+
+  new Chart(document.getElementById('donut'),{
+    type:'doughnut',
+    data:{labels:['Used','Remaining'], datasets:[{data:[totalUsed,totalRemain],
+      backgroundColor:['rgba(239,68,68,.9)','rgba(16,185,129,.4)'], hoverOffset:6, borderWidth:0}]},
+    options:{responsive:true, cutout:'70%', plugins:{legend:{display:false}, title:{display:true,text:'Overall Utilisation'}}}
+  });
+
+  new Chart(document.getElementById('line'),{
+    type:'line',
+    data:{labels:lineLabels, datasets:[{label:'Cumulative Utilisation %', data:lineSeries, borderWidth:2, tension:.25}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, max:100}}}
+  });
+
+  new Chart(document.getElementById('pie'),{
+    type: pieSeries.length<=1 ? 'doughnut' : 'pie',
+    data:{labels:pieLabels, datasets:[{data:pieSeries, borderWidth:0,
+      backgroundColor:['#4f46e5','#ef4444','#10b981','#f59e0b','#7c3aed','#06b6d4','#f43f5e','#84cc16']}]},
+    options:{responsive:true, maintainAspectRatio:false, cutout: pieSeries.length<=1 ? '70%' : '0',
+      plugins:{legend:{position:'bottom', labels:{usePointStyle:true}}, title:{display:true,text:'Allocation Share by Category'}}}
+  });
+})();
+</script>
+{% endblock %}

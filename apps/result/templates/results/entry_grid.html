@@ -1,0 +1,891 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block extra_css %}
+  {% include "results/_ui_assets.html" %}
+  <style>
+    :root{
+      --eg-bg: #020617;
+      --eg-surface: #020617;
+      --eg-accent: #4f46e5;
+      --eg-accent-soft: rgba(79,70,229,.09);
+      --eg-accent-strong: #2563eb;
+      --eg-soft: #f1f5f9;
+      --eg-soft-dark: #111827;
+      --eg-danger-soft: rgba(248,113,113,.16);
+      --eg-success-soft: rgba(22,163,74,.16);
+      --eg-feed-green: #22c55e;
+    }
+
+    /* ============= HERO CARD ============= */
+    .eg-hero-card{
+      border-radius: 1.5rem;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(251,191,36,.22) 0, transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(52,211,153,.22) 0, transparent 55%),
+        linear-gradient(135deg,#020617,#020617 18%,#0f172a 40%,#1d4ed8 75%,#4f46e5 100%);
+      color:#e5e7eb;
+      box-shadow:0 18px 42px rgba(15,23,42,.7);
+      border:1px solid rgba(148,163,184,.45);
+    }
+    .eg-hero-chip{
+      background:rgba(15,23,42,.55);
+      border-radius:999px;
+      padding:.35rem .9rem;
+      font-size:.78rem;
+      border:1px solid rgba(148,163,184,.6);
+      backdrop-filter:blur(10px);
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      color:#e5e7eb;
+    }
+    .eg-hero-chip i{
+      font-size:.85rem;
+      opacity:.9;
+    }
+    .eg-hero-title{
+      font-size:clamp(1.1rem,3vw,1.3rem);
+      font-weight:650;
+      letter-spacing:.02em;
+    }
+    .eg-subtitle{
+      font-size:.85rem;
+      opacity:.86;
+    }
+    .eg-hotkey-pill{
+      border-radius:999px;
+      padding:.25rem .75rem;
+      font-size:.75rem;
+      border:1px solid rgba(148,163,184,.6);
+      background:rgba(15,23,42,.7);
+      display:inline-flex;
+      align-items:center;
+      gap:.25rem;
+    }
+
+    /* ============= SOFT CARDS / TOOLBAR ============= */
+    .eg-soft-card{
+      border-radius:1rem;
+      background:linear-gradient(180deg,#ffffff,#f8fafc);
+      border:1px solid #e5e7eb;
+      box-shadow:0 10px 26px rgba(15,23,42,.08);
+    }
+    html.dark .eg-soft-card{
+      background:linear-gradient(180deg,#020617,#020617);
+      border-color:#1f2937;
+      box-shadow:0 18px 40px rgba(0,0,0,.7);
+    }
+    .eg-toolbar-tip{
+      font-size:.76rem;
+      color:#6b7280;
+    }
+
+    .eg-metric-pill{
+      border-radius:999px;
+      padding:.3rem .75rem;
+      font-size:.78rem;
+      border:1px solid rgba(148,163,184,.7);
+      background:rgba(248,250,252,.95);
+      display:inline-flex;
+      align-items:center;
+      gap:.25rem;
+    }
+    .eg-metric-pill strong{
+      font-variant-numeric:tabular-nums;
+    }
+    .eg-metric-pill--ok{
+      background:var(--eg-success-soft);
+      border-color:rgba(22,163,74,.8);
+      color:#14532d;
+    }
+    .eg-metric-pill--warn{
+      background:var(--eg-danger-soft);
+      border-color:rgba(239,68,68,.9);
+      color:#b91c1c;
+    }
+
+    /* ============= PROGRESS STRIP + FEED LINE ============= */
+    .eg-progress-shell{
+      border-radius:1rem;
+      background:rgba(15,23,42,.18);
+      padding:.55rem .7rem .6rem;
+    }
+    .eg-progress-label{
+      font-size:.72rem;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      opacity:.8;
+    }
+    .eg-progress-value{
+      font-size:.8rem;
+      font-weight:600;
+      font-variant-numeric:tabular-nums;
+    }
+    .eg-progress-bar{
+      transition:width .25s ease-out;
+      box-shadow:0 0 18px rgba(34,197,94,.5);
+      background:linear-gradient(90deg,#22c55e,#a3e635,#4ade80);
+    }
+
+    .eg-progress-feed-wrap{
+      margin-top:.5rem;
+      height:4px;
+      border-radius:999px;
+      background:rgba(15,23,42,.65);
+      overflow:hidden;
+      position:relative;
+    }
+    .eg-progress-feed{
+      position:absolute;
+      top:0;
+      left:0;
+      height:100%;
+      width:0;
+      background:linear-gradient(90deg,#22c55e,#a3e635,#4ade80,#22c55e);
+      box-shadow:0 0 22px rgba(34,197,94,.85);
+      transform-origin:left center;
+      transition:width .28s ease-out;
+    }
+
+    html.dark .eg-hero-card{border-color:rgba(37,99,235,.8);}
+    html.dark .eg-progress-shell{background:rgba(15,23,42,.9);}
+    html.dark .eg-hero-chip{background:rgba(15,23,42,.8);}
+    html.dark .eg-progress-feed-wrap{background:rgba(15,23,42,.95);}
+
+    /* ============= GRID SHELL ============= */
+    .eg-grid-shell{
+      border-radius:1rem 1rem 0 0;
+      border:1px solid #e5e7eb;
+      border-top:none;
+      overflow:hidden;
+      background:#fff;
+    }
+    html.dark .eg-grid-shell{
+      border-color:#1f2937;
+      background:#020617;
+    }
+    html.dark .table thead th{
+      background:#020617 !important;
+      border-color:#1f2937 !important;
+    }
+
+    .eg-sticky-cell{
+      position:sticky;
+      left:0;
+      z-index:4;
+      background:var(--bs-table-bg);
+      border-right:1px solid #e5e7eb;
+    }
+    html.dark .eg-sticky-cell{
+      background:#020617;
+      border-right-color:#1f2937;
+    }
+
+    .eg-student-card{
+      border-radius:12px;
+      padding:.45rem .7rem;
+      background:linear-gradient(120deg,#f8fafc,#eef2ff);
+      box-shadow:0 1px 0 rgba(15,23,42,.04);
+    }
+    html.dark .eg-student-card{
+      background:linear-gradient(120deg,rgba(15,23,42,.95),rgba(30,64,175,.4));
+    }
+    .eg-student-name{
+      font-weight:600;
+      font-size:.9rem;
+    }
+
+    .eg-row-focus{
+      background:#eff6ff !important;
+      box-shadow:inset 3px 0 0 #2563eb;
+    }
+    html.dark .eg-row-focus{
+      background:rgba(15,23,42,.9) !important;
+    }
+
+    /* score pill */
+    .eg-score-input{
+      border-radius:1rem;
+      background:#f9fafb;
+      border-color:#e5e7eb;
+      font-weight:600;
+      font-variant-numeric:tabular-nums;
+    }
+    .eg-score-input:focus{
+      background:#ffffff;
+      box-shadow:0 0 0 .16rem rgba(59,130,246,.25);
+    }
+    html.dark .eg-score-input{
+      background:#020617;
+      border-color:#1f2937;
+      color:#e5e7eb;
+    }
+
+    /* status chips */
+    .eg-status-chip{
+      font-size:.7rem;
+      padding:.12rem .5rem;
+      border-radius:999px;
+      display:inline-flex;
+      align-items:center;
+      gap:.15rem;
+      font-weight:500;
+    }
+    .eg-status-draft{
+      background:#e5e7eb;
+      color:#111827;
+    }
+    .eg-status-submitted{
+      background:#dbeafe;
+      color:#1d4ed8;
+    }
+    .eg-status-approved{
+      background:#fee2e2;
+      color:#b91c1c;
+    }
+
+    /* sticky legend / dock */
+    .eg-dock{
+      backdrop-filter:saturate(150%) blur(12px);
+      background:linear-gradient(180deg,rgba(241,245,249,.98),rgba(255,255,255,.99));
+      border-top:1px solid #e5e7eb;
+    }
+    html.dark .eg-dock{
+      background:linear-gradient(180deg,rgba(15,23,42,.98),rgba(17,24,39,.99));
+      border-top-color:#1f2937;
+    }
+
+    /* iOS-style switches */
+    .eg-switch-ios .form-check-input{
+      width:2.4rem;
+      height:1.32rem;
+      cursor:pointer;
+      border-radius:999px;
+      border-color:#cbd5f5;
+      background-color:#e5e7eb;
+      box-shadow:inset 0 0 0 .25rem #e5e7eb;
+      transition:background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    .eg-switch-ios .form-check-input:checked{
+      background-color:var(--eg-accent-strong);
+      border-color:var(--eg-accent-strong);
+      box-shadow:inset 0 0 0 .2rem rgba(239,246,255,.85);
+    }
+
+    /* row states */
+    .rowline.absent{opacity:.56;}
+    .rowline.invalid input.form-control{
+      border-color:#ef4444;
+      box-shadow:0 0 0 .16rem rgba(239,68,68,.22);
+    }
+    .rowline .form-control::placeholder{color:#cbd5f5;}
+
+    @media (max-width:768px){
+      .eg-hero-card{border-radius:0 0 1.4rem 1.4rem;}
+      .eg-grid-shell{border-radius:1rem;}
+    }
+  </style>
+{% endblock %}
+
+{% block title %}Smart Marks Entry • {{ subject.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0 px-lg-2">
+
+  {# ================= HERO ================= #}
+  <section class="mb-3">
+    <div class="eg-hero-card p-3 p-md-4">
+      <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3">
+
+        <div class="d-flex flex-column gap-2">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="eg-hero-chip">
+              <i class="bi bi-slider"></i>
+              <span>Smart marks entry</span>
+            </span>
+            <span class="eg-hero-chip">
+              <i class="bi bi-journal-bookmark"></i>
+              <span>{{ subject.name }}</span>
+            </span>
+            <span class="eg-hero-chip">
+              <i class="bi bi-mortarboard"></i>
+              <span>{{ student_class.name }}</span>
+            </span>
+            {% if window %}
+            <span class="eg-hero-chip">
+              <i class="bi bi-calendar3"></i>
+              <span>{{ window.name }}</span>
+            </span>
+            {% endif %}
+          </div>
+
+          <div>
+            <div class="eg-hero-title mb-1">
+              Enter scores with a smooth, phone-like experience.
+            </div>
+            <p class="eg-subtitle mb-0">
+              Type scores, use quick maths like
+              <code>20+15+10</code>,
+              press <strong>Enter</strong> to move down. We track drafts, missing scores and absences in real time.
+            </p>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+            <span class="eg-hotkey-pill">
+              <i class="bi bi-keyboard"></i>
+              <span><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>S</kbd> save</span>
+            </span>
+            <span class="eg-hotkey-pill">
+              <i class="bi bi-lightning-charge"></i>
+              <span><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> submit</span>
+            </span>
+            <span class="eg-hotkey-pill">
+              <i class="bi bi-calculator"></i>
+              <span>Expressions auto-evaluate</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="d-flex flex-column align-items-stretch align-items-lg-end gap-2 w-100 w-lg-auto">
+          <div class="d-flex justify-content-end gap-2">
+            <a class="btn btn-outline-light btn-sm border-light-subtle" href="{% url 'result:entry-select' %}">
+              <i class="bi bi-arrow-left"></i>
+              <span class="ms-1">Back</span>
+            </a>
+            <button class="btn btn-light btn-sm" type="button" id="themeToggleGrid">
+              <i class="bi bi-moon-stars"></i> Theme
+            </button>
+          </div>
+
+          <div class="eg-progress-shell mt-1">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <small class="eg-progress-label text-light-emphasis">COMPLETION</small>
+              <small class="eg-progress-value text-light-emphasis" id="progressLabel">0%</small>
+            </div>
+            <div class="progress mb-0" style="height:.6rem;">
+              <div id="progressBar"
+                   class="progress-bar eg-progress-bar"
+                   style="width:0%;"></div>
+            </div>
+            <div class="eg-progress-feed-wrap">
+              <div id="progressFeed" class="eg-progress-feed"></div>
+            </div>
+            <div class="d-flex justify-content-between mt-1">
+              <small class="text-light-emphasis">&nbsp;</small>
+              <small class="text-light-emphasis"><span id="shownCount">—</span></small>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  {# ================ SUBJECT NAV ================ #}
+  {% if subject_nav %}
+  <section class="mb-3">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
+      <div class="badge rounded-pill text-bg-secondary">
+        🧭 {{ selected_count }} subject{{ selected_count|pluralize }} in this window
+      </div>
+      <div class="eg-toolbar-tip">
+        Quickly jump between subjects without leaving the grid.
+      </div>
+    </div>
+    <div class="eg-soft-card p-2">
+      <div class="d-flex flex-row flex-nowrap gap-2 overflow-auto">
+        {% for s in subject_nav %}
+          <a class="btn btn-sm {% if s.active %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{{ s.url }}">
+            <i class="bi bi-book"></i>
+            <span class="ms-1">{{ s.name }}</span>
+            {% if s.active %}
+              <span class="badge bg-light text-primary ms-1">current</span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ================ TOOLBAR / METRICS ================ #}
+  <section class="mb-2">
+    <div class="eg-soft-card px-3 py-2">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-2">
+          <div class="fw-semibold d-flex align-items-center gap-2">
+            <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle rounded-pill">
+              <i class="bi bi-grid-3x3-gap-fill"></i>
+            </span>
+            <span>Live entry grid</span>
+          </div>
+          <div class="eg-toolbar-tip">
+            Tap any score cell · <strong>Enter</strong> to move down · <strong>↑/↓</strong> to navigate quickly.
+          </div>
+        </div>
+
+        <div class="ms-md-auto d-flex flex-wrap align-items-center gap-2">
+
+          <div class="input-group input-group-sm" style="max-width:260px;">
+            <span class="input-group-text bg-body border-end-0"><i class="bi bi-search"></i></span>
+            <input id="rowSearch"
+                   type="search"
+                   inputmode="search"
+                   class="form-control border-start-0"
+                   placeholder="Search student name…">
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="eg-metric-pill" id="pillTotal">
+              <i class="bi bi-people me-1"></i>
+              <span>Total</span>
+              <strong id="metaTotal" class="ms-1">{{ formset.total_form_count }}</strong>
+            </div>
+            <div class="eg-metric-pill" id="pillFilled">
+              <i class="bi bi-check2-circle me-1"></i>
+              <span>Filled</span>
+              <strong id="metaFilled" class="ms-1">0</strong>
+            </div>
+            <div class="eg-metric-pill" id="pillMissing">
+              <i class="bi bi-exclamation-triangle me-1"></i>
+              <span>Missing</span>
+              <strong id="metaMissing" class="ms-1">0</strong>
+            </div>
+          </div>
+
+          <div class="btn-group btn-group-sm" role="group" aria-label="Quick filters">
+            <button class="btn btn-outline-secondary" id="showAll" type="button" title="Show all rows">
+              <i class="bi bi-grid-3x3"></i>
+            </button>
+            <button class="btn btn-outline-secondary" id="showMissing" type="button" title="Show only missing scores">
+              <i class="bi bi-filter-circle"></i>
+            </button>
+            <button class="btn btn-outline-secondary" id="showAbsent" type="button" title="Show only absent / excused">
+              <i class="bi bi-person-dash"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  {# ================ FORM & GRID ================ #}
+  <form id="entryForm" method="post" novalidate class="mt-1">
+    {% csrf_token %}
+    <input type="hidden" name="subjects" value="{{ subjects_param }}">
+    {# help JS know where next subject is #}
+    <input type="hidden" id="nextSubjectUrl" value="{{ next_url|default:'' }}">
+
+    <div class="eg-grid-shell">
+      {{ formset.management_form }}
+      {{ formset.non_form_errors }}
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="grid">
+          <thead class="table-light" style="position:sticky;top:0;z-index:5;">
+            <tr>
+              <th class="eg-sticky-cell" style="min-width:260px;">Student</th>
+              <th style="width:180px;">Score</th>
+              <th class="text-center" style="width:104px;">Absent</th>
+              <th class="text-center" style="width:104px;">Excused</th>
+            </tr>
+          </thead>
+          <tbody id="gridBody">
+            {% for form in formset %}
+            <tr class="rowline" data-row="{{ forloop.counter0 }}" data-student="{{ form.student_id.value }}">
+              <td class="eg-sticky-cell">
+                {{ form.entry_id }}{{ form.student_id }}
+                <div class="eg-student-card mt-1">
+                  <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div class="eg-student-name text-truncate">
+                      {{ form.student_label }}
+                    </div>
+                    <span class="eg-status-chip eg-status-draft js-st-chip">
+                      Draft
+                    </span>
+                  </div>
+                  {% if form.non_field_errors %}
+                  <div class="text-danger small mt-1">
+                    {{ form.non_field_errors }}
+                  </div>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                {% with f=form.raw_total %}
+                  {{ f|add_class:"form-control form-control-sm text-end eg-score-input"|attr:"placeholder:—"|attr:"inputmode:decimal"|attr:"step:0.01"|attr:"min:0"|attr:"max:100" }}
+                {% endwith %}
+              </td>
+              <td class="text-center">
+                <div class="form-check form-switch d-inline-flex align-items-center justify-content-center eg-switch-ios">
+                  {{ form.absent|add_class:"form-check-input" }}
+                </div>
+              </td>
+              <td class="text-center">
+                <div class="form-check form-switch d-inline-flex align-items-center justify-content-center eg-switch-ios">
+                  {{ form.excused|add_class:"form-check-input" }}
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" class="text-muted text-center py-4">
+                No students found for this class / subject.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {# ================ DOCK ================ #}
+    <div class="position-sticky bottom-0 z-2 eg-dock">
+      <div class="d-flex align-items-center gap-2 py-2 px-2 flex-wrap">
+
+        <div class="btn-group" role="group">
+          {% if prev_url %}
+          <a class="btn btn-outline-secondary btn-sm" href="{{ prev_url }}" title="Previous subject">
+            <i class="bi bi-chevron-left"></i>
+            <span class="d-none d-sm-inline ms-1">Prev subject</span>
+          </a>
+          {% endif %}
+          {% if next_url %}
+          <a class="btn btn-outline-secondary btn-sm" href="{{ next_url }}" title="Next subject">
+            <span class="d-none d-sm-inline me-1">Next subject</span>
+            <i class="bi bi-chevron-right"></i>
+          </a>
+          {% endif %}
+        </div>
+
+        <button class="btn btn-outline-success btn-sm" type="button" id="markAllPresent" title="Mark everybody present">
+          <i class="bi bi-people"></i>
+          <span class="ms-1 d-none d-sm-inline">Mark all present</span>
+        </button>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 ms-0 ms-sm-3 small">
+          <span class="eg-metric-pill">
+            <span class="eg-status-chip eg-status-draft me-1"></span>
+            Draft
+          </span>
+          <span class="eg-metric-pill">
+            <span class="eg-status-chip eg-status-submitted me-1"></span>
+            Submitted
+          </span>
+          <span class="eg-metric-pill">
+            <span class="eg-status-chip eg-status-approved me-1"></span>
+            Approved (locked)
+          </span>
+        </div>
+
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <span class="eg-toolbar-tip d-none d-md-inline" id="saveState"></span>
+          <div class="btn-group btn-group-sm" role="group">
+            <button name="save"
+                    class="btn btn-outline-primary"
+                    type="submit"
+                    id="btnSave"
+                    title="Save draft (Ctrl/⌘+S)">
+              <i class="bi bi-save2"></i>
+              <span class="ms-1 d-none d-sm-inline">Save draft</span>
+            </button>
+            <button name="submit"
+                    class="btn btn-primary"
+                    type="submit"
+                    id="btnSubmit"
+                    title="Submit (Ctrl/⌘+Enter)">
+              <i class="bi bi-send-check"></i>
+              <span class="ms-1 d-none d-sm-inline">Submit</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </form>
+</div>
+
+<script id="rowMetaJSON" type="application/json">{{ row_meta_json|default:"{}"|safe }}</script>
+
+<script>
+(function(){
+  const $  = (s, r=document)=>r.querySelector(s);
+  const $$ = (s, r=document)=>Array.from(r.querySelectorAll(s));
+
+  const rows = $$('#gridBody tr.rowline');
+  const meta = (() => {
+    try { return JSON.parse($('#rowMetaJSON')?.textContent || '{}'); }
+    catch(e){ console.warn('Invalid rowMetaJSON', e); return {}; }
+  })();
+
+  const isMaster = {{ is_master|yesno:"true,false" }};
+
+  /* ===== THEME TOGGLE ===== */
+  (function(){
+    const key  = 'ui::theme';
+    const html = document.documentElement;
+    const saved = localStorage.getItem(key);
+    if (saved === 'dark') html.classList.add('dark');
+    $('#themeToggleGrid')?.addEventListener('click', () => {
+      html.classList.toggle('dark');
+      localStorage.setItem(key, html.classList.contains('dark') ? 'dark' : 'light');
+    });
+  })();
+
+  /* ===== NUMERIC INPUTS ===== */
+  const scoreInputs = $$('input[name$="-raw_total"]');
+  scoreInputs.forEach(inp => {
+    inp.setAttribute('inputmode','decimal');
+    inp.setAttribute('step','0.01');
+    inp.setAttribute('min','0');
+    inp.setAttribute('max','100');
+
+    inp.addEventListener('focus', () => {
+      const tr = inp.closest('tr');
+      tr?.classList.add('eg-row-focus');
+      const rect = tr?.getBoundingClientRect?.();
+      if (rect) {
+        const topMargin = 150;
+        const bottomMargin = 140;
+        if (rect.top < topMargin || rect.bottom > (window.innerHeight - bottomMargin)) {
+          tr.scrollIntoView({block:'center', behavior:'smooth'});
+        }
+      }
+    });
+    inp.addEventListener('blur', () => {
+      inp.closest('tr')?.classList.remove('eg-row-focus');
+    });
+  });
+
+  /* ===== PER-ROW STATUS CHIP / LOCK ===== */
+  rows.forEach(tr => {
+    const sid = String(tr.dataset.student || '');
+    const m   = meta[sid] || {status:'draft', approved:false};
+    const chip = tr.querySelector('.js-st-chip');
+
+    const setChip = (txt, cls) => {
+      if (!chip) return;
+      chip.textContent = txt;
+      chip.className = 'eg-status-chip js-st-chip ' + (cls || 'eg-status-draft');
+    };
+
+    if (m.status === 'approved' && !isMaster) {
+      tr.classList.add('readonly');
+      tr.querySelectorAll('input').forEach(el => el.disabled = true);
+      setChip('Approved • read-only','eg-status-approved');
+    } else if (m.status === 'submitted') {
+      setChip('Submitted','eg-status-submitted');
+    } else {
+      setChip('Draft','eg-status-draft');
+    }
+  });
+
+  /* ===== ROW WIRING ===== */
+  function wireRow(tr){
+    const score  = tr.querySelector('input[name$="-raw_total"]');
+    const absent = tr.querySelector('input[name$="-absent"]');
+    const excused= tr.querySelector('input[name$="-excused"]');
+
+    function sanitizeExpr(s){ return s.replace(/[^0-9.+\-*/() ]/g,''); }
+    function evalExpr(s){
+      try {
+        const v = Function('return (' + sanitizeExpr(s) + ')')();
+        return (typeof v === 'number' && isFinite(v)) ? v : NaN;
+      } catch { return NaN; }
+    }
+
+    function validate(){
+      if (!score) return false;
+      const raw = score.value.trim();
+      let v = parseFloat(raw);
+
+      if (raw && isNaN(v) && /[+\-*/()]/.test(raw)) {
+        v = evalExpr(raw);
+        score.value = isNaN(v) ? '' : String(v);
+      }
+      const value = parseFloat(score.value);
+      const ok = score.value === '' || (!isNaN(value) && value >= 0 && value <= 100);
+      tr.classList.toggle('invalid', !ok && score.value !== '');
+      return ok;
+    }
+
+    function toggle(){
+      const off = (absent?.checked || excused?.checked);
+      if (score) {
+        score.disabled = off;
+        if (off) score.value = '';
+      }
+      tr.classList.toggle('absent', !!off);
+      recalc();
+    }
+
+    score?.addEventListener('input', () => {
+      validate();
+      recalc();
+    });
+
+    score?.addEventListener('keydown', e => {
+      const enabled = scoreInputs.filter(i => !i.disabled);
+      const i = enabled.indexOf(score);
+
+      if (e.key === 'Enter' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = enabled[i+1];
+        if (next){ next.focus(); next.select?.(); }
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = enabled[i-1];
+        if (prev){ prev.focus(); prev.select?.(); }
+      }
+    });
+
+    absent?.addEventListener('change', () => {
+      if (absent.checked && excused) excused.checked = false;
+      toggle();
+    });
+    excused?.addEventListener('change', () => {
+      if (excused.checked && absent) absent.checked = false;
+      toggle();
+    });
+
+    toggle();
+  }
+
+  rows.forEach(wireRow);
+
+  /* ===== PROGRESS / KPI UPDATE (drives green feed line) ===== */
+  function updateProgressVisual(pct){
+    const bar   = $('#progressBar');
+    const feed  = $('#progressFeed');
+    const label = $('#progressLabel');
+
+    if (bar){
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    if (feed){
+      feed.style.width = pct.toFixed(1) + '%';
+    }
+    if (label){
+      label.textContent = pct.toFixed(0) + '%';
+    }
+
+    const pillFilled  = $('#pillFilled');
+    const pillMissing = $('#pillMissing');
+    pillFilled?.classList.toggle('eg-metric-pill--ok', pct >= 1);
+    pillMissing?.classList.toggle('eg-metric-pill--warn', pct < 100);
+  }
+
+  function recalc(){
+    let total=0, filled=0, missing=0, shown=0;
+
+    rows.forEach(r => {
+      total++;
+      if (!r.hidden) shown++;
+      const score = r.querySelector('input[name$="-raw_total"]');
+      const off   = r.classList.contains('absent');
+      const has   = score && !score.disabled && score.value !== '';
+      if (has) filled++;
+      else if (!off) missing++;
+    });
+
+    $('#metaTotal').textContent   = total;
+    $('#metaFilled').textContent  = filled;
+    $('#metaMissing').textContent = missing;
+    $('#shownCount').textContent  =
+      (shown || total) + ' row' + ((shown || total) === 1 ? '' : 's') + ' visible';
+
+    const pct = total ? (filled / total * 100) : 0;
+    updateProgressVisual(pct);
+  }
+  recalc();
+
+  /* ===== FILTERS ===== */
+  $('#showAll')?.addEventListener('click', () => {
+    rows.forEach(r => r.hidden = false);
+    recalc();
+  });
+  $('#showMissing')?.addEventListener('click', () => {
+    rows.forEach(r => {
+      const score = r.querySelector('input[name$="-raw_total"]');
+      const off   = r.classList.contains('absent');
+      const has   = score && !score.disabled && score.value !== '';
+      r.hidden = !!(has || off);
+    });
+    recalc();
+  });
+  $('#showAbsent')?.addEventListener('click', () => {
+    rows.forEach(r => {
+      r.hidden = !r.classList.contains('absent');
+    });
+    recalc();
+  });
+
+  /* ===== SEARCH ===== */
+  $('#rowSearch')?.addEventListener('input', e => {
+    const t = (e.target.value || '').toLowerCase();
+    rows.forEach(r => {
+      const name = (r.querySelector('.eg-student-name')?.textContent || '').toLowerCase();
+      r.hidden = !!(t && !name.includes(t));
+    });
+    recalc();
+  });
+
+  /* ===== MARK ALL PRESENT ===== */
+  $('#markAllPresent')?.addEventListener('click', () => {
+    rows.forEach(r => {
+      const a = r.querySelector('input[name$="-absent"]');
+      const x = r.querySelector('input[name$="-excused"]');
+      const s = r.querySelector('input[name$="-raw_total"]');
+      if (a) a.checked = false;
+      if (x) x.checked = false;
+      r.classList.remove('absent');
+      if (s) s.disabled = false;
+    });
+    recalc();
+  });
+
+  /* ===== UNSAVED GUARD / SHORTCUTS ===== */
+  let dirty = false;
+  const saveState = $('#saveState');
+
+  function markDirty(){
+    if (!dirty){
+      dirty = true;
+      if (saveState){
+        saveState.textContent = '• Unsaved changes (Ctrl/⌘+S to save)';
+      }
+    }
+  }
+  document.addEventListener('input', markDirty, {capture:true});
+
+  window.addEventListener('beforeunload', e => {
+    if (dirty){
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  $('#entryForm')?.addEventListener('submit', () => {
+    dirty = false;
+    if (saveState){
+      saveState.textContent = 'Saving…';
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){
+      e.preventDefault();
+      $('#btnSave')?.click();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){
+      e.preventDefault();
+      $('#btnSubmit')?.click();
+    }
+  });
+})();
+</script>
+{% endblock %}

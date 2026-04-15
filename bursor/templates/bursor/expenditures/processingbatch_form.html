@@ -1,0 +1,565 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}
+  {% if object %}Edit Processing Batch • Bursor{% else %}New Processing Batch • Bursor{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.pbf{
+  --i:#4f46e5;
+  --c:#06b6d4;
+  --g:#10b981;
+  --r:#ef4444;
+  --y:#f59e0b;
+  --b:#2563eb;
+  --s:#64748b;
+  --t:#0f172a;
+  --soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --bg:
+    radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+    radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+    #f6f7fb;
+  background:var(--bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--t);
+  font:13px/1.45 Inter,system-ui,sans-serif;
+}
+.pbf *{box-sizing:border-box}
+.pbf a{text-decoration:none;color:inherit}
+
+.pbf .shell{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+.pbf .top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.pbf .brand{display:flex;gap:10px}
+.pbf .mark{
+  width:44px;height:44px;border-radius:14px;
+  background:linear-gradient(135deg,var(--i),var(--c));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900
+}
+.pbf h2{margin:0;font-size:18px;font-weight:900}
+.pbf .sub{margin-top:4px;color:var(--s);font-size:12px;font-weight:700}
+.pbf .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pbf .chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--soft);
+  padding:6px 10px;border-radius:999px;font-size:10.5px;font-weight:900
+}
+.pbf .chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--i)
+}
+
+.pbf .top-actions{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center
+}
+.pbf .btnx{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:40px;padding:0 16px;width:auto!important;height:auto!important;
+  border-radius:12px!important;border:1px solid var(--line);
+  background:#fff;color:var(--t);font:800 12px Inter,system-ui,sans-serif;
+  white-space:nowrap;line-height:1;transition:.18s ease;cursor:pointer
+}
+.pbf .btnx:hover{transform:translateY(-1px)}
+.pbf .btnx.primary{
+  background:linear-gradient(120deg,var(--i),var(--c));
+  color:#fff;border-color:transparent
+}
+.pbf .btnx.soft{background:#fff;color:var(--t)}
+.pbf .btnx.green{background:rgba(16,185,129,.10);color:#047857;border-color:rgba(16,185,129,.18)}
+.pbf .btnx.red{background:rgba(239,68,68,.10);color:#b91c1c;border-color:rgba(239,68,68,.18)}
+
+.pbf .grid{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:1.45fr .8fr;
+  gap:12px
+}
+@media(max-width:1100px){
+  .pbf .grid{grid-template-columns:1fr}
+}
+
+.pbf .card{
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:#fff;
+  overflow:hidden
+}
+.pbf .card-head{
+  display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:12px 14px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff)
+}
+.pbf .card-head .t{font-size:13px;font-weight:900}
+.pbf .card-head .m{color:var(--s);font-size:11px;font-weight:700}
+.pbf .card-body{padding:14px}
+
+.pbf .alert{
+  border:1px solid rgba(239,68,68,.16);
+  background:rgba(239,68,68,.06);
+  color:#991b1b;
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:12px;
+}
+.pbf .alert ul{margin:8px 0 0 18px;padding:0}
+
+.pbf .form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px
+}
+@media(max-width:760px){
+  .pbf .form-grid{grid-template-columns:1fr}
+}
+.pbf .field{display:flex;flex-direction:column;gap:6px}
+.pbf .field.full{grid-column:1 / -1}
+.pbf .field label{
+  font-size:11px;font-weight:900;color:var(--s);
+  text-transform:uppercase;letter-spacing:.05em
+}
+.pbf .field input,
+.pbf .field select,
+.pbf .field textarea{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:14px;
+  padding:11px 13px;
+  font:800 13px Inter,system-ui,sans-serif;
+  color:var(--t);
+  outline:none;
+}
+.pbf .field textarea{min-height:120px;resize:vertical}
+.pbf .field input:focus,
+.pbf .field select:focus,
+.pbf .field textarea:focus{
+  border-color:rgba(79,70,229,.35);
+  background:#fff;
+}
+.pbf .help{color:var(--s);font-size:11px;font-weight:700}
+.pbf .error{color:#b91c1c;font-size:11px;font-weight:800}
+
+.pbf .section-sep{
+  margin:14px 0 6px;
+  padding-top:10px;
+  border-top:1px dashed rgba(148,163,184,.35);
+}
+.pbf .section-sep h3{
+  margin:0;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--s);
+  font-weight:900;
+}
+
+.pbf .stat{
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:16px;
+  padding:12px;
+  margin-bottom:10px
+}
+.pbf .stat small{
+  display:block;color:var(--s);font-size:10px;font-weight:900;
+  text-transform:uppercase;margin-bottom:4px
+}
+.pbf .stat .val{font-size:15px;font-weight:900}
+.pbf .stat .subv{margin-top:4px;color:var(--s);font-size:11px;font-weight:700}
+
+.pbf .note{
+  border:1px dashed rgba(79,70,229,.25);
+  background:rgba(79,70,229,.05);
+  color:#3730a3;
+  border-radius:16px;
+  padding:12px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.pbf .hidden{display:none!important}
+.pbf .form-actions{
+  margin-top:14px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:flex-end
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pbf">
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">⚙️</div>
+        <div>
+          <h2>{% if object %}Edit Processing Batch{% else %}New Processing Batch{% endif %}</h2>
+          <div class="sub">Convert seasonal raw purchase into processed stock using KG or BAG flow.</div>
+          <div class="meta">
+            <span class="chip primary">{% if object %}EDIT MODE{% else %}CREATE MODE{% endif %}</span>
+            <span class="chip">Bursor processing workflow</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="{% url 'bursor:bursor_processingbatch_list' %}" class="btnx soft">← Back to Batches</a>
+        <a href="{% url 'bursor:bursor_processed_inventory' %}" class="btnx soft">📦 Processed Inventory</a>
+        <a href="{% url 'bursor:bursor_seasonalpurchase_list' %}" class="btnx soft">🌾 Seasonal Purchases</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="t">Batch form</div>
+            <div class="m">Capture both input and output, while keeping kg as the reporting truth.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if form.non_field_errors %}
+            <div class="alert">
+              <strong>Fix the following first:</strong>
+              <ul>
+                {% for error in form.non_field_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+
+            {% for hidden in form.hidden_fields %}
+              {{ hidden }}
+            {% endfor %}
+
+            <div class="form-grid">
+              {% if form.date %}
+              <div class="field">
+                <label for="{{ form.date.id_for_label }}">Date</label>
+                {{ form.date }}
+                {% if form.date.help_text %}<div class="help">{{ form.date.help_text }}</div>{% endif %}
+                {% for error in form.date.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.source_purchase %}
+              <div class="field">
+                <label for="{{ form.source_purchase.id_for_label }}">Source Purchase</label>
+                {{ form.source_purchase }}
+                <div class="help">Choose the raw purchase that still has remaining stock for processing.</div>
+                {% for error in form.source_purchase.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.processed_product %}
+              <div class="field full">
+                <label for="{{ form.processed_product.id_for_label }}">Processed Product</label>
+                {{ form.processed_product }}
+                <div class="help">Pick the processed product that this batch will produce.</div>
+                {% for error in form.processed_product.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="section-sep"><h3>Input side</h3></div>
+
+            <div class="form-grid">
+              {% if form.input_unit %}
+              <div class="field">
+                <label for="{{ form.input_unit.id_for_label }}">Input Unit</label>
+                {{ form.input_unit }}
+                {% for error in form.input_unit.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.input_amount %}
+              <div class="field">
+                <label for="{{ form.input_amount.id_for_label }}">Input Amount</label>
+                {{ form.input_amount }}
+                <div class="help">Amount in the selected input unit.</div>
+                {% for error in form.input_amount.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.input_bag_weight_kg %}
+              <div class="field" id="inputBagWrap">
+                <label for="{{ form.input_bag_weight_kg.id_for_label }}">Input Bag Weight (kg)</label>
+                {{ form.input_bag_weight_kg }}
+                <div class="help">Only needed when input unit is BAG and no fallback is available.</div>
+                {% for error in form.input_bag_weight_kg.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.input_quantity %}
+              <div class="field">
+                <label for="{{ form.input_quantity.id_for_label }}">Input Kg Truth</label>
+                {{ form.input_quantity }}
+                <div class="help">System-computed reporting quantity in kg.</div>
+                {% for error in form.input_quantity.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="section-sep"><h3>Output side</h3></div>
+
+            <div class="form-grid">
+              {% if form.output_unit %}
+              <div class="field">
+                <label for="{{ form.output_unit.id_for_label }}">Output Unit</label>
+                {{ form.output_unit }}
+                {% for error in form.output_unit.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.output_amount %}
+              <div class="field">
+                <label for="{{ form.output_amount.id_for_label }}">Output Amount</label>
+                {{ form.output_amount }}
+                <div class="help">Amount in the selected output unit.</div>
+                {% for error in form.output_amount.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.output_bag_weight_kg %}
+              <div class="field" id="outputBagWrap">
+                <label for="{{ form.output_bag_weight_kg.id_for_label }}">Output Bag Weight (kg)</label>
+                {{ form.output_bag_weight_kg }}
+                <div class="help">Needed when output unit is BAG and no default bag weight exists.</div>
+                {% for error in form.output_bag_weight_kg.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.output_quantity %}
+              <div class="field">
+                <label for="{{ form.output_quantity.id_for_label }}">Output Kg Truth</label>
+                {{ form.output_quantity }}
+                <div class="help">System-computed processed output in kg.</div>
+                {% for error in form.output_quantity.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="section-sep"><h3>Cost & notes</h3></div>
+
+            <div class="form-grid">
+              {% if form.processing_fee %}
+              <div class="field">
+                <label for="{{ form.processing_fee.id_for_label }}">Processing Fee</label>
+                {{ form.processing_fee }}
+                <div class="help">Additional processing cost for this batch.</div>
+                {% for error in form.processing_fee.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.notes %}
+              <div class="field full">
+                <label for="{{ form.notes.id_for_label }}">Notes</label>
+                {{ form.notes }}
+                {% for error in form.notes.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% for field in form.visible_fields %}
+                {% if field.name != 'date' and field.name != 'source_purchase' and field.name != 'processed_product' and field.name != 'input_unit' and field.name != 'input_amount' and field.name != 'input_bag_weight_kg' and field.name != 'input_quantity' and field.name != 'output_unit' and field.name != 'output_amount' and field.name != 'output_bag_weight_kg' and field.name != 'output_quantity' and field.name != 'processing_fee' and field.name != 'notes' %}
+                  <div class="field {% if field.field.widget.input_type == 'textarea' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+
+            <div class="form-actions">
+              <a href="{% url 'bursor:bursor_processingbatch_list' %}" class="btnx soft">Cancel</a>
+              <button type="submit" class="btnx primary">
+                {% if object %}💾 Update Batch{% else %}💾 Save Batch{% endif %}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="t">Live summary</div>
+              <div class="m">Quick conversion preview while entering batch values.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="stat">
+              <small>Input kg preview</small>
+              <div class="val" id="liveInputKg">
+                {% if object and object.input_quantity %}
+                  {{ object.input_quantity|floatformat:3|intcomma }} kg
+                {% else %}
+                  0.000 kg
+                {% endif %}
+              </div>
+              <div class="subv">Computed from input unit, amount, and bag weight when necessary.</div>
+            </div>
+
+            <div class="stat">
+              <small>Output kg preview</small>
+              <div class="val" id="liveOutputKg">
+                {% if object and object.output_quantity %}
+                  {{ object.output_quantity|floatformat:3|intcomma }} kg
+                {% else %}
+                  0.000 kg
+                {% endif %}
+              </div>
+              <div class="subv">Computed from output unit, amount, and bag weight when necessary.</div>
+            </div>
+
+            <div class="stat">
+              <small>Yield preview</small>
+              <div class="val" id="liveYield">
+                —
+              </div>
+              <div class="subv">Output kg ÷ input kg × 100.</div>
+            </div>
+
+            <div class="stat">
+              <small>Processing fee</small>
+              <div class="val" id="liveFee">
+                {% if object and object.processing_fee %}
+                  {{ object.processing_fee|intcomma }} TZS
+                {% else %}
+                  0 TZS
+                {% endif %}
+              </div>
+              <div class="subv">Recorded cost for this batch.</div>
+            </div>
+
+            <div class="note">
+              Input and output can be entered in KG or BAG, but the system validates and stores the final reporting truth in kilograms. It also checks that you do not process more than the remaining quantity available on the source purchase.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const inputUnit = document.getElementById('{{ form.input_unit.id_for_label|default:"id_input_unit" }}');
+  const inputAmount = document.getElementById('{{ form.input_amount.id_for_label|default:"id_input_amount" }}');
+  const inputBagWeight = document.getElementById('{{ form.input_bag_weight_kg.id_for_label|default:"id_input_bag_weight_kg" }}');
+  const inputQty = document.getElementById('{{ form.input_quantity.id_for_label|default:"id_input_quantity" }}');
+
+  const outputUnit = document.getElementById('{{ form.output_unit.id_for_label|default:"id_output_unit" }}');
+  const outputAmount = document.getElementById('{{ form.output_amount.id_for_label|default:"id_output_amount" }}');
+  const outputBagWeight = document.getElementById('{{ form.output_bag_weight_kg.id_for_label|default:"id_output_bag_weight_kg" }}');
+  const outputQty = document.getElementById('{{ form.output_quantity.id_for_label|default:"id_output_quantity" }}');
+
+  const fee = document.getElementById('{{ form.processing_fee.id_for_label|default:"id_processing_fee" }}');
+
+  const inputBagWrap = document.getElementById('inputBagWrap');
+  const outputBagWrap = document.getElementById('outputBagWrap');
+
+  const liveInputKg = document.getElementById('liveInputKg');
+  const liveOutputKg = document.getElementById('liveOutputKg');
+  const liveYield = document.getElementById('liveYield');
+  const liveFee = document.getElementById('liveFee');
+
+  function num(el) {
+    if (!el) return 0;
+    const v = parseFloat(el.value);
+    return Number.isFinite(v) ? v : 0;
+  }
+
+  function fmt(v, digits) {
+    return Number(v || 0).toLocaleString(undefined, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+  }
+
+  function computeKg(unitEl, amountEl, bagWeightEl, qtyEl) {
+    const unit = unitEl ? String(unitEl.value || '').toUpperCase() : 'KG';
+    const amount = num(amountEl);
+    const bw = num(bagWeightEl);
+    const explicitQty = num(qtyEl);
+
+    if (unit === 'BAG') {
+      if (amount > 0 && bw > 0) return amount * bw;
+      return explicitQty;
+    }
+    if (amount > 0) return amount;
+    return explicitQty;
+  }
+
+  function refreshVisibility() {
+    if (inputBagWrap && inputUnit) {
+      inputBagWrap.classList.toggle('hidden', String(inputUnit.value || '').toUpperCase() !== 'BAG');
+    }
+    if (outputBagWrap && outputUnit) {
+      outputBagWrap.classList.toggle('hidden', String(outputUnit.value || '').toUpperCase() !== 'BAG');
+    }
+  }
+
+  function refreshPreview() {
+    const inKg = computeKg(inputUnit, inputAmount, inputBagWeight, inputQty);
+    const outKg = computeKg(outputUnit, outputAmount, outputBagWeight, outputQty);
+    const feeVal = num(fee);
+
+    if (liveInputKg) liveInputKg.textContent = fmt(inKg, 3) + ' kg';
+    if (liveOutputKg) liveOutputKg.textContent = fmt(outKg, 3) + ' kg';
+    if (liveFee) liveFee.textContent = fmt(feeVal, 0) + ' TZS';
+
+    if (liveYield) {
+      if (inKg > 0 && outKg >= 0) {
+        liveYield.textContent = fmt((outKg / inKg) * 100, 2) + '%';
+      } else {
+        liveYield.textContent = '—';
+      }
+    }
+  }
+
+  [inputUnit, inputAmount, inputBagWeight, inputQty, outputUnit, outputAmount, outputBagWeight, outputQty, fee].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener('input', function () {
+      refreshVisibility();
+      refreshPreview();
+    });
+    el.addEventListener('change', function () {
+      refreshVisibility();
+      refreshPreview();
+    });
+  });
+
+  refreshVisibility();
+  refreshPreview();
+})();
+</script>
+{% endblock %}

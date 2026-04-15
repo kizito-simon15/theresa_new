@@ -1,0 +1,1121 @@
+{% extends "parents/base.html" %}
+
+{% block title %}New School Chat{% endblock %}
+{% block page_kicker %}School Chat{% endblock %}
+{% block page_title %}School Chat{% endblock %}
+{% block page_subtitle %}School Chat{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pp-page-head{display:none}
+
+  .sc-page{
+    min-height:calc(100vh - 120px);
+    display:grid;
+    gap:18px;
+  }
+
+  .sc-shell{
+    display:grid;
+    gap:18px;
+    grid-template-columns:minmax(0,1fr) 340px;
+    align-items:start;
+  }
+
+  .sc-main,
+  .sc-side{
+    display:grid;
+    gap:18px;
+  }
+
+  .sc-card{
+    border:1px solid var(--pp-line);
+    border-radius:32px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.97)),
+      linear-gradient(135deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:0 18px 44px rgba(15,23,42,.08);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .sc-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)),
+      linear-gradient(135deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:0 18px 36px rgba(0,0,0,.24);
+  }
+
+  .sc-hero{
+    padding:20px;
+    display:grid;
+    gap:16px;
+    background:
+      radial-gradient(circle at top right, rgba(79,70,229,.14), transparent 32%),
+      radial-gradient(circle at bottom left, rgba(37,99,235,.12), transparent 24%);
+  }
+
+  .sc-hero-top{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:14px;
+    align-items:center;
+  }
+
+  .sc-avatar{
+    width:68px;
+    height:68px;
+    border-radius:24px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:28px;
+    font-weight:950;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 18px 30px rgba(37,99,235,.22);
+    flex:0 0 auto;
+  }
+
+  .sc-copy{
+    min-width:0;
+  }
+
+  .sc-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:30px;
+    padding:0 12px;
+    border-radius:999px;
+    background:var(--pp-soft);
+    color:var(--pp-primary);
+    border:1px solid color-mix(in srgb, var(--pp-primary) 14%, var(--pp-line));
+    font-size:10px;
+    font-weight:950;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+
+  .sc-title{
+    margin:10px 0 0;
+    font-size:28px;
+    line-height:1.02;
+    font-weight:950;
+    letter-spacing:-.05em;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .sc-subtitle{
+    margin:8px 0 0;
+    font-size:12px;
+    line-height:1.7;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .sc-hero-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  .sc-icon-btn{
+    width:42px;
+    height:42px;
+    border:none;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    text-decoration:none;
+    color:var(--pp-muted);
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+    transition:.18s ease;
+  }
+
+  .sc-icon-btn:hover{
+    transform:translateY(-1px) scale(1.02);
+    color:var(--pp-text);
+  }
+
+  .sc-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .sc-chip{
+    min-height:34px;
+    padding:0 12px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.76);
+    color:var(--pp-text);
+    font-size:11px;
+    font-weight:950;
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+    white-space:nowrap;
+  }
+
+  html[data-theme="dark"] .sc-chip{
+    background:rgba(255,255,255,.04);
+    box-shadow:none;
+  }
+
+  .sc-chip.primary{
+    color:#fff;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    border-color:transparent;
+  }
+
+  .sc-chip.green{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .sc-chip.orange{
+    color:#9a3412;
+    background:#ffedd5;
+    border-color:#fdba74;
+  }
+
+  .sc-composer{
+    padding:18px;
+    display:grid;
+    gap:16px;
+  }
+
+  .sc-composer-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .sc-composer-avatar{
+    width:52px;
+    height:52px;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:18px;
+    font-weight:950;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 12px 22px rgba(37,99,235,.18);
+    flex:0 0 auto;
+  }
+
+  .sc-composer-copy{
+    min-width:0;
+    flex:1 1 auto;
+  }
+
+  .sc-composer-name{
+    font-size:15px;
+    font-weight:950;
+    line-height:1.15;
+    color:var(--pp-text);
+  }
+
+  .sc-composer-meta{
+    margin-top:4px;
+    font-size:11px;
+    line-height:1.65;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .sc-box{
+    border:1px solid var(--pp-line);
+    border-radius:28px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.98)),
+      var(--pp-card);
+    padding:16px;
+    display:grid;
+    gap:14px;
+    box-shadow:0 14px 28px rgba(15,23,42,.05);
+  }
+
+  html[data-theme="dark"] .sc-box{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)),
+      var(--pp-card);
+    box-shadow:none;
+  }
+
+  .sc-preview{
+    padding:14px;
+    border-radius:24px;
+    border:1px solid var(--pp-line);
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.06), transparent 30%),
+      var(--pp-card);
+    display:grid;
+    gap:10px;
+  }
+
+  .sc-preview-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+
+  .sc-preview-title{
+    font-size:14px;
+    font-weight:950;
+    color:var(--pp-text);
+    line-height:1.2;
+  }
+
+  .sc-preview-sub{
+    margin-top:4px;
+    font-size:11px;
+    line-height:1.65;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .sc-preview-box{
+    min-height:72px;
+    padding:12px 13px;
+    border-radius:20px;
+    background:var(--pp-card-2);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    font-size:12px;
+    line-height:1.75;
+    font-weight:820;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .sc-preview-box.is-placeholder{
+    color:var(--pp-muted);
+  }
+
+  .sc-form{
+    display:grid;
+    gap:14px;
+  }
+
+  .sc-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .sc-field{
+    display:grid;
+    gap:8px;
+  }
+
+  .sc-field.full{
+    grid-column:1 / -1;
+  }
+
+  .sc-label{
+    font-size:11px;
+    font-weight:950;
+    color:var(--pp-text);
+    padding:0 4px;
+  }
+
+  .sc-input-shell{
+    border:1px solid var(--pp-line);
+    border-radius:20px;
+    background:var(--pp-card);
+    padding:13px 14px;
+    transition:.18s ease;
+    box-shadow:0 8px 18px rgba(15,23,42,.03);
+  }
+
+  .sc-input-shell:focus-within{
+    border-color:color-mix(in srgb, var(--pp-primary) 45%, var(--pp-line));
+    box-shadow:0 0 0 4px rgba(37,99,235,.08);
+  }
+
+  .sc-input-shell input,
+  .sc-input-shell select,
+  .sc-input-shell textarea{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:14px;
+    font-weight:820;
+  }
+
+  .sc-input-shell textarea{
+    min-height:170px;
+    resize:vertical;
+    line-height:1.82;
+  }
+
+  .sc-help{
+    font-size:11px;
+    line-height:1.7;
+    font-weight:820;
+    color:var(--pp-muted);
+    padding:0 4px;
+  }
+
+  .sc-starters{
+    display:grid;
+    gap:10px;
+  }
+
+  .sc-starters-label{
+    font-size:11px;
+    font-weight:950;
+    color:var(--pp-muted);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+  }
+
+  .sc-starters-row{
+    display:flex;
+    gap:8px;
+    overflow:auto;
+    scrollbar-width:none;
+  }
+
+  .sc-starters-row::-webkit-scrollbar{display:none}
+
+  .sc-starter{
+    min-height:38px;
+    padding:0 14px;
+    border:none;
+    border-radius:999px;
+    cursor:pointer;
+    white-space:nowrap;
+    font-size:11px;
+    font-weight:950;
+    color:var(--pp-text);
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    transition:.18s ease;
+  }
+
+  .sc-starter:hover{
+    transform:translateY(-1px);
+    color:var(--pp-primary);
+  }
+
+  .sc-toolbar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .sc-toolbar-btn{
+    min-height:34px;
+    padding:0 12px;
+    border:none;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    cursor:pointer;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-muted);
+    font-size:11px;
+    font-weight:950;
+  }
+
+  .sc-toolbar-btn.active{
+    color:#fff;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    border-color:transparent;
+  }
+
+  .sc-attach-panel{
+    display:none;
+    gap:10px;
+    padding:12px;
+    border-radius:22px;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+  }
+
+  .sc-attach-panel.show{display:grid}
+
+  .sc-attach-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .sc-attach-item{
+    display:grid;
+    gap:6px;
+    padding:10px;
+    border-radius:18px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card-2);
+  }
+
+  .sc-attach-item.full{grid-column:1 / -1}
+
+  .sc-attach-item label{
+    font-size:11px;
+    font-weight:950;
+    color:var(--pp-text);
+  }
+
+  .sc-attach-item input[type="file"]{width:100%}
+
+  .sc-file-summary{
+    display:none;
+    padding:10px 12px;
+    border-radius:16px;
+    background:var(--pp-soft);
+    border:1px solid color-mix(in srgb, var(--pp-primary) 14%, var(--pp-line));
+    color:var(--pp-text);
+    font-size:11px;
+    font-weight:820;
+    line-height:1.6;
+  }
+
+  .sc-file-summary.show{display:block}
+
+  .sc-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .sc-note{
+    font-size:11px;
+    line-height:1.72;
+    font-weight:820;
+    color:var(--pp-muted);
+    max-width:54ch;
+  }
+
+  .sc-btns{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  .sc-btn{
+    min-height:46px;
+    padding:0 16px;
+    border:none;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    cursor:pointer;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:950;
+    transition:.18s ease;
+  }
+
+  .sc-btn:hover{transform:translateY(-1px)}
+
+  .sc-btn.soft{
+    color:var(--pp-text);
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+  }
+
+  .sc-btn.primary{
+    color:#fff;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 14px 28px rgba(37,99,235,.2);
+  }
+
+  .sc-btn.primary[disabled]{
+    opacity:.55;
+    cursor:not-allowed;
+    transform:none;
+  }
+
+  .sc-errors{
+    display:grid;
+    gap:8px;
+  }
+
+  .sc-error{
+    padding:11px 13px;
+    border-radius:16px;
+    border:1px solid rgba(239,68,68,.18);
+    background:rgba(239,68,68,.08);
+    color:#b91c1c;
+    font-size:11px;
+    font-weight:850;
+    line-height:1.65;
+  }
+
+  .sc-side-card{
+    padding:18px;
+    display:grid;
+    gap:14px;
+  }
+
+  .sc-side-title{
+    font-size:18px;
+    font-weight:950;
+    letter-spacing:-.03em;
+    color:var(--pp-text);
+    line-height:1.08;
+  }
+
+  .sc-side-sub{
+    font-size:11px;
+    line-height:1.7;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .sc-side-list{
+    display:grid;
+    gap:12px;
+  }
+
+  .sc-side-item{
+    padding:14px;
+    border-radius:22px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+  }
+
+  .sc-side-label{
+    font-size:10px;
+    font-weight:950;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--pp-muted);
+  }
+
+  .sc-side-value{
+    margin-top:6px;
+    font-size:13px;
+    line-height:1.7;
+    font-weight:900;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  @media (max-width:1180px){
+    .sc-shell{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width:720px){
+    .sc-title{
+      font-size:23px;
+    }
+
+    .sc-grid,
+    .sc-attach-grid{
+      grid-template-columns:1fr;
+    }
+
+    .sc-actions{
+      align-items:stretch;
+    }
+
+    .sc-btns{
+      width:100%;
+      display:grid;
+      grid-template-columns:1fr;
+    }
+
+    .sc-btn{
+      width:100%;
+    }
+
+    .sc-hero,
+    .sc-composer,
+    .sc-side-card{
+      padding-left:14px;
+      padding-right:14px;
+    }
+
+    .sc-hero-top{
+      grid-template-columns:auto minmax(0,1fr);
+    }
+
+    .sc-hero-actions{
+      grid-column:1 / -1;
+      justify-content:flex-start;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sc-page">
+  <div class="sc-shell">
+
+    <div class="sc-main">
+      <section class="sc-card">
+        <div class="sc-hero">
+          <div class="sc-hero-top">
+            <div class="sc-avatar">
+              {% if student_initial %}{{ student_initial }}{% else %}S{% endif %}
+            </div>
+
+            <div class="sc-copy">
+              <div class="sc-kicker">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>School Conversation</span>
+              </div>
+              <div class="sc-title">
+                {% if student_name %}{{ student_name }}{% else %}New School Chat{% endif %}
+              </div>
+              <div class="sc-subtitle">
+                Anza mazungumzo na academic au school support kwa muonekano wa kisasa kama mobile chat app.
+              </div>
+            </div>
+
+            <div class="sc-hero-actions">
+              {% if back_url %}
+                <a href="{{ back_url }}" class="sc-icon-btn" title="Back">
+                  <i class="bi bi-arrow-left"></i>
+                </a>
+              {% endif %}
+              {% if messages_url %}
+                <a href="{{ messages_url }}" class="sc-icon-btn" title="Inbox">
+                  <i class="bi bi-inboxes"></i>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="sc-chip-row">
+            <span class="sc-chip primary">
+              <i class="bi bi-chat-heart-fill"></i>
+              <span>School chat</span>
+            </span>
+            <span class="sc-chip">
+              <i class="bi bi-diagram-3"></i>
+              <span>Smart routing</span>
+            </span>
+            <span class="sc-chip green">
+              <i class="bi bi-shield-check"></i>
+              <span>Secure attachments</span>
+            </span>
+            <span class="sc-chip orange" id="scDynamicContextChip">
+              <i class="bi bi-lightning-charge"></i>
+              <span>No subject yet</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="sc-composer">
+          <div class="sc-composer-head">
+            <div class="sc-composer-avatar">
+              {{ request.user.username|default:"P"|slice:":1"|upper }}
+            </div>
+            <div class="sc-composer-copy">
+              <div class="sc-composer-name">{{ request.user.username|default:"Mzazi" }}</div>
+              <div class="sc-composer-meta">
+                Andika maelezo wazi, kisha mfumo uta-route mazungumzo lako kwa academic au staff sahihi.
+              </div>
+            </div>
+          </div>
+
+          <div class="sc-box">
+            <div class="sc-preview">
+              <div class="sc-preview-top">
+                <div>
+                  <div class="sc-preview-title" id="scPreviewTitle">Conversation preview</div>
+                  <div class="sc-preview-sub" id="scPreviewSub">Academic / school support</div>
+                </div>
+                <span class="sc-chip green" id="scPreviewRouteChip">Academic</span>
+              </div>
+
+              <div class="sc-preview-box is-placeholder" id="scPreviewBox">
+                Maelezo ya ujumbe wako yataonekana hapa kadri unavyoandika.
+              </div>
+            </div>
+
+            {% if form.errors %}
+              <div class="sc-errors">
+                {% for field in form %}
+                  {% for error in field.errors %}
+                    <div class="sc-error">{{ error }}</div>
+                  {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                  <div class="sc-error">{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="sc-form" id="scSchoolChatForm">
+              {% csrf_token %}
+
+              <div class="sc-starters">
+                <div class="sc-starters-label">Quick starters</div>
+                <div class="sc-starters-row">
+                  <button type="button" class="sc-starter" data-title="Matokeo ya mtihani" data-body="Habari, naomba ufafanuzi wa matokeo ya mtihani wa mwanafunzi wangu.">
+                    Matokeo ya mtihani
+                  </button>
+                  <button type="button" class="sc-starter" data-title="Mwenendo wa darasani" data-body="Habari, naomba nijulishwe mwenendo wa mwanafunzi wangu darasani kwa sasa.">
+                    Mwenendo wa darasani
+                  </button>
+                  <button type="button" class="sc-starter" data-title="Ufafanuzi wa somo" data-body="Habari, naomba maelezo zaidi kuhusu maendeleo ya mwanafunzi katika somo hili.">
+                    Ufafanuzi wa somo
+                  </button>
+                  <button type="button" class="sc-starter" data-title="Msaada wa shule" data-body="Habari, ninaomba msaada kuhusu jambo hili linalomhusu mwanafunzi wangu.">
+                    Msaada wa shule
+                  </button>
+                </div>
+              </div>
+
+              <div class="sc-grid">
+                {% if form.title %}
+                  <div class="sc-field full">
+                    <label class="sc-label">{{ form.title.label }}</label>
+                    <div class="sc-input-shell">
+                      {{ form.title }}
+                    </div>
+                    <div class="sc-help">Tumia kichwa kifupi kinachoeleweka haraka.</div>
+                  </div>
+                {% endif %}
+
+                {% if form.student %}
+                  <div class="sc-field">
+                    <label class="sc-label">{{ form.student.label }}</label>
+                    <div class="sc-input-shell">
+                      {{ form.student }}
+                    </div>
+                  </div>
+                {% endif %}
+
+                {% if form.subject %}
+                  <div class="sc-field">
+                    <label class="sc-label">{{ form.subject.label }}</label>
+                    <div class="sc-input-shell">
+                      {{ form.subject }}
+                    </div>
+                  </div>
+                {% endif %}
+
+                {% if form.exam_window %}
+                  <div class="sc-field full">
+                    <label class="sc-label">{{ form.exam_window.label }}</label>
+                    <div class="sc-input-shell">
+                      {{ form.exam_window }}
+                    </div>
+                    <div class="sc-help">Ukichagua exam window, context ya chat inakuwa sahihi zaidi kwa marks/results.</div>
+                  </div>
+                {% endif %}
+
+                {% if form.body %}
+                  <div class="sc-field full">
+                    <label class="sc-label">{{ form.body.label }}</label>
+                    <div class="sc-input-shell">
+                      {{ form.body }}
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="sc-toolbar">
+                <button type="button" class="sc-toolbar-btn" id="scAttachToggle">
+                  <i class="bi bi-paperclip"></i>
+                  <span>Attachments</span>
+                </button>
+              </div>
+
+              <div class="sc-attach-panel" id="scAttachPanel">
+                <div class="sc-attach-grid">
+                  {% if form.voice_note %}
+                    <div class="sc-attach-item">
+                      <label>{{ form.voice_note.label }}</label>
+                      {{ form.voice_note }}
+                    </div>
+                  {% endif %}
+
+                  {% if form.image %}
+                    <div class="sc-attach-item">
+                      <label>{{ form.image.label }}</label>
+                      {{ form.image }}
+                    </div>
+                  {% endif %}
+
+                  {% if form.pdf_file %}
+                    <div class="sc-attach-item">
+                      <label>{{ form.pdf_file.label }}</label>
+                      {{ form.pdf_file }}
+                    </div>
+                  {% endif %}
+
+                  {% if form.audio_file %}
+                    <div class="sc-attach-item">
+                      <label>{{ form.audio_file.label }}</label>
+                      {{ form.audio_file }}
+                    </div>
+                  {% endif %}
+
+                  {% if form.attachment %}
+                    <div class="sc-attach-item">
+                      <label>{{ form.attachment.label }}</label>
+                      {{ form.attachment }}
+                    </div>
+                  {% endif %}
+
+                  {% if form.extra_attachments %}
+                    <div class="sc-attach-item full">
+                      <label>{{ form.extra_attachments.label }}</label>
+                      {{ form.extra_attachments }}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="sc-file-summary" id="scFileSummary"></div>
+
+              <div class="sc-actions">
+                <div class="sc-note">
+                  Mfumo utaunganisha subject, exam window na student context ili chat ifikie route sahihi kwa haraka zaidi.
+                </div>
+
+                <div class="sc-btns">
+                  {% if back_url %}
+                    <a href="{{ back_url }}" class="sc-btn soft">
+                      <i class="bi bi-arrow-left"></i>
+                      <span>Back</span>
+                    </a>
+                  {% endif %}
+
+                  <button type="submit" class="sc-btn primary" id="scSubmitBtn" disabled>
+                    <i class="bi bi-send-fill"></i>
+                    <span>Open school chat</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="sc-side">
+      <section class="sc-card">
+        <div class="sc-side-card">
+          <div class="sc-side-title">Quick guide</div>
+          <div class="sc-side-sub">
+            Hii composer imeundwa kama social/mobile chat flow, si form ya kawaida ya admin.
+          </div>
+
+          <div class="sc-side-list">
+            <div class="sc-side-item">
+              <div class="sc-side-label">Chat type</div>
+              <div class="sc-side-value">School / academic conversation</div>
+            </div>
+
+            <div class="sc-side-item">
+              <div class="sc-side-label">Student context</div>
+              <div class="sc-side-value">{% if student_name %}{{ student_name }}{% else %}Selected student{% endif %}</div>
+            </div>
+
+            <div class="sc-side-item">
+              <div class="sc-side-label">Best use</div>
+              <div class="sc-side-value">Marks clarification, subject follow-up, result explanation, general school support.</div>
+            </div>
+
+            <div class="sc-side-item">
+              <div class="sc-side-label">Smart tip</div>
+              <div class="sc-side-value">Ukihusu mtihani au matokeo, chagua exam window pamoja na subject ili routing iwe bora zaidi.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const form = document.getElementById('scSchoolChatForm');
+  if (!form) return;
+
+  const titleInput = form.querySelector('input[name="title"]');
+  const subjectSelect = form.querySelector('select[name="subject"]');
+  const examWindowSelect = form.querySelector('select[name="exam_window"]');
+  const bodyField = form.querySelector('textarea[name="body"]');
+  const attachToggle = document.getElementById('scAttachToggle');
+  const attachPanel = document.getElementById('scAttachPanel');
+  const fileSummary = document.getElementById('scFileSummary');
+  const submitBtn = document.getElementById('scSubmitBtn');
+
+  const previewTitle = document.getElementById('scPreviewTitle');
+  const previewSub = document.getElementById('scPreviewSub');
+  const previewBox = document.getElementById('scPreviewBox');
+  const previewRouteChip = document.getElementById('scPreviewRouteChip');
+  const dynamicContextChip = document.getElementById('scDynamicContextChip');
+
+  const starters = Array.from(document.querySelectorAll('.sc-starter'));
+  const fileInputs = Array.from(form.querySelectorAll('input[type="file"]'));
+
+  function autoResize(){
+    if (!bodyField) return;
+    bodyField.style.height = '170px';
+    bodyField.style.height = Math.max(170, bodyField.scrollHeight) + 'px';
+  }
+
+  function getSelectedText(select){
+    if (!select) return '';
+    const option = select.options[select.selectedIndex];
+    return option ? option.text.trim() : '';
+  }
+
+  function updatePreview(){
+    const title = (titleInput?.value || '').trim();
+    const body = (bodyField?.value || '').trim();
+    const subject = getSelectedText(subjectSelect);
+    const examWindow = getSelectedText(examWindowSelect);
+
+    previewTitle.textContent = title || 'Conversation preview';
+
+    const metaBits = [];
+    if (subject) metaBits.push(subject);
+    if (examWindow) metaBits.push(examWindow);
+
+    previewSub.textContent = metaBits.length ? metaBits.join(' • ') : 'Academic / school support';
+
+    if (body){
+      previewBox.classList.remove('is-placeholder');
+      previewBox.textContent = body;
+    } else {
+      previewBox.classList.add('is-placeholder');
+      previewBox.textContent = 'Maelezo ya ujumbe wako yataonekana hapa kadri unavyoandika.';
+    }
+
+    if (subject){
+      dynamicContextChip.innerHTML = '<i class="bi bi-journal-bookmark"></i><span>' + subject + '</span>';
+    } else if (examWindow){
+      dynamicContextChip.innerHTML = '<i class="bi bi-clipboard-data"></i><span>Exam context ready</span>';
+    } else {
+      dynamicContextChip.innerHTML = '<i class="bi bi-lightning-charge"></i><span>No subject yet</span>';
+    }
+
+    if (subject || examWindow){
+      previewRouteChip.textContent = 'Focused route';
+    } else {
+      previewRouteChip.textContent = 'Academic';
+    }
+  }
+
+  function updateFiles(){
+    const names = [];
+    fileInputs.forEach(function(input){
+      if (!input.files || !input.files.length) return;
+      Array.from(input.files).forEach(function(file){
+        names.push(file.name);
+      });
+    });
+
+    if (!names.length){
+      fileSummary.classList.remove('show');
+      fileSummary.textContent = '';
+      return;
+    }
+
+    fileSummary.classList.add('show');
+    fileSummary.textContent = 'Files: ' + names.join(', ');
+  }
+
+  function updateSubmitState(){
+    const hasText =
+      (titleInput && titleInput.value.trim()) ||
+      (bodyField && bodyField.value.trim());
+
+    const hasFiles = fileInputs.some(function(input){
+      return input.files && input.files.length > 0;
+    });
+
+    submitBtn.disabled = !(hasText || hasFiles);
+  }
+
+  starters.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if (titleInput && !titleInput.value.trim()){
+        titleInput.value = this.dataset.title || '';
+      }
+      if (bodyField && !bodyField.value.trim()){
+        bodyField.value = this.dataset.body || '';
+        autoResize();
+      } else if (bodyField){
+        bodyField.value = bodyField.value.trim() + '\n\n' + (this.dataset.body || '');
+        autoResize();
+      }
+
+      updatePreview();
+      updateSubmitState();
+      bodyField && bodyField.focus();
+    });
+  });
+
+  if (attachToggle){
+    attachToggle.addEventListener('click', function(){
+      attachPanel.classList.toggle('show');
+      this.classList.toggle('active');
+    });
+  }
+
+  if (titleInput){
+    titleInput.addEventListener('input', function(){
+      updatePreview();
+      updateSubmitState();
+    });
+  }
+
+  if (bodyField){
+    bodyField.addEventListener('input', function(){
+      autoResize();
+      updatePreview();
+      updateSubmitState();
+    });
+    autoResize();
+  }
+
+  if (subjectSelect){
+    subjectSelect.addEventListener('change', updatePreview);
+  }
+
+  if (examWindowSelect){
+    examWindowSelect.addEventListener('change', updatePreview);
+  }
+
+  fileInputs.forEach(function(input){
+    input.addEventListener('change', function(){
+      updateFiles();
+      updateSubmitState();
+    });
+  });
+
+  updatePreview();
+  updateFiles();
+  updateSubmitState();
+})();
+</script>
+{% endblock %}

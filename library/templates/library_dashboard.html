@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Library Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">
+<style>
+/* layout tweaks only for this dashboard */
+.ribbon   {background:linear-gradient(135deg,var(--indigo),var(--cyan));
+           padding:1.6rem 1.2rem;border-radius:var(--radius);color:#fff}
+.kpi-grid {display:grid;gap:.9rem;margin-top:1rem}
+@media(min-width:720px){.kpi-grid{grid-template-columns:repeat(4,1fr)}}
+.kpi      {display:flex;flex-direction:column;align-items:center;justify-content:center;
+           height:108px;border-radius:var(--radius);box-shadow:var(--shadow);color:#fff}
+.kpi h3   {margin:0;font:700 1.55rem/1 Inter}
+.kpi span {font-size:.72rem;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.2px}
+.kpi i    {font-size:1.4rem;margin-bottom:.25rem;opacity:.85}
+
+.k-indigo {background:#6366f1}
+.k-teal   {background:#0d9488}
+.k-amber  {background:#f59e0b}
+.k-rose   {background:#e11d48}
+
+.section  {margin-top:1.4rem}
+.flex     {display:flex;flex-wrap:wrap;gap:1rem}
+.item50   {flex:1 1 350px}
+.table    {width:100%;border-collapse:collapse;font-size:.8rem}
+.table th,.table td{padding:.48rem .65rem;border-bottom:1px solid var(--bdr)}
+.table thead{background:#f1f5f9;font-weight:600}
+.table tbody tr:nth-child(even){background:#f9fafb}
+.table tbody tr:hover{background:#f1f5ff}
+.right    {text-align:right}
+
+canvas{user-select:none}
+.chart-box{height:260px;display:flex;justify-content:center;align-items:center}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+Chart.register({
+  id:"nodata",
+  afterDraw(c,_) {
+    if (c.data.datasets.some(ds=>ds.data.some(v=>v))) return;
+    const {ctx,chartArea:{left,top,width,height}} = c;
+    ctx.save();
+    ctx.font = "600 14px Inter";
+    ctx.fillStyle = "#cbd5e1";
+    ctx.textAlign = "center";
+    ctx.fillText("No data", left+width/2, top+height/2);
+    ctx.restore();
+}});
+
+document.addEventListener("DOMContentLoaded", () => {
+  /* KPI counters roll-up */
+  const roll = (id, val) => {
+      const el=document.getElementById(id);
+      let n=0, step=Math.max(1, Math.floor(val/60));
+      (function tick(){
+          n += step;
+          if(n >= val){ el.textContent = val.toLocaleString(); return; }
+          el.textContent = n.toLocaleString();
+          requestAnimationFrame(tick);
+      })();
+  };
+  roll("k-books",  {{ total_books|default:0 }});
+  roll("k-issued", {{ total_issued|default:0 }});
+  roll("k-due",    {{ total_overdue|default:0 }});
+  roll("k-stock",  {{ low_stock_count|default:0 }});
+
+  /* Pie */
+  new Chart("pie", {
+      type:"doughnut",
+      data:{
+        labels: {{ cat_labels|safe }},
+        datasets:[{
+          data: {{ cat_totals|safe }},
+          backgroundColor:["#4f46e5","#0ea5e9","#10b981","#f59e0b","#ef4444","#64748b"],
+          borderWidth:0
+        }]
+      },
+      options:{cutout:"66%", plugins:{legend:{position:"bottom",labels:{boxWidth:12,font:{size:11}}}}}
+  });
+
+  /* Monthly area+line mix */
+  new Chart("monthly", {
+      data:{
+        labels: {{ months|safe }},
+        datasets:[
+          {type:"bar",   label:"New Books",    data: {{ new_books|safe }},     backgroundColor:"#6366f1"},
+          {type:"line",  label:"Books Issued", data: {{ issued_monthly|safe }}, borderColor:"#10b981",
+           tension:.25, fill:false, borderWidth:2, pointRadius:3 }
+        ]
+      },
+      options:{
+        responsive:true,
+        interaction:{mode:"index", intersect:false},
+        scales:{y:{beginAtZero:true}},
+        plugins:{legend:{position:"bottom"}}
+      }
+  });
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+  <div class="ribbon text-center">
+      <h2 class="mb-1">📚 Library&nbsp;Dashboard</h2>
+      <small style="opacity:.85">Snapshot of books, issues &amp; stock</small>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpi-grid">
+      <div class="kpi k-indigo"><i class="bi bi-journal-bookmark"></i><h3 id="k-books">0</h3><span>Total&nbsp;Books</span></div>
+      <div class="kpi k-teal"  ><i class="bi bi-arrow-left-right"></i><h3 id="k-issued">0</h3><span>Currently&nbsp;Issued</span></div>
+      <div class="kpi k-amber" ><i class="bi bi-exclamation-circle"></i><h3 id="k-due">0</h3><span>Over-Due</span></div>
+      <div class="kpi k-rose"  ><i class="bi bi-box-seam"></i><h3 id="k-stock">0</h3><span>Low&nbsp;Stock</span></div>
+  </div>
+
+  <!-- PIE + AUTHORS -->
+  <div class="flex section">
+      <div class="card item50 chart-box"><canvas id="pie" width="170" height="170"></canvas></div>
+
+      <div class="card item50">
+          <h3>Top Authors&nbsp;<small>(copies)</small></h3>
+          <table class="table">
+              <thead><tr><th>Author</th><th class="right">Copies</th></tr></thead>
+              <tbody>
+              {% for author,total in top_authors %}
+                 <tr><td>{{ author }}</td><td class="right">{{ total|intcomma }}</td></tr>
+              {% empty %}
+                 <tr><td colspan="2" class="right">— no data —</td></tr>
+              {% endfor %}
+              </tbody>
+          </table>
+      </div>
+  </div>
+
+  <!-- MONTHLY -->
+  <div class="card section" style="height:300px">
+      <h3>{{ now|date:"Y" }} – Monthly Activity</h3>
+      <canvas id="monthly"></canvas>
+  </div>
+
+  <!-- QUICK LINKS -->
+  <div class="card section">
+      <h3>Quick Links</h3>
+      <div class="links" style="display:grid;gap:.8rem">
+          <a class="link" href="{% url 'add_book' %}">➕ Add Book</a>
+          <a class="link" href="{% url 'view_available_books' %}">📖 Available Books</a>
+          <a class="link" href="{% url 'issue_new_book' %}">👩‍🎓 Issue to Student</a>
+          <a class="link" href="{% url 'issued_students' %}">🧾 Student Issues</a>
+          <a class="link" href="{% url 'issue_new_staff' %}">👩‍🏫 Issue to Staff</a>
+          <a class="link" href="{% url 'issued_staffs' %}">🧾 Staff Issues</a>
+          <a class="link" href="{% url 'add_stationery' %}">✏️ Add Stationery</a>
+          <a class="link" href="{% url 'stationery_list' %}">📦 Stationery Stock</a>
+      </div>
+  </div>
+</div>
+{% endblock %}

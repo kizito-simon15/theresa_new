@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block extra_css %}{% include "results/_ui_assets.html" %}{% endblock %}
+{% block title %}Result Cards{% endblock %}
+{% block content %}
+<div class="container-xxl py-4" id="cardsIndex">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h3 fw-bold mb-0">📚 Published Result Cards</h1>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'result:card-extras-select' %}">
+        <i class="bi bi-pencil-square"></i> Add Card Details
+      </a>
+      <a class="btn btn-outline-secondary" href="{% url 'result:card-profiles' %}">
+        <i class="bi bi-palette2"></i> Card Designer
+      </a>
+    </div>
+  </div>
+
+  {% if groups %}
+    {% for g in groups.values %}
+      <div class="card border-0 shadow-sm mb-4 overflow-hidden">
+        <div class="card-header bg-gradient text-white" style="background:linear-gradient(90deg,#4f46e5,#0ea5e9)">
+          <div class="d-flex flex-wrap align-items-center justify-content-between">
+            <div class="me-3">
+              <div class="small text-white-50">{{ g.exam_type }}</div>
+              <div class="fw-semibold">{{ g.window_name }}</div>
+            </div>
+            <div class="small opacity-75">Window ID: {{ g.window_id }}</div>
+          </div>
+        </div>
+        <div class="list-group list-group-flush">
+          {% for c in g.classes %}
+            <div class="list-group-item d-flex align-items-center justify-content-between py-3">
+              <div class="d-flex align-items-center gap-3">
+                <div class="avatar rounded-circle bg-primary bg-opacity-10 text-primary d-inline-grid place-items-center" style="width:40px;height:40px">
+                  <span class="fw-bold">{{ c.class_name|slice:":2" }}</span>
+                </div>
+                <div>
+                  <div class="fw-semibold">{{ c.class_name }}</div>
+                  <div class="text-muted small">{{ c.count }} card{{ c.count|pluralize }} ready</div>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                {% if c.sample_card_url %}
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ c.sample_card_url }}"><i class="bi bi-person-vcard"></i> Sample</a>
+                {% endif %}
+                <a class="btn btn-sm btn-primary" href="{{ c.cards_url }}"><i class="bi bi-printer"></i> Print stack</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="alert alert-info shadow-sm">No published cards yet. Once a window is published, it will appear here.</div>
+  {% endif %}
+</div>
+
+<style>
+#cardsIndex .avatar{font-size:.9rem}
+</style>
+{% endblock %}

@@ -1,0 +1,1072 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Exam Windows{% endblock %}
+
+{% block extra_css %}
+  {% include "results/_ui_assets.html" %}
+
+  <style>
+    .result-window-list{
+      --rw-ink:#0f172a;
+      --rw-muted:#64748b;
+      --rw-paper:#ffffff;
+      --rw-soft:#f8fafc;
+      --rw-brd:#e5e7eb;
+      --rw-brand:#2563eb;
+      --rw-ok:#16a34a;
+      --rw-warn:#f59e0b;
+      --rw-bad:#ef4444;
+      --rw-violet:#4f46e5;
+      --rw-radius:16px;
+      color:var(--rw-ink);
+      font-size:.9rem;
+    }
+    .result-window-list .rw-muted{color:var(--rw-muted)!important}
+
+    /* HERO (shared vibe with form/detail) */
+    .rw-hero{
+      border-radius:18px;
+      padding:14px 16px;
+      background:linear-gradient(135deg,#020617 0%,#1e3a8a 40%,#2563eb 100%);
+      color:#fff;
+      box-shadow:0 12px 28px rgba(15,23,42,.45);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .rw-hero-left{display:flex;gap:10px;align-items:flex-start}
+    .rw-hero-chip{
+      width:40px;height:40px;border-radius:14px;
+      display:grid;place-items:center;
+      background:rgba(15,23,42,.5);
+      border:1px solid rgba(148,163,184,.65);
+      font-size:1.2rem;
+    }
+    .rw-hero-title{
+      font-size:1.3rem;
+      font-weight:900;
+      letter-spacing:.2px;
+      margin:0;
+    }
+    .rw-hero-sub{
+      font-size:.82rem;
+      opacity:.9;
+    }
+    .rw-hero-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.4rem;
+      margin-top:.3rem;
+      font-size:.78rem;
+    }
+    .rw-hero-meta span{
+      display:inline-flex;
+      align-items:center;
+      gap:.25rem;
+      padding:.16rem .55rem;
+      border-radius:999px;
+      background:rgba(15,23,42,.35);
+      border:1px solid rgba(148,163,184,.5);
+      font-weight:600;
+    }
+    .rw-hero-right{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:.4rem;
+    }
+    @media (max-width:900px){
+      .rw-hero{flex-direction:column}
+      .rw-hero-right{justify-content:flex-start}
+    }
+
+    /* Pills / actions */
+    .rw-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:.45rem;
+      padding:.48rem .8rem;
+      border-radius:999px;
+      border:1px solid var(--rw-brd);
+      background:#fff;
+      font-size:.82rem;
+      font-weight:800;
+      text-decoration:none;
+      color:var(--rw-ink);
+      box-shadow:0 6px 16px rgba(15,23,42,.1);
+    }
+    .rw-pill i{font-size:.9rem}
+    .rw-pill-ghost{background:#fff}
+    .rw-pill-soft{
+      background:linear-gradient(135deg,#eef2ff,#e0f2fe);
+      border-color:#c7d2fe;
+      color:#1d4ed8;
+    }
+    .rw-pill-outline{
+      background:#fff;
+      border-color:#bfdbfe;
+      color:#1d4ed8;
+    }
+    .rw-pill-primary{
+      background:linear-gradient(135deg,#2563eb,#1d4ed8);
+      border-color:transparent;
+      color:#fff;
+    }
+    .rw-pill-danger{
+      background:#fef2f2;
+      border-color:#fecaca;
+      color:#b91c1c;
+    }
+
+    /* Filter card */
+    .rw-filter-card{
+      background:var(--rw-paper);
+      border-radius:var(--rw-radius);
+      border:1px solid var(--rw-brd);
+      box-shadow:0 10px 24px rgba(15,23,42,.06);
+      padding:8px 10px;
+      margin-top:8px;
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:.6rem;
+    }
+    .rw-search{
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      padding:.2rem .55rem;
+      border-radius:999px;
+      border:1px solid var(--rw-brd);
+      background:#f9fafb;
+      min-width:260px;
+    }
+    .rw-search input{
+      border:0;
+      outline:none;
+      background:transparent;
+      font-size:.82rem;
+      width:100%;
+    }
+    .rw-search i{
+      font-size:.9rem;
+      color:var(--rw-muted);
+    }
+    .rw-search-pill{
+      font-size:.75rem;
+      border-radius:999px;
+      padding:.05rem .45rem;
+      border:1px solid #e5e7eb;
+      background:#fff;
+    }
+
+    /* Status chips row */
+    .rw-status-filter{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.25rem;
+    }
+    .rw-status-filter .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:.3rem;
+      padding:.3rem .65rem;
+      border-radius:999px;
+      border:1px solid #e5e7eb;
+      background:#f9fafb;
+      font-size:.78rem;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .rw-status-filter .chip .num{
+      min-width:18px;
+      height:18px;
+      border-radius:999px;
+      border:1px solid #e5e7eb;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:.7rem;
+      background:#fff;
+      padding:0 .25rem;
+    }
+    .rw-status-filter .chip.active{
+      border-color:#2563eb;
+      background:#eff6ff;
+      box-shadow:0 0 0 1px rgba(37,99,235,.25);
+      color:#1d4ed8;
+    }
+
+    /* View toggles */
+    .rw-view-toggle{
+      display:flex;
+      gap:.35rem;
+      flex-wrap:wrap;
+    }
+
+    /* STATUS badge palettes (reuse detail style) */
+    .rw-status-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.3rem;
+      padding:.2rem .55rem;
+      border-radius:999px;
+      border:1px solid transparent;
+      font-size:.75rem;
+      font-weight:800;
+    }
+    .rw-status-badge.draft{
+      background:#fff7ed;
+      border-color:#fed7aa;
+      color:#9a3412;
+    }
+    .rw-status-badge.open{
+      background:#dcfce7;
+      border-color:#bbf7d0;
+      color:#166534;
+    }
+    .rw-status-badge.closed{
+      background:#e5e7eb;
+      border-color:#d1d5db;
+      color:#374151;
+    }
+    .rw-status-badge.locked{
+      background:#ede9fe;
+      border-color:#ddd6fe;
+      color:#4c1d95;
+    }
+    .rw-status-badge.published{
+      background:#dbeafe;
+      border-color:#bfdbfe;
+      color:#1d4ed8;
+    }
+
+    /* CARD GRID */
+    .rw-grid{
+      display:grid;
+      grid-template-columns:repeat(12,minmax(0,1fr));
+      gap:10px;
+      margin-top:10px;
+    }
+    .rw-window-card{
+      grid-column:span 6;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      background:#fff;
+      border-radius:18px;
+      border:1px solid var(--rw-brd);
+      box-shadow:0 4px 12px rgba(15,23,42,.08);
+      padding:10px 11px;
+      transition:.14s ease transform,.18s ease box-shadow;
+      overflow:hidden;
+    }
+    .rw-window-card:hover{
+      transform:translateY(-2px);
+      box-shadow:0 10px 24px rgba(15,23,42,.16);
+    }
+    @media (max-width:1024px){
+      .rw-window-card{grid-column:span 12}
+      .rw-grid{grid-template-columns:repeat(12,minmax(0,1fr))}
+    }
+    @media (max-width:768px){
+      .rw-window-card{grid-column:span 12}
+    }
+
+    .rw-window-card a.rw-card-overlay{
+      position:absolute;
+      inset:0;
+      z-index:1;
+      border-radius:inherit;
+    }
+    .rw-window-card .rw-card-main,
+    .rw-window-card .rw-card-footer{
+      position:relative;
+      z-index:2;
+    }
+
+    .rw-window-title{
+      font-size:.98rem;
+      font-weight:900;
+    }
+    .rw-window-sub{
+      font-size:.8rem;
+      color:var(--rw-muted);
+    }
+    .rw-window-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.3rem;
+      margin-top:.3rem;
+      font-size:.78rem;
+    }
+    .rw-window-meta span{
+      display:inline-flex;
+      align-items:center;
+      gap:.25rem;
+      padding:.18rem .5rem;
+      border-radius:999px;
+      background:#f9fafb;
+      border:1px solid #e5e7eb;
+    }
+
+    .rw-window-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:.25rem;
+      padding:.22rem .55rem;
+      border-radius:999px;
+      background:#f9fafb;
+      border:1px solid #e5e7eb;
+      font-size:.78rem;
+      font-weight:700;
+    }
+
+    .rw-window-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.25rem;
+      margin-top:.4rem;
+    }
+    .rw-window-btn{
+      display:inline-flex;
+      align-items:center;
+      gap:.3rem;
+      padding:.3rem .65rem;
+      border-radius:999px;
+      border:1px solid var(--rw-brd);
+      background:#fff;
+      font-size:.78rem;
+      font-weight:700;
+      text-decoration:none;
+      color:var(--rw-ink);
+      box-shadow:0 3px 10px rgba(15,23,42,.06);
+    }
+    .rw-window-btn:hover{
+      box-shadow:0 6px 16px rgba(15,23,42,.12);
+    }
+    .rw-window-btn-danger{
+      border-color:#fecaca;
+      color:#b91c1c;
+      background:#fef2f2;
+    }
+
+    .rw-live-pill{
+      position:absolute;
+      right:10px;
+      top:10px;
+      z-index:3;
+      display:inline-flex;
+      align-items:center;
+      gap:.32rem;
+      padding:.18rem .55rem;
+      border-radius:999px;
+      background:#dcfce7;
+      color:#065f46;
+      border:1px solid #bbf7d0;
+      font-size:.75rem;
+      font-weight:800;
+    }
+    .rw-live-pill-dot{
+      width:8px;height:8px;border-radius:999px;
+      background:#22c55e;
+      box-shadow:0 0 0 6px rgba(34,197,94,.2);
+    }
+
+    .rw-side-delete{
+      position:absolute;
+      right:10px;
+      bottom:10px;
+      width:32px;
+      height:32px;
+      border-radius:10px;
+      border:1px solid #fecaca;
+      background:#fff;
+      color:#b91c1c;
+      display:grid;
+      place-items:center;
+      z-index:3;
+      box-shadow:0 4px 14px rgba(220,38,38,.12);
+    }
+    .rw-side-delete i{font-size:.9rem;}
+
+    .rw-status-bar{
+      position:absolute;
+      left:0;top:0;bottom:0;
+      width:6px;
+      border-top-left-radius:18px;
+      border-bottom-left-radius:18px;
+      background:linear-gradient(180deg,#e5e7eb,#cbd5e1);
+    }
+    .rw-status-bar.open{
+      background:linear-gradient(180deg,#34d399,#10b981);
+    }
+    .rw-status-bar.locked{
+      background:linear-gradient(180deg,#fb923c,#f97316);
+    }
+    .rw-status-bar.closed{
+      background:linear-gradient(180deg,#e5e7eb,#cbd5e1);
+    }
+    .rw-status-bar.published{
+      background:linear-gradient(180deg,#60a5fa,#4f46e5);
+    }
+    .rw-status-bar.draft{
+      background:linear-gradient(180deg,#a5b4fc,#818cf8);
+    }
+
+    /* QUICK STATUS chips inside cards/table */
+    .rw-quick-status{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.25rem;
+      margin-top:.2rem;
+    }
+    .rw-quick-status .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:.2rem;
+      padding:.2rem .45rem;
+      border-radius:999px;
+      border:1px dashed #e5e7eb;
+      background:#f9fafb;
+      font-size:.72rem;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .rw-quick-status .chip:hover{
+      border-style:solid;
+      border-color:#bfdbfe;
+      background:#eff6ff;
+    }
+
+    /* TABLE VIEW */
+    .rw-table-card{
+      background:var(--rw-paper);
+      border-radius:var(--rw-radius);
+      border:1px solid var(--rw-brd);
+      box-shadow:0 10px 24px rgba(15,23,42,.06);
+      margin-top:10px;
+    }
+    .rw-table-card-body{padding:10px 12px;}
+    .rw-table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0 6px;
+      font-size:.8rem;
+    }
+    .rw-table thead th{
+      font-size:.73rem;
+      color:var(--rw-muted);
+      font-weight:800;
+      padding:0 6px 4px;
+      white-space:nowrap;
+    }
+    .rw-table tbody tr{
+      background:#f9fafb;
+      transition:background .12s ease;
+    }
+    .rw-table tbody tr:hover{
+      background:#eef2ff;
+    }
+    .rw-table tbody td{
+      padding:6px 8px;
+      border-top:1px solid var(--rw-brd);
+      border-bottom:1px solid var(--rw-brd);
+      vertical-align:middle;
+    }
+    .rw-table tbody td:first-child{
+      border-left:1px solid var(--rw-brd);
+      border-top-left-radius:10px;
+      border-bottom-left-radius:10px;
+    }
+    .rw-table tbody td:last-child{
+      border-right:1px solid var(--rw-brd);
+      border-top-right-radius:10px;
+      border-bottom-right-radius:10px;
+    }
+    .rw-table-name{
+      font-weight:700;
+      text-decoration:none;
+      color:var(--rw-ink);
+    }
+    .rw-table-name:hover{text-decoration:underline;}
+    .rw-ta-right{text-align:right;}
+    .rw-ta-center{text-align:center;}
+    .rw-cell-main{min-width:180px;}
+
+    .rw-table-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.25rem;
+      justify-content:flex-end;
+    }
+
+    /* Empty */
+    .rw-empty{
+      padding:22px 10px;
+      text-align:center;
+      color:var(--rw-muted);
+      font-size:.9rem;
+    }
+    .rw-empty i{
+      display:block;
+      font-size:1.6rem;
+      margin-bottom:.4rem;
+    }
+
+    /* Pagination pills */
+    .rw-pagination{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:.4rem;
+      margin-top:10px;
+    }
+
+    @media (max-width:768px){
+      .rw-filter-card{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+      .rw-table thead{
+        font-size:.7rem;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2 result-window-list">
+
+  <!-- HERO -->
+  <header class="rw-hero mb-2">
+    <div class="rw-hero-left">
+      <div class="rw-hero-chip">
+        <i class="bi bi-window-sidebar"></i>
+      </div>
+      <div>
+        <h1 class="rw-hero-title">Exam Windows</h1>
+        <div class="rw-hero-sub">
+          Configure periods for entry, moderation and publishing of results.
+        </div>
+        <div class="rw-hero-meta">
+          <span>
+            <i class="bi bi-grid-3x3-gap"></i>
+            Total: {{ windows.paginator.count|default:windows|length }} windows
+          </span>
+          <span>
+            <i class="bi bi-unlock"></i>
+            Open now:
+            <strong>
+              {{ windows_open_count|default:"0" }}
+            </strong>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rw-hero-right">
+      <a class="rw-pill rw-pill-ghost" href="{% url 'result:home' %}">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back</span>
+      </a>
+      <a class="rw-pill rw-pill-primary" href="{% url 'result:window-create' %}">
+        <i class="bi bi-plus-circle"></i>
+        <span>New window</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- FILTERS + VIEW TOGGLE -->
+  <section class="rw-filter-card">
+    <div class="rw-search">
+      <i class="bi bi-search"></i>
+      <input id="rwSearch"
+             type="text"
+             placeholder="Search by name, exam or term…"
+             autocomplete="off">
+      <span class="rw-search-pill" id="rwSearchCount">—</span>
+    </div>
+
+    <div class="rw-status-filter" id="rwStatusChips">
+      <button type="button" class="chip" data-status="">
+        <i class="bi bi-ui-checks-grid"></i> All
+        <span class="num">0</span>
+      </button>
+      <button type="button" class="chip" data-status="open">
+        <i class="bi bi-unlock"></i> Open
+        <span class="num">0</span>
+      </button>
+      <button type="button" class="chip" data-status="locked">
+        <i class="bi bi-shield-lock"></i> Locked
+        <span class="num">0</span>
+      </button>
+      <button type="button" class="chip" data-status="closed">
+        <i class="bi bi-door-closed"></i> Closed
+        <span class="num">0</span>
+      </button>
+      <button type="button" class="chip" data-status="published">
+        <i class="bi bi-patch-check-fill"></i> Published
+        <span class="num">0</span>
+      </button>
+      <button type="button" class="chip" data-status="draft">
+        <i class="bi bi-sun"></i> Draft
+        <span class="num">0</span>
+      </button>
+    </div>
+
+    <div class="rw-view-toggle">
+      <button type="button" id="rwViewCardsToggle" class="rw-pill rw-pill-soft">
+        <i class="bi bi-grid-3x3-gap"></i>
+        <span>Cards</span>
+      </button>
+      <button type="button" id="rwViewTableToggle" class="rw-pill rw-pill-outline">
+        <i class="bi bi-table"></i>
+        <span>Table</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- CARD GRID VIEW -->
+  <section id="rwCardsView" class="rw-grid">
+    {% for w in windows %}
+      <article class="rw-window-card"
+               data-status="{{ w.status|lower }}"
+               data-haystack="{{ w.name|lower }} {{ w.exam_type }} {{ w.term }} {{ w.session }}">
+        <span class="rw-status-bar
+          {% if w.status == 'OPEN' %}open
+          {% elif w.status == 'LOCKED' %}locked
+          {% elif w.status == 'CLOSED' %}closed
+          {% elif w.status == 'PUBLISHED' %}published
+          {% else %}draft{% endif %}"></span>
+
+        {% if w.status == 'OPEN' and w.is_open_now %}
+          <span class="rw-live-pill">
+            <span class="rw-live-pill-dot"></span>
+            Live
+          </span>
+        {% endif %}
+
+        {% if can_manage or request.user.is_superuser %}
+          <a class="rw-side-delete js-confirm"
+             href="{% url 'result:window-delete' w.id %}"
+             data-confirm="Delete '{{ w.name }}'? This cannot be undone."
+             title="Delete {{ w.name }}">
+            <i class="bi bi-trash3-fill"></i>
+          </a>
+        {% endif %}
+
+        <a class="rw-card-overlay"
+           href="{% url 'result:window-detail' w.id %}"
+           aria-label="Open {{ w.name }}"></a>
+
+        <div class="rw-card-main">
+          <div class="rw-window-title">{{ w.name }}</div>
+          <div class="rw-window-sub">
+            {{ w.session }} • {{ w.term }} • {{ w.exam_type }}
+          </div>
+
+          <div class="rw-window-meta">
+            <span>
+              <i class="bi bi-flag"></i>
+              <span class="rw-status-badge
+                {% if w.status == 'OPEN' %}open
+                {% elif w.status == 'CLOSED' %}closed
+                {% elif w.status == 'LOCKED' %}locked
+                {% elif w.status == 'PUBLISHED' %}published
+                {% else %}draft{% endif %}">
+                {{ w.get_status_display }}
+              </span>
+            </span>
+            <span>
+              <i class="bi bi-collection"></i>
+              {% if w.classes.exists %}
+                {{ w.classes.count }} classes
+              {% else %}
+                All classes
+              {% endif %}
+            </span>
+            <span>
+              <i class="bi bi-journal-bookmark"></i>
+              {% if w.subjects.exists %}
+                {{ w.subjects.count }} subjects
+              {% else %}
+                All subjects
+              {% endif %}
+            </span>
+            <span>
+              <i class="bi bi-clock-history"></i>
+              {{ w.created_at|date:"M d, H:i" }}
+            </span>
+          </div>
+
+          {% if can_manage or request.user.is_superuser or is_academic %}
+            <form class="rw-quickform" method="post" action="{% url 'result:window-status' w.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="">
+              <input type="hidden" name="note" value="Quick change from list (cards)">
+              <div class="rw-quick-status">
+                <span class="chip" data-val="open">
+                  <i class="bi bi-unlock"></i> Open
+                </span>
+                <span class="chip" data-val="close">
+                  <i class="bi bi-door-closed"></i> Close
+                </span>
+                <span class="chip" data-val="lock">
+                  <i class="bi bi-shield-lock"></i> Lock
+                </span>
+                <span class="chip" data-val="publish">
+                  <i class="bi bi-patch-check-fill"></i> Publish
+                </span>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+
+        <div class="rw-card-footer">
+          <div class="rw-window-actions">
+            <a class="rw-window-btn" href="{% url 'result:window-detail' w.id %}">
+              <i class="bi bi-eye"></i>
+              View
+            </a>
+            <a class="rw-window-btn" href="{% url 'result:window-edit' w.id %}">
+              <i class="bi bi-pencil-square"></i>
+              Edit
+            </a>
+            {% if can_manage or request.user.is_superuser or is_academic %}
+              <a class="rw-window-btn" href="{% url 'result:window-status' w.id %}">
+                <i class="bi bi-sliders2-vertical"></i>
+                Status
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="rw-empty">
+        <i class="bi bi-inbox"></i>
+        No exam windows configured yet.
+        <div class="rw-muted mt-1">
+          Create a window to allow teachers to enter marks.
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+
+  <!-- TABLE VIEW -->
+  <section id="rwTableView" class="rw-table-card" style="display:none;">
+    <div class="rw-table-card-body">
+      <table class="rw-table">
+        <thead>
+          <tr>
+            <th class="rw-cell-main">Name</th>
+            <th>Session</th>
+            <th>Term</th>
+            <th>Exam</th>
+            <th>Status</th>
+            {% if can_manage or request.user.is_superuser or is_academic %}
+              <th>Quick status</th>
+            {% endif %}
+            <th class="rw-ta-center">Classes</th>
+            <th class="rw-ta-center">Subjects</th>
+            <th>Created</th>
+            <th class="rw-ta-right" style="width:230px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in windows %}
+            <tr class="rw-window-row"
+                data-status="{{ w.status|lower }}"
+                data-haystack="{{ w.name|lower }} {{ w.exam_type }} {{ w.term }} {{ w.session }}">
+              <td class="rw-cell-main">
+                <a href="{% url 'result:window-detail' w.id %}"
+                   class="rw-table-name">
+                  {{ w.name }}
+                </a>
+                <div class="rw-muted" style="font-size:.75rem;">
+                  {{ w.session }} • {{ w.term }} • {{ w.exam_type }}
+                </div>
+              </td>
+              <td>{{ w.session }}</td>
+              <td>{{ w.term }}</td>
+              <td>{{ w.exam_type }}</td>
+              <td>
+                <span class="rw-status-badge
+                  {% if w.status == 'OPEN' %}open
+                  {% elif w.status == 'CLOSED' %}closed
+                  {% elif w.status == 'LOCKED' %}locked
+                  {% elif w.status == 'PUBLISHED' %}published
+                  {% else %}draft{% endif %}">
+                  {{ w.get_status_display }}
+                </span>
+              </td>
+              {% if can_manage or request.user.is_superuser or is_academic %}
+                <td>
+                  <form class="rw-quickform" method="post" action="{% url 'result:window-status' w.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="">
+                    <input type="hidden" name="note" value="Quick change from list (table)">
+                    <div class="rw-quick-status">
+                      <span class="chip" data-val="open">Open</span>
+                      <span class="chip" data-val="close">Close</span>
+                      <span class="chip" data-val="lock">Lock</span>
+                      <span class="chip" data-val="publish">Publish</span>
+                    </div>
+                  </form>
+                </td>
+              {% endif %}
+              <td class="rw-ta-center">
+                {% if w.classes.exists %}
+                  {{ w.classes.count }}
+                {% else %}
+                  <span class="rw-muted">All</span>
+                {% endif %}
+              </td>
+              <td class="rw-ta-center">
+                {% if w.subjects.exists %}
+                  {{ w.subjects.count }}
+                {% else %}
+                  <span class="rw-muted">All</span>
+                {% endif %}
+              </td>
+              <td>{{ w.created_at|date:"M d, H:i" }}</td>
+              <td class="rw-ta-right">
+                <div class="rw-table-actions">
+                  <a class="rw-window-btn" href="{% url 'result:window-detail' w.id %}">
+                    <i class="bi bi-eye"></i>
+                    View
+                  </a>
+                  <a class="rw-window-btn" href="{% url 'result:window-edit' w.id %}">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit
+                  </a>
+                  {% if can_manage or request.user.is_superuser or is_academic %}
+                    <a class="rw-window-btn" href="{% url 'result:window-status' w.id %}">
+                      <i class="bi bi-sliders2-vertical"></i>
+                      Status
+                    </a>
+                  {% endif %}
+                  {% if can_manage or request.user.is_superuser %}
+                    <a class="rw-window-btn rw-window-btn-danger js-confirm"
+                       href="{% url 'result:window-delete' w.id %}"
+                       data-confirm="Delete '{{ w.name }}'? This cannot be undone.">
+                      <i class="bi bi-trash3-fill"></i>
+                      Delete
+                    </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="10">
+                <div class="rw-empty">
+                  <i class="bi bi-inbox"></i>
+                  No exam windows configured yet.
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% if windows.has_other_pages %}
+    <div class="rw-pagination">
+      {% if windows.has_previous %}
+        <a class="rw-pill rw-pill-soft"
+           href="?page={{ windows.previous_page_number }}">
+          <i class="bi bi-chevron-left"></i>
+          <span>Prev</span>
+        </a>
+      {% endif %}
+      <span class="rw-pill rw-pill-outline" style="font-size:.78rem;">
+        Page {{ windows.number }} / {{ windows.paginator.num_pages }}
+      </span>
+      {% if windows.has_next %}
+        <a class="rw-pill rw-pill-soft"
+           href="?page={{ windows.next_page_number }}">
+          <span>Next</span>
+          <i class="bi bi-chevron-right"></i>
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const searchInput = document.getElementById('rwSearch');
+  const statusChips = Array.from(document.querySelectorAll('#rwStatusChips .chip'));
+  const cards       = Array.from(document.querySelectorAll('.rw-window-card'));
+  const rows        = Array.from(document.querySelectorAll('.rw-window-row'));
+  const searchCount = document.getElementById('rwSearchCount');
+
+  const cardsViewBtn = document.getElementById('rwViewCardsToggle');
+  const tableViewBtn = document.getElementById('rwViewTableToggle');
+  const cardsView    = document.getElementById('rwCardsView');
+  const tableView    = document.getElementById('rwTableView');
+
+  let activeStatus = "";
+
+  function normalize(s){
+    return (s || '').toLowerCase();
+  }
+
+  function getKeywords(){
+    const raw = normalize(searchInput ? searchInput.value : '');
+    return raw.split(/\s+/).filter(Boolean);
+  }
+
+  function itemMatches(el, keywords, statusKey){
+    if (!el) return false;
+    const hay = normalize(el.dataset.haystack || '');
+    const st  = normalize(el.dataset.status || '');
+    const okStatus = !statusKey || st === statusKey;
+    if (!keywords.length) return okStatus;
+    const everyMatch = keywords.every(k => hay.includes(k));
+    return okStatus && everyMatch;
+  }
+
+  function applyFilters(){
+    const keywords = getKeywords();
+    const statusKey = activeStatus;
+
+    let shownCards = 0;
+    let shownRows  = 0;
+
+    cards.forEach(card => {
+      const ok = itemMatches(card, keywords, statusKey);
+      card.style.display = ok ? '' : 'none';
+      if (ok) shownCards++;
+    });
+
+    rows.forEach(row => {
+      const ok = itemMatches(row, keywords, statusKey);
+      row.style.display = ok ? '' : 'none';
+      if (ok) shownRows++;
+    });
+
+    const activeIsCards = cardsView && cardsView.style.display !== 'none';
+    const totalCards = cards.length;
+    const totalRows  = rows.length;
+    const visible    = activeIsCards ? shownCards : shownRows;
+    const total      = activeIsCards ? totalCards : totalRows;
+
+    if (searchCount){
+      if (!total){
+        searchCount.textContent = '0';
+      } else if (!keywords.length && !statusKey){
+        searchCount.textContent = total + ' window' + (total === 1 ? '' : 's');
+      } else {
+        searchCount.textContent =
+          visible + ' of ' + total + ' window' + (total === 1 ? '' : 's') + ' shown';
+      }
+    }
+  }
+
+  function updateStatusCounts(){
+    const map = {
+      'open':0,
+      'locked':0,
+      'closed':0,
+      'published':0,
+      'draft':0
+    };
+    cards.forEach(c=>{
+      const st = normalize(c.dataset.status || '');
+      if (Object.prototype.hasOwnProperty.call(map, st)){
+        map[st]++;
+      }
+    });
+    const total = cards.length;
+
+    statusChips.forEach(ch => {
+      const key = normalize(ch.dataset.status || '');
+      const numEl = ch.querySelector('.num');
+      if (!numEl) return;
+      if (!key){
+        numEl.textContent = total;
+      } else {
+        numEl.textContent = map[key] || 0;
+      }
+    });
+  }
+
+  function setView(mode){
+    const isCards = mode === 'cards';
+    if (cardsView) cardsView.style.display = isCards ? '' : 'none';
+    if (tableView) tableView.style.display = isCards ? 'none' : '';
+
+    if (cardsViewBtn){
+      cardsViewBtn.classList.toggle('rw-pill-soft', isCards);
+      cardsViewBtn.classList.toggle('rw-pill-outline', !isCards);
+    }
+    if (tableViewBtn){
+      tableViewBtn.classList.toggle('rw-pill-soft', !isCards);
+      tableViewBtn.classList.toggle('rw-pill-outline', isCards);
+    }
+    applyFilters();
+  }
+
+  // Init status chips
+  statusChips.forEach(ch => {
+    ch.addEventListener('click', function(){
+      statusChips.forEach(c => c.classList.remove('active'));
+      ch.classList.add('active');
+      activeStatus = normalize(ch.dataset.status || '');
+      applyFilters();
+    });
+  });
+  const allChip = document.querySelector('#rwStatusChips .chip[data-status=""]');
+  if (allChip){
+    allChip.classList.add('active');
+  }
+
+  // Search
+  if (searchInput){
+    searchInput.addEventListener('input', applyFilters);
+  }
+
+  // View toggles
+  if (cardsViewBtn){
+    cardsViewBtn.addEventListener('click', function(){ setView('cards'); });
+  }
+  if (tableViewBtn){
+    tableViewBtn.addEventListener('click', function(){ setView('table'); });
+  }
+  setView('cards');
+  updateStatusCounts();
+  applyFilters();
+
+  // Delete confirmations
+  document.querySelectorAll('.js-confirm').forEach(link => {
+    link.addEventListener('click', function(ev){
+      const msg = link.getAttribute('data-confirm') || 'Are you sure?';
+      if (!confirm(msg)){
+        ev.preventDefault();
+      }
+    });
+  });
+
+  // QUICK STATUS: cards + table
+  document.querySelectorAll('form.rw-quickform').forEach(form => {
+    form.addEventListener('click', function(ev){
+      const chip = ev.target.closest('.chip[data-val]');
+      if (!chip) return;
+      const actionInput = form.querySelector('input[name="action"]');
+      if (!actionInput) return;
+      actionInput.value = chip.getAttribute('data-val');
+      form.submit();
+    });
+  });
+})();
+</script>
+{% endblock %}

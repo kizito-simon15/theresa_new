@@ -1,0 +1,225 @@
+{% load static %}
+<header class="vs-topbar">
+  <!-- LEFT -->
+  <div class="vs-left">
+    <button id="vsToggle" class="vs-icon brand" aria-label="Toggle menu">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <a href="{% url 'secretary:secretary_dashboard' %}" class="vs-brand text-decoration-none">
+      <span class="vs-brand-logo">
+        <i class="bi bi-ui-checks-grid"></i>
+      </span>
+      <span class="vs-brand-text">Theresia Avilla SMS • <strong>Secretary</strong></span>
+    </a>
+  </div>
+
+  <!-- CENTER (hidden on mobile) -->
+  <div class="vs-search">
+    <label for="globalSearch" class="visually-hidden">Quick search</label>
+    <input id="globalSearch" type="search" placeholder="🔍 Search… students, letters, visitors">
+  </div>
+
+  <!-- RIGHT -->
+  <div class="vs-right">
+    <span class="d-none d-xl-inline small text-white-50">
+      📅 {{ current_session|default:"—" }} • {{ current_term|default:"—" }}
+    </span>
+
+    <a class="vs-icon soft" href="{% url 'secretary:secretary_student_list' %}" title="Students">
+      <i class="bi bi-people-fill"></i>
+    </a>
+
+    <button id="dmBtn" class="vs-icon indigo" aria-label="Toggle dark mode">
+      <i class="bi bi-moon-stars-fill"></i>
+    </button>
+
+    <!-- Avatar / Menu -->
+    <div class="dropdown vs-user">
+      <button class="vs-avatar" data-bs-toggle="dropdown" aria-expanded="false" title="{{ request.user.get_full_name|default:request.user.username }}">
+        <span class="vs-ring on">
+          {% if request.user.profile and request.user.profile.photo %}
+            <img src="{{ request.user.profile.photo.url }}" alt="avatar">
+          {% else %}
+            <img src="{% static 'images/avatar.png' %}" alt="avatar">
+          {% endif %}
+        </span>
+      </button>
+
+      <!-- Dropdown -->
+      <div class="dropdown-menu dropdown-menu-end p-0 vs-menu shadow-lg">
+        <div class="vs-menu-head">
+          <div class="pp">
+            <span class="vs-ring on">
+              {% if request.user.profile and request.user.profile.photo %}
+                <img src="{{ request.user.profile.photo.url }}" alt="avatar">
+              {% else %}
+                <img src="{% static 'images/avatar.png' %}" alt="avatar">
+              {% endif %}
+            </span>
+          </div>
+          <div class="meta">
+            <div class="who">{{ request.user.get_full_name|default:request.user.username }}</div>
+            {% if request.user.last_login %}
+              <div class="tiny">Last sign-in • {{ request.user.last_login|date:"d M Y, H:i" }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="vs-menu-body">
+            <i class="bi bi-person-badge-fill"></i>
+            <div>
+              <b>Profile</b>
+              <small>Personal info & photo</small>
+            </div>
+          </a>
+
+          <a class="vsi" href="{% url 'secretary:secretary_student_list' %}">
+            <i class="bi bi-people"></i>
+            <div>
+              <b>Students</b>
+              <small>Read-only list & details</small>
+            </div>
+          </a>
+        </div>
+
+        <div class="vs-menu-foot">
+          <a class="logout" href="{% url 'logout' %}">
+            <i class="bi bi-box-arrow-right"></i> Sign out
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+:root{
+  --ink:#0f172a; --mut:#94a3b8; --wash:#0b1220;
+  --brd:rgba(255,255,255,.18);
+  --brand:#2563eb; --indigo:#0ea5e9; --green:#22c55e;
+}
+
+/* ===== TOPBAR ===== */
+.vs-topbar{
+  position:sticky; top:0; z-index:1010;
+  display:grid; grid-template-columns:auto 1fr auto; align-items:center;
+  gap:8px; padding:8px 12px;
+  background:linear-gradient(135deg,#0f172a 0%, #2563eb 42%, #0ea5e9 100%);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  box-shadow:0 6px 18px rgba(2,6,23,.35);
+}
+.vs-left,.vs-right{display:flex;align-items:center;gap:8px}
+
+/* ===== BRAND ===== */
+.vs-brand{display:flex;align-items:center;gap:8px;color:#fff}
+.vs-brand-logo{
+  width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#60a5fa,#2563eb);
+  box-shadow:0 4px 10px rgba(37,99,235,.3), inset 0 0 0 1px rgba(255,255,255,.32);
+}
+.vs-brand-logo i{font-size:16px;color:#0b1220}
+.vs-brand-text{font-weight:700;letter-spacing:.2px;font-size:.92rem}
+
+/* ===== ICON BUTTONS ===== */
+.vs-icon{
+  width:34px;height:34px;border:none;border-radius:10px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:#fff; transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  box-shadow:0 4px 12px rgba(2,6,23,.35), inset 0 0 0 1px rgba(255,255,255,.18);
+}
+.vs-icon i{font-size:16px;line-height:1}
+.vs-icon:hover{transform:translateY(-1px);filter:saturate(1.15)}
+.vs-icon.brand{background:linear-gradient(135deg,#60a5fa,#2563eb)}
+.vs-icon.indigo{background:linear-gradient(135deg,#38bdf8,#0ea5e9)}
+.vs-icon.soft{
+  background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.08));
+  backdrop-filter:blur(6px);
+}
+
+/* ===== SEARCH ===== */
+.vs-search{display:flex;justify-content:center}
+.vs-search input{
+  width:min(560px, 100%);
+  background:rgba(255,255,255,.12);
+  border:1px solid var(--brd);
+  color:#fff; outline:none;
+  padding:.45rem .7rem;border-radius:10px;
+  font-size:.9rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.vs-search input::placeholder{color:#e2e8f0}
+
+/* ===== AVATAR & DROPDOWN ===== */
+.vs-user{position:relative}
+.vs-avatar{width:34px;height:34px;border-radius:10px;overflow:hidden;border:none;padding:0;background:transparent}
+.vs-avatar img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.vs-ring{
+  position:relative;display:inline-block;width:34px;height:34px;border-radius:10px;overflow:hidden;
+  box-shadow:0 0 0 2px rgba(255,255,255,.25);
+}
+.vs-ring.on::after{
+  content:""; position:absolute; inset:-3px; border-radius:12px;
+  background:conic-gradient(from 0deg, #22c55e, #a3e635, #22c55e);
+  z-index:0; filter:blur(1px); animation:spin 2.2s linear infinite;
+}
+.vs-ring.on::before{
+  content:""; position:absolute; inset:2px; border-radius:8px; background:#0b1220; z-index:1;
+}
+.vs-ring.on img{position:relative; z-index:2}
+@keyframes spin { to { transform:rotate(1turn) } }
+
+.vs-menu{
+  min-width:270px; border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg, rgba(15,23,42,.96), rgba(2,132,199,.92));
+  border-radius:14px; overflow:hidden;
+}
+.vs-menu-head{
+  display:flex; gap:10px; align-items:center;
+  padding:10px 10px 8px;
+  background:linear-gradient(135deg,rgba(37,99,235,.35),rgba(14,165,233,.25));
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.vs-menu-head .pp .vs-ring{width:42px;height:42px;border-radius:12px}
+.vs-menu-head .pp img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.vs-menu-head .meta .who{color:#fff;font-weight:800;letter-spacing:.2px;font-size:.95rem;line-height:1.1}
+.vs-menu-head .meta .tiny{color:#94a3b8;font-size:.72rem;margin-top:2px}
+
+.vs-menu-body{display:grid; gap:6px; padding:8px}
+.vsi{
+  display:grid; grid-template-columns:24px 1fr; gap:8px; align-items:center;
+  padding:8px 9px; border-radius:10px; text-decoration:none;
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+  transition:transform .12s ease, background .12s ease, border-color .12s ease;
+  color:#e5e7eb;
+}
+.vsi:hover{transform:translateY(-1px); background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.20)}
+.vsi i{
+  font-size:16px;
+  background:linear-gradient(135deg,#93c5fd,#2563eb);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.vsi b{color:#fff; font-weight:800; font-size:.92rem}
+.vsi small{display:block; color:#bae6fd; margin-top:1px; font-size:.78rem}
+
+.vs-menu-foot{
+  padding:8px; border-top:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.04);
+}
+.vs-menu-foot .logout{
+  display:flex; align-items:center; gap:8px;
+  text-decoration:none; color:#fecaca; font-weight:800; font-size:.92rem;
+  background:linear-gradient(135deg, rgba(239,68,68,.18), rgba(239,68,68,.08));
+  border:1px solid rgba(239,68,68,.35); padding:8px 10px; border-radius:10px;
+}
+.vs-menu-foot .logout i{color:#fca5a5}
+
+/* ===== MOBILE ===== */
+@media (max-width: 768px){
+  .vs-search{display:none !important;}
+  .vs-topbar{grid-template-columns:auto auto;}
+  .vs-left{gap:6px}
+}
+@media (max-width: 380px){
+  .vs-brand-text{display:none}
+}
+</style>

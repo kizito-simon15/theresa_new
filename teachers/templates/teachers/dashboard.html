@@ -1,0 +1,1228 @@
+{% extends "teachers/teacher_base.html" %}
+{% load humanize tz %}
+
+{% block title %}Teachers • Dashboard{% endblock %}
+{% block page_title %}{% endblock %}
+{% block page_subtitle %}{% endblock %}
+{% block page_actions %}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .tp-page-head{display:none!important}
+
+  #teacherDashboard{
+    --tdb-surface: linear-gradient(180deg, var(--tp-card), var(--tp-card-soft));
+    --tdb-surface-strong: linear-gradient(180deg, var(--tp-card), var(--tp-card-2));
+    --tdb-line: var(--tp-line);
+    --tdb-text: var(--tp-text);
+    --tdb-text-2: var(--tp-text-2);
+    --tdb-muted: var(--tp-muted);
+    --tdb-brand: var(--tp-nav-active);
+    --tdb-soft: var(--tp-soft-grad);
+    --tdb-ok: #16a34a;
+    --tdb-warn: #d97706;
+    --tdb-bad: #dc2626;
+    --tdb-info: var(--tp-primary);
+  }
+
+  #teacherDashboard,
+  #teacherDashboard *{box-sizing:border-box}
+
+  #teacherDashboard .tdb-page,
+  #teacherDashboard .tdb-stack,
+  #teacherDashboard .tdb-stat-grid,
+  #teacherDashboard .tdb-chip-row,
+  #teacherDashboard .tdb-resume-row,
+  #teacherDashboard .tdb-quick-grid,
+  #teacherDashboard .tdb-side-stack,
+  #teacherDashboard .tdb-assignment-grid,
+  #teacherDashboard .tdb-class-grid{
+    display:grid;
+    gap:14px;
+  }
+
+  #teacherDashboard .tdb-page{gap:18px}
+
+  #teacherDashboard .tdb-surface{
+    background:var(--tdb-surface);
+    border:1px solid var(--tdb-line);
+    border-radius:28px;
+    box-shadow:0 14px 34px rgba(2,8,23,.06);
+    overflow:hidden;
+    backdrop-filter:blur(14px);
+  }
+
+  #teacherDashboard .tdb-surface-strong{
+    background:var(--tdb-surface-strong);
+  }
+
+  #teacherDashboard .tdb-hero{
+    position:relative;
+    padding:18px;
+    border-radius:30px;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at top right, rgba(255,255,255,.16), transparent 26%),
+      radial-gradient(circle at bottom left, rgba(255,255,255,.12), transparent 22%),
+      linear-gradient(135deg, #1d4ed8 0%, #2563eb 34%, #4f46e5 76%, #14b8a6 110%);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 24px 44px rgba(29,78,216,.20);
+  }
+
+  #teacherDashboard .tdb-hero::after{
+    content:"";
+    position:absolute;
+    inset:auto -18% -52% -18%;
+    height:210px;
+    background:radial-gradient(60% 80% at 50% 0%, rgba(255,255,255,.24), rgba(255,255,255,0));
+    transform:skewY(-5deg);
+    pointer-events:none;
+  }
+
+  #teacherDashboard .tdb-hero-inner{
+    position:relative;
+    z-index:1;
+    display:grid;
+    gap:14px;
+  }
+
+  #teacherDashboard .tdb-hero-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+
+  #teacherDashboard .tdb-hero-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    min-height:30px;
+    padding:0 .78rem;
+    border-radius:999px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.22);
+    font-size:.68rem;
+    font-weight:800;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+  }
+
+  #teacherDashboard .tdb-hero-title{
+    margin:0;
+    font-family:var(--tp-font-heading);
+    font-size:clamp(1.2rem, 2.2vw, 1.9rem);
+    font-weight:800;
+    line-height:1.02;
+    letter-spacing:-.045em;
+    text-wrap:balance;
+  }
+
+  #teacherDashboard .tdb-hero-subtitle{
+    margin:.35rem 0 0;
+    max-width:70ch;
+    font-size:.92rem;
+    line-height:1.75;
+    color:rgba(255,255,255,.88);
+    font-weight:520;
+  }
+
+  #teacherDashboard .tdb-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+  }
+
+  #teacherDashboard .tdb-chip{
+    min-height:36px;
+    padding:0 .92rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.22);
+    color:#fff;
+    font-size:.7rem;
+    font-weight:760;
+    text-decoration:none;
+    backdrop-filter:blur(8px);
+  }
+
+  #teacherDashboard .tdb-chip strong{font-weight:900}
+
+  #teacherDashboard .tdb-resume-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  #teacherDashboard .tdb-resume-pill{
+    min-height:40px;
+    padding:0 .95rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.5rem;
+    font-size:.72rem;
+    font-weight:820;
+    text-decoration:none;
+    transition:.18s ease;
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 14px 28px rgba(2,6,23,.10);
+  }
+
+  #teacherDashboard .tdb-resume-pill:hover{transform:translateY(-1px)}
+  #teacherDashboard .tdb-resume-pill.is-ghost{background:#fff;color:#0f172a;border-color:#fff}
+  #teacherDashboard .tdb-resume-pill.is-good{background:#dcfce7;color:#065f46;border-color:#86efac}
+  #teacherDashboard .tdb-resume-pill.is-warn{background:#fef3c7;color:#7c2d12;border-color:#fde68a}
+  #teacherDashboard .tdb-resume-pill.is-info{background:#e0e7ff;color:#1e3a8a;border-color:#c7d2fe}
+
+  #teacherDashboard .tdb-hero-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  #teacherDashboard .tdb-hero-btn{
+    min-height:42px;
+    padding:0 1rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.5rem;
+    font-size:.75rem;
+    font-weight:820;
+    text-decoration:none;
+    transition:.18s ease;
+    border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.14);
+    color:#fff;
+  }
+
+  #teacherDashboard .tdb-hero-btn:hover{
+    transform:translateY(-1px);
+    background:rgba(255,255,255,.20);
+    color:#fff;
+  }
+
+  #teacherDashboard .tdb-hero-btn.is-solid{
+    background:#fff;
+    color:#0f172a;
+    border-color:#fff;
+    box-shadow:0 16px 30px rgba(2,6,23,.14);
+  }
+
+  #teacherDashboard .tdb-hero-btn.is-solid:hover{
+    background:#f8fafc;
+    color:#020617;
+  }
+
+  #teacherDashboard .tdb-stat-grid{
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:12px;
+  }
+
+  #teacherDashboard .tdb-stat{
+    grid-column:span 3;
+    padding:14px;
+    border-radius:22px;
+    background:var(--tdb-surface-strong);
+    border:1px solid var(--tdb-line);
+    box-shadow:0 12px 24px rgba(2,8,23,.05);
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+  }
+
+  #teacherDashboard .tdb-stat-icon{
+    width:46px;
+    height:46px;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    background:var(--tdb-soft);
+    color:var(--tp-primary);
+    font-size:1rem;
+  }
+
+  #teacherDashboard .tdb-stat-copy{min-width:0}
+  #teacherDashboard .tdb-stat-label{
+    display:block;
+    font-size:.66rem;
+    line-height:1.3;
+    color:var(--tdb-muted);
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+
+  #teacherDashboard .tdb-stat-value{
+    display:block;
+    margin-top:.3rem;
+    font-family:var(--tp-font-heading);
+    font-size:1.18rem;
+    line-height:1;
+    font-weight:800;
+    letter-spacing:-.03em;
+    color:var(--tdb-text);
+  }
+
+  #teacherDashboard .tdb-stat-value.is-ok{color:var(--tdb-ok)}
+  #teacherDashboard .tdb-stat-value.is-warn{color:var(--tdb-warn)}
+  #teacherDashboard .tdb-stat-value.is-bad{color:var(--tdb-bad)}
+
+  #teacherDashboard .tdb-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 330px;
+    gap:16px;
+    align-items:start;
+  }
+
+  #teacherDashboard .tdb-card-head{
+    padding:16px 16px 12px;
+    border-bottom:1px solid rgba(8,47,73,.08);
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  #teacherDashboard .tdb-title{
+    margin:0;
+    font-size:.94rem;
+    line-height:1.12;
+    font-weight:780;
+    letter-spacing:-.03em;
+    color:var(--tdb-text);
+  }
+
+  #teacherDashboard .tdb-sub{
+    margin:.25rem 0 0;
+    font-size:.72rem;
+    line-height:1.68;
+    color:var(--tdb-muted);
+    font-weight:520;
+  }
+
+  #teacherDashboard .tdb-card-body{padding:16px}
+
+  #teacherDashboard .tdb-quick-grid{
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:12px;
+  }
+
+  #teacherDashboard .tdb-tile{
+    grid-column:span 4;
+    display:grid;
+    gap:10px;
+    padding:15px;
+    border-radius:22px;
+    border:1px solid rgba(8,47,73,.08);
+    background:linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.56));
+    transition:.18s ease;
+    color:var(--tdb-text);
+    text-decoration:none;
+    box-shadow:0 10px 20px rgba(2,8,23,.03);
+  }
+
+  html[data-theme="midnight"] #teacherDashboard .tdb-tile{
+    background:linear-gradient(180deg, rgba(16,31,44,.76), rgba(16,31,44,.64));
+  }
+
+  #teacherDashboard .tdb-tile:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 28px rgba(2,8,23,.08);
+    color:var(--tdb-text);
+  }
+
+  #teacherDashboard .tdb-tile-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+
+  #teacherDashboard .tdb-tile-icon{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    background:var(--tdb-soft);
+    color:var(--tp-primary);
+    font-size:1rem;
+  }
+
+  #teacherDashboard .tdb-tile-kicker{
+    font-size:.66rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--tdb-muted);
+  }
+
+  #teacherDashboard .tdb-tile-title{
+    font-size:.92rem;
+    line-height:1.22;
+    font-weight:800;
+    color:var(--tdb-text);
+    letter-spacing:-.02em;
+  }
+
+  #teacherDashboard .tdb-tile-sub{
+    font-size:.72rem;
+    line-height:1.72;
+    color:var(--tdb-muted);
+  }
+
+  #teacherDashboard .tdb-tile.is-ok{
+    background:linear-gradient(180deg, rgba(34,197,94,.10), rgba(255,255,255,.66));
+  }
+
+  #teacherDashboard .tdb-tile.is-danger{
+    background:linear-gradient(180deg, rgba(239,68,68,.08), rgba(255,255,255,.66));
+  }
+
+  #teacherDashboard .tdb-tile.is-info{
+    background:linear-gradient(180deg, rgba(14,165,233,.08), rgba(255,255,255,.66));
+  }
+
+  html[data-theme="midnight"] #teacherDashboard .tdb-tile.is-ok{
+    background:linear-gradient(180deg, rgba(34,197,94,.10), rgba(16,31,44,.64));
+  }
+
+  html[data-theme="midnight"] #teacherDashboard .tdb-tile.is-danger{
+    background:linear-gradient(180deg, rgba(239,68,68,.08), rgba(16,31,44,.64));
+  }
+
+  html[data-theme="midnight"] #teacherDashboard .tdb-tile.is-info{
+    background:linear-gradient(180deg, rgba(14,165,233,.08), rgba(16,31,44,.64));
+  }
+
+  #teacherDashboard .tdb-side-stack{gap:16px}
+
+  #teacherDashboard .tdb-side-block{
+    padding:14px;
+    border-radius:22px;
+    border:1px solid rgba(8,47,73,.08);
+    background:rgba(255,255,255,.68);
+    display:grid;
+    gap:8px;
+  }
+
+  html[data-theme="midnight"] #teacherDashboard .tdb-side-block{
+    background:rgba(16,31,44,.68);
+  }
+
+  #teacherDashboard .tdb-side-label{
+    font-size:.62rem;
+    font-weight:800;
+    color:var(--tdb-muted);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+
+  #teacherDashboard .tdb-side-value{
+    font-size:.8rem;
+    line-height:1.6;
+    font-weight:760;
+    color:var(--tdb-text);
+  }
+
+  #teacherDashboard .tdb-side-text{
+    font-size:.7rem;
+    line-height:1.72;
+    color:var(--tdb-muted);
+  }
+
+  #teacherDashboard .tdb-filter-input{
+    min-height:40px;
+    min-width:220px;
+    padding:0 .95rem;
+    border-radius:14px;
+    border:1px solid rgba(8,47,73,.10);
+    background:rgba(255,255,255,.78);
+    color:var(--tdb-text);
+    outline:none;
+    box-shadow:none;
+  }
+
+  html[data-theme="midnight"] #teacherDashboard .tdb-filter-input{
+    background:rgba(16,31,44,.78);
+    color:var(--tdb-text);
+  }
+
+  #teacherDashboard .tdb-filter-input:focus{
+    border-color:color-mix(in srgb, var(--tp-primary) 58%, white);
+    box-shadow:0 0 0 .2rem rgba(14,165,233,.14);
+  }
+
+  #teacherDashboard .tdb-assignment-grid{
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:10px;
+  }
+
+  #teacherDashboard .tdb-assignment-card{
+    grid-column:span 6;
+    padding:12px;
+    border-radius:18px;
+    border:1px solid rgba(8,47,73,.08);
+    background:rgba(255,255,255,.66);
+    box-shadow:0 10px 20px rgba(2,8,23,.03);
+  }
+
+  html[data-theme="midnight"] #teacherDashboard .tdb-assignment-card{
+    background:rgba(16,31,44,.66);
+  }
+
+  #teacherDashboard .tdb-assignment-title{
+    font-size:.82rem;
+    line-height:1.2;
+    font-weight:780;
+    color:var(--tdb-text);
+  }
+
+  #teacherDashboard .tdb-assignment-chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:.7rem;
+  }
+
+  #teacherDashboard .tdb-pill{
+    min-height:28px;
+    padding:0 .72rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.36rem;
+    background:rgba(255,255,255,.78);
+    border:1px solid rgba(8,47,73,.08);
+    color:var(--tdb-text-2);
+    font-size:.64rem;
+    font-weight:760;
+  }
+
+  html[data-theme="midnight"] #teacherDashboard .tdb-pill{
+    background:rgba(16,31,44,.78);
+  }
+
+  #teacherDashboard .tdb-pill.is-published{
+    background:rgba(34,197,94,.10);
+    color:#166534;
+    border-color:rgba(34,197,94,.18);
+  }
+
+  #teacherDashboard .tdb-window-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0 8px;
+  }
+
+  #teacherDashboard .tdb-window-table thead th{
+    font-size:.66rem;
+    color:var(--tdb-muted);
+    font-weight:820;
+    padding:0 .55rem 6px;
+    white-space:nowrap;
+  }
+
+  #teacherDashboard .tdb-window-table tbody tr{
+    background:rgba(255,255,255,.64);
+  }
+
+  html[data-theme="midnight"] #teacherDashboard .tdb-window-table tbody tr{
+    background:rgba(16,31,44,.64);
+  }
+
+  #teacherDashboard .tdb-window-table tbody td{
+    padding:10px 10px;
+    border-top:1px solid rgba(8,47,73,.08);
+    border-bottom:1px solid rgba(8,47,73,.08);
+    font-size:.72rem;
+    color:var(--tdb-text);
+    vertical-align:middle;
+  }
+
+  #teacherDashboard .tdb-window-table tbody td:first-child{
+    border-left:1px solid rgba(8,47,73,.08);
+    border-top-left-radius:14px;
+    border-bottom-left-radius:14px;
+  }
+
+  #teacherDashboard .tdb-window-table tbody td:last-child{
+    border-right:1px solid rgba(8,47,73,.08);
+    border-top-right-radius:14px;
+    border-bottom-right-radius:14px;
+  }
+
+  #teacherDashboard .tdb-class-grid{
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:10px;
+  }
+
+  #teacherDashboard .tdb-class-card{
+    grid-column:span 6;
+    display:grid;
+    gap:10px;
+    padding:14px;
+    border-radius:20px;
+    border:1px solid rgba(8,47,73,.08);
+    background:rgba(255,255,255,.66);
+    text-decoration:none;
+    color:var(--tdb-text);
+    transition:.18s ease;
+  }
+
+  html[data-theme="midnight"] #teacherDashboard .tdb-class-card{
+    background:rgba(16,31,44,.66);
+  }
+
+  #teacherDashboard .tdb-class-card:hover{
+    transform:translateY(-1px);
+    box-shadow:0 12px 24px rgba(2,8,23,.06);
+    color:var(--tdb-text);
+  }
+
+  #teacherDashboard .tdb-class-top{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  #teacherDashboard .tdb-class-icon{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(135deg, rgba(245,158,11,.18), rgba(234,179,8,.14));
+    color:#a16207;
+    flex:0 0 auto;
+  }
+
+  #teacherDashboard .tdb-class-title{
+    font-size:.84rem;
+    line-height:1.2;
+    font-weight:780;
+    color:var(--tdb-text);
+  }
+
+  #teacherDashboard .tdb-class-sub{
+    font-size:.72rem;
+    line-height:1.72;
+    color:var(--tdb-muted);
+  }
+
+  #teacherDashboard .tdb-chart-wrap{
+    height:300px;
+  }
+
+  #teacherDashboard .tdb-link{
+    font-size:.7rem;
+    font-weight:760;
+    color:var(--tp-primary);
+    text-decoration:none;
+    white-space:nowrap;
+  }
+
+  #teacherDashboard .tdb-link:hover{
+    color:var(--tp-primary);
+    text-decoration:underline;
+  }
+
+  #teacherDashboard .tdb-empty{
+    text-align:center;
+    padding:24px 16px;
+    border-radius:24px;
+    border:1px dashed rgba(8,47,73,.14);
+    background:rgba(255,255,255,.52);
+    color:var(--tdb-muted);
+  }
+
+  html[data-theme="midnight"] #teacherDashboard .tdb-empty{
+    background:rgba(16,31,44,.52);
+  }
+
+  #teacherDashboard .tdb-empty-icon{
+    width:66px;
+    height:66px;
+    margin:0 auto 1rem;
+    border-radius:22px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1.25rem;
+    background:var(--tdb-brand);
+    box-shadow:0 18px 28px rgba(14,165,233,.18);
+  }
+
+  #teacherDashboard .tdb-empty h3{
+    margin:0;
+    font-size:.98rem;
+    line-height:1.08;
+    font-weight:780;
+    letter-spacing:-.03em;
+    color:var(--tdb-text);
+  }
+
+  #teacherDashboard .tdb-empty p{
+    margin:.7rem auto 0;
+    max-width:42ch;
+    font-size:.74rem;
+    line-height:1.75;
+    font-weight:520;
+    color:var(--tdb-muted);
+  }
+
+  @media (max-width: 1280px){
+    #teacherDashboard .tdb-layout{grid-template-columns:1fr}
+  }
+
+  @media (max-width: 1080px){
+    #teacherDashboard .tdb-quick-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+    #teacherDashboard .tdb-tile{grid-column:span 3}
+  }
+
+  @media (max-width: 900px){
+    #teacherDashboard .tdb-stat{grid-column:span 6}
+  }
+
+  @media (max-width: 760px){
+    #teacherDashboard .tdb-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #teacherDashboard .tdb-tile{grid-column:auto}
+    #teacherDashboard .tdb-assignment-card,
+    #teacherDashboard .tdb-class-card{grid-column:span 12}
+  }
+
+  @media (max-width: 430px){
+    #teacherDashboard .tdb-card-head,
+    #teacherDashboard .tdb-card-body,
+    #teacherDashboard .tdb-hero{padding-left:14px;padding-right:14px}
+    #teacherDashboard .tdb-hero-actions,
+    #teacherDashboard .tdb-chip-row,
+    #teacherDashboard .tdb-resume-row{display:grid}
+    #teacherDashboard .tdb-hero-btn,
+    #teacherDashboard .tdb-chip,
+    #teacherDashboard .tdb-resume-pill,
+    #teacherDashboard .tdb-filter-input{width:100%;justify-content:center}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% url 'teachers:entry-select' as entry_select_url %}
+{% url 'teachers:teacher_assignments' as teacher_assignments_url %}
+{% url 'teachers:teacher_windows' as teacher_windows_url %}
+{% url 'teachers:teacher_profile' as teacher_profile_url %}
+{% url 'teachers:results_index' as teacher_results_index_url %}
+{% if is_class_teacher %}{% url 'teachers:class_teacher_overview' as teacher_class_overview_url %}{% endif %}
+
+{% firstof assignments_url teacher_assignments_url as assignments_href %}
+{% firstof profile_url teacher_profile_url as profile_href %}
+{% firstof results_url teacher_results_index_url as results_href %}
+{% firstof class_teacher_overview_url teacher_class_overview_url "#" as class_teacher_href %}
+
+<div id="teacherDashboard" class="tdb-page">
+  <section class="tdb-hero">
+    <div class="tdb-hero-inner">
+      <div class="tdb-hero-top">
+        <div>
+          <span class="tdb-hero-kicker">
+            <i class="bi bi-stars"></i>
+            <span>Teacher dashboard</span>
+          </span>
+
+          <h1 class="tdb-hero-title">
+            Welcome, {{ teacher_name|default:request.user.username }}
+          </h1>
+
+          <p class="tdb-hero-subtitle">
+            Endelea na marks entry, fatilia windows, angalia assignments zako, na
+            {% if is_class_teacher %}
+              simamia class-teacher work kutoka sehemu moja iliyo safi na ya kisasa.
+            {% else %}
+              simamia teaching workflow yako yote kutoka sehemu moja iliyo safi na ya kisasa.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="tdb-chip-row">
+        {% if current_session %}
+          <span class="tdb-chip"><i class="bi bi-calendar3"></i><span>Session <strong>{{ current_session }}</strong></span></span>
+        {% endif %}
+        {% if current_term %}
+          <span class="tdb-chip"><i class="bi bi-clock-history"></i><span>Term <strong>{{ current_term }}</strong></span></span>
+        {% endif %}
+        {% if is_class_teacher %}
+          <span class="tdb-chip"><i class="bi bi-people"></i><span>Class teacher <strong>{{ class_teacher_classes|length }}</strong></span></span>
+        {% endif %}
+        {% if is_online %}
+          <span class="tdb-chip"><i class="bi bi-broadcast"></i><span>Online now</span></span>
+        {% endif %}
+      </div>
+
+      <div class="tdb-resume-row">
+        <a href="{{ entry_select_url }}" class="tdb-resume-pill is-ghost">
+          <i class="bi bi-pencil-square"></i>
+          <span>Continue drafts ({{ entry_kpi.draft|default_if_none:"0"|intcomma }})</span>
+        </a>
+
+        <a href="{{ entry_select_url }}" class="tdb-resume-pill is-warn">
+          <i class="bi bi-wrench-adjustable-circle"></i>
+          <span>Fix rejected ({{ entry_kpi.rejected|default_if_none:"0"|intcomma }})</span>
+        </a>
+
+        <a href="{{ entry_select_url }}" class="tdb-resume-pill is-info">
+          <i class="bi bi-upload"></i>
+          <span>Submit pending ({{ entry_kpi.submitted|default_if_none:"0"|intcomma }})</span>
+        </a>
+
+        <a href="{{ results_href }}" class="tdb-resume-pill is-good">
+          <i class="bi bi-check2-circle"></i>
+          <span>View results</span>
+        </a>
+      </div>
+
+      <div class="tdb-hero-actions">
+        <a href="{{ entry_select_url }}" class="tdb-hero-btn is-solid">
+          <i class="bi bi-pencil-square"></i>
+          <span>Enter Scores</span>
+        </a>
+
+        <a href="{{ assignments_href }}" class="tdb-hero-btn">
+          <i class="bi bi-person-workspace"></i>
+          <span>My Assignments</span>
+        </a>
+
+        <a href="{{ teacher_windows_url }}" class="tdb-hero-btn">
+          <i class="bi bi-calendar-week"></i>
+          <span>Exam Windows</span>
+        </a>
+
+        {% if is_class_teacher %}
+          <a href="{{ class_teacher_href }}" class="tdb-hero-btn">
+            <i class="bi bi-journal-richtext"></i>
+            <span>Class Teacher Area</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="tdb-stat-grid">
+    <article class="tdb-stat">
+      <div class="tdb-stat-icon"><i class="bi bi-pencil-square"></i></div>
+      <div class="tdb-stat-copy">
+        <span class="tdb-stat-label">Draft</span>
+        <span class="tdb-stat-value">{{ entry_kpi.draft|default_if_none:"0"|intcomma }}</span>
+      </div>
+    </article>
+
+    <article class="tdb-stat">
+      <div class="tdb-stat-icon"><i class="bi bi-upload"></i></div>
+      <div class="tdb-stat-copy">
+        <span class="tdb-stat-label">Submitted</span>
+        <span class="tdb-stat-value is-warn">{{ entry_kpi.submitted|default_if_none:"0"|intcomma }}</span>
+      </div>
+    </article>
+
+    <article class="tdb-stat">
+      <div class="tdb-stat-icon"><i class="bi bi-patch-check"></i></div>
+      <div class="tdb-stat-copy">
+        <span class="tdb-stat-label">Approved</span>
+        <span class="tdb-stat-value is-ok">{{ entry_kpi.approved|default_if_none:"0"|intcomma }}</span>
+      </div>
+    </article>
+
+    <article class="tdb-stat">
+      <div class="tdb-stat-icon"><i class="bi bi-x-octagon"></i></div>
+      <div class="tdb-stat-copy">
+        <span class="tdb-stat-label">Rejected</span>
+        <span class="tdb-stat-value is-bad">{{ entry_kpi.rejected|default_if_none:"0"|intcomma }}</span>
+      </div>
+    </article>
+  </section>
+
+  <div class="tdb-layout">
+    <div class="tdb-stack">
+      <section class="tdb-surface tdb-surface-strong">
+        <div class="tdb-card-head">
+          <div>
+            <h2 class="tdb-title">Quick actions</h2>
+            <p class="tdb-sub">Njia za haraka za kufanya kazi zako muhimu kila siku.</p>
+          </div>
+        </div>
+
+        <div class="tdb-card-body">
+          <div class="tdb-quick-grid">
+            <a href="{{ entry_select_url }}" class="tdb-tile">
+              <div class="tdb-tile-top">
+                <div class="tdb-tile-icon"><i class="bi bi-pencil-square"></i></div>
+                <div class="tdb-tile-kicker">Entry</div>
+              </div>
+              <div class="tdb-tile-title">Enter / Update Scores</div>
+              <div class="tdb-tile-sub">Open the mark entry flow and continue where you left off.</div>
+            </a>
+
+            <a href="{{ assignments_href }}" class="tdb-tile">
+              <div class="tdb-tile-top">
+                <div class="tdb-tile-icon"><i class="bi bi-person-workspace"></i></div>
+                <div class="tdb-tile-kicker">Assignments</div>
+              </div>
+              <div class="tdb-tile-title">My Assignments</div>
+              <div class="tdb-tile-sub">See all classes and subjects currently assigned to you.</div>
+            </a>
+
+            <a href="{{ teacher_windows_url }}" class="tdb-tile">
+              <div class="tdb-tile-top">
+                <div class="tdb-tile-icon"><i class="bi bi-calendar-week"></i></div>
+                <div class="tdb-tile-kicker">Windows</div>
+              </div>
+              <div class="tdb-tile-title">Result Windows</div>
+              <div class="tdb-tile-sub">Track open, published and relevant result windows.</div>
+            </a>
+
+            <a href="{{ results_href }}" class="tdb-tile is-ok">
+              <div class="tdb-tile-top">
+                <div class="tdb-tile-icon"><i class="bi bi-bar-chart-line"></i></div>
+                <div class="tdb-tile-kicker">Results</div>
+              </div>
+              <div class="tdb-tile-title">View Results</div>
+              <div class="tdb-tile-sub">Jump to your current result output and published views.</div>
+            </a>
+
+            <a href="{{ profile_href }}" class="tdb-tile is-info">
+              <div class="tdb-tile-top">
+                <div class="tdb-tile-icon"><i class="bi bi-person-circle"></i></div>
+                <div class="tdb-tile-kicker">Profile</div>
+              </div>
+              <div class="tdb-tile-title">My Profile</div>
+              <div class="tdb-tile-sub">Review your account details and teaching identity.</div>
+            </a>
+
+            <a href="{{ entry_select_url }}" class="tdb-tile is-danger">
+              <div class="tdb-tile-top">
+                <div class="tdb-tile-icon"><i class="bi bi-x-octagon"></i></div>
+                <div class="tdb-tile-kicker">Corrections</div>
+              </div>
+              <div class="tdb-tile-title">Rejected Entries</div>
+              <div class="tdb-tile-sub">{{ entry_kpi.rejected|default_if_none:"0"|intcomma }} entries need correction and resubmission.</div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="tdb-surface">
+        <div class="tdb-card-head">
+          <div>
+            <h2 class="tdb-title">My assignments</h2>
+            <p class="tdb-sub">Classes and subjects assigned to you, with quick local filtering.</p>
+          </div>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <input id="asmtFilter" class="tdb-filter-input" placeholder="Filter class or subject…" aria-label="Filter assignments">
+            <a href="{{ assignments_href }}" class="tdb-link">View all →</a>
+          </div>
+        </div>
+
+        <div class="tdb-card-body">
+          {% if assignments %}
+            <div id="asmtGrid" class="tdb-assignment-grid">
+              {% for g in assignments %}
+              <div class="tdb-assignment-card asmt-card"
+                   data-class="{{ g.class.name|default:''|lower }}"
+                   data-subjects="{% for s in g.subjects %}{{ s.name|lower }} {% endfor %}">
+                <div class="tdb-assignment-title">{{ g.class.name }}</div>
+                <div class="tdb-assignment-chips">
+                  {% for s in g.subjects %}
+                    <span class="tdb-pill"><i class="bi bi-book"></i><span>{{ s.name }}</span></span>
+                  {% empty %}
+                    <span class="tdb-pill"><i class="bi bi-book"></i><span>No subjects</span></span>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="tdb-empty">
+              <div class="tdb-empty-icon"><i class="bi bi-person-workspace"></i></div>
+              <h3>No assignments yet</h3>
+              <p>Your assignments will appear here once they are available.</p>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="tdb-surface">
+        <div class="tdb-card-head">
+          <div>
+            <h2 class="tdb-title">Relevant result windows</h2>
+            <p class="tdb-sub">Available windows and their current status.</p>
+          </div>
+          <a href="{{ teacher_windows_url }}" class="tdb-link">See all →</a>
+        </div>
+
+        <div class="tdb-card-body">
+          {% if windows %}
+            <div class="table-responsive">
+              <table class="tdb-window-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Cycle</th>
+                    <th>Exam</th>
+                    <th>Status</th>
+                    <th class="text-end">Opens</th>
+                    <th class="text-end">Closes</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for w in windows %}
+                  <tr>
+                    <td><strong>{{ w.name }}</strong></td>
+                    <td>{{ w.session }} • {{ w.term }}</td>
+                    <td>{{ w.exam_type }}</td>
+                    <td>
+                      {% with ws=w.status|stringformat:"s" %}
+                        {% if w.is_open_now or ws == 'open' %}
+                          <span class="tdb-pill is-published"><i class="bi bi-unlock"></i><span>Open</span></span>
+                        {% elif ws == 'published' %}
+                          <span class="tdb-pill"><i class="bi bi-broadcast"></i><span>Published</span></span>
+                        {% else %}
+                          <span class="tdb-pill"><i class="bi bi-lock"></i><span>{{ w.get_status_display|default:w.status }}</span></span>
+                        {% endif %}
+                      {% endwith %}
+                    </td>
+                    <td class="text-end">{{ w.open_from|date:"d M, H:i"|default:"—" }}</td>
+                    <td class="text-end">{{ w.open_to|date:"d M, H:i"|default:"—" }}</td>
+                    <td class="text-end">
+                      <a class="tdb-link" href="{% url 'teachers:window-detail' w.id %}">Details</a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="tdb-empty">
+              <div class="tdb-empty-icon"><i class="bi bi-calendar-week"></i></div>
+              <h3>No relevant windows</h3>
+              <p>No relevant result windows are available right now.</p>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+      {% if is_class_teacher and class_teacher_links %}
+      <section class="tdb-surface">
+        <div class="tdb-card-head">
+          <div>
+            <h2 class="tdb-title">Class teacher zone</h2>
+            <p class="tdb-sub">Direct access to your assigned class-teacher areas.</p>
+          </div>
+          <a href="{{ class_teacher_href }}" class="tdb-link">Open overview →</a>
+        </div>
+
+        <div class="tdb-card-body">
+          <div class="tdb-class-grid">
+            {% for item in class_teacher_links %}
+              <a href="{{ item.url }}" class="tdb-class-card">
+                <div class="tdb-class-top">
+                  <div class="tdb-class-icon"><i class="bi bi-people-fill"></i></div>
+                  <div>
+                    <div class="tdb-class-title">
+                      {% firstof item.student_class.name item.student_class item.assignment.student_class.name "Class" %}
+                    </div>
+                    <div class="tdb-class-sub">Students, reports and class-teacher workflow</div>
+                  </div>
+                </div>
+                <div class="tdb-pill"><i class="bi bi-arrow-right-circle"></i><span>Open class tools</span></div>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="tdb-side-stack">
+      <section class="tdb-surface">
+        <div class="tdb-card-head">
+          <div>
+            <h2 class="tdb-title">Entry status</h2>
+            <p class="tdb-sub">Draft • Submitted • Approved • Rejected</p>
+          </div>
+        </div>
+        <div class="tdb-card-body">
+          <div class="tdb-chart-wrap">
+            <canvas id="dashEntryChart" aria-label="Entry status chart" role="img"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="tdb-surface">
+        <div class="tdb-card-head">
+          <div>
+            <h2 class="tdb-title">Current focus</h2>
+            <p class="tdb-sub">Cycle and working context for this dashboard.</p>
+          </div>
+        </div>
+
+        <div class="tdb-card-body">
+          <div class="tdb-side-stack">
+            <div class="tdb-side-block">
+              <div class="tdb-side-label">Current session</div>
+              <div class="tdb-side-value">{{ current_session|default:"Not set" }}</div>
+            </div>
+
+            <div class="tdb-side-block">
+              <div class="tdb-side-label">Current term</div>
+              <div class="tdb-side-value">{{ current_term|default:"Not set" }}</div>
+            </div>
+
+            <div class="tdb-side-block">
+              <div class="tdb-side-label">Assignments</div>
+              <div class="tdb-side-value">{{ assignments|length|default:"0" }}</div>
+            </div>
+
+            <div class="tdb-side-block">
+              <div class="tdb-side-label">Relevant windows</div>
+              <div class="tdb-side-value">{{ windows|length|default:"0" }}</div>
+            </div>
+
+            <div class="tdb-side-block">
+              <div class="tdb-side-label">Role</div>
+              <div class="tdb-side-value">{% if is_class_teacher %}Teacher & Class Teacher{% else %}Teacher{% endif %}</div>
+            </div>
+
+            {% if last_login %}
+            <div class="tdb-side-block">
+              <div class="tdb-side-label">Last sign-in</div>
+              <div class="tdb-side-value">{{ last_login|localtime|date:"d M Y, H:i" }}</div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <section class="tdb-surface">
+        <div class="tdb-card-head">
+          <div>
+            <h2 class="tdb-title">Shortcuts</h2>
+            <p class="tdb-sub">Fast movement across your workspace.</p>
+          </div>
+        </div>
+
+        <div class="tdb-card-body">
+          <div class="tdb-side-stack">
+            <a href="{{ entry_select_url }}" class="tdb-tile">
+              <div class="tdb-tile-top">
+                <div class="tdb-tile-icon"><i class="bi bi-pencil-square"></i></div>
+                <div class="tdb-tile-kicker">Action</div>
+              </div>
+              <div class="tdb-tile-title">Enter / Update Scores</div>
+              <div class="tdb-tile-sub">Continue work in the marks entry flow.</div>
+            </a>
+
+            <a href="{{ assignments_href }}" class="tdb-tile">
+              <div class="tdb-tile-top">
+                <div class="tdb-tile-icon"><i class="bi bi-person-workspace"></i></div>
+                <div class="tdb-tile-kicker">Assignments</div>
+              </div>
+              <div class="tdb-tile-title">My Assignments</div>
+              <div class="tdb-tile-sub">Open class and subject allocations.</div>
+            </a>
+
+            <a href="{{ profile_href }}" class="tdb-tile is-info">
+              <div class="tdb-tile-top">
+                <div class="tdb-tile-icon"><i class="bi bi-person-circle"></i></div>
+                <div class="tdb-tile-kicker">Profile</div>
+              </div>
+              <div class="tdb-tile-title">My Profile</div>
+              <div class="tdb-tile-sub">Review account and teacher profile details.</div>
+            </a>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  {{ entry_kpi|json_script:"entrykpi-data" }}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  let entryKpi = { draft: 0, submitted: 0, approved: 0, rejected: 0 };
+
+  try {
+    entryKpi = JSON.parse(document.getElementById("entrykpi-data")?.textContent || "{}");
+  } catch (_) {}
+
+  const chartEl = document.getElementById("dashEntryChart");
+  if (chartEl && window.Chart) {
+    new Chart(chartEl, {
+      type: "bar",
+      data: {
+        labels: ["Draft", "Submitted", "Approved", "Rejected"],
+        datasets: [{
+          label: "Entries",
+          data: [
+            Number(entryKpi.draft || 0),
+            Number(entryKpi.submitted || 0),
+            Number(entryKpi.approved || 0),
+            Number(entryKpi.rejected || 0)
+          ],
+          backgroundColor: ["#94a3b8", "#f59e0b", "#22c55e", "#ef4444"],
+          borderRadius: 8,
+          barThickness: 28
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: {
+            grid: { display: false }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+            grid: { color: "rgba(148,163,184,.18)" }
+          }
+        }
+      }
+    });
+  }
+
+  const filterInput = document.getElementById("asmtFilter");
+  const assignmentCards = Array.from(document.querySelectorAll(".asmt-card"));
+
+  function applyAssignmentFilter() {
+    if (!filterInput) return;
+    const q = (filterInput.value || "").trim().toLowerCase();
+
+    assignmentCards.forEach(card => {
+      const hay = ((card.dataset.class || "") + " " + (card.dataset.subjects || "")).toLowerCase();
+      card.style.display = hay.includes(q) ? "" : "none";
+    });
+  }
+
+  filterInput?.addEventListener("input", applyAssignmentFilter);
+});
+</script>
+{% endblock %}

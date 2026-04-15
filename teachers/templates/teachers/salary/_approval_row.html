@@ -1,0 +1,77 @@
+{# One table row for a single approval. Expects: approval, labels #}
+{% load humanize %}
+
+{% with inv=approval.invoice s=approval.status|upper can=(approval.status|upper == 'P') %}
+<tr id="row-{{ approval.pk }}" data-approval="{{ approval.pk }}" data-status="{{ s }}">
+  <!-- Staff -->
+  <td>
+    <div class="d-flex align-items-center gap-2">
+      {% with f=inv.staff.first_name|default_if_none:'' l=inv.staff.last_name|default_if_none:'' %}
+        <span class="avatar">{{ f|slice:":1" }}{{ l|slice:":1" }}</span>
+      {% endwith %}
+      <div>
+        <div class="fw-semibold">
+          {{ inv.staff.get_full_name|default:inv.staff }}
+        </div>
+        <div class="cell-small">{{ inv.month|date:"M Y" }}</div>
+      </div>
+    </div>
+  </td>
+
+  <!-- Code -->
+  <td class="text-muted cell-small">{{ inv.staff.staff_code|default:"—" }}</td>
+
+  <!-- Job / Dept -->
+  <td class="text-muted cell-small">
+    {{ inv.staff.job_title|default:"—" }}<br>
+    <span class="text-uppercase small">{{ inv.staff.department|default:"" }}</span>
+  </td>
+
+  <!-- Amounts -->
+  <td class="text-end">{{ inv.gross_salary|floatformat:2|intcomma }}</td>
+  <td class="text-end">{{ inv.paye_amount|floatformat:2|intcomma }}</td>
+  <td class="text-end fw-semibold">{{ inv.net_salary|floatformat:2|intcomma }}</td>
+
+  <!-- Status -->
+  <td class="text-center">
+    <span class="bdg
+      {% if s == 'A' %}bdg-approved
+      {% elif s == 'R' %}bdg-rejected
+      {% else %}bdg-pending{% endif %}"
+      data-badge="status">
+      {% if s == 'A' %}Approved{% elif s == 'R' %}Rejected{% else %}Pending{% endif %}
+    </span>
+    <div class="cell-small mt-1" data-node="decided">
+      {% if approval.decided_at %}{{ approval.decided_at|date:"n/j/Y, g:i A" }}{% else %}—{% endif %}
+    </div>
+  </td>
+
+  <!-- Action -->
+  <td class="text-center">
+    {% if can %}
+      <div class="btn-group btn-group-sm" role="group" aria-label="Actions">
+        <button class="btn btn-success btn-round js-decide"
+                data-url="{% url 'teachers:salary-approval-action' approval.pk %}"
+                data-action="approve" title="Approve">
+          <i class="bi bi-check2-circle"></i>
+        </button>
+        <button class="btn btn-outline-danger btn-round js-decide"
+                data-url="{% url 'teachers:salary-approval-action' approval.pk %}"
+                data-action="reject" title="Reject">
+          <i class="bi bi-x-octagon"></i>
+        </button>
+      </div>
+    {% else %}
+      <span class="text-muted small">No action</span>
+    {% endif %}
+  </td>
+
+  <!-- View -->
+  <td class="text-center">
+    <a class="btn btn-light btn-sm btn-round"
+       href="{% url 'teachers:salary-approval-detail' approval.pk %}">
+      <i class="bi bi-eye"></i>
+    </a>
+  </td>
+</tr>
+{% endwith %}

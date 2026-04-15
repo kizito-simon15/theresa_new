@@ -1,0 +1,734 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Content Posts{% endblock %}
+
+{% block breadcrumb %}
+  <div class="crumb">
+    <a href="{% url 'content:staff_dashboard' %}">
+      <i class="bi bi-grid-1x2 me-1"></i>Content
+    </a>
+    <i class="bi bi-chevron-right"></i>
+    <span>Posts</span>
+  </div>
+{% endblock %}
+
+{% block page_title %}Post Management{% endblock %}
+{% block page_subtitle %}Search, filter, preview, publish, convert type and manage posts with less friction.{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn-primary" href="{% url 'content:staff_post_create' %}">
+    <i class="bi bi-plus-lg me-1"></i> New Post
+  </a>
+  <a class="btn btn-outline" href="{% url 'content:staff_dashboard' %}">
+    <i class="bi bi-columns-gap me-1"></i> Dashboard
+  </a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .stats-grid{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap:12px;
+    margin-bottom:14px;
+  }
+  .stats-grid .card-mini{grid-column: span 3;}
+  @media (max-width: 991.98px){ .stats-grid .card-mini{grid-column: span 6;} }
+  @media (max-width: 575.98px){ .stats-grid .card-mini{grid-column: span 12;} }
+
+  .card-mini{
+    background: var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:20px;
+    box-shadow: var(--shadow);
+    padding:1rem;
+  }
+  .card-mini .num{
+    font-size:1.65rem;
+    font-weight:900;
+    letter-spacing:-.02em;
+    margin:0;
+    line-height:1;
+  }
+  .card-mini .meta-note{
+    color:var(--muted);
+    font-size:.92rem;
+  }
+
+  .filters-card,
+  .table-card{
+    background: var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:22px;
+    box-shadow: var(--shadow);
+  }
+
+  .table-card{
+    overflow: visible;
+  }
+
+  .table-card .table-responsive{
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+
+  .card-head{
+    padding: 1rem 1.1rem;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .card-body-pad{
+    padding: 1rem 1.1rem;
+  }
+
+  .row-title{
+    font-weight:900;
+    letter-spacing:-.02em;
+    margin:0;
+  }
+
+  .meta-note{
+    color:var(--muted);
+    font-size:.9rem;
+  }
+
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  .bulk-tools{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+  }
+
+  .title-cell{
+    min-width: 340px;
+  }
+
+  .title-main{
+    font-weight:800;
+    line-height:1.2;
+    margin-bottom:.15rem;
+  }
+
+  .title-sub{
+    color:var(--muted);
+    font-size:.9rem;
+    max-width:560px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .soft-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    border-radius:999px;
+    padding:.38rem .65rem;
+    font-size:.78rem;
+    font-weight:800;
+    line-height:1;
+    white-space:nowrap;
+    border:1px solid transparent;
+  }
+
+  .pill-blog{
+    background:rgba(14,165,233,.14);
+    color:#0369a1;
+    border-color:rgba(14,165,233,.18);
+  }
+  .pill-ann{
+    background:rgba(249,115,22,.14);
+    color:#c2410c;
+    border-color:rgba(249,115,22,.18);
+  }
+  .pill-res{
+    background:rgba(34,197,94,.14);
+    color:#15803d;
+    border-color:rgba(34,197,94,.18);
+  }
+
+  .pill-draft{
+    background:rgba(148,163,184,.15);
+    color:var(--ink);
+    border-color:rgba(148,163,184,.18);
+  }
+  .pill-scheduled{
+    background:rgba(245,158,11,.16);
+    color:#b45309;
+    border-color:rgba(245,158,11,.18);
+  }
+  .pill-published{
+    background:rgba(34,197,94,.14);
+    color:#15803d;
+    border-color:rgba(34,197,94,.18);
+  }
+  .pill-pinned{
+    background:rgba(234,179,8,.18);
+    color:#a16207;
+    border-color:rgba(234,179,8,.22);
+  }
+
+  .actions-inline{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+    flex-wrap:wrap;
+    min-width: 420px;
+  }
+
+  .mini-select{
+    min-width: 140px;
+    max-width: 150px;
+  }
+
+  .table td, .table th{
+    vertical-align:middle;
+  }
+
+  .table th{
+    font-size:.8rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  .empty-box{
+    text-align:center;
+    padding:2rem 1rem;
+  }
+
+  .count-badge{
+    min-width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(148,163,184,.14);
+    border:1px solid rgba(148,163,184,.18);
+    font-size:.82rem;
+    font-weight:800;
+  }
+
+  .js-busy{
+    opacity:.7;
+    pointer-events:none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="card-mini">
+    <div class="meta-note">Showing</div>
+    <p class="num">{{ page_obj.paginator.count|default:0|intcomma }}</p>
+    <div class="meta-note">matching posts</div>
+  </div>
+
+  <div class="card-mini">
+    <div class="meta-note">Status filter</div>
+    <p class="num">
+      {% if filters.status %}{{ filters.status }}{% else %}All{% endif %}
+    </p>
+    <div class="meta-note">current filter</div>
+  </div>
+
+  <div class="card-mini">
+    <div class="meta-note">Kinds</div>
+    <p class="num">{{ kind_choices|length }}</p>
+    <div class="meta-note">supported types</div>
+  </div>
+
+  <div class="card-mini">
+    <div class="meta-note">Categories</div>
+    <p class="num">{{ categories|length }}</p>
+    <div class="meta-note">available categories</div>
+  </div>
+</div>
+
+<div class="filters-card mb-3">
+  <div class="card-head">
+    <div>
+      <p class="row-title">Filters</p>
+      <div class="meta-note">Find drafts, scheduled posts or specific categories quickly.</div>
+    </div>
+  </div>
+
+  <div class="card-body-pad">
+    <form method="get" class="row g-3">
+      <div class="col-lg-4">
+        <input
+          type="text"
+          name="q"
+          value="{{ filters.q }}"
+          class="form-control"
+          placeholder="Search title, summary or body">
+      </div>
+
+      <div class="col-lg-2">
+        <select name="status" class="form-select">
+          <option value="">All status</option>
+          {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-lg-2">
+        <select name="kind" class="form-select">
+          <option value="">All kinds</option>
+          {% for value, label in kind_choices %}
+            <option value="{{ value }}" {% if filters.kind == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-lg-2">
+        <select name="category" class="form-select">
+          <option value="">All categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if filters.category == cat.id|stringformat:"s" %}selected{% endif %}>
+              {{ cat.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-lg-2 d-flex gap-2">
+        <button class="btn btn-primary w-100" type="submit">
+          <i class="bi bi-funnel me-1"></i>Apply
+        </button>
+        <a class="btn btn-outline w-100" href="{% url 'content:staff_post_list' %}">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="card-head">
+    <div>
+      <p class="row-title">Posts</p>
+      <div class="meta-note">Quick publish, change type, preview and bulk delete from one place.</div>
+    </div>
+
+    <div class="toolbar">
+      <div class="bulk-tools">
+        <button type="button" class="btn btn-outline btn-sm" id="bulkDeleteBtn">
+          <i class="bi bi-trash me-1"></i>Delete selected
+        </button>
+      </div>
+
+      <div class="bulk-tools">
+        <a class="btn btn-outline btn-sm" href="{% url 'content:post_list' %}">
+          <i class="bi bi-box-arrow-up-right me-1"></i>Public blog
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="width:40px;">
+            <input type="checkbox" id="checkAll">
+          </th>
+          <th class="title-cell">Title</th>
+          <th>Kind</th>
+          <th>Status</th>
+          <th>Category</th>
+          <th>Publish At</th>
+          <th>Files</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for post in object_list %}
+          <tr data-post-id="{{ post.id }}">
+            <td>
+              <input type="checkbox" class="row-check" value="{{ post.id }}">
+            </td>
+
+            <td class="title-cell">
+              <div class="title-main">{{ post.title }}</div>
+              <div class="title-sub">
+                <i class="bi bi-person-circle me-1"></i>{{ post.author|default:"Unknown" }}
+                {% if post.summary %} • {{ post.summary }}{% endif %}
+              </div>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                {% if post.pinned %}
+                  <span class="soft-pill pill-pinned">
+                    <i class="bi bi-pin-angle"></i>Pinned
+                  </span>
+                {% endif %}
+              </div>
+            </td>
+
+            <td>
+              <span
+                class="soft-pill
+                {% if post.kind == 'ANN' or post.kind == 'ANNOUNCEMENT' %}pill-ann
+                {% elif post.kind == 'RES' or post.kind == 'RESULT' %}pill-res
+                {% else %}pill-blog{% endif %}"
+                id="kind-badge-{{ post.id }}">
+                {% if post.kind == 'ANN' or post.kind == 'ANNOUNCEMENT' %}
+                  <i class="bi bi-megaphone"></i>Announcement
+                {% elif post.kind == 'RES' or post.kind == 'RESULT' %}
+                  <i class="bi bi-award"></i>Result
+                {% else %}
+                  <i class="bi bi-journal-text"></i>Blog
+                {% endif %}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="soft-pill
+                {% if post.status == 'PUB' or post.status == 'PUBLISHED' %}pill-published
+                {% elif post.status == 'SCHED' or post.status == 'SCHEDULED' %}pill-scheduled
+                {% else %}pill-draft{% endif %}"
+                id="status-badge-{{ post.id }}">
+                {% if post.status == 'PUB' or post.status == 'PUBLISHED' %}
+                  <i class="bi bi-check2-circle"></i>Published
+                {% elif post.status == 'SCHED' or post.status == 'SCHEDULED' %}
+                  <i class="bi bi-clock"></i>Scheduled
+                {% else %}
+                  <i class="bi bi-pencil-square"></i>Draft
+                {% endif %}
+              </span>
+            </td>
+
+            <td>{{ post.category.name|default:"—" }}</td>
+            <td id="publish-at-{{ post.id }}">{{ post.publish_at|date:"d M Y • H:i"|default:"—" }}</td>
+            <td><span class="count-badge">{{ post.attachment_count|default:0 }}</span></td>
+
+            <td class="text-end">
+              <div class="actions-inline">
+                <select class="form-select form-select-sm mini-select js-kind-select" data-id="{{ post.id }}">
+                  <option value="BLOG" {% if post.kind == 'BLOG' %}selected{% endif %}>Blog</option>
+                  <option value="ANN" {% if post.kind == 'ANN' or post.kind == 'ANNOUNCEMENT' %}selected{% endif %}>Announcement</option>
+                  <option value="RES" {% if post.kind == 'RES' or post.kind == 'RESULT' %}selected{% endif %}>Result</option>
+                </select>
+
+                <select class="form-select form-select-sm mini-select js-status-select" data-id="{{ post.id }}">
+                  <option value="DRAFT" {% if post.status == 'DRAFT' %}selected{% endif %}>Draft</option>
+                  <option value="SCHED" {% if post.status == 'SCHED' or post.status == 'SCHEDULED' %}selected{% endif %}>Scheduled</option>
+                  <option value="PUB" {% if post.status == 'PUB' or post.status == 'PUBLISHED' %}selected{% endif %}>Published</option>
+                </select>
+
+                {% if post.status != 'PUB' and post.status != 'PUBLISHED' %}
+                  <button type="button"
+                          class="btn btn-primary btn-sm js-publish-now"
+                          data-id="{{ post.id }}">
+                    <i class="bi bi-send-check me-1"></i>Publish
+                  </button>
+                {% endif %}
+
+                <button type="button"
+                        class="btn btn-outline btn-sm js-toggle-pin"
+                        data-id="{{ post.id }}"
+                        title="Toggle pin">
+                  <i class="bi bi-pin-angle"></i>
+                </button>
+
+                <a class="btn btn-outline btn-sm"
+                   href="{% url 'content:staff_post_preview' post.slug %}"
+                   title="Preview">
+                  <i class="bi bi-eye"></i>
+                </a>
+
+                <a class="btn btn-outline btn-sm"
+                   href="{% url 'content:staff_post_update' post.slug %}"
+                   title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+
+                <a class="btn btn-outline-danger btn-sm"
+                   href="{% url 'content:staff_post_delete' post.slug %}"
+                   title="Delete">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8">
+              <div class="empty-box">
+                <div style="font-size:2rem;">📝</div>
+                <div class="fw-bold mt-2">No posts found</div>
+                <div class="meta-note mb-3">Create your first post or change filters.</div>
+                <a class="btn btn-primary" href="{% url 'content:staff_post_create' %}">
+                  <i class="bi bi-plus-lg me-1"></i>Create Post
+                </a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+    <div class="card-body-pad border-top">
+      {% include "content/partials/pagination.html" %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function getCookie(name){
+    const v = `; ${document.cookie}`;
+    const parts = v.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+  }
+
+  async function postForm(url, data, triggerEl=null){
+    if (triggerEl) triggerEl.classList.add('js-busy');
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': getCookie('csrftoken'),
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams(data)
+    });
+
+    let payload = {};
+    try {
+      payload = await res.json();
+    } catch (e) {}
+
+    if (triggerEl) triggerEl.classList.remove('js-busy');
+
+    if (!res.ok || payload.ok === false) {
+      throw new Error(payload.error || 'Request failed.');
+    }
+
+    return payload;
+  }
+
+  function updateStatusBadge(postId, statusText, rawStatus){
+    const el = document.getElementById(`status-badge-${postId}`);
+    if (!el) return;
+
+    const value = String(rawStatus || '').toUpperCase();
+    let cls = 'soft-pill pill-draft';
+    let icon = 'bi-pencil-square';
+
+    if (value.includes('PUB')) {
+      cls = 'soft-pill pill-published';
+      icon = 'bi-check2-circle';
+    } else if (value.includes('SCHED')) {
+      cls = 'soft-pill pill-scheduled';
+      icon = 'bi-clock';
+    }
+
+    el.className = cls;
+    el.innerHTML = `<i class="bi ${icon}"></i>${statusText}`;
+  }
+
+  function updateKindBadge(postId, kindText, rawKind){
+    const el = document.getElementById(`kind-badge-${postId}`);
+    if (!el) return;
+
+    const value = String(rawKind || '').toUpperCase();
+    let cls = 'soft-pill pill-blog';
+    let icon = 'bi-journal-text';
+
+    if (value.includes('ANN')) {
+      cls = 'soft-pill pill-ann';
+      icon = 'bi-megaphone';
+    } else if (value.includes('RES')) {
+      cls = 'soft-pill pill-res';
+      icon = 'bi-award';
+    }
+
+    el.className = cls;
+    el.innerHTML = `<i class="bi ${icon}"></i>${kindText}`;
+  }
+
+  function setupPublishButtons(){
+    document.querySelectorAll('.js-publish-now').forEach(btn => {
+      btn.addEventListener('click', async function(){
+        const id = btn.dataset.id;
+        btn.disabled = true;
+
+        try {
+          const data = await postForm(
+            "{% url 'content:staff_post_set_status' 0 %}".replace('/0/', `/${id}/`),
+            {status: 'PUB'},
+            btn
+          );
+
+          updateStatusBadge(id, data.status_display || 'Published', data.status || 'PUB');
+
+          const publishAt = document.getElementById(`publish-at-${id}`);
+          if (publishAt && data.publish_at) {
+            publishAt.textContent = data.publish_at;
+          }
+
+          const statusSelect = document.querySelector(`.js-status-select[data-id="${id}"]`);
+          if (statusSelect) statusSelect.value = 'PUB';
+
+          btn.remove();
+        } catch (err) {
+          alert(err.message || 'Failed to publish.');
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  function setupStatusSelects(){
+    document.querySelectorAll('.js-status-select').forEach(select => {
+      select.addEventListener('change', async function(){
+        const id = select.dataset.id;
+        const status = select.value;
+        const oldValue = select.getAttribute('data-current') || select.value;
+
+        select.disabled = true;
+
+        try {
+          const data = await postForm(
+            "{% url 'content:staff_post_set_status' 0 %}".replace('/0/', `/${id}/`),
+            {status},
+            select
+          );
+
+          updateStatusBadge(id, data.status_display || select.selectedOptions[0].text, data.status || status);
+
+          const publishAt = document.getElementById(`publish-at-${id}`);
+          if (publishAt && data.publish_at) {
+            publishAt.textContent = data.publish_at;
+          }
+
+          select.setAttribute('data-current', status);
+          window.location.reload();
+        } catch (err) {
+          alert(err.message || 'Failed to update status.');
+          select.value = oldValue;
+        } finally {
+          select.disabled = false;
+        }
+      });
+
+      select.setAttribute('data-current', select.value);
+    });
+  }
+
+  function setupKindSelects(){
+    document.querySelectorAll('.js-kind-select').forEach(select => {
+      select.addEventListener('change', async function(){
+        const id = select.dataset.id;
+        const kind = select.value;
+        const oldValue = select.getAttribute('data-current') || select.value;
+
+        select.disabled = true;
+
+        try {
+          const data = await postForm(
+            "{% url 'content:staff_post_set_kind' 0 %}".replace('/0/', `/${id}/`),
+            {kind},
+            select
+          );
+
+          updateKindBadge(id, data.kind_display || select.selectedOptions[0].text, data.kind || kind);
+          select.setAttribute('data-current', kind);
+        } catch (err) {
+          alert(err.message || 'Failed to update type.');
+          select.value = oldValue;
+        } finally {
+          select.disabled = false;
+        }
+      });
+
+      select.setAttribute('data-current', select.value);
+    });
+  }
+
+  function setupPinButtons(){
+    document.querySelectorAll('.js-toggle-pin').forEach(btn => {
+      btn.addEventListener('click', async function(){
+        const id = btn.dataset.id;
+
+        try {
+          await postForm(
+            "{% url 'content:staff_post_toggle_pin' 0 %}".replace('/0/', `/${id}/`),
+            {},
+            btn
+          );
+          window.location.reload();
+        } catch (err) {
+          alert(err.message || 'Failed to toggle pin.');
+        }
+      });
+    });
+  }
+
+  function setupBulkDelete(){
+    const checkAll = document.getElementById('checkAll');
+    const rowChecks = document.querySelectorAll('.row-check');
+
+    if (checkAll) {
+      checkAll.addEventListener('change', function(){
+        rowChecks.forEach(cb => cb.checked = checkAll.checked);
+      });
+    }
+
+    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+    if (!bulkDeleteBtn) return;
+
+    bulkDeleteBtn.addEventListener('click', async function(){
+      const ids = Array.from(document.querySelectorAll('.row-check:checked')).map(el => el.value);
+
+      if (!ids.length) {
+        alert('Select at least one post.');
+        return;
+      }
+
+      if (!confirm(`Delete ${ids.length} selected post(s)?`)) return;
+
+      try {
+        await postForm(
+          "{% url 'content:staff_posts_bulk_delete' %}",
+          {ids: ids.join(',')},
+          bulkDeleteBtn
+        );
+        window.location.reload();
+      } catch (err) {
+        alert(err.message || 'Bulk delete failed.');
+      }
+    });
+  }
+
+  setupPublishButtons();
+  setupStatusSelects();
+  setupKindSelects();
+  setupPinButtons();
+  setupBulkDelete();
+</script>
+{% endblock %}

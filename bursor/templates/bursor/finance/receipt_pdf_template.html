@@ -1,0 +1,596 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<title>Ankara {{ invoice.invoice_number }}</title>
+<style>
+@page{
+    size:A4;
+    margin:12mm;
+}
+
+:root{
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#cfd8e3;
+    --soft:#f8fafc;
+    --soft2:#f1f5f9;
+    --navy:#1e293b;
+    --blue:#2563eb;
+    --green:#166534;
+    --green-bg:#ecfdf3;
+    --orange:#c2410c;
+    --orange-bg:#fff7ed;
+    --white:#ffffff;
+}
+
+*{ box-sizing:border-box; }
+
+html,body{
+    margin:0;
+    padding:0;
+    background:#eef2f7;
+    font-family:"Inter","Segoe UI",Arial,sans-serif;
+    color:var(--ink);
+    font-size:12px;
+    line-height:1.45;
+}
+
+.sheet{
+    width:100%;
+    max-width:820px;
+    margin:0 auto;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+}
+
+.topline{
+    height:6px;
+    background:linear-gradient(90deg,var(--navy),var(--blue));
+}
+
+.inner{
+    padding:14px;
+}
+
+.header-table{
+    width:100%;
+    border-collapse:collapse;
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.header-table td{
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+    padding:10px 12px;
+}
+
+.header-left{
+    width:72%;
+}
+
+.header-right{
+    width:28%;
+    text-align:right;
+}
+
+.brand-wrap{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+}
+
+.logo-box{
+    width:56px;
+    height:56px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#fff;
+}
+
+.logo{
+    width:52px;
+    height:52px;
+    object-fit:cover;
+}
+
+.school-name{
+    margin:0 0 3px;
+    font-size:16px;
+    line-height:1.15;
+    font-weight:800;
+    color:var(--navy);
+}
+
+.school-sub{
+    margin:0;
+    color:var(--muted);
+    font-size:11px;
+    font-weight:600;
+}
+
+.school-meta{
+    margin-top:5px;
+    color:var(--muted);
+    font-size:10.5px;
+    line-height:1.55;
+}
+
+.doc-badge{
+    display:inline-block;
+    padding:4px 10px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.08em;
+    background:var(--soft);
+    color:var(--navy);
+    margin-bottom:10px;
+}
+
+.doc-no{
+    margin:0;
+    font-size:20px;
+    font-weight:800;
+    color:var(--navy);
+    line-height:1.1;
+}
+
+.doc-status{
+    margin-top:8px;
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+}
+
+.doc-status.open{
+    background:var(--orange-bg);
+    color:var(--orange);
+    border:1px solid #fdba74;
+}
+
+.doc-status.paid{
+    background:var(--green-bg);
+    color:var(--green);
+    border:1px solid #86efac;
+}
+
+.grid-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:4px;
+    margin-top:8px;
+}
+
+.grid-table td{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:7px 9px;
+    vertical-align:top;
+    background:#fff;
+}
+
+.label{
+    font-size:9.5px;
+    color:var(--muted);
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    margin-bottom:2px;
+}
+
+.value{
+    font-size:12px;
+    color:var(--ink);
+    font-weight:800;
+    line-height:1.3;
+}
+
+.summary-row{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:4px;
+    margin-top:8px;
+}
+
+.summary-row td{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 10px;
+    background:#fff;
+    width:25%;
+}
+
+.summary-title{
+    font-size:9.5px;
+    color:var(--muted);
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    margin-bottom:2px;
+}
+
+.summary-value{
+    font-size:18px;
+    line-height:1.1;
+    color:var(--navy);
+    font-weight:800;
+}
+
+.section-wrap{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:4px;
+    margin-top:8px;
+}
+
+.section-wrap td{
+    vertical-align:top;
+}
+
+.box{
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    background:#fff;
+}
+
+.box-head{
+    padding:8px 10px;
+    background:var(--soft2);
+    border-bottom:1px solid var(--line);
+    font-size:11px;
+    font-weight:800;
+    color:var(--navy);
+}
+
+.items-table,
+.side-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.items-table th,
+.items-table td,
+.side-table th,
+.side-table td{
+    border-bottom:1px solid var(--line);
+    padding:7px 9px;
+    font-size:11px;
+}
+
+.items-table th,
+.side-table th{
+    background:#fafcff;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-size:9.5px;
+    font-weight:800;
+    text-align:left;
+}
+
+.items-table td:last-child,
+.items-table th:last-child,
+.side-table td:last-child,
+.side-table th:last-child{
+    text-align:right;
+}
+
+.items-table tr:last-child td,
+.side-table tr:last-child td{
+    border-bottom:none;
+}
+
+.note-box{
+    margin-top:8px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:#fff;
+    overflow:hidden;
+}
+
+.note-head{
+    padding:8px 10px;
+    background:var(--soft2);
+    border-bottom:1px solid var(--line);
+    font-size:11px;
+    font-weight:800;
+    color:var(--navy);
+}
+
+.note-body{
+    padding:10px;
+    min-height:56px;
+    font-size:11px;
+    color:var(--ink);
+}
+
+.sign-row{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:16px 0;
+    margin-top:20px;
+}
+
+.sign-row td{
+    width:50%;
+    text-align:center;
+    vertical-align:bottom;
+}
+
+.sign-line{
+    height:1px;
+    background:#111827;
+    margin:30px auto 6px;
+    width:80%;
+}
+
+.sign-text{
+    color:var(--muted);
+    font-size:11px;
+    font-weight:700;
+}
+
+.footer{
+    margin-top:16px;
+    padding-top:8px;
+    border-top:1px dashed var(--line);
+    text-align:center;
+    color:var(--muted);
+    font-size:10px;
+    font-weight:600;
+}
+
+@media print{
+    html,body{ background:#fff; }
+    .sheet{ border:1px solid var(--line); box-shadow:none; }
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+    <div class="topline"></div>
+
+    <div class="inner">
+        <table class="header-table">
+            <tr>
+                <td class="header-left">
+                    <div class="brand-wrap">
+                        <div class="logo-box">
+                            <img src="{% static 'images/logo.jpg' %}" alt="Nembo ya shule" class="logo">
+                        </div>
+
+                        <div>
+                            <h1 class="school-name">Victory English Medium Pre &amp; Primary School</h1>
+                            <p class="school-sub">Ankara rasmi ya mwanafunzi</p>
+                            <div class="school-meta">
+                                S.L.P 52, Biharamulo<br>
+                                Simu: +255 757 613 972<br>
+                                Tovuti: www.victoryschools.ac.tz
+                            </div>
+                        </div>
+                    </div>
+                </td>
+
+                <td class="header-right">
+                    <div class="doc-badge">ANKARA</div>
+                    <p class="doc-no">{{ invoice.invoice_number }}</p>
+
+                    {% with bal=invoice.balance|default:0 %}
+                        {% if bal > 0 %}
+                            <div class="doc-status open">Bado haijalipwa</div>
+                        {% else %}
+                            <div class="doc-status paid">Imelipwa kamili</div>
+                        {% endif %}
+                    {% endwith %}
+                </td>
+            </tr>
+        </table>
+
+        <table class="grid-table">
+            <tr>
+                <td style="width:40%">
+                    <div class="label">Jina la mwanafunzi</div>
+                    <div class="value">{{ invoice.student }}</div>
+                </td>
+                <td style="width:20%">
+                    <div class="label">Darasa</div>
+                    <div class="value">{{ invoice.class_for }}</div>
+                </td>
+                <td style="width:20%">
+                    <div class="label">Kipindi</div>
+                    <div class="value">{{ invoice.session }}</div>
+                </td>
+                <td style="width:20%">
+                    <div class="label">Muhula</div>
+                    <div class="value">{{ invoice.installment }}</div>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <div class="label">Namba ya ankara</div>
+                    <div class="value">{{ invoice.invoice_number }}</div>
+                </td>
+                <td>
+                    <div class="label">Tarehe ya ankara</div>
+                    <div class="value">{% if issue_date %}{{ issue_date|date:"d M Y" }}{% else %}-{% endif %}</div>
+                </td>
+                <td>
+                    <div class="label">Mwisho wa malipo</div>
+                    <div class="value">{% if due_date %}{{ due_date|date:"d M Y" }}{% else %}-{% endif %}</div>
+                </td>
+                <td>
+                    <div class="label">Rejea</div>
+                    <div class="value">{% if reference %}{{ reference }}{% else %}-{% endif %}</div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="summary-row">
+            <tr>
+                <td>
+                    <div class="summary-title">Jumla ya ankara</div>
+                    <div class="summary-value">{{ invoice_total|floatformat:2|intcomma }} TZS</div>
+                </td>
+
+                <td>
+                    <div class="summary-title">Kiasi kilicholipwa</div>
+                    <div class="summary-value">{{ amount_paid|floatformat:2|intcomma }} TZS</div>
+                </td>
+
+                <td>
+                    <div class="summary-title">Salio</div>
+                    <div class="summary-value">{{ balance_amount|floatformat:2|intcomma }} TZS</div>
+                </td>
+
+                <td>
+                    <div class="summary-title">Hali</div>
+                    <div class="summary-value" style="font-size:14px;">
+                        {% if balance_amount > 0 %}
+                            WAZI
+                        {% else %}
+                            IMEFUNGWA
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="section-wrap">
+            <tr>
+                <td style="width:58%;">
+                    <div class="box">
+                        <div class="box-head">Vipengele vya ankara</div>
+                        <table class="items-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:8%">#</th>
+                                    <th>Maelezo</th>
+                                    <th style="width:28%">Kiasi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ item.description }}</td>
+                                    <td>{{ item.amount|floatformat:2|intcomma }} TZS</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td>1</td>
+                                    <td>Ada ya shule</td>
+                                    <td>{{ invoice_total|floatformat:2|intcomma }} TZS</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="note-box">
+                        <div class="note-head">Maelezo</div>
+                        <div class="note-body">
+                            {% if note %}
+                                {{ note }}
+                            {% else %}
+                                Tafadhali lipa ankara hii ndani ya muda uliopangwa na uhifadhi nakala yake kwa kumbukumbu.
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+
+                <td style="width:42%;">
+                    <div class="box">
+                        <div class="box-head">Muhtasari wa malipo</div>
+                        <table class="side-table">
+                            <tr>
+                                <th>Jumla ya ankara</th>
+                                <td>{{ invoice_total|floatformat:2|intcomma }} TZS</td>
+                            </tr>
+                            <tr>
+                                <th>Kiasi kilicholipwa</th>
+                                <td>{{ amount_paid|floatformat:2|intcomma }} TZS</td>
+                            </tr>
+                            <tr>
+                                <th>Salio lililobaki</th>
+                                <td>{{ balance_amount|floatformat:2|intcomma }} TZS</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="box" style="margin-top:8px;">
+                        <div class="box-head">Akaunti za malipo</div>
+                        <table class="side-table">
+                            <tr>
+                                <th>NMB</th>
+                                <td>31706600290</td>
+                            </tr>
+                            <tr>
+                                <th>Jina la akaunti</th>
+                                <td>VICTORY SKILLS AND TALENTS DEVELOPMENT AGENCY</td>
+                            </tr>
+                            <tr>
+                                <th>CRDB</th>
+                                <td>0150725750700</td>
+                            </tr>
+                            <tr>
+                                <th>Jina la akaunti</th>
+                                <td>VICTORY PRIMARY SCHOOL</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="box" style="margin-top:8px;">
+                        <div class="box-head">Maelekezo</div>
+                        <table class="side-table">
+                            <tr>
+                                <th colspan="2" style="text-align:left;">
+                                    Wasilisha ankara hii wakati wa malipo au baada ya kutuma uthibitisho wa muamala.
+                                </th>
+                            </tr>
+                            <tr>
+                                <th colspan="2" style="text-align:left;">
+                                    Hifadhi ankara hii kwa ajili ya kumbukumbu na uhakiki wa shule.
+                                </th>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="sign-row">
+            <tr>
+                <td>
+                    <div class="sign-line"></div>
+                    <div class="sign-text">Mhasibu / Ofisi ya Hesabu</div>
+                </td>
+                <td>
+                    <div class="sign-line"></div>
+                    <div class="sign-text">Mzazi / Mlezi</div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="footer">
+            Imetolewa na Victory School MIS • {% now "d F Y • H:i" %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

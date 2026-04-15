@@ -1,0 +1,136 @@
+{% extends "academic/base.html" %}
+{% load humanize %}
+
+{% block title %}Parent Engagement Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Parent Engagement Dashboard</h3>
+      <p class="text-muted mb-0">
+        Muhtasari wa forum za wazazi, topics, replies na announcements.
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="text-muted small mb-2">Forums</div>
+          <div class="display-6 fw-bold">{{ forums_count|default:0 }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="text-muted small mb-2">Topics</div>
+          <div class="display-6 fw-bold">{{ topics_count|default:0 }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="text-muted small mb-2">Replies</div>
+          <div class="display-6 fw-bold">{{ replies_count|default:0 }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="text-muted small mb-2">Announcements</div>
+          <div class="display-6 fw-bold">{{ announcements_count|default:0 }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-1">Recent Forum Topics</h5>
+            <small class="text-muted">Topics za hivi karibuni kutoka forums za wazazi</small>
+          </div>
+          <a href="{% url 'academic:parent-engagement-forums' %}" class="btn btn-sm btn-outline-primary">
+            Manage Forums
+          </a>
+        </div>
+        <div class="card-body">
+          {% if recent_topics %}
+            <div class="list-group list-group-flush">
+              {% for topic in recent_topics %}
+                <a href="{% url 'academic:parent-engagement-topic-detail' topic.id %}" class="list-group-item list-group-item-action px-0">
+                  <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                      <div class="fw-semibold">
+                        {{ topic_title|default:topic.title|default:topic.body|truncatechars:80 }}
+                      </div>
+                      <div class="text-muted small mt-1">
+                        {{ topic.forum.student_class|default:"Forum" }}
+                        {% if topic.forum.subject %} • {{ topic.forum.subject }}{% endif %}
+                      </div>
+                    </div>
+                    <small class="text-muted text-nowrap">
+                      {% if topic.last_activity_at %}
+                        {{ topic.last_activity_at|date:"d M Y H:i" }}
+                      {% elif topic.created_at %}
+                        {{ topic.created_at|date:"d M Y H:i" }}
+                      {% else %}
+                        —
+                      {% endif %}
+                    </small>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-muted">Hakuna recent topic kwa sasa.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-1">Recent Announcements</h5>
+            <small class="text-muted">Matangazo mapya ya wazazi</small>
+          </div>
+          <a href="{% url 'academic:parent-engagement-announcements' %}" class="btn btn-sm btn-outline-success">
+            Manage Announcements
+          </a>
+        </div>
+        <div class="card-body">
+          {% if recent_announcements %}
+            <div class="list-group list-group-flush">
+              {% for item in recent_announcements %}
+                <a href="{% url 'academic:parent-engagement-announcement-detail' item.id %}" class="list-group-item list-group-item-action px-0">
+                  <div class="fw-semibold">{{ item.title }}</div>
+                  <div class="text-muted small mt-1">
+                    {{ item.body|truncatechars:100 }}
+                  </div>
+                  <div class="small text-muted mt-2">
+                    {{ item.publish_from|date:"d M Y H:i" }}
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-muted">Hakuna tangazo la kuonyesha kwa sasa.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,336 @@
+{% extends "headteacher/base.html" %}
+{% load humanize %}
+
+{% block title %}Exam Windows{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root{
+    --p:#2563eb; --indigo:#4f46e5; --cyan:#06b6d4;
+    --ok:#16a34a; --warn:#f59e0b; --mut:#64748b; --info:#3b82f6;
+    --ink:#0f172a; --paper:#fff; --wash:#f8fafc; --brd:#e5e7eb;
+    --ring:rgba(37,99,235,.22); --shadow:0 10px 22px rgba(2,6,23,.06);
+  }
+
+  .hero{margin-top:6px;margin-bottom:10px;padding:12px 14px;border-radius:16px;color:#fff;
+        background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 42%, #2563eb 100%);
+        box-shadow:0 6px 18px rgba(2,6,23,.18);}
+  .hero h2{margin:0;font-weight:900;letter-spacing:.2px}
+  .hero .sub{opacity:.9;font-size:.9rem}
+
+  .cardx{background:var(--paper);border:1px solid var(--brd);border-radius:16px;box-shadow:var(--shadow)}
+  .cardx .head{padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+  .ios-filter{display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid var(--brd);
+              border-radius:999px;padding:8px 12px}
+  .ios-filter input{border:0;background:transparent;outline:0;width:230px}
+  .chip{display:inline-flex;align-items:center;gap:.35rem;padding:.32rem .7rem;border-radius:999px;
+        background:#eef2ff;color:#1e40af;font-weight:800;border:1px solid #e4e7ff}
+  .chip.active{box-shadow:0 0 0 3px var(--ring)}
+
+  .pill-btn{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--brd);
+            padding:.46rem .7rem;border-radius:12px;font-weight:800;background:#fff;color:var(--ink)}
+  .pill-btn.on{background:#eef2ff;border-color:#c7d2fe}
+
+  .win-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+  @media (max-width:1280px){ .win-grid{grid-template-columns:repeat(9,1fr)} }
+  @media (max-width:980px){  .win-grid{grid-template-columns:repeat(6,1fr)} }
+  @media (max-width:680px){  .win-grid{grid-template-columns:repeat(1,1fr)} }
+
+  .win-card{grid-column:span 6; position:relative; display:flex; flex-direction:column; gap:8px;
+            background:#fff; border:1px solid var(--brd); border-radius:18px;
+            padding:12px; box-shadow:0 2px 10px rgba(2,6,23,.04); transition:.16s ease transform, .18s ease box-shadow;}
+  .win-card:hover{ transform:translateY(-1px); box-shadow:var(--shadow) }
+  @media (max-width:980px){ .win-card{grid-column:span 6} }
+  @media (max-width:680px){ .win-card{grid-column:span 1} }
+
+  .win-title{font-weight:900;font-size:1.05rem}
+  .win-sub{color:#64748b;font-size:.86rem}
+  .metrics{display:flex;flex-wrap:wrap;gap:6px}
+
+  .badge{display:inline-flex;align-items:center;gap:.35rem;padding:.26rem .6rem;border-radius:999px;font-weight:800;font-size:.74rem}
+  .b-open{background:rgba(34,197,94,.12);color:#065f46;border:1px solid #86efac}
+  .b-locked{background:rgba(245,158,11,.14);color:#7c2d12;border:1px solid #fcd34d}
+  .b-closed{background:#f1f5f9;color:#334155;border:1px solid #e2e8f0}
+  .b-pub{background:rgba(96,165,250,.16);color:#1e40af;border:1px solid #93c5fd}
+  .b-draft{background:rgba(167,139,250,.16);color:#3730a3;border:1px solid #c4b5fd}
+  .b-info{background:#eef2ff;color:#1e40af;border:1px solid #c7d2fe}
+
+  .dot{position:absolute;left:0;top:0;bottom:0;width:6px;border-top-left-radius:18px;border-bottom-left-radius:18px}
+  .d-open{background:linear-gradient(180deg,#34d399,#10b981)}
+  .d-pub{background:linear-gradient(180deg,#60a5fa,#4f46e5)}
+  .d-locked{background:linear-gradient(180deg,#f59e0b,#f97316)}
+  .d-closed{background:linear-gradient(180deg,#e5e7eb,#cbd5e1)}
+  .d-draft{background:linear-gradient(180deg,#c4b5fd,#a78bfa)}
+
+  .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .cta{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--brd);border-radius:12px;
+       padding:.42rem .65rem;background:#fff;text-decoration:none;font-weight:800}
+  .cta.primary{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-color:transparent}
+
+  .tablex{width:100%;border-collapse:separate;border-spacing:0 6px}
+  .tablex thead th{font-size:.74rem;color:#475569;font-weight:800;padding:0 .4rem 6px}
+  .tablex tbody tr{background:#f8fafc}
+  .tablex tbody tr:hover{background:#eef2ff}
+  .tablex tbody td{padding:8px 10px;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd);font-size:.84rem}
+  .tablex tbody td:first-child{border-left:1px solid var(--brd);border-top-left-radius:10px;border-bottom-left-radius:10px}
+  .tablex tbody td:last-child{border-right:1px solid var(--brd);border-top-right-radius:10px;border-bottom-right-radius:10px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h2>🗓️ Exam Windows</h2>
+        <div class="sub">Head-Teacher view • filter and browse windows relevant to your classes</div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <a class="pill-btn" href="{% url 'headteacher:headteacher_results_index' %}"><i class="bi bi-card-checklist"></i> Results</a>
+        <a class="pill-btn" href="{% url 'headteacher:headteacher_results_combined_index' %}"><i class="bi bi-grid-1x2"></i> Combined</a>
+        <a class="pill-btn on" href="{% url 'headteacher:headteacher_results_entry_select' %}"><i class="bi bi-pencil-square"></i> Enter Scores</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTERS -->
+  <section class="cardx">
+    <div class="head">
+      <div class="ios-filter" style="min-width:300px">
+        <i class="bi bi-search"></i>
+        <input id="q" type="text" placeholder="Search name / exam / term…" autocomplete="off">
+        <span class="chip" id="qCount">—</span>
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap" id="statusChips">
+        <button type="button" class="chip active" data-status=""><i class="bi bi-ui-checks-grid"></i> All</button>
+        <button type="button" class="chip" data-status="open"><i class="bi bi-unlock"></i> Open</button>
+        <button type="button" class="chip" data-status="locked"><i class="bi bi-shield-lock"></i> Locked</button>
+        <button type="button" class="chip" data-status="closed"><i class="bi bi-door-closed"></i> Closed</button>
+        <button type="button" class="chip" data-status="published"><i class="bi bi-check2-circle"></i> Published</button>
+        <button type="button" class="chip" data-status="draft"><i class="bi bi-file-earmark"></i> Draft</button>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="pill-btn on" id="viewCards"><i class="bi bi-grid-3x3-gap"></i> Cards</button>
+        <button type="button" class="pill-btn" id="viewTable"><i class="bi bi-table"></i> Table</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section id="cardsView" class="win-grid mt-2">
+    {% if window_rows %}
+      {% for row in window_rows %}
+        {% with w=row.w st=w.status|stringformat:"s"|lower %}
+        <article class="win-card"
+                 data-name="{{ w.name|lower }}"
+                 data-exam="{{ w.exam_type.name|lower }}"
+                 data-term="{{ w.term.name|lower }}"
+                 data-status="{{ st }}">
+          <i class="dot {% if st == 'open' %}d-open{% elif st == 'published' %}d-pub{% elif st == 'locked' %}d-locked{% elif st == 'closed' %}d-closed{% else %}d-draft{% endif %}"></i>
+
+          <div class="win-title">{{ w.name }}</div>
+          <div class="win-sub">{{ w.session }} • {{ w.term }} • {{ w.exam_type }}</div>
+
+          <div class="metrics">
+            <span class="badge {% if st == 'open' %}b-open{% elif st == 'published' %}b-pub{% elif st == 'locked' %}b-locked{% elif st == 'closed' %}b-closed{% else %}b-draft{% endif %}">
+              {{ w.get_status_display }}
+            </span>
+            {% if w.open_from %}
+              <span class="badge b-info"><i class="bi bi-clock"></i> {{ w.open_from|date:"M d, H:i" }}{% if w.open_to %} → {{ w.open_to|date:"M d, H:i" }}{% endif %}</span>
+            {% endif %}
+            <span class="badge b-info"><i class="bi bi-collection"></i> {% if w.classes.count %}{{ w.classes.count }} classes{% else %}All classes{% endif %}</span>
+            <span class="badge b-info"><i class="bi bi-book"></i> {% if w.subjects.count %}{{ w.subjects.count }} subjects{% else %}All subjects{% endif %}</span>
+          </div>
+
+          <div class="btn-row">
+            <a class="cta" href="{% url 'headteacher_results_window_detail' w.id %}">
+              <i class="bi bi-eye"></i> Details
+            </a>
+            <a class="cta primary" href="{{ row.entry_url }}"><i class="bi bi-pencil-square"></i> Enter scores</a>
+            {% if st == 'published' and row.result_links %}
+              <span class="cta"><i class="bi bi-flag"></i> Results:</span>
+              {% for r in row.result_links %}
+                <a class="cta" href="{{ r.url }}">{{ r.name }}</a>
+              {% endfor %}
+            {% endif %}
+          </div>
+        </article>
+        {% endwith %}
+      {% empty %}
+        <div class="text-muted small">No windows yet.</div>
+      {% endfor %}
+    {% else %}
+      {# Fallback if a plain `windows` list is provided #}
+      {% for w in windows %}
+        {% with st=w.status|stringformat:"s"|lower %}
+        <article class="win-card"
+                 data-name="{{ w.name|lower }}"
+                 data-exam="{{ w.exam_type.name|lower }}"
+                 data-term="{{ w.term.name|lower }}"
+                 data-status="{{ st }}">
+          <i class="dot {% if st == 'open' %}d-open{% elif st == 'published' %}d-pub{% elif st == 'locked' %}d-locked{% elif st == 'closed' %}d-closed{% else %}d-draft{% endif %}"></i>
+
+          <div class="win-title">{{ w.name }}</div>
+          <div class="win-sub">{{ w.session }} • {{ w.term }} • {{ w.exam_type }}</div>
+
+          <div class="metrics">
+            <span class="badge {% if st == 'open' %}b-open{% elif st == 'published' %}b-pub{% elif st == 'locked' %}b-locked{% elif st == 'closed' %}b-closed{% else %}b-draft{% endif %}">
+              {{ w.get_status_display }}
+            </span>
+            {% if w.open_from %}
+              <span class="badge b-info"><i class="bi bi-clock"></i> {{ w.open_from|date:"M d, H:i" }}{% if w.open_to %} → {{ w.open_to|date:"M d, H:i" }}{% endif %}</span>
+            {% endif %}
+            <span class="badge b-info"><i class="bi bi-collection"></i> {% if w.classes.count %}{{ w.classes.count }} classes{% else %}All classes{% endif %}</span>
+            <span class="badge b-info"><i class="bi bi-book"></i> {% if w.subjects.count %}{{ w.subjects.count }} subjects{% else %}All subjects{% endif %}</span>
+          </div>
+
+          <div class="btn-row">
+            <a class="cta" href="{% url 'headteacher_results_window_detail' w.id %}">
+              <i class="bi bi-eye"></i> Details
+            </a>
+            <a class="cta primary" href="{% url 'headteacher_results_entry_select' %}?window={{ w.id }}"><i class="bi bi-pencil-square"></i> Enter scores</a>
+          </div>
+        </article>
+        {% endwith %}
+      {% empty %}
+        <div class="text-muted small">No windows yet.</div>
+      {% endfor %}
+    {% endif %}
+  </section>
+
+  <!-- TABLE -->
+  <section id="tableView" class="cardx mt-2" style="display:none">
+    <div class="p-2">
+      <table class="tablex" id="winTable">
+        <thead>
+          <tr>
+            <th>Name</th><th>Session</th><th>Term</th><th>Exam</th><th>Status</th><th>Classes</th><th>Subjects</th><th>Opens</th><th>Closes</th><th style="width:220px"></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% if window_rows %}
+          {% for row in window_rows %}
+            {% with w=row.w st=w.status|stringformat:"s"|lower %}
+            <tr class="tr"
+                data-name="{{ w.name|lower }}"
+                data-exam="{{ w.exam_type.name|lower }}"
+                data-term="{{ w.term.name|lower }}"
+                data-status="{{ st }}">
+              <td class="fw-semibold">{{ w.name }}</td>
+              <td>{{ w.session }}</td>
+              <td>{{ w.term }}</td>
+              <td>{{ w.exam_type }}</td>
+              <td><span class="badge {% if st == 'open' %}b-open{% elif st == 'published' %}b-pub{% elif st == 'locked' %}b-locked{% elif st == 'closed' %}b-closed{% else %}b-draft{% endif %}">{{ w.get_status_display }}</span></td>
+              <td>{% if w.classes.count %}{{ w.classes.count }}{% else %}<span class="text-muted">All</span>{% endif %}</td>
+              <td>{% if w.subjects.count %}{{ w.subjects.count }}{% else %}<span class="text-muted">All</span>{% endif %}</td>
+              <td>{% if w.open_from %}{{ w.open_from|date:"M d, H:i" }}{% else %}—{% endif %}</td>
+              <td>{% if w.open_to %}{{ w.open_to|date:"M d, H:i" }}{% else %}—{% endif %}</td>
+              <td class="text-end">
+                <a class="cta" href="{% url 'headteacher_results_window_detail' w.id %}"><i class="bi bi-eye"></i> Details</a>
+                <a class="cta primary" href="{{ row.entry_url }}"><i class="bi bi-pencil-square"></i> Enter</a>
+              </td>
+            </tr>
+            {% endwith %}
+          {% endfor %}
+        {% else %}
+          {% for w in windows %}
+            {% with st=w.status|stringformat:"s"|lower %}
+            <tr class="tr"
+                data-name="{{ w.name|lower }}"
+                data-exam="{{ w.exam_type.name|lower }}"
+                data-term="{{ w.term.name|lower }}"
+                data-status="{{ st }}">
+              <td class="fw-semibold">{{ w.name }}</td>
+              <td>{{ w.session }}</td>
+              <td>{{ w.term }}</td>
+              <td>{{ w.exam_type }}</td>
+              <td><span class="badge {% if st == 'open' %}b-open{% elif st == 'published' %}b-pub{% elif st == 'locked' %}b-locked{% elif st == 'closed' %}b-closed{% else %}b-draft{% endif %}">{{ w.get_status_display }}</span></td>
+              <td>{% if w.classes.count %}{{ w.classes.count }}{% else %}<span class="text-muted">All</span>{% endif %}</td>
+              <td>{% if w.subjects.count %}{{ w.subjects.count }}{% else %}<span class="text-muted">All</span>{% endif %}</td>
+              <td>{% if w.open_from %}{{ w.open_from|date:"M d, H:i" }}{% else %}—{% endif %}</td>
+              <td>{% if w.open_to %}{{ w.open_to|date:"M d, H:i" }}{% else %}—{% endif %}</td>
+              <td class="text-end">
+                <a class="cta" href="{% url 'headteacher_results_window_detail' w.id %}"><i class="bi bi-eye"></i> Details</a>
+                <a class="cta primary" href="{% url 'headteacher_results_entry_select' %}?window={{ w.id }}"><i class="bi bi-pencil-square"></i> Enter</a>
+              </td>
+            </tr>
+            {% endwith %}
+          {% endfor %}
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const q       = document.getElementById('q');
+  const chips   = document.querySelectorAll('#statusChips .chip');
+  const cards   = document.querySelectorAll('#cardsView .win-card');
+  const rows    = document.querySelectorAll('#winTable tbody tr.tr');
+  const counter = document.getElementById('qCount');
+
+  // view toggle
+  const btnCards = document.getElementById('viewCards');
+  const btnTable = document.getElementById('viewTable');
+  const vCards   = document.getElementById('cardsView');
+  const vTable   = document.getElementById('tableView');
+  const setView = (which)=>{
+    const cardsOn = which === 'cards';
+    vCards.style.display = cardsOn ? '' : 'none';
+    vTable.style.display = cardsOn ? 'none' : '';
+    btnCards.classList.toggle('on', cardsOn);
+    btnTable.classList.toggle('on', !cardsOn);
+  };
+  btnCards?.addEventListener('click', ()=>setView('cards'));
+  btnTable?.addEventListener('click', ()=>setView('table'));
+  setView('cards');
+
+  let status = "";
+  chips.forEach(c=>{
+    c.addEventListener('click', ()=>{
+      chips.forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');
+      status = c.dataset.status || "";
+      apply();
+    });
+  });
+
+  q?.addEventListener('input', apply);
+
+  function match(el, qv, sv){
+    const name = (el.dataset.name||'');
+    const exam = (el.dataset.exam||'');
+    const term = (el.dataset.term||'');
+    const st   = (el.dataset.status||'');
+    const hitQ = !qv || name.includes(qv) || exam.includes(qv) || term.includes(qv);
+    const hitS = !sv || st === sv;
+    return hitQ && hitS;
+  }
+
+  function apply(){
+    const qv = (q.value||'').trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(card=>{
+      const ok = match(card, qv, status);
+      card.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    rows.forEach(r=>{
+      const ok = match(r, qv, status);
+      r.style.display = ok ? '' : 'none';
+    });
+    counter.textContent = `${shown} shown`;
+  }
+  apply();
+})();
+</script>
+{% endblock %}

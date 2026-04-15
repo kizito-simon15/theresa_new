@@ -1,0 +1,337 @@
+{% extends 'teachers/teacher_base.html' %}
+{% block title %}My Teaching Assignments{% endblock %}
+
+{% block content %}
+<div class="ta-wrap container-fluid px-3 px-lg-4">
+
+  <!-- HERO / TITLEBAR -->
+  <section class="ta-hero">
+    <div class="lh">
+      <span class="chip-icon"><i class="bi bi-person-workspace"></i></span>
+      <div>
+        <h1 class="title">My Teaching Assignments</h1>
+        <div class="sub">Read-only • Managed by Admin • Use “Enter scores” to capture marks</div>
+      </div>
+    </div>
+    <div class="rh">
+      <a class="btnx brand" href="{% url 'teachers:entry-select' %}">
+        <i class="bi bi-pencil-square"></i><span>Enter scores</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- KPI STRIP -->
+  <section class="kpis">
+    <div class="kpi">
+      <div class="ico"><i class="bi bi-people-fill"></i></div>
+      <div class="meta">
+        <div class="v" id="kpiClasses">—</div>
+        <div class="l">Classes</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="ico"><i class="bi bi-journal-text"></i></div>
+      <div class="meta">
+        <div class="v" id="kpiSubjects">—</div>
+        <div class="l">Subjects</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="ico"><i class="bi bi-check2-circle"></i></div>
+      <div class="meta">
+        <div class="v" id="kpiActive">—</div>
+        <div class="l">Active assignments</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTER BAR -->
+  <section class="ta-card">
+    <form method="get" id="flt" class="filters" novalidate>
+      <label class="f">
+        <span>Class</span>
+        <select name="class" id="fltClass" class="form-select">
+          <option value="">All classes</option>
+          {% for c in classes %}
+            <option value="{{ c.id }}" {% if request.GET.class == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="f">
+        <span>Subject</span>
+        <select name="subject" id="fltSubject" class="form-select">
+          <option value="">All subjects</option>
+          {% for s in subjects %}
+            <option value="{{ s.id }}" {% if request.GET.subject == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="f f-small">
+        <span>Active</span>
+        <select name="active" id="fltActive" class="form-select">
+          <option value="">All</option>
+          <option value="true"  {% if request.GET.active == 'true' %}selected{% endif %}>Active</option>
+          <option value="false" {% if request.GET.active == 'false' %}selected{% endif %}>Inactive</option>
+        </select>
+      </label>
+
+      <div class="q">
+        <i class="bi bi-search"></i>
+        <input id="q" type="text" placeholder="Quick search (class / subject) …" autocomplete="off">
+        <span class="pill" title="Visible classes"><span id="visCount">—</span></span>
+        <button class="btnx ghost xs" id="clearClient" type="button" aria-label="Clear quick search"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="actions">
+        <button class="btnx ghost" type="submit" title="Apply server filters"><i class="bi bi-funnel"></i><span>Server filter</span></button>
+        <a class="btnx soft" href="{% url 'teachers:teacher_assignments' %}" title="Reset server filters"><i class="bi bi-arrow-counterclockwise"></i><span>Reset</span></a>
+      </div>
+    </form>
+  </section>
+
+  <!-- CARDS GROUPED BY CLASS -->
+  <section class="stack">
+    {% regroup assignments by student_class as by_class %}
+    {% for cgrp in by_class %}
+      <article class="cls-card"
+               data-class="{{ cgrp.grouper.name|escape }}"
+               data-class-id="{{ cgrp.grouper.id }}"
+               data-subjects="{% for a in cgrp.list %}{{ a.subject.name|escape }} {% endfor %}">
+        <header class="cls-head">
+          <div class="lh">
+            <span class="cls-ico"><i class="bi bi-mortarboard-fill"></i></span>
+            <div>
+              <div class="nm">{{ cgrp.grouper.name }}</div>
+              <div class="meta">{{ cgrp.list|length }} subject{{ cgrp.list|length|pluralize }}</div>
+            </div>
+          </div>
+          <div class="rh">
+            <a class="btnx brand sm"
+               href="{% url 'teachers:entry-select' %}?student_class={{ cgrp.grouper.id }}"
+               title="Prefill class on the Mark Entry selector">
+              <i class="bi bi-pencil-square"></i><span>Enter scores</span>
+            </a>
+            <button class="btnx ghost sm js-toggle" type="button" aria-expanded="true"><i class="bi bi-chevron-up"></i><span>Collapse</span></button>
+          </div>
+        </header>
+
+        <div class="subs">
+          {% for a in cgrp.list %}
+            <div class="sub {% if a.active %}ok{% else %}off{% endif %}" data-active="{% if a.active %}1{% else %}0{% endif %}">
+              <div class="top">
+                <div class="s">
+                  {% if a.active %}<i class="bi bi-check2-circle"></i>{% else %}<i class="bi bi-slash-circle"></i>{% endif %}
+                  <b>{{ a.subject.name }}</b>
+                </div>
+                {% if a.role %}
+                  <span class="tag" title="Role">{{ a.get_role_display }}</span>
+                {% endif %}
+              </div>
+              <div class="mid">
+                {% if a.session or a.term %}
+                  <span class="pill sm" title="Scope">
+                    {% if a.session %}{{ a.session }}{% endif %}{% if a.session and a.term %} • {% endif %}{% if a.term %}{{ a.term }}{% endif %}
+                  </span>
+                {% endif %}
+                {% if a.note %}<span class="pill sm note" title="Note">{{ a.note }}</span>{% endif %}
+              </div>
+              <div class="bot">
+                <a class="btnx soft xs"
+                   href="{% url 'teachers:entry-select' %}?student_class={{ cgrp.grouper.id }}&subjects={{ a.subject.id }}"
+                   title="Enter scores for {{ a.subject.name }} (prefilled)">
+                  <i class="bi bi-pencil"></i><span>Enter</span>
+                </a>
+                {% if a.active %}
+                  <span class="stat ok"><i class="bi bi-dot"></i>Active</span>
+                {% else %}
+                  <span class="stat off"><i class="bi bi-dot"></i>Inactive</span>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </article>
+    {% empty %}
+      <div class="ta-card p-3">No assignments yet.</div>
+    {% endfor %}
+  </section>
+</div>
+
+<style>
+:root{
+  --paper:#fff; --brd:#e6e8f0; --ink:#0f172a; --mut:#6b7280;
+  --brand:#2563eb; --indigo:#4f46e5; --ok:#16a34a; --warn:#f59e0b;
+}
+
+/* HERO */
+.ta-hero{
+  margin-top:6px;margin-bottom:10px;padding:10px 12px;border-radius:16px;
+  color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 42%, #2563eb 100%);
+  box-shadow:0 6px 18px rgba(2,6,23,.18);
+}
+.ta-hero .lh{display:flex;align-items:center;gap:.8rem}
+.chip-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#22d3ee,#60a5fa); color:#0b1220; font-size:1.05rem}
+.ta-hero .title{margin:0;font-weight:900;letter-spacing:.2px}
+.ta-hero .sub{opacity:.88;font-size:.86rem}
+
+/* BUTTONS */
+.btnx{display:inline-flex;align-items:center;gap:.45rem;border-radius:12px;padding:.46rem .72rem;
+  font-weight:800;text-decoration:none;border:1px solid rgba(255,255,255,.18);color:inherit}
+.btnx.brand{background:linear-gradient(135deg,#2563eb,#3b82f6); color:#fff; border-color:transparent}
+.btnx.soft{background:#fff;border:1px solid var(--brd);color:var(--ink)}
+.btnx.ghost{background:transparent;border:1px dashed var(--brd);color:var(--ink)}
+.btnx.sm{padding:.35rem .6rem} .btnx.xs{padding:.22rem .5rem;font-size:.82rem}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(12,1fr);gap:10px;margin-top:10px}
+.kpi{grid-column:span 4;display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--brd);border-radius:16px;padding:12px}
+@media(max-width:980px){.kpi{grid-column:span 12}}
+.kpi .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(99,102,241,.18),rgba(37,99,235,.18)); color:#1e40af}
+.kpi .v{font-weight:900;font-size:1.12rem}
+.kpi .l{color:var(--mut);font-size:.86rem}
+
+/* FILTERS */
+.ta-card{background:var(--paper);border:1px solid var(--brd);border-radius:16px;box-shadow:0 6px 20px rgba(2,6,23,.06);padding:10px;margin-top:10px}
+.filters{display:grid;grid-template-columns:repeat(12,1fr);gap:10px;align-items:end}
+.f{grid-column:span 3;display:flex;flex-direction:column;gap:6px}
+.f-small{grid-column:span 2}
+.filters .q{grid-column:span 4;display:flex;align-items:center;gap:8px;border:1px solid var(--brd);border-radius:999px;padding:6px 10px;background:#fff}
+.filters .q input{border:0;outline:0;background:transparent;flex:1 1 auto;min-width:80px}
+.filters .actions{grid-column:span 3;display:flex;gap:8px;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;border:1px solid var(--brd);border-radius:999px;padding:2px 8px;font-size:.78rem;font-weight:800;background:#f1f5f9;color:#334155}
+@media(max-width:1200px){ .f{grid-column:span 6} .f-small{grid-column:span 6} .filters .q{grid-column:span 12} .filters .actions{grid-column:span 12;justify-content:flex-start} }
+@media(max-width:720px){ .f{grid-column:span 12} .filters .q{grid-column:span 12} }
+
+/* CLASS CARDS */
+.stack{display:grid;gap:12px;margin-top:12px}
+.cls-card{background:var(--paper);border:1px solid var(--brd);border-radius:18px;box-shadow:0 2px 10px rgba(2,6,23,.05);overflow:hidden}
+.cls-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--brd);
+  background:linear-gradient(120deg,rgba(37,99,235,.06),rgba(79,70,229,.06))}
+.cls-head .lh{display:flex;align-items:center;gap:10px}
+.cls-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#2563eb,#4f46e5)}
+.nm{font-weight:900} .meta{color:var(--mut);font-size:.86rem}
+
+/* SUBJECTS GRID */
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;padding:12px}
+.sub{border:1px solid var(--brd);border-radius:14px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:8px}
+.sub.ok{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.25)}
+.sub.off{background:#f8fafc}
+.top{display:flex;align-items:center;justify-content:space-between}
+.top .s{display:flex;align-items:center;gap:6px}
+.tag{border:1px solid var(--brd);border-radius:999px;padding:2px 8px;font-size:.72rem;color:#1f2937;background:#eef2ff}
+.mid{display:flex;flex-wrap:wrap;gap:6px}
+.pill.sm{font-size:.72rem;padding:1px 7px}
+.pill.note{background:rgba(250,204,21,.18);border-color:rgba(234,179,8,.28);color:#92400e}
+.bot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stat{border-radius:999px;padding:2px 8px;font-size:.75rem;font-weight:800}
+.stat.ok{background:rgba(99,102,241,.13);border:1px solid rgba(99,102,241,.28);color:#4338ca}
+.stat.off{background:#eef2f7;border:1px solid var(--brd);color:#334155}
+</style>
+
+<script>
+(function(){
+  const sections = Array.from(document.querySelectorAll('.cls-card'));
+  const q = document.getElementById('q');
+  const selClass = document.getElementById('fltClass');
+  const selSubj  = document.getElementById('fltSubject');
+  const selActive= document.getElementById('fltActive');
+  const visCount = document.getElementById('visCount');
+
+  const kpiClasses  = document.getElementById('kpiClasses');
+  const kpiSubjects = document.getElementById('kpiSubjects');
+  const kpiActive   = document.getElementById('kpiActive');
+
+  document.querySelectorAll('.js-toggle').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const card = btn.closest('.cls-card');
+      const grid = card?.querySelector('.subs');
+      const icon = btn.querySelector('i');
+      const lab  = btn.querySelector('span');
+      if(!grid) return;
+      const open = grid.style.display !== 'none';
+      grid.style.display = open ? 'none' : '';
+      btn.setAttribute('aria-expanded', String(!open));
+      if(icon) icon.className = open ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+      if(lab)  lab.textContent = open ? 'Expand' : 'Collapse';
+    });
+  });
+
+  const show = (el, on)=>{ el.style.display = on ? '' : 'none'; };
+  const deb  = (fn, ms=100)=>{ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; };
+
+  function computeKPIs(){
+    const classIds = new Set();
+    const subjIds  = new Set();
+    let activeCount = 0;
+
+    sections.forEach(card=>{
+      const cid = card.dataset.classId;
+      if (cid) classIds.add(cid);
+
+      card.querySelectorAll('.sub').forEach(tile=>{
+        const link = tile.querySelector('a[href*="subjects="]');
+        const sid = link ? new URL(link.href, location.origin).searchParams.get('subjects') : null;
+        if (sid) subjIds.add(sid);
+        if (tile.dataset.active === '1') activeCount++;
+      });
+    });
+
+    kpiClasses.textContent  = classIds.size || 0;
+    kpiSubjects.textContent = subjIds.size || 0;
+    kpiActive.textContent   = activeCount || 0;
+  }
+
+  function filter(){
+    const t = (q?.value || '').toLowerCase().trim();
+    const classId   = selClass?.value || '';
+    const subjName  = selSubj && selSubj.selectedIndex>0 ? selSubj.options[selSubj.selectedIndex].text.toLowerCase() : '';
+    const activePref= selActive?.value || '';
+    let visible = 0;
+
+    sections.forEach(card=>{
+      const classOk = !classId || String(card.dataset.classId) === String(classId);
+
+      let any = false;
+      card.querySelectorAll('.sub').forEach(tile=>{
+        const hasActive = tile.dataset.active === '1';
+        let ok = true;
+
+        if (subjName){
+          const bag = (card.dataset.subjects || '').toLowerCase();
+          ok = ok && bag.includes(subjName);
+        }
+        if (activePref === 'true')  ok = ok && hasActive;
+        if (activePref === 'false') ok = ok && !hasActive;
+
+        const wide = ((card.dataset.class || '') + ' ' + (card.dataset.subjects || '')).toLowerCase();
+        if (t) ok = ok && wide.includes(t);
+
+        show(tile, ok);
+        if (ok) any = true;
+      });
+
+      const showCard = classOk && any;
+      show(card, showCard);
+      if (showCard) visible++;
+    });
+
+    if (visCount) visCount.textContent = visible;
+  }
+
+  const run = deb(()=>{ filter(); computeKPIs(); }, 100);
+  q?.addEventListener('input', run);
+  selClass?.addEventListener('change', run);
+  selSubj?.addEventListener('change', run);
+  selActive?.addEventListener('change', run);
+  document.getElementById('clearClient')?.addEventListener('click', ()=>{ if (q) q.value=''; run(); });
+
+  filter();
+  computeKPIs();
+})();
+</script>
+{% endblock %}

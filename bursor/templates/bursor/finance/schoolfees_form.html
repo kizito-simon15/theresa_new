@@ -1,0 +1,495 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}
+  {% if object %}Update School Fee • Bursor{% else %}New School Fee • Bursor{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.sff{
+  --i:#4f46e5;
+  --c:#06b6d4;
+  --g:#10b981;
+  --r:#ef4444;
+  --s:#64748b;
+  --t:#0f172a;
+  --soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --bg:
+    radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+    radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+    #f6f7fb;
+  background:var(--bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--t);
+  font:13px/1.42 Inter,system-ui,sans-serif;
+}
+.sff *{box-sizing:border-box}
+.sff a{text-decoration:none;color:inherit}
+
+.sff .shell{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+.sff .top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.sff .brand{
+  display:flex;
+  gap:10px;
+}
+
+.sff .mark{
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--i),var(--c));
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+}
+
+.sff h2{
+  margin:0;
+  font-size:18px;
+  font-weight:900;
+}
+
+.sff .sub{
+  margin-top:4px;
+  color:var(--s);
+  font-size:12px;
+  font-weight:700;
+}
+
+.sff .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+
+.sff .chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  background:var(--soft);
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:900;
+}
+
+.sff .chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--i);
+}
+
+.sff .top-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.sff .btnx{
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:40px;
+  padding:0 16px;
+  width:auto !important;
+  height:auto !important;
+  border-radius:12px !important;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--t);
+  font:800 12px Inter,system-ui,sans-serif;
+  white-space:nowrap;
+  line-height:1;
+  transition:.18s ease;
+  text-decoration:none;
+  cursor:pointer;
+}
+
+.sff .btnx:hover{transform:translateY(-1px)}
+
+.sff .btnx.primary{
+  background:linear-gradient(120deg,var(--i),var(--c));
+  color:#fff;
+  border-color:transparent;
+}
+
+.sff .btnx.soft{
+  background:#fff;
+  color:var(--t);
+}
+
+.sff .btnx.success{
+  background:rgba(16,185,129,.10);
+  color:#047857;
+  border-color:rgba(16,185,129,.18);
+}
+
+.sff .hero{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:1.25fr .75fr;
+  gap:12px;
+}
+@media(max-width:980px){
+  .sff .hero{grid-template-columns:1fr}
+}
+
+.sff .card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:18px;
+  overflow:hidden;
+}
+
+.sff .card-head{
+  padding:12px 14px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+
+.sff .card-head .t{
+  font-size:13px;
+  font-weight:900;
+}
+
+.sff .card-head .m{
+  margin-top:2px;
+  color:var(--s);
+  font-size:11px;
+  font-weight:700;
+}
+
+.sff .card-body{
+  padding:14px;
+}
+
+.sff .alert{
+  border:1px solid rgba(239,68,68,.16);
+  background:rgba(239,68,68,.06);
+  color:#991b1b;
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:12px;
+}
+
+.sff .alert ul{
+  margin:8px 0 0 18px;
+  padding:0;
+}
+
+.sff .grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+@media(max-width:760px){
+  .sff .grid{grid-template-columns:1fr}
+}
+
+.sff .field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.sff .field.full{
+  grid-column:1 / -1;
+}
+
+.sff .field label{
+  font-size:11px;
+  font-weight:900;
+  color:var(--s);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+
+.sff .field input,
+.sff .field select,
+.sff .field textarea{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:14px;
+  padding:11px 13px;
+  font:800 13px Inter,system-ui,sans-serif;
+  color:var(--t);
+  outline:none;
+  box-shadow:none;
+}
+
+.sff .field textarea{
+  min-height:110px;
+  resize:vertical;
+}
+
+.sff .field input:focus,
+.sff .field select:focus,
+.sff .field textarea:focus{
+  border-color:rgba(79,70,229,.35);
+  background:#fff;
+}
+
+.sff .help{
+  color:var(--s);
+  font-size:11px;
+  font-weight:700;
+}
+
+.sff .error{
+  color:#b91c1c;
+  font-size:11px;
+  font-weight:800;
+}
+
+.sff .summary{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.sff .mini{
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:16px;
+  padding:12px;
+}
+
+.sff .mini small{
+  display:block;
+  color:var(--s);
+  font-size:10px;
+  font-weight:900;
+  text-transform:uppercase;
+  margin-bottom:4px;
+}
+
+.sff .mini .val{
+  font-size:15px;
+  font-weight:900;
+}
+
+.sff .note{
+  border:1px dashed rgba(79,70,229,.25);
+  background:rgba(79,70,229,.05);
+  color:#3730a3;
+  border-radius:16px;
+  padding:12px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.sff .form-actions{
+  margin-top:14px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+
+.sff .muted{
+  color:var(--s);
+  font-size:11px;
+  font-weight:700;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sff">
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">F</div>
+        <div>
+          <h2>
+            {% if object %}
+              ✏️ Update School Fee
+            {% else %}
+              ➕ New School Fee
+            {% endif %}
+          </h2>
+          <div class="sub">
+            Configure annual fee category amounts used in invoice generation.
+          </div>
+          <div class="meta">
+            <span class="chip primary">
+              {% if object %}EDIT MODE{% else %}CREATE MODE{% endif %}
+            </span>
+            <span class="chip">Finance setup</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="{% url 'bursor:bursor_schoolfees_list' %}" class="btnx soft">← Back to List</a>
+        <a href="{% url 'bursor:bursor_invoice_list' %}" class="btnx soft">🧾 Invoices</a>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="card">
+        <div class="card-head">
+          <div class="t">School fee form</div>
+          <div class="m">
+            Fill in the required fee details and save.
+          </div>
+        </div>
+
+        <div class="card-body">
+          {% if form.non_field_errors %}
+            <div class="alert">
+              <strong>Please fix the following:</strong>
+              <ul>
+                {% for error in form.non_field_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% for hidden in form.hidden_fields %}
+              {{ hidden }}
+            {% endfor %}
+
+            <div class="grid">
+              {% if form.session %}
+              <div class="field">
+                <label for="{{ form.session.id_for_label }}">Session</label>
+                {{ form.session }}
+                {% if form.session.help_text %}
+                  <div class="help">{{ form.session.help_text }}</div>
+                {% endif %}
+                {% for error in form.session.errors %}
+                  <div class="error">{{ error }}</div>
+                {% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.category %}
+              <div class="field">
+                <label for="{{ form.category.id_for_label }}">Category</label>
+                {{ form.category }}
+                {% if form.category.help_text %}
+                  <div class="help">{{ form.category.help_text }}</div>
+                {% endif %}
+                {% for error in form.category.errors %}
+                  <div class="error">{{ error }}</div>
+                {% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.annual_amount %}
+              <div class="field full">
+                <label for="{{ form.annual_amount.id_for_label }}">Annual Amount</label>
+                {{ form.annual_amount }}
+                <div class="help">Enter the full yearly amount for this fee category.</div>
+                {% for error in form.annual_amount.errors %}
+                  <div class="error">{{ error }}</div>
+                {% endfor %}
+              </div>
+              {% endif %}
+
+              {% for field in form.visible_fields %}
+                {% if field.name != 'session' and field.name != 'category' and field.name != 'annual_amount' %}
+                  <div class="field {% if field.field.widget.input_type == 'textarea' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                      <div class="help">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% for error in field.errors %}
+                      <div class="error">{{ error }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+
+            <div class="form-actions">
+              <a href="{% url 'bursor:bursor_schoolfees_list' %}" class="btnx soft">Cancel</a>
+              <button type="submit" class="btnx primary">
+                {% if object %}💾 Update Fee{% else %}💾 Save Fee{% endif %}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="card">
+          <div class="card-head">
+            <div class="t">Quick summary</div>
+            <div class="m">Helpful context while saving this fee.</div>
+          </div>
+          <div class="card-body">
+            <div class="mini">
+              <small>Status</small>
+              <div class="val">
+                {% if object %}Editing existing record{% else %}Creating new record{% endif %}
+              </div>
+            </div>
+
+            <div class="mini">
+              <small>Selected session</small>
+              <div class="val">
+                {% if object and object.session %}
+                  {{ object.session }}
+                {% else %}
+                  Not saved yet
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="mini">
+              <small>Annual amount</small>
+              <div class="val">
+                {% if object and object.annual_amount %}
+                  {{ object.annual_amount|intcomma }} TZS
+                {% else %}
+                  Pending entry
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="note">
+              Use one clear category per session, then generate invoices from the configured fee catalog.
+            </div>
+          </div>
+        </div>
+
+        <div class="muted">
+          Tip: after saving, confirm the record from the school fees list before creating invoices.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1186 @@
+{# templates/cards/batch_form_status.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Form status • {{ batch.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --fs-primary:#1e3a8a;
+  --fs-accent:#d97706;
+  --fs-success:#16a34a;
+  --fs-warning:#eab308;
+  --fs-danger:#dc2626;
+  --fs-bg:#f3f4f6;
+  --fs-card-bg:#ffffff;
+  --fs-border:#e5e7eb;
+  --fs-border-soft:#e5e7eb;
+  --fs-muted:#6b7280;
+  --fs-muted-soft:#9ca3af;
+  --fs-text:#111827;
+  --fs-radius-xl:18px;
+}
+
+/* ===== PAGE WRAP ===== */
+.fs-page{
+  width:100%;
+  max-width:1200px;
+  margin:0 auto;
+  padding:0 1.25rem;
+}
+
+/* ===== HERO ===== */
+.title-section{
+  background:linear-gradient(135deg,var(--fs-primary),var(--fs-accent));
+  color:#fff;
+  border-radius:0 0 18px 18px;
+  padding:1.1rem 1.4rem 1rem;
+  box-shadow:0 12px 30px rgba(15,23,42,.25);
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:.75rem;
+  text-align:left;
+}
+.title-section-left h2{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  font-size:clamp(1.5rem,4.2vw,1.9rem);
+  font-weight:700;
+  margin:0;
+}
+.title-section-left p{
+  font-size:clamp(.86rem,3.2vw,.96rem);
+  opacity:.95;
+  margin:.35rem 0 0;
+}
+@media(max-width:768px){
+  .title-section{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  .title-section-left h2{
+    justify-content:flex-start;
+  }
+}
+
+/* ===== KPI STRIP ===== */
+.kpi-section{
+  background:#f9fafb;
+  padding:1rem 0 1.1rem;
+}
+.kpi-metrics{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:.9rem;
+  margin-bottom:.9rem;
+}
+.kpi-card{
+  background:#ffffff;
+  border-radius:15px;
+  padding:.85rem 1rem;
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  box-shadow:0 6px 18px rgba(15,23,42,.08);
+  border:1px solid var(--fs-border);
+}
+.kpi-icon{
+  width:40px;
+  height:40px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.3rem;
+  background:#eff6ff;
+}
+.kpi-body{ flex:1; min-width:0; }
+.kpi-label{
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--fs-muted);
+}
+.kpi-value{
+  font-size:1.45rem;
+  font-weight:800;
+  color:var(--fs-text);
+  line-height:1.2;
+}
+.kpi-sub{
+  font-size:.78rem;
+  color:var(--fs-muted-soft);
+}
+.kpi-sub.text-success{ color:var(--fs-success); }
+
+.kpi-progress-shell{
+  margin-top:.3rem;
+  border-radius:999px;
+  background:#e5e7eb;
+  overflow:hidden;
+  height:.4rem;
+}
+.kpi-progress-bar{
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#22c55e,#38bdf8);
+}
+
+/* ===== STATUS CHIPS ===== */
+.status-wrap{
+  padding:0 0 1rem;
+}
+.status-title{
+  font-size:.8rem;
+  font-weight:700;
+  color:var(--fs-muted);
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  margin-bottom:.35rem;
+}
+.status-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+}
+.status-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.22rem .7rem;
+  border-radius:999px;
+  font-size:.78rem;
+  font-weight:600;
+  background:#e0f2fe;
+  color:var(--fs-text);
+  border:1px solid #bae6fd;
+}
+.status-chip-muted{
+  background:#f3f4f6;
+  border-color:#e5e7eb;
+  color:var(--fs-muted);
+}
+
+/* ===== MAIN CARDS ===== */
+.fs-layout{
+  padding:0 0 1.4rem;
+}
+.fs-card{
+  background:var(--fs-card-bg);
+  border-radius:var(--fs-radius-xl);
+  box-shadow:0 8px 22px rgba(15,23,42,.06);
+  border:1px solid var(--fs-border);
+  padding:1rem 1.2rem 1.1rem;
+  margin-bottom:.85rem;
+}
+.fs-card-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:.75rem;
+  margin-bottom:.6rem;
+}
+.fs-card-title{
+  font-size:.8rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  color:var(--fs-muted-soft);
+  font-weight:700;
+}
+.fs-card-sub{
+  font-size:.8rem;
+  color:var(--fs-muted);
+}
+.fs-pill{
+  border-radius:999px;
+  padding:.18rem .7rem;
+  font-size:.75rem;
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  background:#eff6ff;
+  border:1px solid #bfdbfe;
+  color:var(--fs-primary);
+}
+
+/* --- term dates grid --- */
+.fs-term-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:.75rem;
+}
+.fs-term-field label{
+  font-size:.74rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--fs-muted);
+  margin-bottom:.08rem;
+  display:block;
+}
+.fs-term-field input,
+.fs-term-field textarea{
+  font-size:.8rem;
+  background:#f9fafb;
+  border-radius:.65rem;
+  border:1px solid var(--fs-border-soft);
+  color:var(--fs-text);
+  padding:.32rem .55rem;
+}
+.fs-term-field textarea{
+  min-height:2.2rem;
+  resize:vertical;
+}
+.fs-term-field input:focus,
+.fs-term-field textarea:focus{
+  outline:none;
+  border-color:var(--fs-primary);
+  box-shadow:0 0 0 1px rgba(37,99,235,.18);
+}
+
+/* ===== ERRORS ===== */
+.fs-errors{
+  margin-top:.2rem;
+  font-size:.72rem;
+  color:var(--fs-danger);
+}
+
+/* ===== FILTERS + BULK TOOLBAR ===== */
+.fs-filter-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.75rem;
+  margin-bottom:.4rem;
+  flex-wrap:wrap;
+}
+.fs-filter-left{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  flex-wrap:wrap;
+}
+.fs-filter-label{
+  font-size:.76rem;
+  color:var(--fs-muted);
+}
+.fs-filter-select,
+.fs-filter-search{
+  font-size:.78rem;
+  border-radius:999px;
+  border:1px solid var(--fs-border-soft);
+  background:#f9fafb;
+  color:var(--fs-text);
+  padding:.25rem .7rem;
+}
+.fs-filter-select:focus,
+.fs-filter-search:focus{
+  outline:none;
+  border-color:var(--fs-primary);
+  box-shadow:0 0 0 1px rgba(37,99,235,.16);
+}
+.fs-filter-right{
+  font-size:.72rem;
+  color:var(--fs-muted-soft);
+  display:flex;
+  gap:.35rem;
+  flex-wrap:wrap;
+}
+.fs-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:.3rem;
+  border-radius:999px;
+  padding:.12rem .55rem;
+  font-size:.68rem;
+  background:#f9fafb;
+  border:1px solid var(--fs-border-soft);
+}
+.fs-badge-dot{
+  width:.4rem;
+  height:.4rem;
+  border-radius:999px;
+}
+.fs-badge-dot--ok{ background:var(--fs-success); }
+.fs-badge-dot--warn{ background:var(--fs-warning); }
+.fs-badge-dot--err{ background:var(--fs-danger); }
+
+/* bulk row */
+.fs-bulk-row{
+  margin-top:.3rem;
+}
+.fs-small-btn{
+  border-radius:999px;
+  border:1px solid var(--fs-border-soft);
+  background:#f9fafb;
+  font-size:.75rem;
+  padding:.18rem .6rem;
+  color:var(--fs-muted);
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+}
+.fs-small-btn:hover{
+  background:#e5e7eb;
+  color:var(--fs-text);
+}
+.fs-small-btn-ghost{
+  border:none;
+  background:transparent;
+  padding:.1rem .35rem;
+}
+
+/* ===== TABLE ===== */
+.fs-table-wrap{
+  border-radius:16px;
+  border:1px solid var(--fs-border);
+  overflow:hidden;
+}
+.fs-table-scroll{
+  overflow-x:auto;
+}
+.fs-table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:.83rem;
+}
+.fs-table thead{
+  background:#f1f5f9;
+}
+.fs-table th{
+  padding:.55rem .7rem;
+  border:none;
+  font-size:.74rem;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  color:#64748b;
+  white-space:nowrap;
+}
+.fs-table tbody tr:nth-child(even){
+  background:#f9fafb;
+}
+.fs-table tbody tr:hover{
+  background:#e0f2fe;
+}
+.fs-table td{
+  padding:.45rem .7rem;
+  border:none;
+  vertical-align:middle;
+  color:var(--fs-text);
+}
+
+/* main rows + status color strip */
+.fs-row-main[data-status="approved"]{
+  box-shadow:inset 3px 0 0 rgba(22,163,74,.85);
+}
+.fs-row-main[data-status="submitted"]{
+  box-shadow:inset 3px 0 0 rgba(234,179,8,.9);
+}
+.fs-row-main[data-status="draft"]{
+  box-shadow:inset 3px 0 0 rgba(148,163,184,.9);
+}
+.fs-row-main.is-hidden,
+.fs-row-detail.is-hidden{
+  display:none;
+}
+
+/* completion indicator */
+.fs-complete-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+  font-size:.72rem;
+  margin-top:.12rem;
+}
+.fs-complete-pill--ok{
+  color:var(--fs-success);
+}
+.fs-complete-pill--pending{
+  color:var(--fs-warning);
+}
+.fs-complete-pill i{
+  font-size:.85rem;
+}
+
+/* student area */
+.fs-student-name{
+  font-weight:600;
+  color:var(--fs-text);
+}
+.fs-registration{
+  font-size:.72rem;
+  color:var(--fs-muted-soft);
+}
+
+/* selects */
+.fs-grade-select select,
+.fs-status-select select{
+  width:100%;
+  font-size:.78rem;
+  border-radius:999px;
+  padding:.18rem .55rem;
+  border:1px solid var(--fs-border-soft);
+  background:#f9fafb;
+  color:var(--fs-text);
+}
+.fs-grade-select select:focus,
+.fs-status-select select:focus{
+  outline:none;
+  border-color:var(--fs-primary);
+  box-shadow:0 0 0 1px rgba(37,99,235,.16);
+}
+
+/* detail row */
+.fs-row-detail{
+  background:#ffffff;
+}
+.fs-row-detail-cell{
+  padding:.55rem .8rem .75rem;
+  border-top:1px solid var(--fs-border);
+}
+.fs-detail-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.65rem;
+}
+.fs-detail-field label{
+  display:block;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--fs-muted);
+  margin-bottom:.15rem;
+}
+.fs-detail-field textarea{
+  width:100%;
+  min-height:2.5rem;
+  font-size:.8rem;
+  border-radius:.75rem;
+  border:1px solid var(--fs-border-soft);
+  background:#f9fafb;
+  color:var(--fs-text);
+  padding:.35rem .55rem;
+  resize:vertical;
+}
+.fs-detail-field textarea:focus{
+  outline:none;
+  border-color:var(--fs-primary);
+  box-shadow:0 0 0 1px rgba(37,99,235,.16);
+}
+
+/* lock + comments buttons */
+.fs-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:.3rem;
+  flex-wrap:wrap;
+}
+.fs-lock-btn,
+.fs-detail-toggle-btn{
+  border:none;
+  background:transparent;
+  font-size:.74rem;
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+  cursor:pointer;
+  padding:.18rem .6rem;
+  border-radius:999px;
+}
+.fs-lock-btn{
+  color:var(--fs-muted);
+  border:1px solid var(--fs-border-soft);
+  background:#f9fafb;
+}
+.fs-lock-btn.is-locked{
+  background:#dcfce7;
+  border-color:#bbf7d0;
+  color:var(--fs-success);
+}
+.fs-lock-btn.is-editable{
+  background:#eff6ff;
+  border-color:#bfdbfe;
+  color:var(--fs-primary);
+}
+.fs-lock-btn:hover{
+  filter:brightness(1.03);
+}
+.fs-detail-toggle-btn{
+  color:var(--fs-muted-soft);
+}
+.fs-detail-toggle-btn:hover{
+  background:#e5e7eb;
+  color:var(--fs-text);
+}
+
+/* locked visual */
+.fs-row-main.fs-row-locked td,
+.fs-row-detail.fs-row-locked td{
+  opacity:.65;
+}
+
+/* ===== FOOTER BAR ===== */
+.fs-footer-bar{
+  margin-top:.8rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.75rem;
+  flex-wrap:wrap;
+}
+.fs-footer-note{
+  font-size:.75rem;
+  color:var(--fs-muted-soft);
+}
+.fs-btn-primary{
+  border-radius:25px;
+  font-weight:600;
+  background:var(--fs-primary);
+  border:none;
+  color:#fff;
+  font-size:.85rem;
+  padding:.55rem 1.5rem;
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  box-shadow:0 10px 25px rgba(37,99,235,.35);
+  transition:background .18s,transform .18s,box-shadow .18s;
+}
+.fs-btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 14px 30px rgba(15,23,42,.2);
+  filter:brightness(1.03);
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:992px){
+  .fs-term-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:768px){
+  .kpi-metrics{
+    grid-template-columns:1fr 1fr;
+  }
+  .fs-term-grid{
+    grid-template-columns:1fr;
+  }
+  .fs-detail-grid{
+    grid-template-columns:1fr;
+  }
+}
+@media(max-width:576px){
+  .kpi-metrics{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+{% endblock extra_css %}
+
+{% block content %}
+<div class="fs-page py-3 py-md-4">
+
+  {# HERO WITH BACK LINK #}
+  <div class="title-section mb-2">
+    <div class="title-section-left">
+      <h2>📝 Student form status</h2>
+      <p>
+        {{ batch.title }} • {{ batch.session }} • {{ batch.term }} •
+        {{ batch.student_class }} • {{ batch.exam_type }}
+      </p>
+    </div>
+    <div class="mt-1 mt-md-0">
+      <a href="{% url 'result:card-batch-detail' batch.pk %}"
+         class="btn btn-sm btn-outline-light rounded-pill">
+        <i class="bi bi-arrow-left me-1"></i> Back to batch
+      </a>
+    </div>
+  </div>
+
+  {# KPI STRIP #}
+  <div class="kpi-section">
+    <div class="kpi-metrics">
+      <div class="kpi-card">
+        <div class="kpi-icon">👨‍🎓</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Total students</div>
+          <div class="kpi-value">{{ total_infos }}</div>
+          <div class="kpi-sub">With behaviour & comment forms</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">✅</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Completed forms</div>
+          <div class="kpi-value text-success">{{ complete_infos }}</div>
+          <div class="kpi-sub text-success">
+            All required grades, dates and comments filled
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">⏳</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Incomplete forms</div>
+          <div class="kpi-value text-warning">{{ incomplete_infos }}</div>
+          <div class="kpi-sub">
+            Need attention before printing report cards
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">📈</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Progress</div>
+          <div class="kpi-value">
+            {% if total_infos %}
+              {% widthratio complete_infos total_infos 100 %}%
+            {% else %}
+              0%
+            {% endif %}
+          </div>
+          <div class="kpi-progress-shell">
+            <div class="kpi-progress-bar"
+                 style="width:{% if total_infos %}{% widthratio complete_infos total_infos 100 %}{% else %}0{% endif %}%;"></div>
+          </div>
+          <div class="kpi-sub">Forms ready for printing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# STATUS CHIPS #}
+  <div class="status-wrap">
+    <div class="status-title">Batch summary</div>
+    <div class="status-chips">
+      <span class="status-chip">
+        Template: {{ batch.template.name }}
+      </span>
+      <span class="status-chip">
+        Students: {{ total_infos }}
+      </span>
+      <span class="status-chip status-chip-muted">
+        Batch status: {{ batch.status|upper }}
+      </span>
+    </div>
+  </div>
+
+  {# MAIN FORM #}
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="fs-layout">
+
+      {# TERM DATES CARD #}
+      <div class="fs-card mb-3">
+        <div class="fs-card-header">
+          <div>
+            <div class="fs-card-title">Term dates</div>
+            <div class="fs-card-sub">
+              These dates will be printed at the bottom of student report cards.
+            </div>
+          </div>
+          <div>
+            <span class="fs-pill">
+              <i class="bi bi-calendar-week"></i>
+              Term summary
+            </span>
+          </div>
+        </div>
+
+        {% if term_dates_form.non_field_errors %}
+          <div class="fs-errors mb-1">
+            {% for err in term_dates_form.non_field_errors %}
+              <div>{{ err }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="fs-term-grid">
+          <div class="fs-term-field">
+            <label for="{{ term_dates_form.closing_date.id_for_label }}">
+              Closing date
+            </label>
+            {{ term_dates_form.closing_date }}
+            {% for err in term_dates_form.closing_date.errors %}
+              <div class="fs-errors">{{ err }}</div>
+            {% endfor %}
+          </div>
+          <div class="fs-term-field">
+            <label for="{{ term_dates_form.reopening_date.id_for_label }}">
+              Re-opening date
+            </label>
+            {{ term_dates_form.reopening_date }}
+            {% for err in term_dates_form.reopening_date.errors %}
+              <div class="fs-errors">{{ err }}</div>
+            {% endfor %}
+          </div>
+          <div class="fs-term-field">
+            <label for="{{ term_dates_form.next_term_begins.id_for_label }}">
+              Next term begins
+            </label>
+            {{ term_dates_form.next_term_begins }}
+            {% for err in term_dates_form.next_term_begins.errors %}
+              <div class="fs-errors">{{ err }}</div>
+            {% endfor %}
+          </div>
+          <div class="fs-term-field">
+            <label for="{{ term_dates_form.note.id_for_label }}">
+              Note (optional)
+            </label>
+            {{ term_dates_form.note }}
+            {% for err in term_dates_form.note.errors %}
+              <div class="fs-errors">{{ err }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      {# STUDENT INFOS CARD #}
+      <div class="fs-card">
+        <div class="fs-card-header">
+          <div>
+            <div class="fs-card-title">
+              Student forms – behaviour, comments & form status
+            </div>
+            <div class="fs-card-sub">
+              Update grades and comments here. Changes are used directly on the
+              result cards for this batch.
+            </div>
+          </div>
+          <div class="d-none d-md-block">
+            <span class="fs-pill">
+              <span class="fs-badge-dot fs-badge-dot--ok"></span>
+              Completed row (locked until you toggle)
+            </span>
+          </div>
+        </div>
+
+        {% if formset.non_form_errors %}
+          <div class="fs-errors mb-1">
+            {% for err in formset.non_form_errors %}
+              <div>{{ err }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {# FILTERS #}
+        <div class="fs-filter-row">
+          <div class="fs-filter-left">
+            <span class="fs-filter-label">Filter by form status:</span>
+            <select id="fs-status-filter" class="fs-filter-select">
+              <option value="all">All</option>
+              <option value="draft">Draft</option>
+              <option value="submitted">Submitted</option>
+              <option value="approved">Approved</option>
+            </select>
+            <input id="fs-search-input"
+                   type="search"
+                   class="fs-filter-search"
+                   placeholder="Search by name or registration number…">
+          </div>
+          <div class="fs-filter-right">
+            <span class="fs-badge">
+              <span class="fs-badge-dot fs-badge-dot--ok"></span> Form complete
+            </span>
+            <span class="fs-badge">
+              <span class="fs-badge-dot fs-badge-dot--warn"></span> Needs attention
+            </span>
+            <span class="fs-badge">
+              <span class="fs-badge-dot fs-badge-dot--err"></span> Missing / invalid
+            </span>
+          </div>
+        </div>
+
+        {# BULK TOOLBAR #}
+        <div class="fs-filter-row fs-bulk-row">
+          <div class="fs-filter-left">
+            <span class="fs-filter-label">Bulk status for selected students:</span>
+            <select id="fs-bulk-status" class="fs-filter-select">
+              <option value="">Choose status…</option>
+              <option value="draft">Draft</option>
+              <option value="submitted">Submitted</option>
+              <option value="approved">Approved</option>
+            </select>
+            <button type="button" id="fs-bulk-apply" class="fs-small-btn">
+              <i class="bi bi-magic"></i> Apply
+            </button>
+          </div>
+          <div class="fs-filter-right">
+            <span id="fs-selected-count">0 selected</span>
+            <button type="button" id="fs-select-all" class="fs-small-btn fs-small-btn-ghost">
+              Select all
+            </button>
+            <button type="button" id="fs-clear-selection" class="fs-small-btn fs-small-btn-ghost">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="fs-table-wrap">
+          <div class="fs-table-scroll">
+
+            {{ formset.management_form }}
+
+            <table class="fs-table">
+              <thead>
+                <tr>
+                  <th class="text-center">
+                    <input type="checkbox" id="fs-select-all-header" class="form-check-input">
+                  </th>
+                  <th>#</th>
+                  <th>Student</th>
+                  <th class="text-center">Discipline</th>
+                  <th class="text-center">Sports</th>
+                  <th class="text-center">Care of property</th>
+                  <th class="text-center">Collaboration</th>
+                  <th class="text-center">Form status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+              {% for form in formset %}
+                {{ form.id }}
+                {% with complete=form.instance.is_complete %}
+                <tr class="fs-row-main"
+                    data-info-row="{{ forloop.counter0 }}"
+                    data-status="{{ form.instance.status }}"
+                    data-complete="{% if complete %}true{% else %}false{% endif %}"
+                    data-student="{{ form.instance.student|default_if_none:''|lower }}">
+                  <td class="text-center">
+                    <input type="checkbox"
+                           class="form-check-input fs-row-checkbox"
+                           data-row="{{ forloop.counter0 }}">
+                  </td>
+                  <td class="text-muted small">{{ forloop.counter }}</td>
+                  <td>
+                    <div class="fs-student-name">
+                      {{ form.instance.student }}
+                    </div>
+                    <div class="fs-registration">
+                      {{ form.instance.student.registration_number }}
+                    </div>
+                    <div class="fs-complete-pill {% if complete %}fs-complete-pill--ok{% else %}fs-complete-pill--pending{% endif %}">
+                      {% if complete %}
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Form complete</span>
+                      {% else %}
+                        <i class="bi bi-dot"></i>
+                        <span>Needs attention</span>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td class="fs-grade-select">
+                    {{ form.discipline }}
+                  </td>
+                  <td class="fs-grade-select">
+                    {{ form.sports }}
+                  </td>
+                  <td class="fs-grade-select">
+                    {{ form.care_of_property }}
+                  </td>
+                  <td class="fs-grade-select">
+                    {{ form.collaborations }}
+                  </td>
+                  <td class="fs-status-select">
+                    {{ form.status }}
+                  </td>
+                  <td class="text-end">
+                    <div class="fs-actions">
+                      <button type="button"
+                              class="fs-lock-btn"
+                              data-row-lock="{{ forloop.counter0 }}"
+                              data-initial-complete="{% if complete %}true{% else %}false{% endif %}">
+                        <i class="bi bi-lock-fill"></i>
+                        <span class="fs-lock-label">Locked</span>
+                      </button>
+                      <button type="button"
+                              class="fs-detail-toggle-btn"
+                              data-row-toggle="{{ forloop.counter0 }}">
+                        <i class="bi bi-chat-square-text"></i>
+                        Comments
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                {% endwith %}
+
+                <tr class="fs-row-detail"
+                    data-detail-row="{{ forloop.counter0 }}">
+                  <td colspan="9" class="fs-row-detail-cell">
+                    <div class="fs-detail-grid">
+                      <div class="fs-detail-field">
+                        <label for="{{ form.teacher_comments.id_for_label }}">
+                          Class teacher comment
+                        </label>
+                        {{ form.teacher_comments }}
+                      </div>
+                      <div class="fs-detail-field">
+                        <label for="{{ form.head_comments.id_for_label }}">
+                          Head teacher comment
+                        </label>
+                        {{ form.head_comments }}
+                      </div>
+                      <div class="fs-detail-field" style="grid-column:1 / -1;">
+                        <label for="{{ form.academic_answers.id_for_label }}">
+                          Academic notes (optional)
+                        </label>
+                        {{ form.academic_answers }}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="9" class="text-center text-muted py-4">
+                    No student information records for this batch.
+                  </td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="fs-footer-bar">
+        <div class="fs-footer-note">
+          Adjust behaviour grades, comments and form status, then click
+          <strong>Save changes</strong>. These values will be used on the
+          printed result cards for this batch.
+        </div>
+        <div>
+          <button type="submit" class="fs-btn-primary">
+            <i class="bi bi-check2-circle"></i>
+            Save changes
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </form>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+(function () {
+  /* ---------- Filtering by status + search ---------- */
+  const filterSelect = document.getElementById("fs-status-filter");
+  const searchInput = document.getElementById("fs-search-input");
+
+  function applyFilters() {
+    const status = filterSelect ? filterSelect.value : "all";
+    const q = (searchInput ? searchInput.value : "").toLowerCase().trim();
+
+    document.querySelectorAll("tr.fs-row-main").forEach(function (row) {
+      const rowStatus = (row.dataset.status || "").toLowerCase();
+      const student = (row.dataset.student || "").toLowerCase();
+      const matchesStatus = status === "all" || rowStatus === status;
+      const matchesSearch = !q || student.includes(q);
+
+      const detailRow = row.nextElementSibling &&
+                        row.nextElementSibling.matches("tr.fs-row-detail")
+                        ? row.nextElementSibling
+                        : null;
+
+      if (matchesStatus && matchesSearch) {
+        row.classList.remove("is-hidden");
+        if (detailRow) detailRow.classList.remove("is-hidden");
+      } else {
+        row.classList.add("is-hidden");
+        if (detailRow) detailRow.classList.add("is-hidden");
+      }
+    });
+  }
+
+  if (filterSelect) {
+    filterSelect.addEventListener("change", applyFilters);
+  }
+  if (searchInput) {
+    searchInput.addEventListener("input", applyFilters);
+  }
+
+  /* ---------- Collapse detail rows by default ---------- */
+  document.querySelectorAll("tr.fs-row-detail").forEach(function (row) {
+    row.classList.add("is-hidden");
+  });
+
+  document.addEventListener("click", function (evt) {
+    const btn = evt.target.closest("[data-row-toggle]");
+    if (!btn) return;
+
+    const idx = btn.dataset.rowToggle;
+    const detail = document.querySelector(
+      'tr.fs-row-detail[data-detail-row="' + idx + '"]'
+    );
+    if (!detail) return;
+
+    detail.classList.toggle("is-hidden");
+  });
+
+  /* ---------- Locking complete rows ---------- */
+  function setRowLock(idx, locked) {
+    const main = document.querySelector(
+      'tr.fs-row-main[data-info-row="' + idx + '"]'
+    );
+    const detail = document.querySelector(
+      'tr.fs-row-detail[data-detail-row="' + idx + '"]'
+    );
+    const btn = document.querySelector(
+      '[data-row-lock="' + idx + '"]'
+    );
+    if (!main || !btn) return;
+
+    const controls = [
+      ...main.querySelectorAll("select, textarea"),
+      ...(detail ? detail.querySelectorAll("select, textarea") : [])
+    ];
+
+    controls.forEach(function (el) {
+      el.disabled = locked;
+    });
+
+    main.classList.toggle("fs-row-locked", locked);
+    if (detail) {
+      detail.classList.toggle("fs-row-locked", locked);
+    }
+
+    btn.dataset.locked = locked ? "true" : "false";
+    const icon = btn.querySelector("i");
+    const labelSpan = btn.querySelector(".fs-lock-label");
+    if (icon) {
+      icon.className = locked ? "bi bi-lock-fill" : "bi bi-unlock";
+    }
+    if (labelSpan) {
+      labelSpan.textContent = locked ? "Locked" : "Editable";
+    }
+    btn.classList.toggle("is-locked", locked);
+    btn.classList.toggle("is-editable", !locked);
+  }
+
+  // initialise: completed forms start locked
+  document.querySelectorAll("[data-row-lock]").forEach(function (btn) {
+    const idx = btn.dataset.rowLock;
+    const initialComplete = btn.dataset.initialComplete === "true";
+    setRowLock(idx, initialComplete);  // lock if complete
+  });
+
+  document.addEventListener("click", function (evt) {
+    const btn = evt.target.closest("[data-row-lock]");
+    if (!btn) return;
+    evt.preventDefault();
+
+    const idx = btn.dataset.rowLock;
+    const currentlyLocked = btn.dataset.locked === "true";
+    setRowLock(idx, !currentlyLocked);
+  });
+
+  /* ---------- Keep data-status in sync with selects ---------- */
+  document.querySelectorAll(".fs-status-select select").forEach(function (sel) {
+    sel.addEventListener("change", function () {
+      const row = this.closest("tr.fs-row-main");
+      if (!row) return;
+      row.dataset.status = this.value;
+    });
+  });
+
+  /* ---------- Selection + bulk status ---------- */
+  const headerCheckbox = document.getElementById("fs-select-all-header");
+  const selectedCountEl = document.getElementById("fs-selected-count");
+  const bulkStatusSelect = document.getElementById("fs-bulk-status");
+  const bulkApplyBtn = document.getElementById("fs-bulk-apply");
+  const selectAllBtn = document.getElementById("fs-select-all");
+  const clearBtn = document.getElementById("fs-clear-selection");
+
+  function getRowCheckboxes() {
+    return Array.from(document.querySelectorAll(".fs-row-checkbox"));
+  }
+
+  function updateSelectedCount() {
+    const checkboxes = getRowCheckboxes();
+    const count = checkboxes.filter(function (cb) {
+      const row = cb.closest("tr.fs-row-main");
+      return cb.checked && row && !row.classList.contains("is-hidden");
+    }).length;
+    if (selectedCountEl) {
+      selectedCountEl.textContent = count + " selected";
+    }
+  }
+
+  if (headerCheckbox) {
+    headerCheckbox.addEventListener("change", function () {
+      const checkboxes = getRowCheckboxes();
+      checkboxes.forEach(function (cb) {
+        const row = cb.closest("tr.fs-row-main");
+        if (!row || row.classList.contains("is-hidden")) return;
+        cb.checked = headerCheckbox.checked;
+      });
+      updateSelectedCount();
+    });
+  }
+
+  document.addEventListener("change", function (evt) {
+    if (evt.target.classList && evt.target.classList.contains("fs-row-checkbox")) {
+      updateSelectedCount();
+    }
+  });
+
+  if (selectAllBtn) {
+    selectAllBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      const checkboxes = getRowCheckboxes();
+      checkboxes.forEach(function (cb) {
+        const row = cb.closest("tr.fs-row-main");
+        if (!row || row.classList.contains("is-hidden")) return;
+        cb.checked = true;
+      });
+      if (headerCheckbox) headerCheckbox.checked = true;
+      updateSelectedCount();
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      const checkboxes = getRowCheckboxes();
+      checkboxes.forEach(function (cb) {
+        cb.checked = false;
+      });
+      if (headerCheckbox) headerCheckbox.checked = false;
+      updateSelectedCount();
+    });
+  }
+
+  if (bulkApplyBtn && bulkStatusSelect) {
+    bulkApplyBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      const value = bulkStatusSelect.value;
+      if (!value) return;
+
+      const checkboxes = getRowCheckboxes();
+      checkboxes.forEach(function (cb) {
+        const row = cb.closest("tr.fs-row-main");
+        if (!row || !cb.checked || row.classList.contains("is-hidden")) return;
+        const statusSelect = row.querySelector(".fs-status-select select");
+        if (!statusSelect || statusSelect.disabled) return;
+        statusSelect.value = value;
+        row.dataset.status = value;
+      });
+
+      applyFilters();   // refresh visibility if filter is active
+    });
+  }
+
+  // Apply filters once at start
+  applyFilters();
+})();
+</script>
+{% endblock extra_js %}

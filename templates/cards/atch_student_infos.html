@@ -1,0 +1,202 @@
+{# templates/cards/batch_student_infos.html #}
+{% extends "base.html" %}
+
+{% block card_title %}Behaviour & Comments · {{ batch.student_class }}{% endblock %}
+
+{% block cards_breadcrumb %}
+  <a href="{% url 'result:card-batch-list' %}">BATCHES</a> ·
+  <a href="{% url 'result:card-batch-detail' batch.pk %}">{{ batch.title|default:"Batch" }}</a> ·
+  Behaviour & comments
+{% endblock %}
+
+{% block cards_chip_label %}Student Infos{% endblock %}
+{% block cards_subbadge %}Behaviour · Work · Comments · Dates{% endblock %}
+
+{% block cards_heading %}
+  Behaviour & comments – {{ batch.student_class }}
+{% endblock %}
+
+{% block cards_subtitle %}
+  {{ batch.session }} · {{ batch.term }} · {{ batch.exam_type }}  
+  Jaza grades za tabia, kazi, michezo na maoni ya walimu kwa kila mwanafunzi wa darasa hili.
+{% endblock %}
+
+{% block cards_header_actions %}
+  <a href="{% url 'result:card-batch-detail' batch.pk %}" class="btn btn-ghost">
+    ← Back to batch
+  </a>
+  <button type="submit" form="studentInfosForm" class="btn btn-primary">
+    <i class="bi bi-check2-circle me-1"></i> Save all
+  </button>
+{% endblock %}
+
+{% block cards_content %}
+<form method="post" id="studentInfosForm" novalidate>
+  {% csrf_token %}
+  {{ formset.management_form }}
+
+  <div class="cards-layout-full">
+
+    {# ── Panel: term dates (closing / opening) ── #}
+    <section class="panel panel-main">
+      <div class="panel-header">
+        <h2>Term dates (once for this term)</h2>
+        <p class="panel-subtitle">
+          Hizi tarehe zitatumika kwenye result card za wanafunzi wote wa session "{{ batch.session }}" na term "{{ batch.term }}".
+        </p>
+      </div>
+      <div class="panel-body">
+        {% if term_form.non_field_errors %}
+          <div class="alert alert-danger small mb-2">
+            {{ term_form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label" for="{{ term_form.closing_date.id_for_label }}">Closing date</label>
+            {{ term_form.closing_date }}
+            {% if term_form.closing_date.errors %}
+              <div class="text-danger small">{{ term_form.closing_date.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="{{ term_form.reopening_date.id_for_label }}">Re-opening date</label>
+            {{ term_form.reopening_date }}
+            {% if term_form.reopening_date.errors %}
+              <div class="text-danger small">{{ term_form.reopening_date.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="{{ term_form.next_term_begins.id_for_label }}">Next term begins</label>
+            {{ term_form.next_term_begins }}
+            {% if term_form.next_term_begins.errors %}
+              <div class="text-danger small">{{ term_form.next_term_begins.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="{{ term_form.note.id_for_label }}">Note (optional)</label>
+            {{ term_form.note }}
+            {% if term_form.note.errors %}
+              <div class="text-danger small">{{ term_form.note.errors|join:", " }}</div>
+            {% endif %}
+            <div class="form-text small">
+              Mfano: "Vacation ya wiki mbili, wanafunzi waripoti kabla ya saa 2:00 asubuhi."
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {# ── Panel: student behaviour & comments ── #}
+    <section class="panel panel-soft">
+      <div class="panel-header">
+        <h2>Behaviour, work & comments per student</h2>
+        <p class="panel-subtitle">
+          Chagua grades (A–F) kwa tabia mbalimbali na andika maoni ya mwalimu wa darasa na mkuu wa shule.
+        </p>
+      </div>
+      <div class="panel-body">
+
+        {% if formset.non_form_errors %}
+          <div class="alert alert-danger small mb-2">
+            {{ formset.non_form_errors }}
+          </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="muted">
+            A = Excellent · B = Very good · C = Satisfactory · D = Weak · F = Poor
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle">
+            <thead>
+              <tr>
+                <th style="min-width: 180px;">Student</th>
+                <th class="text-center">Discipline</th>
+                <th class="text-center">Sports</th>
+                <th class="text-center">Care of property</th>
+                <th class="text-center">Collaboration</th>
+                <th style="min-width: 180px;">Class teacher comment</th>
+                <th style="min-width: 180px;">Head teacher comment</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for form in formset %}
+              <tr>
+                {# hidden fields (id) #}
+                {% for hidden in form.hidden_fields %}
+                  {{ hidden }}
+                {% endfor %}
+
+                <td>
+                  <div class="fw-semibold">
+                    {{ form.instance.student }}
+                  </div>
+                  <div class="small text-muted">
+                    Reg: {{ form.instance.student.registration_number }}
+                  </div>
+                </td>
+                <td class="text-center">
+                  {{ form.disprine }}
+                  {% if form.disprine.errors %}
+                    <div class="text-danger small">{{ form.disprine.errors|join:", " }}</div>
+                  {% endif %}
+                </td>
+                <td class="text-center">
+                  {{ form.sports }}
+                  {% if form.sports.errors %}
+                    <div class="text-danger small">{{ form.sports.errors|join:", " }}</div>
+                  {% endif %}
+                </td>
+                <td class="text-center">
+                  {{ form.care_of_property }}
+                  {% if form.care_of_property.errors %}
+                    <div class="text-danger small">{{ form.care_of_property.errors|join:", " }}</div>
+                  {% endif %}
+                </td>
+                <td class="text-center">
+                  {{ form.collaborations }}
+                  {% if form.collaborations.errors %}
+                    <div class="text-danger small">{{ form.collaborations.errors|join:", " }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  {{ form.teacher_comments }}
+                  {% if form.teacher_comments.errors %}
+                    <div class="text-danger small">{{ form.teacher_comments.errors|join:", " }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  {{ form.head_comments }}
+                  {% if form.head_comments.errors %}
+                    <div class="text-danger small">{{ form.head_comments.errors|join:", " }}</div>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <p class="muted mt-2 mb-0">
+          Maoni haya na grades ndiyo yatakayoonekana kwenye result card ya kila mwanafunzi
+          chini ya sehemu za <strong>Behaviour</strong> na <strong>Comments</strong>.
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="mt-3 d-flex justify-content-between align-items-center">
+    <a href="{% url 'result:card-batch-detail' batch.pk %}" class="btn btn-ghost">
+      Cancel
+    </a>
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-check2-circle me-1"></i> Save all
+    </button>
+  </div>
+</form>
+{% endblock %}

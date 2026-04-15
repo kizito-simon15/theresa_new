@@ -1,0 +1,81 @@
+{% extends base_template %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" class="img-fluid rounded-circle mb-3" style="max-width:160px;" alt="avatar">
+          {% elif staff and staff.passport_photo %}
+            <img src="{{ staff.passport_photo.url }}" class="img-fluid rounded-circle mb-3" style="max-width:160px;" alt="passport">
+          {% elif request.user.profile_picture %}
+            <img src="{{ request.user.profile_picture.url }}" class="img-fluid rounded-circle mb-3" style="max-width:160px;" alt="account-photo">
+          {% else %}
+            <img src="{% static 'img/avatar-placeholder.png' %}" class="img-fluid rounded-circle mb-3" style="max-width:160px;" alt="avatar">
+          {% endif %}
+
+          <h5 class="mb-1">
+            {% if profile.full_name %}
+              {{ profile.full_name }}
+            {% elif staff %}
+              {{ staff.firstname }}{% if staff.middle_name %} {{ staff.middle_name }}{% endif %} {{ staff.surname }}
+            {% else %}
+              {{ request.user.username }}
+            {% endif %}
+          </h5>
+
+          {% if request.user.email %}
+            <p class="text-muted small mb-0">{{ request.user.email }}</p>
+          {% endif %}
+
+          <a class="btn btn-sm btn-primary mt-3" href="{% url 'profile_edit' %}">Edit profile</a>
+        </div>
+      </div>
+
+      {% if profile.bio %}
+      <div class="card mt-3">
+        <div class="card-body">
+          <h6 class="mb-2">About</h6>
+          <p class="mb-0">{{ profile.bio }}</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="mb-3">Personal info</h6>
+          <div class="row">
+            <div class="col-sm-6 mb-2"><strong>Phone:</strong> {{ profile.phone|default:"—" }}</div>
+            <div class="col-sm-6 mb-2"><strong>WhatsApp:</strong> {{ profile.whatsapp|default:"—" }}</div>
+            <div class="col-12"><strong>Address:</strong> {{ profile.address|default:"—" }}</div>
+          </div>
+        </div>
+      </div>
+
+      {% if staff %}
+      <div class="card mt-3">
+        <div class="card-body">
+          <h6 class="mb-3">Staff details</h6>
+          <div class="row">
+            <div class="col-sm-6 mb-2"><strong>Staff ID:</strong> {{ staff.staff_id }}</div>
+            <div class="col-sm-6 mb-2"><strong>Status:</strong> {{ staff.get_current_status_display }}</div>
+            <div class="col-sm-6 mb-2"><strong>Department:</strong> {{ staff.get_department_display }}</div>
+            <div class="col-sm-6 mb-2"><strong>Job Title:</strong> {{ staff.job_title|default:"—" }}</div>
+            <div class="col-sm-6 mb-2"><strong>Mobile:</strong> {{ staff.mobile_number|default:"—" }}</div>
+            <div class="col-sm-6 mb-2"><strong>Emergency Contact:</strong> {{ staff.emergency_contact_name|default:"—" }} ({{ staff.emergency_contact_number|default:"—" }})</div>
+            <div class="col-12"><strong>Address:</strong> {{ staff.address|default:"—" }}</div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

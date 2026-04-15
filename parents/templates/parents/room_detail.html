@@ -1,0 +1,1310 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}{{ room_title|default:"Chat Room" }}{% endblock %}
+{% block page_title %}{{ room_title|default:"Chat Room" }}{% endblock %}
+{% block page_subtitle %}Mazungumzo ya live, replies, attachments, seen status na realtime updates.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cr-page{
+    padding:0;
+    margin:0;
+  }
+
+  .cr-shell{
+    width:100%;
+    max-width:980px;
+    margin:0 auto;
+  }
+
+  .cr-panel{
+    min-height:calc(100vh - 185px);
+    display:grid;
+    grid-template-rows:auto auto 1fr auto;
+    border:1px solid var(--pp-line);
+    border-radius:32px;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.06), transparent 26%),
+      radial-gradient(circle at bottom left, rgba(99,102,241,.05), transparent 24%),
+      linear-gradient(180deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:var(--pp-shadow);
+  }
+
+  .cr-head{
+    padding:18px;
+    border-bottom:1px solid var(--pp-line);
+    background:linear-gradient(180deg, rgba(99,102,241,.08), transparent);
+  }
+
+  .cr-head-row{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:12px;
+    align-items:center;
+  }
+
+  .cr-back{
+    width:42px;
+    height:42px;
+    border:none;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    text-decoration:none;
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+  }
+
+  .cr-room-avatar{
+    width:54px;
+    height:54px;
+    border-radius:20px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:18px;
+    font-weight:950;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 16px 28px rgba(37,99,235,.18);
+    flex:0 0 auto;
+  }
+
+  .cr-head-main{
+    min-width:0;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .cr-room-copy{
+    min-width:0;
+  }
+
+  .cr-room-title{
+    font-size:17px;
+    font-weight:950;
+    line-height:1.08;
+    color:var(--pp-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    letter-spacing:-.02em;
+  }
+
+  .cr-room-sub{
+    margin-top:5px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+    font-size:11px;
+    line-height:1.5;
+    font-weight:780;
+    color:var(--pp-muted);
+  }
+
+  .cr-dot{
+    width:5px;
+    height:5px;
+    border-radius:999px;
+    background:var(--pp-muted);
+    opacity:.5;
+  }
+
+  .cr-head-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .cr-icon-btn{
+    width:40px;
+    height:40px;
+    border:none;
+    border-radius:15px;
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-muted);
+    transition:.18s ease;
+    box-shadow:0 8px 18px rgba(15,23,42,.03);
+  }
+
+  .cr-icon-btn:hover{
+    color:var(--pp-text);
+    transform:translateY(-1px);
+  }
+
+  .cr-meta{
+    padding:10px 16px;
+    border-bottom:1px solid var(--pp-line);
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    background:color-mix(in srgb, var(--pp-card) 96%, transparent);
+  }
+
+  .cr-chip{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:31px;
+    padding:0 11px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:950;
+    white-space:nowrap;
+  }
+
+  .cr-chip.soft{background:var(--pp-card);color:var(--pp-text);border:1px solid var(--pp-line)}
+  .cr-chip.blue{background:#eef2ff;color:#1d4ed8;border:1px solid #c7d2fe}
+  .cr-chip.green{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+  .cr-chip.orange{background:#ffedd5;color:#9a3412;border:1px solid #fdba74}
+  .cr-chip.red{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
+
+  .cr-body{
+    padding:16px;
+    overflow:auto;
+    display:grid;
+    gap:12px;
+    align-content:start;
+    background:
+      radial-gradient(circle at center, rgba(15,23,42,.015), transparent 62%);
+    scroll-behavior:smooth;
+  }
+
+  .cr-empty{
+    align-self:center;
+    justify-self:center;
+    width:min(100%, 520px);
+    text-align:center;
+    padding:34px 18px;
+    border:1px dashed var(--pp-line);
+    border-radius:28px;
+    background:var(--pp-card);
+    color:var(--pp-muted);
+    box-shadow:0 12px 28px rgba(15,23,42,.04);
+  }
+
+  .cr-empty-icon{
+    width:72px;
+    height:72px;
+    margin:0 auto 14px;
+    border-radius:24px;
+    display:grid;
+    place-items:center;
+    font-size:24px;
+    color:#fff;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 16px 30px rgba(37,99,235,.18);
+  }
+
+  .cr-empty h3{
+    margin:0;
+    font-size:20px;
+    font-weight:950;
+    color:var(--pp-text);
+    letter-spacing:-.02em;
+  }
+
+  .cr-empty p{
+    margin:10px 0 0;
+    font-size:13px;
+    line-height:1.8;
+    font-weight:760;
+    color:var(--pp-muted);
+  }
+
+  .cr-day{
+    justify-self:center;
+    min-height:30px;
+    padding:0 12px;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:10px;
+    font-weight:900;
+    color:var(--pp-muted);
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+  }
+
+  .cr-msg-row{
+    display:grid;
+    gap:6px;
+  }
+
+  .cr-msg-row.in{
+    justify-items:start;
+  }
+
+  .cr-msg-row.out{
+    justify-items:end;
+  }
+
+  .cr-msg{
+    max-width:min(80%, 700px);
+    padding:12px 14px;
+    border-radius:24px;
+    position:relative;
+    box-shadow:0 10px 22px rgba(15,23,42,.04);
+    display:grid;
+    gap:7px;
+  }
+
+  .cr-msg.in{
+    background:var(--pp-card);
+    color:var(--pp-text);
+    border:1px solid var(--pp-line);
+    border-top-left-radius:8px;
+  }
+
+  .cr-msg.out{
+    background:linear-gradient(135deg,#dbeafe,#c7d2fe);
+    color:#1e3a8a;
+    border:1px solid #c7d2fe;
+    border-top-right-radius:8px;
+  }
+
+  html[data-theme="dark"] .cr-msg.out{
+    background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(99,102,241,.16));
+    color:#dbeafe;
+    border-color:rgba(147,197,253,.14);
+  }
+
+  .cr-msg-top{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+  }
+
+  .cr-msg-name{
+    font-size:10px;
+    font-weight:950;
+    opacity:.84;
+  }
+
+  .cr-msg-role{
+    min-height:20px;
+    padding:0 8px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:9px;
+    font-weight:900;
+    background:rgba(15,23,42,.06);
+    color:inherit;
+  }
+
+  html[data-theme="dark"] .cr-msg-role{
+    background:rgba(255,255,255,.08);
+  }
+
+  .cr-reply{
+    padding:9px 10px;
+    border-radius:16px;
+    border:1px solid rgba(15,23,42,.08);
+    background:rgba(15,23,42,.04);
+    display:grid;
+    gap:4px;
+  }
+
+  html[data-theme="dark"] .cr-reply{
+    border-color:rgba(255,255,255,.08);
+    background:rgba(255,255,255,.04);
+  }
+
+  .cr-reply-label{
+    font-size:9px;
+    font-weight:950;
+    opacity:.8;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+
+  .cr-reply-text{
+    font-size:11px;
+    line-height:1.5;
+    font-weight:760;
+    word-break:break-word;
+    opacity:.92;
+  }
+
+  .cr-msg-text{
+    font-size:13px;
+    line-height:1.78;
+    font-weight:760;
+    word-break:break-word;
+    white-space:pre-wrap;
+  }
+
+  .cr-attachments{
+    display:grid;
+    gap:8px;
+  }
+
+  .cr-attachment{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 11px;
+    border-radius:18px;
+    border:1px solid rgba(15,23,42,.08);
+    background:rgba(15,23,42,.035);
+    text-decoration:none;
+    color:inherit;
+  }
+
+  html[data-theme="dark"] .cr-attachment{
+    border-color:rgba(255,255,255,.08);
+    background:rgba(255,255,255,.04);
+  }
+
+  .cr-attachment-icon{
+    width:38px;
+    height:38px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    color:#fff;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+  }
+
+  .cr-attachment-meta{
+    min-width:0;
+    flex:1 1 auto;
+  }
+
+  .cr-attachment-name{
+    font-size:11px;
+    font-weight:900;
+    line-height:1.35;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .cr-attachment-sub{
+    margin-top:3px;
+    font-size:10px;
+    line-height:1.5;
+    font-weight:760;
+    color:var(--pp-muted);
+  }
+
+  .cr-msg-foot{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:7px;
+    font-size:10px;
+    font-weight:850;
+    opacity:.8;
+  }
+
+  .cr-ticks{
+    display:inline-flex;
+    align-items:center;
+    gap:1px;
+    font-size:11px;
+  }
+
+  .cr-ticks.read{
+    color:#38bdf8;
+  }
+
+  .cr-system-note{
+    justify-self:center;
+    max-width:min(100%, 520px);
+    padding:10px 14px;
+    border-radius:18px;
+    background:var(--pp-card);
+    border:1px dashed var(--pp-line);
+    font-size:11px;
+    font-weight:800;
+    color:var(--pp-muted);
+    text-align:center;
+  }
+
+  .cr-reply-bar{
+    display:none;
+    padding:10px 14px;
+    border-top:1px solid var(--pp-line);
+    border-bottom:1px solid var(--pp-line);
+    background:linear-gradient(180deg,var(--pp-card),var(--pp-card-2));
+  }
+
+  .cr-reply-bar.show{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .cr-reply-bar-main{
+    min-width:0;
+    flex:1 1 auto;
+  }
+
+  .cr-reply-bar-label{
+    font-size:10px;
+    font-weight:950;
+    color:var(--pp-primary);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+
+  .cr-reply-bar-text{
+    margin-top:4px;
+    font-size:12px;
+    font-weight:760;
+    color:var(--pp-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .cr-reply-bar-close{
+    width:34px;
+    height:34px;
+    border:none;
+    border-radius:12px;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-muted);
+    cursor:pointer;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+  }
+
+  .cr-composer{
+    padding:12px 14px 14px;
+    border-top:1px solid var(--pp-line);
+    background:linear-gradient(180deg,var(--pp-card),var(--pp-card-2));
+  }
+
+  .cr-compose-form{
+    display:grid;
+    gap:10px;
+  }
+
+  .cr-compose-row{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:8px;
+    align-items:end;
+  }
+
+  .cr-compose-btn{
+    width:45px;
+    height:45px;
+    border:none;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-muted);
+    transition:.18s ease;
+  }
+
+  .cr-compose-btn:hover{
+    color:var(--pp-text);
+    transform:translateY(-1px);
+  }
+
+  .cr-textbox{
+    min-height:50px;
+    display:flex;
+    align-items:flex-end;
+    gap:8px;
+    padding:9px 14px;
+    border-radius:24px;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    box-shadow:0 8px 18px rgba(15,23,42,.03);
+  }
+
+  .cr-textbox textarea{
+    width:100%;
+    min-height:24px;
+    max-height:120px;
+    resize:none;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:13px;
+    line-height:1.62;
+    font-weight:760;
+  }
+
+  .cr-send{
+    width:48px;
+    height:48px;
+    border:none;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    color:#fff;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 14px 24px rgba(37,99,235,.18);
+    font-size:16px;
+  }
+
+  .cr-send[disabled]{
+    opacity:.65;
+    cursor:not-allowed;
+  }
+
+  .cr-attach-box{
+    display:none;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    padding:12px;
+    border-radius:20px;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+  }
+
+  .cr-attach-box.show{
+    display:grid;
+  }
+
+  .cr-field label{
+    display:block;
+    margin:0 0 6px;
+    font-size:11px;
+    font-weight:900;
+    color:var(--pp-text);
+  }
+
+  .cr-field input[type="file"]{
+    width:100%;
+  }
+
+  .cr-error{
+    font-size:11px;
+    font-weight:800;
+    color:#dc2626;
+  }
+
+  .cr-hidden{
+    display:none !important;
+  }
+
+  .cr-typing{
+    display:none;
+    align-items:center;
+    gap:8px;
+    font-size:11px;
+    font-weight:800;
+    color:var(--pp-muted);
+    padding:0 4px;
+  }
+
+  .cr-typing.show{
+    display:flex;
+  }
+
+  .cr-typing-dots{
+    display:inline-flex;
+    gap:4px;
+    align-items:center;
+  }
+
+  .cr-typing-dots span{
+    width:6px;
+    height:6px;
+    border-radius:999px;
+    background:var(--pp-primary);
+    opacity:.35;
+    animation:crTyping 1.1s infinite ease-in-out;
+  }
+
+  .cr-typing-dots span:nth-child(2){animation-delay:.15s}
+  .cr-typing-dots span:nth-child(3){animation-delay:.3s}
+
+  @keyframes crTyping{
+    0%,100%{transform:translateY(0);opacity:.25}
+    50%{transform:translateY(-2px);opacity:1}
+  }
+
+  @media (max-width: 780px){
+    .cr-panel{
+      min-height:calc(100vh - 170px);
+      border-radius:24px;
+    }
+
+    .cr-head,
+    .cr-body{
+      padding-left:12px;
+      padding-right:12px;
+    }
+
+    .cr-meta,
+    .cr-composer,
+    .cr-reply-bar{
+      padding-left:12px;
+      padding-right:12px;
+    }
+
+    .cr-head-row{
+      gap:10px;
+    }
+
+    .cr-room-avatar{
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      font-size:17px;
+    }
+
+    .cr-msg{
+      max-width:89%;
+    }
+
+    .cr-attach-box{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cr-page">
+  <div class="cr-shell">
+    <section class="cr-panel">
+
+      <div class="cr-head">
+        <div class="cr-head-row">
+          <a href="{{ back_url|default:'#' }}" class="cr-back" aria-label="Rudi nyuma">
+            <i class="bi bi-arrow-left"></i>
+          </a>
+
+          <div class="cr-head-main">
+            <div class="cr-room-avatar">
+              {% if room.room_type == 'parent_parent_private' %}
+                <i class="bi bi-people-fill"></i>
+              {% elif room.room_type == 'parent_school_private' %}
+                <i class="bi bi-chat-left-dots-fill"></i>
+              {% else %}
+                <i class="bi bi-chat-heart-fill"></i>
+              {% endif %}
+            </div>
+
+            <div class="cr-room-copy">
+              <div class="cr-room-title">{{ room_title|default:"Chat Room" }}</div>
+              <div class="cr-room-sub">
+                <span>{{ room.get_room_type_display|default:room.room_type }}</span>
+                {% if room.status %}
+                  <span class="cr-dot"></span>
+                  <span>{{ room.get_status_display|default:room.status }}</span>
+                {% endif %}
+                {% if student_name %}
+                  <span class="cr-dot"></span>
+                  <span>{{ student_name }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="cr-head-actions">
+            {% if student %}
+              <a href="{% url 'parents:messages' student.id %}" class="cr-icon-btn" title="Messages">
+                <i class="bi bi-chat-dots"></i>
+              </a>
+            {% endif %}
+            <button type="button" class="cr-icon-btn" id="crScrollBottomBtn" title="Shuka chini">
+              <i class="bi bi-arrow-down"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cr-meta">
+        <span class="cr-chip soft">Realtime chat</span>
+
+        {% if participant %}
+          <span class="cr-chip blue">{{ participant.get_role_display|default:participant.role }}</span>
+        {% endif %}
+
+        {% if room.route_target %}
+          <span class="cr-chip green">{{ room.get_route_target_display|default:room.route_target }}</span>
+        {% endif %}
+
+        {% if room.subject %}
+          <span class="cr-chip orange">{{ room.subject }}</span>
+        {% endif %}
+
+        {% if room.exam_window %}
+          <span class="cr-chip red">{{ room.exam_window }}</span>
+        {% endif %}
+      </div>
+
+      <div class="cr-body" id="crMessagesBody">
+        {% if messages_qs %}
+          {% for msg in messages_qs %}
+            {% ifchanged msg.created_at|date:"Y-m-d" %}
+              <div class="cr-day">{{ msg.created_at|date:"d M Y" }}</div>
+            {% endifchanged %}
+
+            {% if msg.is_system_message %}
+              <div class="cr-system-note">{{ msg.body|default:"System update" }}</div>
+            {% else %}
+              <div class="cr-msg-row {% if msg.sender_user_id == request.user.id %}out{% elif participant.parent_id and msg.sender_parent_id == participant.parent_id %}out{% elif participant.staff_id and msg.sender_staff_id == participant.staff_id %}out{% else %}in{% endif %}" data-message-id="{{ msg.id }}">
+                <div class="cr-msg {% if msg.sender_user_id == request.user.id %}out{% elif participant.parent_id and msg.sender_parent_id == participant.parent_id %}out{% elif participant.staff_id and msg.sender_staff_id == participant.staff_id %}out{% else %}in{% endif %}">
+                  <div class="cr-msg-top">
+                    <span class="cr-msg-name">
+                      {% if msg.sender_parent %}{{ msg.sender_parent }}
+                      {% elif msg.sender_staff %}{{ msg.sender_staff }}
+                      {% elif msg.sender_user %}{{ msg.sender_user }}
+                      {% else %}System{% endif %}
+                    </span>
+                    <span class="cr-msg-role">{{ msg.get_sender_role_display|default:msg.sender_role }}</span>
+                  </div>
+
+                  {% if msg.reply_to %}
+                    <div class="cr-reply">
+                      <div class="cr-reply-label">Reply</div>
+                      <div class="cr-reply-text">{{ msg.reply_to.body|default:"Attachment / message"|truncatechars:140 }}</div>
+                    </div>
+                  {% endif %}
+
+                  {% if msg.body %}
+                    <div class="cr-msg-text">{{ msg.body }}</div>
+                  {% endif %}
+
+                  {% if msg.attachments.all %}
+                    {% with atts=msg.attachments.all %}
+                      {% if atts %}
+                        <div class="cr-attachments">
+                          {% for att in atts %}
+                            <a href="{{ att.file.url }}" class="cr-attachment" target="_blank" rel="noopener">
+                              <div class="cr-attachment-icon">
+                                {% if att.kind == 'image' %}
+                                  <i class="bi bi-image"></i>
+                                {% elif att.kind == 'pdf' %}
+                                  <i class="bi bi-file-earmark-pdf"></i>
+                                {% elif att.kind == 'audio' or att.kind == 'voice_note' %}
+                                  <i class="bi bi-mic"></i>
+                                {% else %}
+                                  <i class="bi bi-paperclip"></i>
+                                {% endif %}
+                              </div>
+                              <div class="cr-attachment-meta">
+                                <div class="cr-attachment-name">{{ att.original_name|default:"Attachment" }}</div>
+                                <div class="cr-attachment-sub">{{ att.get_kind_display|default:att.kind }}</div>
+                              </div>
+                            </a>
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    {% endwith %}
+                  {% endif %}
+
+                  <div class="cr-msg-foot">
+                    <span>{{ msg.created_at|date:"H:i" }}</span>
+                    {% if msg.sender_user_id == request.user.id or participant.parent_id and msg.sender_parent_id == participant.parent_id or participant.staff_id and msg.sender_staff_id == participant.staff_id %}
+                      <span class="cr-ticks {% if msg.seen_count_cache|default:0 > 0 %}read{% endif %}">
+                        {% if msg.seen_count_cache|default:0 > 0 %}
+                          <i class="bi bi-check2-all"></i>
+                        {% elif msg.delivered_count_cache|default:0 > 0 %}
+                          <i class="bi bi-check2-all"></i>
+                        {% else %}
+                          <i class="bi bi-check2"></i>
+                        {% endif %}
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <div class="cr-empty" id="crEmptyState">
+            <div class="cr-empty-icon"><i class="bi bi-chat-heart-fill"></i></div>
+            <h3>Bado hakuna mazungumzo</h3>
+            <p>Anza kutuma ujumbe wako hapa chini. Chat hii iko tayari kwa realtime messages, seen state na attachments.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="cr-reply-bar" id="crReplyBar">
+        <div class="cr-reply-bar-main">
+          <div class="cr-reply-bar-label">Replying to</div>
+          <div class="cr-reply-bar-text" id="crReplyText">Message preview</div>
+        </div>
+        <button type="button" class="cr-reply-bar-close" id="crReplyClose">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="cr-composer">
+        <form method="post" enctype="multipart/form-data" class="cr-compose-form" id="crComposeForm" action="{{ send_url }}">
+          {% csrf_token %}
+          {{ message_form.reply_to_id }}
+          {{ message_form.client_uid }}
+
+          <div class="cr-typing" id="crTypingHint">
+            <span>Mtu mwingine anaandika</span>
+            <span class="cr-typing-dots"><span></span><span></span><span></span></span>
+          </div>
+
+          <div class="cr-compose-row">
+            <button type="button" class="cr-compose-btn" id="crAttachToggle">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+
+            <div class="cr-textbox">
+              {{ message_form.body }}
+            </div>
+
+            <button type="submit" class="cr-send" id="crSendBtn">
+              <i class="bi bi-send-fill"></i>
+            </button>
+          </div>
+
+          <div class="cr-attach-box" id="crAttachBox">
+            <div class="cr-field">
+              <label for="{{ message_form.voice_note.id_for_label }}">Voice note</label>
+              {{ message_form.voice_note }}
+            </div>
+            <div class="cr-field">
+              <label for="{{ message_form.image.id_for_label }}">Picha</label>
+              {{ message_form.image }}
+            </div>
+            <div class="cr-field">
+              <label for="{{ message_form.pdf_file.id_for_label }}">PDF</label>
+              {{ message_form.pdf_file }}
+            </div>
+            <div class="cr-field">
+              <label for="{{ message_form.audio_file.id_for_label }}">Audio</label>
+              {{ message_form.audio_file }}
+            </div>
+            <div class="cr-field">
+              <label for="{{ message_form.attachment.id_for_label }}">Attachment</label>
+              {{ message_form.attachment }}
+            </div>
+            <div class="cr-field">
+              <label for="{{ message_form.extra_attachments.id_for_label }}">Attachments nyingi</label>
+              {{ message_form.extra_attachments }}
+            </div>
+          </div>
+
+          <div class="cr-error cr-hidden" id="crFormError"></div>
+        </form>
+      </div>
+
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const bodyEl = document.getElementById('crMessagesBody');
+  const composeForm = document.getElementById('crComposeForm');
+  const sendBtn = document.getElementById('crSendBtn');
+  const attachToggle = document.getElementById('crAttachToggle');
+  const attachBox = document.getElementById('crAttachBox');
+  const textarea = composeForm?.querySelector('textarea');
+  const errorBox = document.getElementById('crFormError');
+  const scrollBottomBtn = document.getElementById('crScrollBottomBtn');
+  const replyBar = document.getElementById('crReplyBar');
+  const replyText = document.getElementById('crReplyText');
+  const replyClose = document.getElementById('crReplyClose');
+  const replyInput = composeForm?.querySelector('input[name$="reply_to_id"]');
+  const clientUidInput = composeForm?.querySelector('input[name$="client_uid"]');
+  const typingHint = document.getElementById('crTypingHint');
+
+  const wsRoomUrl = "{{ ws_room_url|default:'' }}";
+  const markReadUrl = "{{ mark_read_url|default:'' }}";
+
+  let socket = null;
+  let typingTimer = null;
+  let remoteTypingTimer = null;
+
+  function escapeHtml(value){
+    return String(value || '').replace(/[&<>\"']/g, function(s){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;', "'":'&#39;'})[s];
+    });
+  }
+
+  function scrollToBottom(force){
+    if (!bodyEl) return;
+    const nearBottom = bodyEl.scrollHeight - bodyEl.scrollTop - bodyEl.clientHeight < 140;
+    if (force || nearBottom){
+      bodyEl.scrollTop = bodyEl.scrollHeight;
+    }
+  }
+
+  function showError(text){
+    if (!errorBox) return;
+    errorBox.textContent = text || 'Imeshindikana kutuma ujumbe.';
+    errorBox.classList.remove('cr-hidden');
+  }
+
+  function clearError(){
+    if (!errorBox) return;
+    errorBox.textContent = '';
+    errorBox.classList.add('cr-hidden');
+  }
+
+  function autoResize(){
+    if (!textarea) return;
+    textarea.style.height = '24px';
+    textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+  }
+
+  function randomUid(){
+    return 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function openReply(messageId, preview){
+    if (!replyBar || !replyText || !replyInput) return;
+    replyInput.value = messageId;
+    replyText.textContent = preview || 'Reply';
+    replyBar.classList.add('show');
+    textarea?.focus();
+  }
+
+  function clearReply(){
+    if (!replyBar || !replyInput) return;
+    replyInput.value = '';
+    replyBar.classList.remove('show');
+  }
+
+  function bindReplyClicks(scope){
+    (scope || document).querySelectorAll('.cr-msg').forEach(function(node){
+      if (node.dataset.replyBound === '1') return;
+      node.dataset.replyBound = '1';
+      node.addEventListener('dblclick', function(){
+        const row = node.closest('.cr-msg-row');
+        if (!row) return;
+        const msgId = row.getAttribute('data-message-id');
+        const previewNode = node.querySelector('.cr-msg-text');
+        const preview = previewNode ? previewNode.textContent.trim().slice(0, 160) : 'Message';
+        if (msgId) openReply(msgId, preview);
+      });
+    });
+  }
+
+  function attachmentHtml(att){
+    const kind = (att.kind || '').toLowerCase();
+    let icon = 'bi-paperclip';
+    if (kind === 'image') icon = 'bi-image';
+    else if (kind === 'pdf') icon = 'bi-file-earmark-pdf';
+    else if (kind === 'audio' || kind === 'voice_note') icon = 'bi-mic';
+
+    return `
+      <a href="${escapeHtml(att.url || '#')}" class="cr-attachment" target="_blank" rel="noopener">
+        <div class="cr-attachment-icon"><i class="bi ${icon}"></i></div>
+        <div class="cr-attachment-meta">
+          <div class="cr-attachment-name">${escapeHtml(att.name || 'Attachment')}</div>
+          <div class="cr-attachment-sub">${escapeHtml(att.kind_label || att.kind || 'File')}</div>
+        </div>
+      </a>
+    `;
+  }
+
+  function bubbleHtml(message, outgoing){
+    const senderName = message.sender_name || (outgoing ? 'You' : 'Participant');
+    const role = message.sender_role || '';
+    const body = message.body ? `<div class="cr-msg-text">${escapeHtml(message.body)}</div>` : '';
+    const reply = message.reply_to ? `
+      <div class="cr-reply">
+        <div class="cr-reply-label">Reply</div>
+        <div class="cr-reply-text">${escapeHtml(message.reply_to.body || 'Message')}</div>
+      </div>
+    ` : '';
+
+    const attachments = (message.attachments || []).length ? `
+      <div class="cr-attachments">
+        ${(message.attachments || []).map(attachmentHtml).join('')}
+      </div>
+    ` : '';
+
+    let tickHtml = '';
+    if (outgoing){
+      const delivery = message.delivery || {};
+      if (delivery.seen_count > 0){
+        tickHtml = `<span class="cr-ticks read"><i class="bi bi-check2-all"></i></span>`;
+      } else if (delivery.delivered_count > 0){
+        tickHtml = `<span class="cr-ticks"><i class="bi bi-check2-all"></i></span>`;
+      } else {
+        tickHtml = `<span class="cr-ticks"><i class="bi bi-check2"></i></span>`;
+      }
+    }
+
+    return `
+      <div class="cr-msg-row ${outgoing ? 'out' : 'in'}" data-message-id="${escapeHtml(message.id)}">
+        <div class="cr-msg ${outgoing ? 'out' : 'in'}">
+          <div class="cr-msg-top">
+            <span class="cr-msg-name">${escapeHtml(senderName)}</span>
+            <span class="cr-msg-role">${escapeHtml(role)}</span>
+          </div>
+          ${reply}
+          ${body}
+          ${attachments}
+          <div class="cr-msg-foot">
+            <span>${escapeHtml(formatTime(message.created_at))}</span>
+            ${tickHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function formatTime(value){
+    if (!value) return 'Now';
+    try{
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return 'Now';
+      return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    }catch(err){
+      return 'Now';
+    }
+  }
+
+  function appendRealtimeMessage(message){
+    if (!bodyEl || !message) return;
+
+    const existing = bodyEl.querySelector('[data-message-id="' + CSS.escape(String(message.id)) + '"]');
+    if (existing) return;
+
+    const myUserId = "{{ request.user.id|default:'' }}";
+    const participantParentId = "{{ participant.parent_id|default:'' }}";
+    const participantStaffId = "{{ participant.staff_id|default:'' }}";
+
+    const outgoing =
+      String(message.sender_user_id || '') === String(myUserId) ||
+      (participantParentId && String(message.sender_parent_id || '') === String(participantParentId)) ||
+      (participantStaffId && String(message.sender_staff_id || '') === String(participantStaffId));
+
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = bubbleHtml(message, outgoing);
+    const node = wrapper.firstElementChild;
+    bodyEl.appendChild(node);
+    bindReplyClicks(node);
+    scrollToBottom(true);
+  }
+
+  async function markReadLatest(){
+    if (!markReadUrl || !bodyEl) return;
+    const rows = bodyEl.querySelectorAll('.cr-msg-row[data-message-id]');
+    if (!rows.length) return;
+    const lastId = rows[rows.length - 1].getAttribute('data-message-id');
+    if (!lastId) return;
+
+    const formData = new FormData();
+    formData.append('message_id', lastId);
+
+    try{
+      await fetch(markReadUrl, {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData,
+        credentials: 'same-origin'
+      });
+    }catch(err){}
+  }
+
+  async function submitHttpFallback(){
+    if (!composeForm) return;
+    clearError();
+    if (!textarea || !textarea.value.trim()){
+      showError('Andika ujumbe kwanza.');
+      return;
+    }
+
+    const fd = new FormData(composeForm);
+    if (clientUidInput && !clientUidInput.value){
+      clientUidInput.value = randomUid();
+      fd.set(clientUidInput.name, clientUidInput.value);
+    }
+
+    if (sendBtn) sendBtn.disabled = true;
+
+    try{
+      const response = await fetch(composeForm.action, {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        },
+        body: fd,
+        credentials: 'same-origin'
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data || !data.ok){
+        throw new Error((data && data.message) ? data.message : 'Imeshindikana kutuma ujumbe.');
+      }
+
+      textarea.value = '';
+      autoResize();
+      clearReply();
+      if (attachBox) attachBox.classList.remove('show');
+      if (clientUidInput) clientUidInput.value = '';
+
+      appendRealtimeMessage({
+        id: data.message.id,
+        body: data.message.body || '',
+        created_at: data.message.created_at,
+        sender_name: 'You',
+        sender_role: 'parent',
+        sender_user_id: "{{ request.user.id|default:'' }}",
+        attachments: [],
+        delivery: {delivered_count: 0, seen_count: 0}
+      });
+
+      scrollToBottom(true);
+    } catch(err){
+      showError(err.message || 'Imeshindikana kutuma ujumbe.');
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
+    }
+  }
+
+  function connectSocket(){
+    if (!wsRoomUrl) return;
+    try{
+      const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+      socket = new WebSocket(scheme + '://' + window.location.host + wsRoomUrl);
+
+      socket.onopen = function(){
+        scrollToBottom(true);
+        markReadLatest();
+      };
+
+      socket.onmessage = function(event){
+        try{
+          const data = JSON.parse(event.data || '{}');
+
+          if (data.type === 'chat.message' && data.message){
+            appendRealtimeMessage(data.message);
+            markReadLatest();
+          } else if (data.type === 'chat.typing'){
+            if (typingHint){
+              const mine = String(data.participant_id || '') === String("{{ participant.id|default:'' }}");
+              if (!mine && data.is_typing){
+                typingHint.classList.add('show');
+                clearTimeout(remoteTypingTimer);
+                remoteTypingTimer = setTimeout(function(){
+                  typingHint.classList.remove('show');
+                }, 1600);
+              } else if (!mine && !data.is_typing){
+                typingHint.classList.remove('show');
+              }
+            }
+          } else if (data.type === 'chat.read'){
+            markReadLatest();
+          } else if (data.type === 'connection.ok'){
+            scrollToBottom(true);
+          }
+        }catch(err){}
+      };
+
+      socket.onclose = function(){
+        setTimeout(connectSocket, 2500);
+      };
+    }catch(err){}
+  }
+
+  if (textarea){
+    textarea.setAttribute('rows', '1');
+    autoResize();
+    textarea.addEventListener('input', function(){
+      autoResize();
+
+      if (socket && socket.readyState === 1){
+        socket.send(JSON.stringify({
+          action: 'typing',
+          is_typing: !!textarea.value.trim()
+        }));
+      }
+
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(function(){
+        if (socket && socket.readyState === 1){
+          socket.send(JSON.stringify({
+            action: 'typing',
+            is_typing: false
+          }));
+        }
+      }, 900);
+    });
+  }
+
+  attachToggle?.addEventListener('click', function(){
+    attachBox?.classList.toggle('show');
+  });
+
+  replyClose?.addEventListener('click', clearReply);
+
+  scrollBottomBtn?.addEventListener('click', function(){
+    scrollToBottom(true);
+  });
+
+  composeForm?.addEventListener('submit', function(e){
+    e.preventDefault();
+    clearError();
+
+    const hasFiles = composeForm.querySelector('input[type="file"][value]');
+    const hasText = textarea && textarea.value.trim();
+
+    if (socket && socket.readyState === 1 && hasText){
+      if (sendBtn) sendBtn.disabled = true;
+
+      if (clientUidInput && !clientUidInput.value){
+        clientUidInput.value = randomUid();
+      }
+
+      socket.send(JSON.stringify({
+        action: 'send_message',
+        body: textarea.value.trim(),
+        reply_to_id: replyInput && replyInput.value ? parseInt(replyInput.value, 10) : null,
+        client_uid: clientUidInput ? clientUidInput.value : ''
+      }));
+
+      textarea.value = '';
+      autoResize();
+      clearReply();
+      if (sendBtn) {
+        setTimeout(function(){ sendBtn.disabled = false; }, 400);
+      }
+      return;
+    }
+
+    submitHttpFallback();
+  });
+
+  bodyEl?.addEventListener('scroll', function(){
+    const nearBottom = bodyEl.scrollHeight - bodyEl.scrollTop - bodyEl.clientHeight < 120;
+    if (nearBottom){
+      markReadLatest();
+    }
+  });
+
+  bindReplyClicks(document);
+  scrollToBottom(true);
+  connectSocket();
+})();
+</script>
+{% endblock %}

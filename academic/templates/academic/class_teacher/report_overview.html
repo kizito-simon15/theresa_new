@@ -1,0 +1,436 @@
+{% extends "academic/base.html" %}
+{% load humanize %}
+
+{% block title %}Academic • Class Teacher Reports{% endblock %}
+
+{% block content %}
+<style>
+  .ct-page {
+    --ct-primary: #4f46e5;
+    --ct-primary-soft: rgba(79, 70, 229, 0.12);
+    --ct-info: #0ea5e9;
+    --ct-success: #16a34a;
+    --ct-warning: #f59e0b;
+    --ct-danger: #dc2626;
+    --ct-dark: #0f172a;
+    --ct-muted: #64748b;
+    --ct-border: #e2e8f0;
+    --ct-surface: #ffffff;
+    --ct-surface-soft: #f8fafc;
+  }
+
+  .ct-hero {
+    background:
+      radial-gradient(circle at top right, rgba(14, 165, 233, 0.18), transparent 28%),
+      radial-gradient(circle at left, rgba(79, 70, 229, 0.18), transparent 32%),
+      linear-gradient(135deg, #ffffff, #f8fbff);
+    border: 1px solid var(--ct-border);
+    border-radius: 24px;
+    padding: 1.35rem 1.4rem;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+  }
+
+  .ct-hero-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--ct-dark);
+    margin-bottom: .35rem;
+  }
+
+  .ct-hero-sub {
+    color: var(--ct-muted);
+    margin-bottom: 0;
+  }
+
+  .ct-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .45rem .8rem;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 700;
+    border: 1px solid var(--ct-border);
+    background: #fff;
+    color: var(--ct-dark);
+  }
+
+  .ct-stat-card {
+    background: var(--ct-surface);
+    border: 1px solid var(--ct-border);
+    border-radius: 22px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+    height: 100%;
+  }
+
+  .ct-stat-card .card-body {
+    padding: 1.1rem 1.15rem;
+  }
+
+  .ct-stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    margin-bottom: .9rem;
+  }
+
+  .ct-stat-icon.indigo { background: rgba(79, 70, 229, .12); color: #4338ca; }
+  .ct-stat-icon.blue { background: rgba(14, 165, 233, .12); color: #0369a1; }
+  .ct-stat-icon.green { background: rgba(22, 163, 74, .12); color: #15803d; }
+  .ct-stat-icon.amber { background: rgba(245, 158, 11, .12); color: #b45309; }
+
+  .ct-stat-label {
+    font-size: .82rem;
+    color: var(--ct-muted);
+    margin-bottom: .35rem;
+    font-weight: 600;
+  }
+
+  .ct-stat-value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--ct-dark);
+    line-height: 1.1;
+  }
+
+  .ct-stat-note {
+    margin-top: .45rem;
+    color: var(--ct-muted);
+    font-size: .8rem;
+  }
+
+  .ct-class-card {
+    border: 1px solid var(--ct-border);
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.07);
+    overflow: hidden;
+    height: 100%;
+  }
+
+  .ct-class-head {
+    padding: 1.1rem 1.1rem .85rem;
+    border-bottom: 1px solid #eef2f7;
+    background:
+      radial-gradient(circle at top right, rgba(79, 70, 229, 0.10), transparent 25%),
+      linear-gradient(135deg, #ffffff, #fafcff);
+  }
+
+  .ct-class-name {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--ct-dark);
+    margin-bottom: .2rem;
+  }
+
+  .ct-class-meta {
+    color: var(--ct-muted);
+    font-size: .84rem;
+  }
+
+  .ct-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 800;
+  }
+
+  .ct-pill.success { background: rgba(22, 163, 74, .12); color: #15803d; }
+  .ct-pill.danger { background: rgba(220, 38, 38, .12); color: #b91c1c; }
+  .ct-pill.primary { background: rgba(79, 70, 229, .12); color: #4338ca; }
+  .ct-pill.warning { background: rgba(245, 158, 11, .12); color: #b45309; }
+
+  .ct-class-body {
+    padding: 1rem 1.1rem 1.1rem;
+  }
+
+  .ct-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    margin-bottom: 1rem;
+  }
+
+  .ct-mini-box {
+    border: 1px solid #edf2f7;
+    background: var(--ct-surface-soft);
+    border-radius: 16px;
+    padding: .85rem .9rem;
+  }
+
+  .ct-mini-label {
+    font-size: .76rem;
+    color: var(--ct-muted);
+    font-weight: 700;
+    margin-bottom: .25rem;
+  }
+
+  .ct-mini-value {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--ct-dark);
+    line-height: 1.1;
+  }
+
+  .ct-progress-wrap {
+    margin-top: .55rem;
+  }
+
+  .ct-progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .82rem;
+    color: var(--ct-muted);
+    font-weight: 700;
+    margin-bottom: .45rem;
+  }
+
+  .ct-progress {
+    height: 11px;
+    background: #e8eef8;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .ct-progress-bar {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+  }
+
+  .ct-footer-note {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    margin-top: .85rem;
+    font-size: .84rem;
+    color: var(--ct-muted);
+    font-weight: 600;
+  }
+
+  .ct-empty {
+    border: 1px dashed #cbd5e1;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #fff, #f8fafc);
+    padding: 2rem 1.2rem;
+    text-align: center;
+    color: var(--ct-muted);
+  }
+
+  @media (max-width: 575.98px) {
+    .ct-mini-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="container-fluid py-4 ct-page">
+  <div class="ct-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h1 class="ct-hero-title">
+          <i class="bi bi-journal-check me-2"></i>
+          Class Teacher Reports Overview
+        </h1>
+        <p class="ct-hero-sub">
+          Academic office can monitor all class teacher forms, completion status, submitted reports, and class-by-class progress.
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <span class="ct-chip">
+          <i class="bi bi-calendar-event"></i>
+          Session: <strong>{{ current_session|default:"—" }}</strong>
+        </span>
+        <span class="ct-chip">
+          <i class="bi bi-clock-history"></i>
+          Term: <strong>{{ current_term|default:"—" }}</strong>
+        </span>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      {% if assignment_list_url %}
+        <a href="{{ assignment_list_url }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+          <i class="bi bi-people me-1"></i> Class Teacher Assignments
+        </a>
+      {% endif %}
+      {% if assignment_create_url %}
+        <a href="{{ assignment_create_url }}" class="btn btn-primary btn-sm rounded-pill px-3">
+          <i class="bi bi-plus-circle me-1"></i> Add Assignment
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if not reports_available %}
+    <div class="alert alert-warning border-0 shadow-sm rounded-4">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>
+          <strong>Reports module not available.</strong>
+          Hakuna <code>StudentClosingReport</code> iliyopatikana kwa sasa.
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="row g-3 mb-4">
+      <div class="col-xl-3 col-md-6">
+        <div class="ct-stat-card">
+          <div class="card-body">
+            <div class="ct-stat-icon indigo"><i class="bi bi-diagram-3-fill"></i></div>
+            <div class="ct-stat-label">Total Classes</div>
+            <div class="ct-stat-value">{{ cards|length }}</div>
+            <div class="ct-stat-note">All classes currently visible in academic monitoring.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="ct-stat-card">
+          <div class="card-body">
+            <div class="ct-stat-icon blue"><i class="bi bi-calendar-check-fill"></i></div>
+            <div class="ct-stat-label">Current Session</div>
+            <div class="ct-stat-value" style="font-size:1.05rem;">
+              {{ current_session|default:"—" }}
+            </div>
+            <div class="ct-stat-note">Reports are grouped using the active academic session.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="ct-stat-card">
+          <div class="card-body">
+            <div class="ct-stat-icon green"><i class="bi bi-hourglass-split"></i></div>
+            <div class="ct-stat-label">Current Term</div>
+            <div class="ct-stat-value" style="font-size:1.05rem;">
+              {{ current_term|default:"—" }}
+            </div>
+            <div class="ct-stat-note">Term-based monitoring for form completion and submission.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="ct-stat-card">
+          <div class="card-body">
+            <div class="ct-stat-icon amber"><i class="bi bi-shield-check"></i></div>
+            <div class="ct-stat-label">Monitoring Scope</div>
+            <div class="ct-stat-value" style="font-size:1.05rem;">Enabled</div>
+            <div class="ct-stat-note">Academic can see form status for all class teachers.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for card in cards %}
+        <div class="col-xl-4 col-lg-6">
+          <div class="ct-class-card">
+            <div class="ct-class-head">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <div class="ct-class-name">{{ card.student_class.name }}</div>
+                  <div class="ct-class-meta">
+                    <i class="bi bi-person-badge me-1"></i>
+                    {{ card.assigned_teacher_name }}
+                  </div>
+                </div>
+
+                {% if card.assignment %}
+                  <span class="ct-pill success">Assigned</span>
+                {% else %}
+                  <span class="ct-pill danger">No Teacher</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="ct-class-body">
+              <div class="ct-mini-grid">
+                <div class="ct-mini-box">
+                  <div class="ct-mini-label">Students</div>
+                  <div class="ct-mini-value">{{ card.students_count }}</div>
+                </div>
+
+                <div class="ct-mini-box">
+                  <div class="ct-mini-label">Forms Created</div>
+                  <div class="ct-mini-value">{{ card.reports_count }}</div>
+                </div>
+
+                <div class="ct-mini-box">
+                  <div class="ct-mini-label">Complete</div>
+                  <div class="ct-mini-value text-success">{{ card.complete_count }}</div>
+                </div>
+
+                <div class="ct-mini-box">
+                  <div class="ct-mini-label">Submitted</div>
+                  <div class="ct-mini-value text-primary">{{ card.submitted_count }}</div>
+                </div>
+              </div>
+
+              <div class="ct-progress-wrap">
+                <div class="ct-progress-head">
+                  <span>Completion Progress</span>
+                  <span>
+                    {% if card.students_count %}
+                      {% widthratio card.complete_count card.students_count 100 %}%
+                    {% else %}
+                      0%
+                    {% endif %}
+                  </span>
+                </div>
+
+                <div class="ct-progress">
+                  <div
+                    class="ct-progress-bar"
+                    style="width:{% if card.students_count %}{% widthratio card.complete_count card.students_count 100 %}{% else %}0{% endif %}%;">
+                  </div>
+                </div>
+              </div>
+
+              <div class="ct-footer-note">
+                <span>
+                  Pending forms:
+                  <strong class="text-danger">{{ card.pending_count }}</strong>
+                </span>
+
+                {% if card.submitted_count %}
+                  <span class="ct-pill primary">Submitted: {{ card.submitted_count }}</span>
+                {% else %}
+                  <span class="ct-pill warning">Waiting</span>
+                {% endif %}
+              </div>
+
+              <div class="mt-3">
+                {% if card.detail_url %}
+                  <a href="{{ card.detail_url }}" class="btn btn-dark btn-sm w-100 rounded-pill">
+                    <i class="bi bi-eye me-1"></i>
+                    View Class Status
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="ct-empty">
+            <div class="fs-5 fw-bold mb-2">No class data found</div>
+            <div>Hakuna taarifa za class teacher reports zilizopatikana kwa sasa.</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

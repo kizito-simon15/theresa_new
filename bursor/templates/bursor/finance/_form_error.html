@@ -1,0 +1,27 @@
+{% comment %}
+  Bursor version of finance/_form_error.html
+  • Uses Bootstrap 5 alert styling to match bursor_base.html
+  • Still works as an include (no base extends)
+{% endcomment %}
+
+{% if form.errors or form.non_field_errors %}
+  <div class="alert alert-danger border-0 rounded-4 py-2 px-3 mb-3" role="alert" aria-live="assertive">
+    {% if form.non_field_errors %}
+      <ul class="mb-2">
+        {% for e in form.non_field_errors %}
+          <li class="fw-semibold">{{ e }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <ul class="mb-0">
+      {% for field in form.visible_fields %}
+        {% if field.errors %}
+          <li>
+            <span class="fw-bold">{{ field.label }}:</span>
+            {{ field.errors|join:", " }}
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}

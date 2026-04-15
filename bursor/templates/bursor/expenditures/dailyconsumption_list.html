@@ -1,0 +1,487 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}Daily Consumption • Bursor{% endblock %}
+
+{% block extra_css %}
+<style>
+.dcl{
+  --i:#4f46e5;
+  --c:#06b6d4;
+  --g:#10b981;
+  --r:#ef4444;
+  --y:#f59e0b;
+  --b:#2563eb;
+  --s:#64748b;
+  --t:#0f172a;
+  --soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --bg:
+    radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+    radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+    #f6f7fb;
+  background:var(--bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--t);
+  font:13px/1.45 Inter,system-ui,sans-serif;
+}
+.dcl *{box-sizing:border-box}
+.dcl a{text-decoration:none;color:inherit}
+
+.dcl .shell{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+.dcl .top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.dcl .brand{display:flex;gap:10px}
+.dcl .mark{
+  width:44px;height:44px;border-radius:14px;
+  background:linear-gradient(135deg,var(--i),var(--c));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900
+}
+.dcl h2{margin:0;font-size:18px;font-weight:900}
+.dcl .sub{margin-top:4px;color:var(--s);font-size:12px;font-weight:700}
+.dcl .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dcl .chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--soft);
+  padding:6px 10px;border-radius:999px;font-size:10.5px;font-weight:900
+}
+.dcl .chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--i)
+}
+
+.dcl .top-actions{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center
+}
+.dcl .btnx{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:40px;padding:0 16px;width:auto!important;height:auto!important;
+  border-radius:12px!important;border:1px solid var(--line);
+  background:#fff;color:var(--t);font:800 12px Inter,system-ui,sans-serif;
+  white-space:nowrap;line-height:1;transition:.18s ease;cursor:pointer
+}
+.dcl .btnx:hover{transform:translateY(-1px)}
+.dcl .btnx.primary{
+  background:linear-gradient(120deg,var(--i),var(--c));
+  color:#fff;border-color:transparent
+}
+.dcl .btnx.soft{background:#fff;color:var(--t)}
+.dcl .btnx.green{background:rgba(16,185,129,.10);color:#047857;border-color:rgba(16,185,129,.18)}
+.dcl .btnx.red{background:rgba(239,68,68,.10);color:#b91c1c;border-color:rgba(239,68,68,.18)}
+
+.dcl .filters{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:1.6fr 1fr 1.4fr 1fr 1fr auto auto;
+  gap:10px;
+  align-items:end;
+  padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff
+}
+@media(max-width:1200px){
+  .dcl .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .dcl .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .dcl .filters{grid-template-columns:1fr}
+}
+.dcl .fld{display:flex;flex-direction:column;gap:5px}
+.dcl .fld label{
+  font-size:10px;font-weight:900;color:var(--s);
+  text-transform:uppercase;letter-spacing:.05em;margin-left:6px
+}
+.dcl .fld input,
+.dcl .fld select{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:12px;
+  padding:10px 12px;
+  font:800 12px Inter,sans-serif;
+  color:var(--t)
+}
+
+.dcl .kpis{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:10px
+}
+@media(max-width:1200px){.dcl .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.dcl .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.dcl .kpis{grid-template-columns:1fr}}
+
+.dcl .kpi{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:16px;
+  padding:12px
+}
+.dcl .kpi small{
+  display:block;color:var(--s);font-size:10px;font-weight:900;
+  text-transform:uppercase;margin-bottom:6px
+}
+.dcl .kpi .v{font-size:18px;font-weight:900}
+.dcl .kpi .m{margin-top:4px;color:var(--s);font-size:11px;font-weight:700}
+.dcl .v.green{color:var(--g)}
+.dcl .v.orange{color:var(--y)}
+.dcl .v.blue{color:var(--b)}
+
+.dcl .table-card{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  overflow:hidden;
+  background:#fff
+}
+.dcl .table-head{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:12px 14px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff)
+}
+.dcl .table-head .t{font-size:13px;font-weight:900}
+.dcl .table-head .m{color:var(--s);font-size:11px;font-weight:700}
+
+.dcl .table-wrap{overflow:auto;background:var(--soft)}
+.dcl table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  min-width:980px
+}
+.dcl th,.dcl td{
+  padding:10px 10px;
+  border-bottom:1px solid rgba(148,163,184,.16)
+}
+.dcl thead{background:rgba(15,23,42,.04)}
+.dcl thead th{
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:.10em;
+  font-weight:900
+}
+.dcl .right{text-align:right}
+.dcl .title{font-weight:900}
+.dcl .sub2{margin-top:3px;color:var(--s);font-size:11px;font-weight:700}
+.dcl .money{font-weight:900;color:var(--g)}
+
+.dcl .badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 8px;border-radius:999px;
+  font-size:10px;font-weight:900;border:1px solid var(--line);background:#fff
+}
+.dcl .badge.green{background:rgba(16,185,129,.10);color:#047857;border-color:rgba(16,185,129,.18)}
+.dcl .badge.yellow{background:rgba(245,158,11,.10);color:#92400e;border-color:rgba(245,158,11,.18)}
+.dcl .badge.blue{background:rgba(37,99,235,.10);color:#1d4ed8;border-color:rgba(37,99,235,.18)}
+.dcl .badge.gray{background:rgba(148,163,184,.12);color:#475569;border-color:rgba(148,163,184,.18)}
+
+.dcl .actions{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  align-items:center
+}
+
+.dcl .empty{
+  padding:18px;
+  color:var(--s);
+  text-align:center;
+  font-weight:700
+}
+
+.dcl .pager{
+  padding:12px 14px;
+  border-top:1px solid rgba(15,23,42,.08);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#fff;
+}
+.dcl .pager-meta{font-size:12px;color:var(--s);font-weight:700}
+.dcl .pager-links{display:flex;gap:8px;flex-wrap:wrap}
+
+.dcl .linkline{
+  margin-top:12px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap
+}
+
+@media(max-width:860px){
+  .dcl table,.dcl tbody,.dcl tr,.dcl td{display:block;width:100%}
+  .dcl thead{display:none}
+  .dcl table{min-width:0}
+  .dcl tr{
+    margin:10px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .dcl td::before{
+    content:attr(data-label);
+    display:block;
+    font-size:10px;
+    font-weight:900;
+    color:var(--s);
+    text-transform:uppercase;
+    margin-bottom:4px
+  }
+  .dcl .right{text-align:left}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dcl">
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">🍽</div>
+        <div>
+          <h2>Daily Consumption</h2>
+          <div class="sub">Record and review raw or processed stock consumed each day.</div>
+          <div class="meta">
+            <span class="chip primary">BURSOR CONSUMPTION LOG</span>
+            <span class="chip">Raw + Processed usage</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="{% url 'bursor:bursor_dailyconsumption_create' %}" class="btnx primary">➕ New Consumption</a>
+        <a href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}export=csv" class="btnx soft">⬇ CSV</a>
+        <a href="{% url 'bursor:bursor_stock_dashboard' %}" class="btnx soft">📊 Stock Dashboard</a>
+        <a href="{% url 'bursor:bursor_processed_inventory' %}" class="btnx soft">📦 Processed Inventory</a>
+      </div>
+    </div>
+
+    <form method="get" class="filters">
+      <div class="fld">
+        <label for="q">Search</label>
+        <input id="q" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Item name / remarks">
+      </div>
+
+      <div class="fld">
+        <label for="kind">Kind</label>
+        <select id="kind" name="kind">
+          <option value="" {% if not request.GET.kind %}selected{% endif %}>All kinds</option>
+          <option value="processed" {% if request.GET.kind == 'processed' %}selected{% endif %}>Processed</option>
+          <option value="raw" {% if request.GET.kind == 'raw' %}selected{% endif %}>Raw</option>
+        </select>
+      </div>
+
+      <div class="fld">
+        <label for="item">Item</label>
+        <input id="item" name="item" value="{{ request.GET.item|default:'' }}" placeholder="p:12 or s:8">
+      </div>
+
+      <div class="fld">
+        <label for="start">Start</label>
+        <input id="start" type="date" name="start" value="{{ request.GET.start|default:'' }}">
+      </div>
+
+      <div class="fld">
+        <label for="end">End</label>
+        <input id="end" type="date" name="end" value="{{ request.GET.end|default:'' }}">
+      </div>
+
+      <div class="fld">
+        <label>&nbsp;</label>
+        <button type="submit" class="btnx primary">Apply</button>
+      </div>
+
+      {% if request.GET.q or request.GET.kind or request.GET.item or request.GET.start or request.GET.end %}
+      <div class="fld">
+        <label>&nbsp;</label>
+        <a href="{% url 'bursor:bursor_dailyconsumption_list' %}" class="btnx soft">✖ Clear</a>
+      </div>
+      {% endif %}
+    </form>
+
+    <div class="kpis">
+      <div class="kpi">
+        <small>Total rows</small>
+        <div class="v">{{ rows|length|intcomma }}</div>
+        <div class="m">Visible on current page</div>
+      </div>
+
+      <div class="kpi">
+        <small>Processed entries</small>
+        <div class="v blue">
+          {% for row in rows %}{% if row.processed_product_id %}1{% endif %}{% empty %}0{% endfor %}
+        </div>
+        <div class="m">Page-level processed consumption</div>
+      </div>
+
+      <div class="kpi">
+        <small>Raw entries</small>
+        <div class="v orange">
+          {% for row in rows %}{% if row.seasonal_product_id %}1{% endif %}{% empty %}0{% endfor %}
+        </div>
+        <div class="m">Page-level raw consumption</div>
+      </div>
+
+      <div class="kpi">
+        <small>Latest record</small>
+        <div class="v">
+          {% if rows %}{{ rows.0.date|date:"d M Y" }}{% else %}—{% endif %}
+        </div>
+        <div class="m">Most recent visible entry</div>
+      </div>
+
+      <div class="kpi">
+        <small>Flow</small>
+        <div class="v green">Active</div>
+        <div class="m">Daily stock movement log</div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-head">
+        <div class="t">Daily consumption register</div>
+        <div class="m">
+          {% if page_obj and page_obj.paginator %}
+            {{ page_obj.paginator.count|intcomma }} rows
+          {% else %}
+            {{ rows|length|intcomma }} rows
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Kind</th>
+              <th>Item</th>
+              <th class="right">Quantity</th>
+              <th>Recorded By</th>
+              <th>Remarks</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td data-label="#">
+                  {% if page_obj and page_obj.start_index %}
+                    {{ page_obj.start_index|add:forloop.counter0 }}
+                  {% else %}
+                    {{ forloop.counter }}
+                  {% endif %}
+                </td>
+
+                <td data-label="Date">
+                  <div class="title">{{ row.date|date:"d M Y" }}</div>
+                  <div class="sub2">
+                    {% if row.academic_session %}{{ row.academic_session }}{% else %}No session{% endif %}
+                  </div>
+                </td>
+
+                <td data-label="Kind">
+                  {% if row.processed_product_id %}
+                    <span class="badge blue">Processed</span>
+                  {% elif row.seasonal_product_id %}
+                    <span class="badge yellow">Raw</span>
+                  {% else %}
+                    <span class="badge gray">Unknown</span>
+                  {% endif %}
+                </td>
+
+                <td data-label="Item">
+                  <div class="title">{{ row.display_name|default:"—" }}</div>
+                  <div class="sub2">
+                    {% if row.processed_product_id and row.processed_product.source_product %}
+                      Source: {{ row.processed_product.source_product }}
+                    {% elif row.seasonal_product_id %}
+                      Seasonal item
+                    {% endif %}
+                  </div>
+                </td>
+
+                <td data-label="Quantity" class="right money">
+                  {{ row.quantity_used|default:0|floatformat:3|intcomma }} {{ row.unit|default:"kg" }}
+                </td>
+
+                <td data-label="Recorded By">
+                  <div class="title">{{ row.recorded_by|default:"—" }}</div>
+                </td>
+
+                <td data-label="Remarks">
+                  <div class="sub2">{{ row.remarks|default:"—"|truncatechars:80 }}</div>
+                </td>
+
+                <td data-label="Actions">
+                  <div class="actions">
+                    <a href="{% url 'bursor:bursor_dailyconsumption_update' row.pk %}" class="btnx soft">Edit</a>
+                    <a href="{% url 'bursor:bursor_dailyconsumption_delete' row.pk %}" class="btnx red">Delete</a>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="8" class="empty">No daily consumption records found.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if is_paginated %}
+      <div class="pager">
+        <div class="pager-meta">
+          Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ page_obj.paginator.count|intcomma }}
+        </div>
+
+        <div class="pager-links">
+          {% if page_obj.has_previous %}
+            <a class="btnx soft" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.kind %}&kind={{ request.GET.kind }}{% endif %}{% if request.GET.item %}&item={{ request.GET.item }}{% endif %}{% if request.GET.start %}&start={{ request.GET.start }}{% endif %}{% if request.GET.end %}&end={{ request.GET.end }}{% endif %}">← Prev</a>
+          {% endif %}
+
+          <span class="btnx soft" style="pointer-events:none;">
+            Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+          </span>
+
+          {% if page_obj.has_next %}
+            <a class="btnx soft" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.kind %}&kind={{ request.GET.kind }}{% endif %}{% if request.GET.item %}&item={{ request.GET.item }}{% endif %}{% if request.GET.start %}&start={{ request.GET.start }}{% endif %}{% if request.GET.end %}&end={{ request.GET.end }}{% endif %}">Next →</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="linkline">
+      <a href="{% url 'bursor:bursor_processed_inventory' %}" class="btnx soft">📦 Processed Inventory</a>
+      <a href="{% url 'bursor:bursor_seasonalproduct_list' %}" class="btnx soft">🌾 Seasonal Products</a>
+      <a href="{% url 'bursor:bursor_seasonalpurchase_list' %}" class="btnx soft">🧾 Seasonal Purchases</a>
+      <a href="{% url 'bursor:bursor_processingbatch_list' %}" class="btnx soft">⚙️ Processing Batches</a>
+      <a href="{% url 'bursor:bursor_stock_dashboard' %}" class="btnx soft">📊 Stock Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

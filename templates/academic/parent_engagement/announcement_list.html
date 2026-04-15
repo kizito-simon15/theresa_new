@@ -1,0 +1,649 @@
+{% extends "academic/base.html" %}
+
+{% block title %}Parent Announcements{% endblock %}
+
+{% block extra_css %}
+<style>
+  .aal-page{
+    display:grid;
+    gap:24px;
+    width:100%;
+  }
+
+  .aal-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:28px 28px 26px;
+    background:
+      radial-gradient(circle at top right, rgba(59,130,246,.18), transparent 28%),
+      radial-gradient(circle at bottom left, rgba(99,102,241,.10), transparent 22%),
+      linear-gradient(135deg, #ffffff 0%, #f7fbff 46%, #f2f7ff 100%);
+    border:1px solid rgba(59,130,246,.10);
+    box-shadow:0 18px 45px rgba(15,23,42,.06);
+  }
+
+  .aal-hero::after{
+    content:"";
+    position:absolute;
+    right:-40px;
+    bottom:-40px;
+    width:180px;
+    height:180px;
+    border-radius:999px;
+    background:linear-gradient(135deg, rgba(37,99,235,.10), rgba(79,70,229,.07));
+    filter:blur(8px);
+    pointer-events:none;
+  }
+
+  .aal-hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .aal-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:34px;
+    padding:0 14px;
+    border-radius:999px;
+    background:#eef4ff;
+    color:#2563eb;
+    border:1px solid rgba(37,99,235,.10);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .aal-title{
+    margin:14px 0 0;
+    font-size:34px;
+    line-height:1.03;
+    letter-spacing:-.04em;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .aal-subtitle{
+    margin:10px 0 0;
+    max-width:72ch;
+    color:#475569;
+    font-size:14px;
+    line-height:1.8;
+    font-weight:500;
+  }
+
+  .aal-btn{
+    min-height:46px;
+    padding:0 16px;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    transition:.18s ease;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+
+  .aal-btn:hover{
+    transform:translateY(-1px);
+  }
+
+  .aal-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    box-shadow:0 14px 28px rgba(37,99,235,.18);
+  }
+
+  .aal-btn-soft{
+    background:#fff;
+    color:#0f172a;
+    border-color:#e2e8f0;
+    box-shadow:0 8px 22px rgba(15,23,42,.04);
+  }
+
+  .aal-filter-card,
+  .aal-card,
+  .aal-stat{
+    border-radius:24px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    box-shadow:0 16px 38px rgba(15,23,42,.05);
+  }
+
+  .aal-filter-card{
+    padding:18px;
+  }
+
+  .aal-filter-form{
+    display:grid;
+    grid-template-columns:minmax(0,1.3fr) 180px auto;
+    gap:12px;
+    align-items:end;
+  }
+
+  .aal-field{
+    display:grid;
+    gap:8px;
+  }
+
+  .aal-label{
+    font-size:11px;
+    line-height:1.2;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+  }
+
+  .aal-input,
+  .aal-select{
+    width:100%;
+    min-height:46px;
+    border:1px solid #dbe4f0;
+    border-radius:16px;
+    background:#fff;
+    color:#0f172a;
+    padding:0 14px;
+    outline:none;
+    font-size:13px;
+    font-weight:700;
+    box-shadow:0 4px 16px rgba(15,23,42,.02);
+  }
+
+  .aal-input:focus,
+  .aal-select:focus{
+    border-color:#93c5fd;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .aal-filter-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .aal-stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:16px;
+  }
+
+  .aal-stat{
+    padding:20px;
+    display:grid;
+    gap:8px;
+  }
+
+  .aal-stat-label{
+    font-size:12px;
+    font-weight:800;
+    color:#64748b;
+  }
+
+  .aal-stat-value{
+    font-size:28px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:-.04em;
+    color:#0f172a;
+  }
+
+  .aal-stat-sub{
+    font-size:11px;
+    line-height:1.7;
+    color:#64748b;
+    font-weight:600;
+  }
+
+  .aal-card-head{
+    padding:22px 22px 0;
+  }
+
+  .aal-card-title{
+    margin:0;
+    font-size:19px;
+    line-height:1.12;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .aal-card-sub{
+    margin:7px 0 0;
+    color:#64748b;
+    font-size:12px;
+    line-height:1.7;
+    font-weight:600;
+  }
+
+  .aal-card-body{
+    padding:22px;
+  }
+
+  .aal-grid{
+    display:grid;
+    gap:16px;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .aal-item{
+    border:1px solid #e5eef9;
+    border-radius:24px;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.06), transparent 22%),
+      linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    box-shadow:0 10px 24px rgba(15,23,42,.04);
+    padding:20px;
+    display:grid;
+    gap:16px;
+  }
+
+  .aal-item-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+  }
+
+  .aal-item-title{
+    margin:0;
+    font-size:18px;
+    line-height:1.3;
+    font-weight:900;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  .aal-item-body{
+    font-size:13px;
+    line-height:1.8;
+    color:#475569;
+    font-weight:600;
+    word-break:break-word;
+  }
+
+  .aal-status{
+    min-height:31px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-size:11px;
+    font-weight:900;
+    border:1px solid #dbe4f0;
+    white-space:nowrap;
+  }
+
+  .aal-status.active{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .aal-status.inactive{
+    color:#92400e;
+    background:#fef3c7;
+    border-color:#fde68a;
+  }
+
+  .aal-meta{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .aal-meta-box{
+    border:1px solid #e2e8f0;
+    background:#fff;
+    border-radius:18px;
+    padding:14px;
+  }
+
+  .aal-meta-label{
+    font-size:10px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#64748b;
+  }
+
+  .aal-meta-value{
+    margin-top:6px;
+    font-size:13px;
+    font-weight:800;
+    line-height:1.6;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  .aal-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .aal-badge{
+    min-height:31px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#fff;
+    border:1px solid #dbe4f0;
+    color:#334155;
+    font-size:11px;
+    font-weight:800;
+  }
+
+  .aal-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .aal-empty{
+    padding:34px 18px;
+    border:1px dashed #dbe4f0;
+    border-radius:24px;
+    text-align:center;
+    background:#f8fbff;
+    color:#64748b;
+    font-size:13px;
+    line-height:1.8;
+    font-weight:700;
+  }
+
+  .aal-pagination{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    padding-top:6px;
+    flex-wrap:wrap;
+  }
+
+  .aal-page-link,
+  .aal-page-current{
+    min-height:40px;
+    padding:0 14px;
+    border-radius:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:900;
+  }
+
+  .aal-page-link{
+    border:1px solid #dbe4f0;
+    background:#fff;
+    color:#0f172a;
+    text-decoration:none;
+  }
+
+  .aal-page-current{
+    border:1px solid #bfdbfe;
+    background:#eff6ff;
+    color:#2563eb;
+  }
+
+  @media (max-width: 992px){
+    .aal-filter-form{
+      grid-template-columns:1fr;
+    }
+
+    .aal-stats{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .aal-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 768px){
+    .aal-hero{
+      padding:20px;
+      border-radius:22px;
+    }
+
+    .aal-title{
+      font-size:26px;
+    }
+
+    .aal-filter-card,
+    .aal-card,
+    .aal-stat{
+      border-radius:22px;
+    }
+
+    .aal-card-head,
+    .aal-card-body{
+      padding-left:16px;
+      padding-right:16px;
+    }
+
+    .aal-stats{
+      grid-template-columns:1fr;
+    }
+
+    .aal-meta{
+      grid-template-columns:1fr;
+    }
+
+    .aal-actions .aal-btn,
+    .aal-filter-actions .aal-btn{
+      flex:1 1 auto;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="aal-page">
+
+  <section class="aal-hero">
+    <div class="aal-hero-top">
+      <div>
+        <div class="aal-kicker">
+          <i class="bi bi-megaphone-fill"></i>
+          <span>Parent Engagement</span>
+        </div>
+        <h1 class="aal-title">Parent announcements</h1>
+        <p class="aal-subtitle">
+          Tengeneza, simamia na fuatilia matangazo yanayoenda kwa wazazi kwa darasa, mwanafunzi au kundi maalum.
+        </p>
+      </div>
+
+      <a href="{{ create_url }}" class="aal-btn aal-btn-primary">
+        <i class="bi bi-plus-circle-fill"></i>
+        <span>Create announcement</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="aal-filter-card">
+    <form method="get" class="aal-filter-form">
+      <div class="aal-field">
+        <label class="aal-label" for="id_q">Search</label>
+        <input
+          type="text"
+          name="q"
+          id="id_q"
+          value="{{ q|default:'' }}"
+          class="aal-input"
+          placeholder="Search by title, body, class or subject..."
+        >
+      </div>
+
+      <div class="aal-field">
+        <label class="aal-label" for="id_active">Status</label>
+        <select name="active" id="id_active" class="aal-select">
+          <option value="" {% if not active %}selected{% endif %}>All</option>
+          <option value="yes" {% if active == 'yes' %}selected{% endif %}>Active</option>
+          <option value="no" {% if active == 'no' %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+
+      <div class="aal-filter-actions">
+        <button type="submit" class="aal-btn aal-btn-primary">
+          <i class="bi bi-funnel-fill"></i>
+          <span>Apply</span>
+        </button>
+
+        <a href="{% url 'academic:parent-engagement-announcements' %}" class="aal-btn aal-btn-soft">
+          <i class="bi bi-arrow-clockwise"></i>
+          <span>Reset</span>
+        </a>
+      </div>
+    </form>
+  </section>
+
+  <section class="aal-stats">
+    <article class="aal-stat">
+      <div class="aal-stat-label">Announcements</div>
+      <div class="aal-stat-value">{{ announcements|length }}</div>
+      <div class="aal-stat-sub">Yanayoonekana kwenye page hii.</div>
+    </article>
+
+    <article class="aal-stat">
+      <div class="aal-stat-label">Page total</div>
+      <div class="aal-stat-value">{{ page_obj.paginator.count|default:0 }}</div>
+      <div class="aal-stat-sub">Jumla ya announcements kulingana na filter.</div>
+    </article>
+
+    <article class="aal-stat">
+      <div class="aal-stat-label">Active items</div>
+      <div class="aal-stat-value">{{ active_announcements_on_page|default:0 }}</div>
+      <div class="aal-stat-sub">Active ndani ya page ya sasa.</div>
+    </article>
+
+    <article class="aal-stat">
+      <div class="aal-stat-label">Recipients</div>
+      <div class="aal-stat-value">{{ total_recipients_on_page|default:0 }}</div>
+      <div class="aal-stat-sub">Jumla ya walengwa kwenye page hii.</div>
+    </article>
+  </section>
+
+  <section class="aal-card">
+    <div class="aal-card-head">
+      <h2 class="aal-card-title">Announcement list</h2>
+      <p class="aal-card-sub">Fungua detail, hakiki recipients na simamia matangazo ya wazazi.</p>
+    </div>
+
+    <div class="aal-card-body">
+      {% if announcements %}
+        <div class="aal-grid">
+          {% for item in announcements %}
+            <article class="aal-item">
+              <div class="aal-item-top">
+                <div>
+                  <h3 class="aal-item-title">{{ item.title }}</h3>
+                </div>
+
+                <span class="aal-status {% if item.is_active %}active{% else %}inactive{% endif %}">
+                  <i class="bi {% if item.is_active %}bi-check-circle-fill{% else %}bi-pause-circle-fill{% endif %}"></i>
+                  <span>{% if item.is_active %}Active{% else %}Inactive{% endif %}</span>
+                </span>
+              </div>
+
+              <div class="aal-item-body">
+                {{ item.body|truncatechars:180 }}
+              </div>
+
+              <div class="aal-meta">
+                <div class="aal-meta-box">
+                  <div class="aal-meta-label">Scope</div>
+                  <div class="aal-meta-value">{{ item.get_scope_type_display|default:item.scope_type|default:"—" }}</div>
+                </div>
+
+                <div class="aal-meta-box">
+                  <div class="aal-meta-label">Recipients</div>
+                  <div class="aal-meta-value">{{ item.recipients_count|default:0 }}</div>
+                </div>
+
+                <div class="aal-meta-box">
+                  <div class="aal-meta-label">Publish from</div>
+                  <div class="aal-meta-value">
+                    {% if item.publish_from %}{{ item.publish_from|date:"d M Y, H:i" }}{% else %}—{% endif %}
+                  </div>
+                </div>
+
+                <div class="aal-meta-box">
+                  <div class="aal-meta-label">Posted by</div>
+                  <div class="aal-meta-value">{{ item.posted_by|default:"—" }}</div>
+                </div>
+              </div>
+
+              <div class="aal-badges">
+                {% if item.student_class %}
+                  <span class="aal-badge">
+                    <i class="bi bi-mortarboard"></i>
+                    <span>{{ item.student_class }}</span>
+                  </span>
+                {% endif %}
+
+                {% if item.subject %}
+                  <span class="aal-badge">
+                    <i class="bi bi-journal-text"></i>
+                    <span>{{ item.subject }}</span>
+                  </span>
+                {% endif %}
+
+                {% if item.student %}
+                  <span class="aal-badge">
+                    <i class="bi bi-person-badge"></i>
+                    <span>{{ item.student }}</span>
+                  </span>
+                {% endif %}
+              </div>
+
+              <div class="aal-actions">
+                <a href="{% url 'academic:parent-engagement-announcement-detail' item.id %}" class="aal-btn aal-btn-primary">
+                  <i class="bi bi-box-arrow-up-right"></i>
+                  <span>Open</span>
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+          <div class="aal-pagination">
+            {% if page_obj.has_previous %}
+              <a class="aal-page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if active %}&active={{ active }}{% endif %}">
+                <i class="bi bi-arrow-left"></i>
+                <span>Previous</span>
+              </a>
+            {% endif %}
+
+            <span class="aal-page-current">
+              Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+              <a class="aal-page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if active %}&active={{ active }}{% endif %}">
+                <span>Next</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="aal-empty">
+          Hakuna announcement iliyotengenezwa bado.
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

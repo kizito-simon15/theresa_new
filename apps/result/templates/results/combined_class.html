@@ -1,0 +1,910 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}
+  Combined · {{ student_class.name }} · {{ scheme.name }}
+{% endblock %}
+
+{% block extra_css %}
+  {% include "results/_ui_assets.html" %}
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <style>
+    :root{
+      --ink:#0f172a;
+      --mut:#64748b;
+      --paper:#ffffff;
+      --soft:#f8fafc;
+      --brd:#e5e7eb;
+      --brand:#2563eb;
+      --accent:#22c55e;
+      --accent2:#4f46e5;
+      --bad:#ef4444;
+      --shadow-soft:0 18px 40px rgba(15,23,42,.12);
+      --xs:.72rem;
+      --sm:.82rem;
+      --md:.9rem;
+      --lg:1rem;
+    }
+    html.dark{
+      --ink:#e5e7eb;
+      --mut:#94a3b8;
+      --paper:#020617;
+      --soft:#020617;
+      --brd:#1f2937;
+      --shadow-soft:0 18px 40px rgba(15,23,42,.7);
+    }
+
+    body{color:var(--ink);background:#f1f5f9;}
+    .container-fluid{max-width:1260px;}
+
+    /* HERO */
+    .hero-premium{
+      background:
+        radial-gradient(circle at 0% 0%,#22c55e 0,#16a34a 18%,rgba(34,197,94,0.02) 40%),
+        radial-gradient(circle at 100% 0%,#4f46e5 0,#1d4ed8 24%,rgba(79,70,229,.05) 60%),
+        linear-gradient(135deg,#0f172a 0%,#1e3a8a 45%,#22c55e 100%);
+      border-radius:24px;
+      color:#f9fafb;
+      padding:18px 22px;
+      box-shadow:var(--shadow-soft);
+      position:relative;
+      overflow:hidden;
+    }
+    .hero-premium::after{
+      content:"";
+      position:absolute;
+      inset:auto -80px -120px;
+      height:180px;
+      background:radial-gradient(circle at 50% 0%,rgba(248,250,252,.22),transparent 65%);
+      opacity:.7;
+      pointer-events:none;
+    }
+    .hero-main{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      gap:14px;
+      position:relative;
+      z-index:1;
+    }
+    .hero-title{
+      font-size:1.1rem;
+      font-weight:900;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    .hero-sub{
+      font-size:.78rem;
+      opacity:.9;
+    }
+    .hero-meta-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.45rem;
+      margin-top:.4rem;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      padding:.22rem .6rem;
+      border-radius:999px;
+      background:rgba(15,23,42,.18);
+      border:1px solid rgba(148,163,184,.45);
+      font-size:.72rem;
+      backdrop-filter:blur(8px);
+      white-space:nowrap;
+    }
+    .chip strong{font-weight:700;}
+    .chip .pill{
+      border-radius:999px;
+      background:rgba(15,23,42,.86);
+      padding:.08rem .4rem;
+      font-size:.7rem;
+      font-weight:700;
+    }
+    .chip-soft{
+      background:rgba(15,23,42,.08);
+      border-color:rgba(148,163,184,.4);
+    }
+
+    .hero-stats{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.5rem;
+      align-items:flex-end;
+    }
+    .hero-stat{
+      min-width:140px;
+      padding:.5rem .8rem;
+      border-radius:14px;
+      border:1px solid rgba(148,163,184,.35);
+      background:rgba(15,23,42,.12);
+      font-size:.75rem;
+    }
+    .hero-stat label{
+      display:flex;
+      align-items:center;
+      gap:.3rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      font-size:.67rem;
+      opacity:.78;
+    }
+    .hero-stat .val{
+      display:flex;
+      align-items:baseline;
+      gap:.25rem;
+      margin-top:.12rem;
+      font-weight:800;
+      font-size:.98rem;
+    }
+    .hero-stat .val span.sub{
+      font-size:.7rem;
+      opacity:.9;
+    }
+
+    /* CARDS + TABLE */
+    .cardx{
+      background:var(--paper);
+      border-radius:18px;
+      border:1px solid var(--brd);
+      box-shadow:var(--shadow-soft);
+      margin-top:16px;
+      overflow:hidden;
+    }
+    .cardx-header{
+      padding:10px 16px;
+      border-bottom:1px solid var(--brd);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:.6rem;
+      font-size:.78rem;
+    }
+    .cardx-header h2{
+      margin:0;
+      font-size:.9rem;
+      font-weight:800;
+      display:flex;
+      align-items:center;
+      gap:.35rem;
+    }
+    .cardx-header h2 span.icon{
+      display:inline-flex;
+      width:22px;height:22px;
+      border-radius:999px;
+      align-items:center;justify-content:center;
+      background:#e0f2fe;
+      color:#0f172a;
+      font-size:.9rem;
+    }
+    .muted{color:var(--mut);}
+
+    .cardx-body{
+      padding:0;
+      background:radial-gradient(circle at top,#eff6ff 0, #e5e7eb 45%, #f8fafc 100%);
+    }
+
+    /* TABLE */
+    .table-premium{
+      width:100%;
+      border-collapse:collapse;
+      font-size:.78rem;
+    }
+    .table-premium thead th{
+      border-bottom:1px solid var(--brd);
+      border-right:1px solid var(--brd);
+      padding:6px 6px;
+      font-weight:800;
+      text-transform:uppercase;
+      font-size:.7rem;
+      white-space:nowrap;
+    }
+    .table-premium thead tr:first-child th{
+      background:linear-gradient(90deg,#1d4ed8 0,#22c55e 50%,#0ea5e9 100%);
+      color:#f9fafb;
+      border-bottom-color:#1e40af;
+    }
+    .table-premium thead tr:nth-child(2) th{
+      background:#eef2ff;
+      color:#1f2937;
+    }
+    .table-premium thead th:last-child{
+      border-right:none;
+    }
+
+    .table-premium tbody td{
+      border-bottom:1px solid var(--brd);
+      border-right:1px solid var(--brd);
+      padding:4px 6px;
+      vertical-align:middle;
+      background:#ffffff;
+    }
+    .table-premium tbody tr:nth-child(even) td{
+      background:#f9fafb;
+    }
+    .table-premium tbody td:last-child{
+      border-right:none;
+    }
+    .table-premium tbody tr:hover td{
+      background:#eef2ff;
+    }
+
+    /* background emphasis for subject cells */
+    .subject-cell{
+      background:linear-gradient(to bottom,#f9fafb,#ffffff);
+    }
+    .table-premium tbody tr:nth-child(even) .subject-cell{
+      background:linear-gradient(to bottom,#eff6ff,#ffffff);
+    }
+    .subject-total-cell{
+      background:#e0f2fe;
+      font-weight:700;
+    }
+    .table-premium tbody tr:nth-child(even) .subject-total-cell{
+      background:#dbeafe;
+    }
+
+    .subject-header{
+      text-align:center;
+      border-left:1px solid var(--brd);
+      background:linear-gradient(135deg,#0f172a 0,#1e3a8a 40%,#0369a1 100%);
+      color:#e5e7eb;
+    }
+
+    .cell-num{text-align:center;}
+    .student-cell .name{
+      font-weight:600;
+      font-size:.8rem;
+    }
+    .student-cell .reg{
+      font-size:.7rem;
+      color:var(--mut);
+    }
+
+    .grade-pill{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:22px;
+      padding:.08rem .3rem;
+      border-radius:999px;
+      font-size:.7rem;
+      font-weight:700;
+      border:1px solid transparent;
+    }
+    .grade-a{background:#dcfce7;border-color:#22c55e;color:#166534;}
+    .grade-b{background:#e0f2fe;border-color:#3b82f6;color:#1d4ed8;}
+    .grade-c{background:#fef9c3;border-color:#eab308;color:#854d0e;}
+    .grade-d{background:#fee2e2;border-color:#f97316;color:#7c2d12;}
+    .grade-f{background:#fee2e2;border-color:#ef4444;color:#7f1d1d;}
+
+    .division-pill{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:.06rem .4rem;
+      border-radius:999px;
+      font-size:.7rem;
+      border:1px dashed #94a3b8;
+      color:#0f172a;
+      background:#f1f5f9;
+    }
+    .position-pill{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:22px;
+      padding:.05rem .35rem;
+      border-radius:999px;
+      font-size:.7rem;
+      background:#0f172a;
+      color:#f9fafb;
+    }
+
+    .table-footer-row td{
+      background:#f8fafc !important;
+      font-weight:700;
+      border-top:2px solid #cbd5f5;
+    }
+
+    /* SUMMARY GRID */
+    .summary-grid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:12px;
+      padding:12px 14px 14px;
+      background:linear-gradient(to right,#f8fafc,#f1f5f9);
+      border-top:1px solid var(--brd);
+    }
+    @media (max-width:1100px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media (max-width:720px){.summary-grid{grid-template-columns:1fr;}}
+
+    .summary-card{
+      background:#ffffff;
+      border-radius:14px;
+      border:1px solid var(--brd);
+      padding:8px 10px;
+      font-size:.76rem;
+      box-shadow:0 10px 18px rgba(15,23,42,.06);
+    }
+    .summary-card h3{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin:0 0 4px;
+      font-size:.76rem;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+      color:#0f172a;
+    }
+    .summary-card h3 span.badge-soft{
+      border-radius:999px;
+      padding:.1rem .45rem;
+      font-size:.65rem;
+      border:1px solid #e2e8f0;
+      background:#f8fafc;
+      color:#475569;
+    }
+    .summary-val{
+      font-size:.92rem;
+      font-weight:800;
+      margin-bottom:2px;
+    }
+    .summary-meta{
+      font-size:.72rem;
+      color:var(--mut);
+    }
+
+    .summary-list{margin:0;padding-left:1rem;font-size:.74rem;}
+    .summary-list li+li{margin-top:2px;}
+
+    /* charts */
+    .chart-wrap{
+      width:100%;
+      height:170px;
+      position:relative;
+    }
+    .chart-wrap canvas{
+      position:absolute;
+      inset:0;
+    }
+  </style>
+{% endblock %}
+
+{% block extra_js %}
+  {# JSON blobs for charts #}
+  {{ summary.subj_avgs|default:"[]"|json_script:"subj-avgs-data" }}
+  {{ summary.grade_hist|default:"{}"|json_script:"grade-hist-data" }}
+  {{ summary.division_hist|default:"{}"|json_script:"division-hist-data" }}
+  {{ top_students|default:"[]"|json_script:"top-students-data" }}
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const parseJSON = (id, fallback) => {
+        const el = document.getElementById(id);
+        if (!el) return fallback;
+        try { return JSON.parse(el.textContent); }
+        catch(e){ return fallback; }
+      };
+
+      const subjData    = parseJSON('subj-avgs-data', []);
+      const gradeHist   = parseJSON('grade-hist-data', {});
+      const divHist     = parseJSON('division-hist-data', {});
+      const topStudents = parseJSON('top-students-data', []);
+
+      const palette = [
+        '#2563eb','#22c55e','#f97316','#a855f7',
+        '#06b6d4','#eab308','#ec4899','#0ea5e9',
+        '#10b981','#3b82f6'
+      ];
+
+      // SUBJECT AVERAGES – BAR
+      if (subjData.length && document.getElementById('chart-subjects')) {
+        const ctx = document.getElementById('chart-subjects').getContext('2d');
+        new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: subjData.map(s => s.label),
+            datasets: [{
+              label: 'Average (%)',
+              data: subjData.map(s => s.value),
+              backgroundColor: subjData.map((_,i)=>palette[i%palette.length]),
+              borderWidth: 0,
+              borderRadius: 6,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.parsed.y.toFixed(1)}%`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: { font: { size: 10 } },
+                grid: { drawBorder:false }
+              },
+              x: {
+                ticks: { font: { size: 9 } },
+                grid: { display:false }
+              }
+            }
+          }
+        });
+      }
+
+      // GRADE MIX – DOUGHNUT
+      if (document.getElementById('chart-grades')) {
+        const ctx2 = document.getElementById('chart-grades').getContext('2d');
+        const order = ['A','B','C','D','F'];
+        const gradeColors = {
+          A:'#22c55e', B:'#2563eb', C:'#eab308', D:'#f97316', F:'#ef4444'
+        };
+        new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: order,
+            datasets: [{
+              data: order.map(k => gradeHist[k] || 0),
+              backgroundColor: order.map(k => gradeColors[k]),
+              hoverOffset: 6,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth:10, font:{size:10} }
+              },
+              tooltip: {
+                callbacks:{
+                  label:(ctx)=>`${ctx.label}: ${ctx.parsed} student${ctx.parsed===1?'':'s'}`
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // DIVISION MIX – DOUGHNUT
+      if (document.getElementById('chart-divisions')) {
+        const ctx3 = document.getElementById('chart-divisions').getContext('2d');
+        const dOrder = ['I','II','III','IV','0'];
+        const divColors = {
+          I:'#22c55e',
+          II:'#16a34a',
+          III:'#eab308',
+          IV:'#f97316',
+          '0':'#94a3b8'
+        };
+        new Chart(ctx3, {
+          type: 'doughnut',
+          data: {
+            labels: dOrder.map(d => d === '0' ? 'Not graded' : `Dv ${d}`),
+            datasets: [{
+              data: dOrder.map(k => divHist[k] || 0),
+              backgroundColor: dOrder.map(k => divColors[k]),
+              hoverOffset: 6,
+            }]
+          },
+          options: {
+            responsive:true,
+            maintainAspectRatio:false,
+            cutout:'58%',
+            plugins:{
+              legend:{
+                position:'bottom',
+                labels:{ boxWidth:10,font:{size:10} }
+              },
+              tooltip:{
+                callbacks:{
+                  label:(ctx)=>`${ctx.label}: ${ctx.parsed} student${ctx.parsed===1?'':'s'}`
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // TOP STUDENTS – LINE
+      if (topStudents.length && document.getElementById('chart-topline')) {
+        const ctx4 = document.getElementById('chart-topline').getContext('2d');
+        new Chart(ctx4, {
+          type: 'line',
+          data: {
+            labels: topStudents.map(t => t.name),
+            datasets: [{
+              label: 'Average (%)',
+              data: topStudents.map(t => t.avg),
+              borderColor: '#22c55e',
+              backgroundColor: 'rgba(34,197,94,0.15)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 3,
+              pointHoverRadius:4,
+            }]
+          },
+          options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            plugins:{
+              legend:{ display:false },
+              tooltip:{
+                callbacks:{
+                  label:(ctx)=>`${ctx.parsed.y.toFixed(1)}%`
+                }
+              }
+            },
+            scales:{
+              y:{
+                beginAtZero:true,
+                max:100,
+                ticks:{ font:{size:10} },
+                grid:{ drawBorder:false }
+              },
+              x:{
+                ticks:{ font:{size:9} },
+                grid:{ display:false }
+              }
+            }
+          }
+        });
+      }
+    });
+  </script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+  {# ───────── HERO ───────── #}
+  <section class="hero-premium mb-3">
+    <div class="hero-main">
+      <div>
+        <div class="hero-title">{{ school_title }}</div>
+        <div class="hero-sub">{{ exam_heading }}</div>
+
+        <div class="hero-meta-row mt-2">
+          <span class="chip">
+            <i class="bi bi-diagram-3"></i>
+            Scheme: <strong>{{ scheme.name }}</strong>
+          </span>
+          <span class="chip">
+            <i class="bi bi-people"></i>
+            Class: <strong>{{ student_class.name }}</strong>
+          </span>
+          {% if session %}
+            <span class="chip chip-soft">
+              <i class="bi bi-calendar3"></i>
+              Session: <strong>{{ session.name }}</strong>
+            </span>
+          {% endif %}
+          {% if term %}
+            <span class="chip chip-soft">
+              <i class="bi bi-calendar2-week"></i>
+              Term: <strong>{{ term.name }}</strong>
+            </span>
+          {% endif %}
+          <span class="chip chip-soft">
+            <i class="bi bi-mortarboard"></i>
+            Target exam: <strong>{{ scheme.target_exam_type.name }}</strong>
+          </span>
+        </div>
+
+        <div class="hero-meta-row mt-1">
+          {% if summary.best_subject %}
+            <span class="chip">
+              <i class="bi bi-stars"></i>
+              Best subject:
+              <strong>{{ summary.best_subject.label }}</strong>
+              <span class="pill">{{ summary.best_subject.value|floatformat:1 }}</span>
+            </span>
+          {% endif %}
+          <span class="chip chip-soft">
+            Components:
+            <strong>{{ components_count }}</strong>
+          </span>
+          <span class="chip chip-soft">
+            Subjects:
+            <strong>{{ subjects_count }}</strong>
+          </span>
+          <span class="chip chip-soft">
+            Students:
+            <strong>{{ students_count }}</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <label><i class="bi bi-graph-up-arrow"></i> Class average</label>
+          <div class="val">
+            <span>{{ class_avg|floatformat:1 }}</span>
+            <span class="sub">/ 100</span>
+          </div>
+          <div class="summary-meta">Overall combined mean score.</div>
+        </div>
+        <div class="hero-stat">
+          <label><i class="bi bi-pie-chart"></i> Pass rate (A–C)</label>
+          <div class="val">
+            <span>{{ pass_rate|floatformat:1 }}%</span>
+          </div>
+          <div class="summary-meta">Share of students with overall grade A–C.</div>
+        </div>
+        <div class="hero-stat">
+          <label><i class="bi bi-award"></i> Dv (class)</label>
+          <div class="val">
+            <span>{% if class_division %}{{ class_division }}{% else %}—{% endif %}</span>
+          </div>
+          <div class="summary-meta">Tanzanian division based on combined average.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ───────── TABLE CARD ───────── #}
+  <section class="cardx mb-3">
+    <div class="cardx-header">
+      <h2>
+        <span class="icon"><i class="bi bi-table"></i></span>
+        Combined broadsheet
+      </h2>
+      <span class="muted">
+        Each subject shows component scores and combined total. Dv uses national exam rules (best 7).
+      </span>
+    </div>
+
+    <div class="cardx-body table-responsive">
+      <table class="table-premium">
+        <thead>
+          <tr>
+            <th rowspan="2" class="cell-num">#</th>
+            <th rowspan="2">Student</th>
+            <th rowspan="2" class="cell-num">Sex</th>
+            {% for subj in subjects %}
+              <th colspan="{{ per_subject_cols }}" class="subject-header">
+                {{ subj.name|lower|capfirst }}
+              </th>
+            {% endfor %}
+            <th rowspan="2" class="cell-num">Total</th>
+            <th rowspan="2" class="cell-num">Average</th>
+            <th rowspan="2" class="cell-num">Grade</th>
+            <th rowspan="2" class="cell-num">Dv</th>
+            <th rowspan="2" class="cell-num">Pos</th>
+          </tr>
+          <tr>
+            {% for subj in subjects %}
+              {% for comp in components %}
+                <th class="cell-num">
+                  {{ comp.label|default:comp.source_exam_type.name|truncatechars:10 }}
+                </th>
+              {% endfor %}
+              <th class="cell-num">Total</th>
+            {% endfor %}
+          </tr>
+        </thead>
+
+        <tbody>
+          {% if rows %}
+            {% for row in rows %}
+              <tr>
+                <td class="cell-num">{{ forloop.counter }}</td>
+                <td class="student-cell">
+                  <div class="name">
+                    {{ row.student.firstname }} {{ row.student.middle_name }} {{ row.student.surname }}
+                  </div>
+                  <div class="reg">Reg: {{ row.student.registration_number }}</div>
+                </td>
+                <td class="cell-num">{{ row.sex }}</td>
+
+                {% for subj in row.subjects %}
+                  {% for cell in subj.cells %}
+                    <td class="cell-num subject-cell">
+                      {% if cell.absent %}
+                        <span class="text-muted" title="No score">—</span>
+                      {% else %}
+                        {{ cell.show|floatformat:0 }}
+                      {% endif %}
+                    </td>
+                  {% endfor %}
+                  <td class="cell-num subject-total-cell">
+                    {{ subj.total|floatformat:1 }}
+                  </td>
+                {% endfor %}
+
+                <td class="cell-num fw-semibold">
+                  {{ row.total_all|floatformat:1 }}
+                </td>
+                <td class="cell-num fw-semibold">
+                  {{ row.avg|floatformat:1 }}
+                </td>
+                <td class="cell-num">
+                  {% if row.grade_letter %}
+                    {% with gl=row.grade_letter|upper %}
+                      <span class="grade-pill grade-{{ gl|lower }}">
+                        {{ gl }}
+                      </span>
+                    {% endwith %}
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td class="cell-num">
+                  {% if row.division %}
+                    <span class="division-pill">Dv {{ row.division }}</span>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td class="cell-num">
+                  <span class="position-pill">{{ row.position }}</span>
+                </td>
+              </tr>
+            {% endfor %}
+
+            {# FOOTER TOTALS #}
+            <tr class="table-footer-row">
+              <td colspan="3" class="text-end">Class totals</td>
+              {% for total in subject_totals %}
+                <td colspan="{{ per_subject_cols }}" class="cell-num">
+                  {{ total|floatformat:1 }}
+                </td>
+              {% endfor %}
+              <td class="cell-num">
+                {{ class_total|floatformat:1 }}
+              </td>
+              <td class="cell-num">{{ class_avg|floatformat:1 }}</td>
+              <td colspan="3"></td>
+            </tr>
+
+          {% else %}
+            <tr>
+              <td colspan="{{ empty_colspan }}" class="text-center py-5 text-muted">
+                {{ empty_state|default:"No combined data available yet for this class & scheme." }}
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    {# ───────── SUMMARY GRID ───────── #}
+    <div class="summary-grid">
+      <div class="summary-card">
+        <h3>
+          Class overview
+          <span class="badge-soft">overview</span>
+        </h3>
+        <div class="summary-val">{{ class_avg|floatformat:1 }} / 100</div>
+        <div class="summary-meta mb-1">
+          Students: {{ students_count }} • Subjects: {{ subjects_count }} • Components: {{ components_count }}<br>
+          Combined total: {{ class_total|floatformat:1 }}
+        </div>
+        {% if summary.best_subject %}
+          <div class="summary-meta">
+            Best subject (by avg): <strong>{{ summary.best_subject.label }}</strong>
+            — {{ summary.best_subject.value|floatformat:1 }}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="summary-card">
+        <h3>
+          Pass / fail
+          <span class="badge-soft">A–C vs D–F</span>
+        </h3>
+        <div class="summary-val">{{ pass_rate|floatformat:1 }}%</div>
+        <div class="summary-meta mb-1">
+          Passes counted using overall grade A, B, or C.
+        </div>
+        <ul class="summary-list">
+          {% with gh=summary.grade_hist %}
+            <li>A: {{ gh.A|default:0 }}</li>
+            <li>B: {{ gh.B|default:0 }}</li>
+            <li>C: {{ gh.C|default:0 }}</li>
+            <li>D: {{ gh.D|default:0 }}</li>
+            <li>F: {{ gh.F|default:0 }}</li>
+          {% endwith %}
+        </ul>
+      </div>
+
+      <div class="summary-card">
+        <h3>
+          Top students
+          <span class="badge-soft">top 4</span>
+        </h3>
+        {% if top_students %}
+          <ul class="summary-list">
+            {% for t in top_students %}
+              <li>
+                {{ forloop.counter }}.
+                <strong>{{ t.name }}</strong> —
+                {{ t.avg|floatformat:1 }} ({{ t.grade|default:"–" }})
+                {% if t.dv %} · Dv {{ t.dv }}{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="summary-meta">No students yet.</div>
+        {% endif %}
+      </div>
+
+      <div class="summary-card">
+        <h3>
+          Gender &amp; division
+          <span class="badge-soft">cohort</span>
+        </h3>
+        {% with g=summary.gender d=summary.division_hist %}
+          <div class="summary-val">
+            {{ g.male|default:0 }} M · {{ g.female|default:0 }} F
+          </div>
+          <div class="summary-meta mb-1">
+            Headcount based on active students in this class.
+          </div>
+          <ul class="summary-list">
+            <li>Dv I: {{ d.I|default:0 }}</li>
+            <li>Dv II: {{ d.II|default:0 }}</li>
+            <li>Dv III: {{ d.III|default:0 }}</li>
+            <li>Dv IV: {{ d.IV|default:0 }}</li>
+            <li>Not graded: {{ d.0|default:0 }}</li>
+          </ul>
+        {% endwith %}
+      </div>
+    </div>
+  </section>
+
+  {# ───────── ANALYTICS (LIVE CHARTS) ───────── #}
+  <section class="cardx mb-4">
+    <div class="cardx-header">
+      <h2>
+        <span class="icon"><i class="bi bi-bar-chart"></i></span>
+        Analytics
+      </h2>
+      <span class="muted">Interactive charts based on the combined scores.</span>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <h3>Subject averages <span class="badge-soft">by class</span></h3>
+        <div class="chart-wrap"><canvas id="chart-subjects"></canvas></div>
+      </div>
+      <div class="summary-card">
+        <h3>Grade mix <span class="badge-soft">A–F</span></h3>
+        <div class="chart-wrap"><canvas id="chart-grades"></canvas></div>
+      </div>
+      <div class="summary-card">
+        <h3>Division mix <span class="badge-soft">Dv</span></h3>
+        <div class="chart-wrap"><canvas id="chart-divisions"></canvas></div>
+      </div>
+      <div class="summary-card">
+        <h3>Top trend <span class="badge-soft">top 4</span></h3>
+        <div class="chart-wrap"><canvas id="chart-topline"></canvas></div>
+      </div>
+      <div class="summary-card" style="grid-column:1/-1;">
+        <h3>Notes <span class="badge-soft">interpretation</span></h3>
+        <p class="summary-meta mb-1">
+          • Grades: A = 75–100, B = 65–74, C = 45–64, D = 30–44, F = 0–29.<br>
+          • Dv is computed using Tanzanian national examination style (best 7 subjects, lower points → better division).<br>
+          • Charts update automatically when marks or combine schemes change.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

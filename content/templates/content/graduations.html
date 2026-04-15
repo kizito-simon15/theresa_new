@@ -1,0 +1,24 @@
+
+{% extends "base.html" %}
+{% block title %}Graduations Gallery · Victory{% endblock %}
+{% block content %}
+<div class="container-xxl section">
+  <div class="text-center mb-4">
+    <span class="chip"><i class="bi bi-mortarboard"></i> Graduations</span>
+    <h2 class="mt-2 fw-bold">Graduation Highlights</h2>
+    {% if user.is_authenticated %}
+      <a class="btn btn-soft btn-brand" href="{% url 'content:photo_upload' %}"><i class="bi bi-upload"></i> Upload Photos</a>
+    {% endif %}
+  </div>
+  <div class="masonry">
+    {% for photo in object_list %}
+      <a href="{{ photo.image.url }}" class="g glightbox" data-gallery="grads" data-glightbox="title: {{ photo.caption|default:'Graduation' }}">
+        <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Graduation' }}">
+        <span class="veil"></span><span class="caption">{{ photo.caption|default:'Graduation' }}</span>
+      </a>
+    {% empty %}
+      <p class="text-center">No graduation photos yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

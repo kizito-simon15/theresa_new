@@ -1,0 +1,554 @@
+{# templates/finance/reports/dashboard.html ################################ #}
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Reports Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* brand accents */
+  --indigo:#4f46e5; --teal:#0d9488; --amber:#f59e0b; --rose:#e11d48; --sky:#0ea5e9;
+
+  /* LIGHT (default) */
+  --page-bg:#f5f7ff;
+  --card-bg:#ffffff;
+  --card-bg-soft:#f9fafb;
+  --card-border:#e2e8f0;
+  --card-shadow:rgba(15,23,42,.10);
+
+  --text-main:#0f172a;
+  --text-muted:#64748b;
+
+  --table-head-bg:#e5e7eb;
+  --table-row-odd:#ffffff;
+  --table-row-even:#f9fafb;
+  --table-row-hover:#e0f2fe;
+
+  --border-soft:#e5e7eb;
+}
+
+/* DARK – applied when body.repdash-dark is set */
+body.repdash-dark{
+  --page-bg:radial-gradient(circle at top,#1e293b 0,#020617 52%);
+  --card-bg:#020617;
+  --card-bg-soft:#020617;
+  --card-border:#1f2937;
+  --card-shadow:rgba(15,23,42,.8);
+
+  --text-main:#e2e8f0;
+  --text-muted:#94a3b8;
+
+  --table-head-bg:rgba(15,23,42,1);
+  --table-row-odd:rgba(15,23,42,.55);
+  --table-row-even:rgba(15,23,42,.75);
+  --table-row-hover:rgba(30,64,175,.55);
+
+  --border-soft:rgba(51,65,85,1);
+}
+
+*,*:before,*:after{box-sizing:border-box}
+body{
+  background:var(--page-bg);
+  color:var(--text-main);
+  font:15px/1.45 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+h3{margin:0 0 .6rem;font-size:1.05rem;font-weight:700;letter-spacing:-.2px}
+small,.muted{color:var(--text-muted)}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Cards */
+.card{
+  background:var(--card-bg);
+  border-radius:14px;
+  padding:1.1rem 1.3rem;
+  border:1px solid var(--card-border);
+  box-shadow:0 12px 30px var(--card-shadow);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,opacity .18s ease;
+  opacity:0;
+  transform:translateY(20px) scale(.99);
+}
+.card.show{opacity:1;transform:translateY(0) scale(1);}
+.card:hover{
+  transform:translateY(-2px) scale(1.01);
+  border-color:rgba(129,140,248,.9);
+  box-shadow:0 18px 40px var(--card-shadow);
+}
+
+/* Layout helpers */
+.section{margin-top:1.2rem}
+.flex{display:flex;flex-wrap:wrap;gap:1rem}
+.item50{flex:1 1 340px}
+
+/* Tiles */
+.tiles{display:grid;gap:.9rem;margin-top:1.1rem}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  min-height:118px;color:#f9fafb;position:relative;overflow:hidden;
+}
+.tile h4{margin:0;font-size:1.55rem;font-weight:800;letter-spacing:-.4px}
+.tile span{font-size:.76rem;font-weight:700;opacity:.96;text-transform:uppercase;letter-spacing:.06em}
+.tile small{font-size:.7rem;opacity:.9}
+.tile::after{
+  content:"";position:absolute;inset:auto -40%;height:140%;opacity:.25;
+  background:radial-gradient(circle at 5% 0%,rgba(248,250,252,.9),transparent 55%);
+  mix-blend-mode:screen;pointer-events:none;
+}
+.t-indigo{background:linear-gradient(135deg,#4f46e5,#312e81);}
+.t-teal  {background:linear-gradient(135deg,#14b8a6,#0f766e);}
+.t-amber {background:linear-gradient(135deg,#f59e0b,#b45309);}
+.t-rose  {background:linear-gradient(135deg,#fb7185,#9f1239);}
+
+/* Filter bar */
+.filterbar{
+  display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;
+  padding:.45rem .55rem;border-radius:999px;
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  box-shadow:0 8px 24px rgba(15,23,42,.06);
+}
+.filterbar .fld{
+  display:flex;gap:.35rem;align-items:center;
+  background:var(--card-bg-soft);padding:.38rem .7rem;border-radius:999px;
+  border:1px solid var(--border-soft);
+}
+.filterbar label{
+  font-size:.75rem;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:.06em;font-weight:700
+}
+.filterbar select,.filterbar input{
+  border:none;background:transparent;outline:none;
+  font:700 .86rem Inter;color:var(--text-main);
+  min-width:120px;
+}
+.filterbar input{min-width:140px}
+.filterbar select option{color:#0f172a}
+.btn{
+  border:none;border-radius:999px;padding:.48rem 1rem;
+  font:800 .8rem Inter;cursor:pointer;
+  display:inline-flex;align-items:center;gap:.35rem;
+}
+.btn-apply{
+  background:linear-gradient(120deg,#4f46e5,#0ea5e9);
+  color:#f9fafb;border:1px solid rgba(129,140,248,.8);
+}
+.btn-reset{
+  background:transparent;color:var(--text-main);border:1px solid var(--border-soft);
+}
+.btn:hover{filter:brightness(1.05)}
+
+/* Theme toggle */
+.theme-toggle{
+  width:32px;height:32px;border-radius:999px;
+  border:1px solid var(--border-soft);
+  background:var(--card-bg-soft);
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;margin-left:.2rem;position:relative;overflow:hidden;
+}
+.theme-toggle span{position:absolute;transition:opacity .18s ease,transform .18s ease;}
+.theme-toggle .icon-sun{opacity:1;transform:scale(1);}
+.theme-toggle .icon-moon{opacity:.25;transform:scale(.9);}
+body.repdash-dark .theme-toggle .icon-sun{opacity:.25;transform:scale(.9);}
+body.repdash-dark .theme-toggle .icon-moon{opacity:1;transform:scale(1);}
+
+/* Links */
+.links{display:grid;gap:.75rem;margin-top:.8rem}
+@media(min-width:560px){.links{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}}
+.link{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:.6rem;padding:.62rem .9rem;border-radius:14px;
+  background:var(--card-bg-soft);
+  font-size:.78rem;font-weight:800;
+  border:1px solid var(--border-soft);
+  box-shadow:0 10px 24px rgba(15,23,42,.06);
+  transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;
+}
+body.repdash-dark .link{
+  background:radial-gradient(circle at 0 0,#1d283a,#020617);
+  box-shadow:0 18px 35px rgba(15,23,42,.8);
+}
+.link small{font-size:.7rem;color:var(--text-muted);font-weight:700}
+.link:hover{
+  transform:translateY(-2px) translateX(1px);
+  border-color:#6366f1;
+  box-shadow:0 18px 35px rgba(15,23,42,.14);
+}
+body.repdash-dark .link:hover{box-shadow:0 22px 45px rgba(15,23,42,.95);}
+
+/* Tables */
+.table{width:100%;border-collapse:collapse;font-size:.78rem}
+.table th,.table td{padding:.44rem .6rem;vertical-align:middle}
+.table thead{background:var(--table-head-bg);font-weight:800}
+.table thead th{
+  color:#111827;text-transform:uppercase;letter-spacing:.06em;font-size:.68rem
+}
+body.repdash-dark .table thead th{color:#9ca3af;}
+.table tbody tr:nth-child(odd){background:var(--table-row-odd)}
+.table tbody tr:nth-child(even){background:var(--table-row-even)}
+.table tbody tr:hover{background:var(--table-row-hover)}
+.right{text-align:right}
+
+/* Pills */
+.kpi-row{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:.15rem}
+.kpi-pill{
+  flex:1 1 170px;
+  padding:.6rem .75rem;border-radius:999px;
+  background:var(--card-bg-soft);
+  border:1px solid var(--border-soft);
+  font-size:.78rem;display:flex;flex-direction:column;gap:.18rem;
+}
+.kpi-pill span.label{font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+.kpi-pill span.value{font-size:.92rem;font-weight:800}
+
+/* Alert */
+.alert{
+  background:linear-gradient(90deg,rgba(248,113,113,.11),rgba(248,113,113,.02));
+  border-left:4px solid var(--rose);
+  padding:.75rem 1.1rem;border-radius:14px;
+  font-size:.8rem;color:#b91c1c;margin-top:1rem;
+}
+body.repdash-dark .alert{color:#fecaca;}
+.alert strong{display:block;margin-bottom:.35rem}
+
+/* Charts */
+canvas{user-select:none}
+@media(max-width:640px){ .filterbar{border-radius:18px} }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+Chart.register({id:"nodata",afterDraw(c){
+  const hasData=c.data.datasets.some(ds=>ds.data.some(v=>v)); if(hasData) return;
+  const {ctx, chartArea:{left,top,width,height}} = c;
+  ctx.save(); ctx.font="700 14px Inter"; ctx.fillStyle="#cbd5e1"; ctx.textAlign="center";
+  ctx.fillText("No data", left + width/2, top + height/2);
+  ctx.restore();
+}});
+
+document.addEventListener("DOMContentLoaded",()=>{
+  // THEME
+  const toggle = document.getElementById("themeToggle");
+  const applyTheme = (mode)=>{
+    if(mode === "dark") document.body.classList.add("repdash-dark");
+    else document.body.classList.remove("repdash-dark");
+    if(toggle) toggle.dataset.mode = mode;
+  };
+  if(toggle){
+    let saved=null; try{ saved = localStorage.getItem("repDashTheme"); }catch(e){}
+    const initial = (saved === "dark" || saved === "light") ? saved : "light";
+    applyTheme(initial);
+    toggle.addEventListener("click",()=>{
+      const next = (toggle.dataset.mode === "dark") ? "light" : "dark";
+      applyTheme(next);
+      try{ localStorage.setItem("repDashTheme", next); }catch(e){}
+    });
+  }
+
+  // card entrance
+  document.querySelectorAll(".card").forEach((c,i)=>setTimeout(()=>c.classList.add("show"),55*i));
+
+  // roll numbers
+  const roll=(id,val)=>{
+    const el=document.getElementById(id); if(!el) return;
+    val = Number(val)||0;
+    let n=0, step=Math.max(1,Math.floor(val/60)||1);
+    (function tick(){
+      n+=step;
+      if(n>=val){ el.textContent=Number(val).toLocaleString(); return; }
+      el.textContent=n.toLocaleString();
+      requestAnimationFrame(tick);
+    })();
+  };
+  roll("k_in", {{ total_inflows|floatformat:0|default:0 }});
+  roll("k_cash", {{ cash_receipts|floatformat:0|default:0 }});
+  roll("k_wallet", {{ wallet_applied|floatformat:0|default:0 }});
+  roll("k_sal", {{ salary_net|floatformat:0|default:0 }});
+
+  // data
+  const labels = {{ chart_labels|safe }};
+  const cash   = {{ chart_cash|safe }};
+  const credit = {{ chart_credit|safe }};
+  const topups = {{ chart_topups|safe }};
+  const sal    = {{ chart_salary|safe }};
+  const net    = {{ chart_net|safe }};
+
+  const ind="rgba(129,140,248,.9)",
+        tel="rgba(45,212,191,.9)",
+        amb="rgba(251,191,36,.9)",
+        ros="rgba(248,113,113,.9)",
+        sky="rgba(14,165,233,.9)";
+
+  // stacked bar: receipts breakdown
+  new Chart(document.getElementById("bar"),{
+    type:"bar",
+    data:{
+      labels:labels,
+      datasets:[
+        {label:"Fees Cash", backgroundColor:tel, data:cash, stack:"s0"},
+        {label:"Wallet Applied", backgroundColor:ind, data:credit, stack:"s0"},
+        {label:"Wallet Topups", backgroundColor:amb, data:topups, stack:"s0"},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:"index",intersect:false},
+      scales:{
+        x:{stacked:true,grid:{display:false}},
+        y:{stacked:true,beginAtZero:true,grid:{color:"rgba(148,163,184,.6)"}}
+      },
+      plugins:{ legend:{position:"bottom",labels:{boxWidth:12,boxHeight:12,font:{size:11}}} }
+    }
+  });
+
+  // line: net position vs salary
+  new Chart(document.getElementById("line"),{
+    type:"line",
+    data:{
+      labels:labels,
+      datasets:[
+        {label:"Net (Inflows - Salary)", data:net, borderColor:sky, borderWidth:2, tension:.3, pointRadius:3},
+        {label:"Salary Net", data:sal, borderColor:"rgba(248,113,113,.9)", borderWidth:2, tension:.3, pointRadius:2},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:"index",intersect:false},
+      scales:{
+        y:{beginAtZero:true,grid:{color:"rgba(148,163,184,.6)"}}
+      },
+      plugins:{ legend:{position:"bottom"} }
+    }
+  });
+
+  // donut: cash vs wallet vs topups
+  new Chart(document.getElementById("donut"),{
+    type:"doughnut",
+    data:{
+      labels:["Fees Cash","Wallet Applied","Wallet Topups"],
+      datasets:[{
+        data:[{{ cash_receipts|default:0 }},{{ wallet_applied|default:0 }},{{ wallet_topups|default:0 }}],
+        backgroundColor:[tel, ind, amb],
+        borderWidth:0
+      }]
+    },
+    options:{ cutout:"70%", plugins:{legend:{position:"bottom"}} }
+  });
+});
+</script>
+{% endblock %}
+
+{% block content %}
+
+<form class="filterbar" method="get" action="">
+  <div class="fld">
+    <label for="id_period">Period</label>
+    <select id="id_period" name="period">
+      <option value="month" {% if pr.period == "month" %}selected{% endif %}>Monthly</option>
+      <option value="6m" {% if pr.period == "6m" %}selected{% endif %}>Last 6 months</option>
+      <option value="year" {% if pr.period == "year" %}selected{% endif %}>Yearly</option>
+      <option value="custom" {% if pr.period == "custom" %}selected{% endif %}>Custom</option>
+    </select>
+  </div>
+
+  <div class="fld">
+    <label for="id_month">Month</label>
+    <input id="id_month" name="month" placeholder="YYYY-MM" value="{{ request.GET.month|default:months_hint }}">
+  </div>
+
+  <div class="fld">
+    <label for="id_year">Year</label>
+    <select id="id_year" name="year">
+      {% for y in year_options %}
+        <option value="{{ y }}" {% if filter_year == y %}selected{% endif %}>{{ y }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="fld">
+    <label for="id_from">From</label>
+    <input id="id_from" name="from" placeholder="YYYY-MM-DD" value="{{ request.GET.from }}">
+  </div>
+
+  <div class="fld">
+    <label for="id_to">To</label>
+    <input id="id_to" name="to" placeholder="YYYY-MM-DD" value="{{ request.GET.to }}">
+  </div>
+
+  <button class="btn btn-apply" type="submit"><span>Apply</span></button>
+  <a class="btn btn-reset" href="{% url 'finance-reports' %}">Reset</a>
+
+  <span class="muted" style="margin-left:.45rem;font-size:.75rem">
+    Selected: <b>{{ pr.label }}</b> ({{ pr.start }} → {{ pr.end }}) • Updated {{ now|date:"j M Y, H:i" }}
+  </span>
+
+  <button type="button" id="themeToggle" class="theme-toggle" title="Toggle dark mode">
+    <span class="icon-sun">☀️</span>
+    <span class="icon-moon">🌙</span>
+  </button>
+</form>
+
+<div class="card section">
+  <h3>Quick Links</h3>
+  <div class="links">
+    <a class="link" href="{% url 'report-fees-collection' %}?{{ request.GET.urlencode }}">
+      <span>📥 Fees Collection</span><small>cash vs wallet + exports</small>
+    </a>
+    <a class="link" href="{% url 'report-invoices' %}?{{ request.GET.urlencode }}">
+      <span>🧾 Invoice Report</span><small>expected vs paid</small>
+    </a>
+    <a class="link" href="{% url 'report-salaries' %}?{{ request.GET.urlencode }}">
+      <span>💼 Salary Report</span><small>gross, net, deductions</small>
+    </a>
+    <a class="link" href="{% url 'report-fees-collection' %}?{{ request.GET.urlencode }}&export=csv">
+      <span>⬇️ Export CSV</span><small>current period</small>
+    </a>
+  </div>
+</div>
+
+<div class="tiles">
+  <div class="card tile t-indigo">
+    <div>
+      <span>Total Inflows</span>
+      <h4 id="k_in">0</h4>
+      <small style="opacity:.9">Fees cash + wallet + topups</small>
+    </div>
+    <small>Period {{ pr.label }}</small>
+  </div>
+
+  <div class="card tile t-teal">
+    <div>
+      <span>Fees Cash</span>
+      <h4 id="k_cash">0</h4>
+      <small style="opacity:.9">non-credit receipts</small>
+    </div>
+    <small>Receipts: {{ receipts_count|default:0 }}</small>
+  </div>
+
+  <div class="card tile t-amber">
+    <div>
+      <span>Wallet Applied</span>
+      <h4 id="k_wallet">0</h4>
+      <small style="opacity:.9">CREDIT receipts</small>
+    </div>
+    <small>Topups: {{ topups_count|default:0 }}</small>
+  </div>
+
+  <div class="card tile t-rose">
+    <div>
+      <span>Salary Outflow</span>
+      <h4 id="k_sal">0</h4>
+      <small style="opacity:.9">net salary</small>
+    </div>
+    <small>Salary records: {{ salaries_count|default:0 }}</small>
+  </div>
+</div>
+
+<div class="card section">
+  <h3>Performance Snapshot</h3>
+  <div class="kpi-row">
+    <div class="kpi-pill">
+      <span class="label">Net Position (inflows - salary)</span>
+      <span class="value">
+        {% if net_position < 0 %}−{% endif %}{{ net_position|floatformat:0|intcomma }} TZS
+      </span>
+    </div>
+    <div class="kpi-pill">
+      <span class="label">Wallet Topups</span>
+      <span class="value">{{ wallet_topups|floatformat:0|intcomma }} TZS</span>
+    </div>
+    <div class="kpi-pill">
+      <span class="label">Chart Year</span>
+      <span class="value">{{ filter_year }}</span>
+    </div>
+    <div class="kpi-pill">
+      <span class="label">Coverage</span>
+      <span class="value">{{ pr.start }} → {{ pr.end }}</span>
+    </div>
+  </div>
+
+  {% if warnings %}
+    <div class="alert">
+      <strong>⚠️ Attention</strong>
+      <div>{{ warnings }}</div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="flex section">
+  <div class="card item50" style="height:250px;display:flex;align-items:center;justify-content:center">
+    <canvas id="donut" aria-label="Inflows mix" role="img"></canvas>
+  </div>
+
+  <div class="card item50">
+    <h3>Top Classes (Fees)</h3>
+    <table class="table">
+      <thead><tr><th>Class</th><th class="right">TZS</th></tr></thead>
+      <tbody>
+        {% for r in top_classes %}
+          <tr>
+            <td>{{ r.name }}</td>
+            <td class="right">{{ r.total|floatformat:0|intcomma }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="2">— no data —</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="flex section">
+  <div class="card item50">
+    <h3>Top Fee Categories</h3>
+    <table class="table">
+      <thead><tr><th>Category</th><th class="right">TZS</th></tr></thead>
+      <tbody>
+        {% for r in top_categories %}
+          <tr>
+            <td>{{ r.name }}</td>
+            <td class="right">{{ r.total|floatformat:0|intcomma }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="2">— no data —</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card item50">
+    <h3>Recent Receipts</h3>
+    <table class="table">
+      <thead><tr><th>Date</th><th>Method</th><th class="right">TZS</th></tr></thead>
+      <tbody>
+        {% for r in recent_receipts %}
+          <tr>
+            <td>{{ r.date_paid|date:"d M" }}</td>
+            <td>{{ r.payment_method|default:"—" }}</td>
+            <td class="right">{{ r.amount_paid|floatformat:0|intcomma }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">— no receipts —</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card section" style="height:320px">
+  <h3>{{ filter_year }} — Monthly Inflows Breakdown</h3>
+  <canvas id="bar" aria-label="Monthly inflows stacked" role="img"></canvas>
+</div>
+
+<div class="card section" style="height:320px">
+  <h3>{{ filter_year }} — Net Position vs Salary</h3>
+  <canvas id="line" aria-label="Net vs salary line" role="img"></canvas>
+</div>
+
+{% endblock %}

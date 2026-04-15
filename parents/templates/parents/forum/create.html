@@ -1,0 +1,241 @@
+{% extends "parents/base.html" %}
+
+{% block title %}Post Mpya ya Forum{% endblock %}
+{% block page_title %}Andika post mpya{% endblock %}
+{% block page_subtitle %}Post mpya itatumwa kwenye forum iliyochaguliwa. Kwa sasa unatuma body na image tu.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pfc-page{
+    display:grid;
+    gap:16px;
+  }
+
+  .pfc-card{
+    background:linear-gradient(180deg,var(--pp-card),var(--pp-card-2));
+    border:1px solid var(--pp-line-soft);
+    border-radius:28px;
+    box-shadow:var(--pp-shadow-soft);
+    overflow:hidden;
+  }
+
+  .pfc-head{
+    padding:18px 18px 0;
+  }
+
+  .pfc-title{
+    margin:0;
+    font-size:17px;
+    font-weight:950;
+    line-height:1.1;
+    color:var(--pp-text);
+    letter-spacing:-.03em;
+  }
+
+  .pfc-sub{
+    margin:6px 0 0;
+    font-size:11px;
+    line-height:1.7;
+    font-weight:800;
+    color:var(--pp-muted);
+  }
+
+  .pfc-body{
+    padding:18px;
+  }
+
+  .pfc-forum-chip{
+    min-height:36px;
+    padding:0 13px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:14px;
+    background:var(--pp-soft);
+    border:1px solid var(--pp-line);
+    color:var(--pp-primary);
+    font-size:11px;
+    font-weight:900;
+  }
+
+  .pfc-form{
+    display:grid;
+    gap:14px;
+  }
+
+  .pfc-field{
+    display:grid;
+    gap:7px;
+  }
+
+  .pfc-label{
+    font-size:11px;
+    font-weight:900;
+    color:var(--pp-text);
+  }
+
+  .pfc-input-wrap{
+    border:1px solid var(--pp-line);
+    border-radius:18px;
+    background:var(--pp-card);
+    padding:12px 14px;
+  }
+
+  .pfc-input-wrap textarea,
+  .pfc-input-wrap input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:13px;
+    font-weight:800;
+  }
+
+  .pfc-input-wrap textarea{
+    min-height:160px;
+    resize:vertical;
+    line-height:1.75;
+  }
+
+  .pfc-help{
+    font-size:11px;
+    line-height:1.65;
+    font-weight:800;
+    color:var(--pp-muted);
+  }
+
+  .pfc-errors{
+    display:grid;
+    gap:8px;
+  }
+
+  .pfc-error{
+    padding:10px 12px;
+    border-radius:14px;
+    border:1px solid rgba(239,68,68,.18);
+    background:rgba(239,68,68,.08);
+    color:#b91c1c;
+    font-size:11px;
+    font-weight:800;
+    line-height:1.6;
+  }
+
+  .pfc-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  .pfc-btn{
+    min-height:42px;
+    padding:0 15px;
+    border:none;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    text-decoration:none;
+    cursor:pointer;
+    font-size:12px;
+    font-weight:950;
+    transition:.18s ease;
+  }
+
+  .pfc-btn:hover{
+    transform:translateY(-1px);
+  }
+
+  .pfc-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 12px 18px rgba(37,99,235,.14);
+  }
+
+  .pfc-btn-soft{
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    color:var(--pp-text);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pfc-page">
+  <section class="pfc-card">
+    <div class="pfc-head">
+      <h3 class="pfc-title">Post mpya ya forum</h3>
+      <p class="pfc-sub">Tuma post mpya ya mzazi kwa mtindo safi na wa moja kwa moja.</p>
+    </div>
+
+    <div class="pfc-body">
+      {% if form.errors %}
+        <div class="pfc-errors" style="margin-bottom:14px;">
+          {% for field in form %}
+            {% for error in field.errors %}
+              <div class="pfc-error">{{ error }}</div>
+            {% endfor %}
+          {% endfor %}
+          {% for error in form.non_field_errors %}
+            <div class="pfc-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if forum %}
+        <div class="pfc-forum-chip">
+          <i class="bi bi-pin-angle"></i>
+          <span>
+            {% if forum.student_class %}
+              {{ forum.student_class.name|default:forum.student_class }}
+            {% else %}
+              Forum ya wazazi
+            {% endif %}
+            {% if forum.subject %}
+              • {{ forum.subject.name|default:forum.subject }}
+            {% endif %}
+          </span>
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" class="pfc-form">
+        {% csrf_token %}
+        {% if forum %}
+          <input type="hidden" name="forum" value="{{ forum.id }}">
+        {% endif %}
+
+        <div class="pfc-field">
+          <label class="pfc-label">Post</label>
+          <div class="pfc-input-wrap">
+            {{ form.body }}
+          </div>
+        </div>
+
+        {% if form.image %}
+          <div class="pfc-field">
+            <label class="pfc-label">Picha (optional)</label>
+            <div class="pfc-input-wrap">
+              {{ form.image }}
+            </div>
+            <div class="pfc-help">Kwa sasa create form hii inatumia body na image tu.</div>
+          </div>
+        {% endif %}
+
+        <div class="pfc-actions">
+          <button type="submit" class="pfc-btn pfc-btn-primary">
+            <i class="bi bi-send"></i>
+            <span>Chapisha post</span>
+          </button>
+
+          <a href="{{ back_url }}" class="pfc-btn pfc-btn-soft">
+            <i class="bi bi-arrow-left"></i>
+            <span>Rudi</span>
+          </a>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

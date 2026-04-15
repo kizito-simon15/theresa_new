@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block title %}Bulk Assignments{% endblock %}
+{% block content %}
+{% include 'results/_ui_assets.html' %}
+
+<div class="ui">
+  {% include "results/partials/_titlebar.html" with title="Bulk Assignments" subtitle="Create or update many at once" icon="🧩" %}
+
+  <div class="card ios-card">
+    <div class="ios-card-head">
+      <div class="ios-head-title">Bulk editor</div>
+      <div class="ios-head-kicker">Tap tiles to toggle subjects · Use filters to find staff/users fast</div>
+    </div>
+
+    <div class="card-body">
+      <form method="post" id="bulkForm">{% csrf_token %}
+        {{ formset.management_form }}
+
+        <div id="rows">
+          {% for f in formset %}
+          <div class="ios-row">
+            <div class="ios-row-grid">
+              <div class="ios-col">
+                <div class="ios-field">
+                  <label class="ios-label">Staff {{ f.staff.errors }}</label>
+                  <div class="ios-input">{{ f.staff }}</div>
+                  <div class="ios-filter"><i class="bi bi-search"></i><input type="text" placeholder="Filter staff…"><span class="pill pill--muted js-count">—</span></div>
+                </div>
+                <div class="ios-field">
+                  <label class="ios-label">User {{ f.user.errors }}</label>
+                  <div class="ios-input">{{ f.user }}</div>
+                  <div class="ios-filter"><i class="bi bi-search"></i><input type="text" placeholder="Filter users…"><span class="pill pill--muted js-count">—</span></div>
+                  <div class="ios-mini"><button type="button" class="btn xs ghost js-link-user"><i class="bi bi-magic"></i><span>Suggest user</span></button></div>
+                </div>
+                <div class="ios-field">
+                  <label class="ios-label">Class {{ f.student_class.errors }}</label>
+                  <div class="ios-input">{{ f.student_class }}</div>
+                </div>
+                <div class="ios-field">
+                  <label class="ios-label">Active {{ f.active.errors }}</label>
+                  <label class="ios-switch">{{ f.active }}<span class="ios-switch-ui"></span></label>
+                </div>
+              </div>
+
+              <div class="ios-col">
+                <div class="ios-section-title" style="margin-top:0"><i class="bi bi-journals"></i> Subjects</div>
+
+                <div class="subjects-wrap">
+                  {{ f.subjects }}
+                  <div class="ms-head" style="margin-top:8px">
+                    <div class="ms-search"><i class="bi bi-search"></i><input type="text" class="ms-q" placeholder="Search subjects…"></div>
+                    <div class="ms-actions">
+                      <button type="button" class="btn xs ghost" data-ms="all">All</button>
+                      <button type="button" class="btn xs ghost" data-ms="invert">Invert</button>
+                      <button type="button" class="btn xs ghost" data-ms="none">Clear</button>
+                      <span class="pill"><i class="bi bi-hash"></i> <b class="ms-count">0</b> sel</span>
+                    </div>
+                  </div>
+                  <div class="ms-chips"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="ios-actions">
+          <button type="button" id="addRow" class="btn ghost"><i class="bi bi-plus-circle"></i><span>Add row</span></button>
+          <button class="btn brand"><i class="bi bi-save2"></i><span>Save all</span></button>
+          <a class="btn ghost" href="{% url 'result:assign-list' %}"><i class="bi bi-arrow-left"></i><span>Back</span></a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+.ios-card{border:1px solid var(--brd);border-radius:18px;background:var(--paper)}
+.ios-card-head{padding:12px 14px;border-bottom:1px solid var(--brd);background:linear-gradient(90deg,#eef2ff,#f1f5f9)}
+.ios-row{border:1px solid var(--brd);border-radius:14px;padding:10px;margin-bottom:10px;background:#fff}
+.ios-row-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:1000px){.ios-row-grid{grid-template-columns:1fr}}
+.ios-col{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.ios-field{grid-column:span 12}
+.ios-label{display:block;font-weight:800;color:#334155;margin:2px 2px 6px}
+.ios-input select{width:100%;background:var(--soft);border:1px solid var(--brd);border-radius:14px;padding:12px 14px}
+.ios-filter{display:flex;align-items:center;gap:8px;margin-top:6px;background:#fff;border:1px solid var(--brd);border-radius:12px;padding:6px 10px}
+.ios-filter input{border:0;outline:none;background:transparent;width:100%}
+.ios-switch{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+.ios-switch input{position:absolute;opacity:0;width:0;height:0}
+.ios-switch-ui{width:48px;height:28px;background:#e2e8f0;border-radius:999px;position:relative;transition:.18s}
+.ios-switch-ui:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:.18s}
+.ios-switch input:checked + .ios-switch-ui{background:var(--brand)}
+.ios-switch input:checked + .ios-switch-ui:after{transform:translateX(20px)}
+.subjects-wrap ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.subjects-wrap li{margin:0;padding:0}
+.subjects-wrap label{display:flex;align-items:center;gap:8px;border:1px solid var(--brd);border-radius:12px;padding:10px;background:var(--paper);cursor:pointer}
+.subjects-wrap label.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+.subjects-wrap input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}
+.ms-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--brd);border-radius:12px;padding:8px 10px;background:#fff}
+.ms-search{display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid var(--brd);border-radius:999px;padding:6px 10px}
+.ms-search input{border:0;outline:none;background:transparent;width:200px}
+.ms-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ms-chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#eef2ff;border:1px solid #dbeafe;color:#1e3a8a;border-radius:999px;padding:4px 8px;font-weight:800;font-size:.78rem}
+.pill--muted{background:#f1f5f9;border-color:#e2e8f0;color:#334155}
+</style>
+
+<script>
+function enhanceRow(row){
+  // filters
+  row.querySelectorAll('.ios-filter').forEach(holder=>{
+    const select = holder.previousElementSibling?.querySelector('select');
+    if(!select) return;
+    const input = holder.querySelector('input');
+    const count = holder.querySelector('.js-count');
+    const apply = ()=>{
+      const q=(input.value||'').toLowerCase().trim(); let m=0;
+      Array.from(select.options).forEach(o=>{
+        const show=!q||(o.text||'').toLowerCase().includes(q);
+        o.hidden=!show; if(show) m++;
+      });
+      count.textContent=m||0;
+    };
+    input.addEventListener('input', apply); apply();
+  });
+
+  // suggest user from staff name
+  row.querySelectorAll('.js-link-user').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const staffSel = row.querySelector('select[name$="staff"]');
+      const userSel  = row.querySelector('select[name$="user"]');
+      if(!staffSel||!userSel) return;
+      const tokens = (staffSel.selectedOptions[0]?.text||'').toLowerCase().split(/\s+/).filter(t=>t.length>=3);
+      let first=null, m=0;
+      Array.from(userSel.options).forEach(o=>{
+        const ok = tokens.some(t=>(o.text||'').toLowerCase().includes(t));
+        o.hidden=!ok; if(ok){ m++; if(!first) first=o; }
+      });
+      if(first) userSel.value = first.value;
+    });
+  });
+
+  // enhance the checkbox list into tiles
+  const wrap = row.querySelector('.subjects-wrap');
+  const ul   = wrap?.querySelector('ul');
+  if(!ul) return;
+  const chips = wrap.querySelector('.ms-chips');
+  const countEl = wrap.querySelector('.ms-count');
+  const qbox = wrap.querySelector('.ms-q');
+
+  function refresh(){
+    ul.querySelectorAll('li').forEach(li=>{
+      const lab=li.querySelector('label'), cb=li.querySelector('input[type=checkbox]');
+      if(!lab||!cb) return;
+      lab.classList.toggle('on', cb.checked);
+    });
+    const sel = ul.querySelectorAll('input[type=checkbox]:checked');
+    countEl.textContent = sel.length;
+    chips.innerHTML = Array.from(sel).map(cb=>`<span class="pill">${cb.parentElement.textContent.trim()}</span>`).join('');
+  }
+  function filter(){
+    const q=(qbox.value||'').toLowerCase().trim();
+    ul.querySelectorAll('li').forEach(li=>{
+      const lab=li.querySelector('label'); const txt=(lab?.textContent||'').toLowerCase();
+      li.style.display = (!q||txt.includes(q)) ? '' : 'none';
+    });
+  }
+
+  ul.querySelectorAll('li').forEach(li=>{
+    const lab=li.querySelector('label'), cb=li.querySelector('input[type=checkbox]');
+    if(!lab||!cb) return;
+    lab.addEventListener('click', (e)=>{ if(e.target!==cb){ e.preventDefault(); cb.checked=!cb.checked; cb.dispatchEvent(new Event('change',{bubbles:true})); }});
+    cb.addEventListener('change', refresh);
+  });
+  wrap.querySelectorAll('[data-ms]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const act=btn.getAttribute('data-ms'); const boxes=ul.querySelectorAll('input[type=checkbox]');
+      if(act==='all') boxes.forEach(cb=>cb.checked=true);
+      if(act==='none') boxes.forEach(cb=>cb.checked=false);
+      if(act==='invert') boxes.forEach(cb=>cb.checked=!cb.checked);
+      refresh();
+    });
+  });
+  qbox?.addEventListener('input', filter);
+  refresh();
+}
+
+document.querySelectorAll('#rows .ios-row').forEach(enhanceRow);
+
+// add formset row (clone last & rebind)
+(function(){
+  const form = document.getElementById('bulkForm');
+  const rows = document.getElementById('rows');
+  const add  = document.getElementById('addRow');
+  const mgmtTotal = form.querySelector('input[name$="-TOTAL_FORMS"]');
+  add.addEventListener('click', ()=>{
+    const idx = parseInt(mgmtTotal.value||'0',10);
+    const last = rows.querySelector('.ios-row:last-of-type');
+    const wrap = document.createElement('div');
+    wrap.className = 'ios-row';
+    wrap.innerHTML = last.innerHTML
+      .replaceAll('-'+(idx-1)+'-', '-'+idx+'-')
+      .replaceAll('_'+(idx-1)+'_', '_'+idx+'_');
+    // reset values
+    wrap.querySelectorAll('input,select').forEach(el=>{
+      if(el.type==='checkbox'){ el.checked=false; }
+      else { el.value=''; }
+      if(el.tagName==='SELECT'){ Array.from(el.options).forEach(o=>o.hidden=false); }
+    });
+    rows.appendChild(wrap);
+    mgmtTotal.value = idx+1;
+    enhanceRow(wrap);
+  });
+})();
+</script>
+{% endblock %}

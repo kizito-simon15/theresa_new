@@ -1,0 +1,775 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}SMS History{% endblock %}
+{% block page_title %}SMS History{% endblock %}
+{% block page_subtitle %}Review failed logs first, manage recent sent items, and clean old sent records quickly.{% endblock %}
+
+{% block breadcrumb %}
+<div class="crumb">
+    <a href="#">SMS</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>History</span>
+</div>
+{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'check_balance' %}" class="mini-link mini-link-soft">
+    <i class="bi bi-wallet2"></i>
+    <span>Balance</span>
+</a>
+<a href="{% url 'send_sms_form' %}" class="mini-link mini-link-primary">
+    <i class="bi bi-send"></i>
+    <span>Send SMS</span>
+</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .mini-link{
+    display:inline-flex;
+    align-items:center;
+    gap:.42rem;
+    padding:.48rem .82rem;
+    border-radius:999px;
+    font-size:.82rem;
+    font-weight:800;
+    text-decoration:none;
+    transition:transform .08s ease, box-shadow .18s ease, border-color .18s ease;
+    border:1px solid var(--border);
+    white-space:nowrap;
+  }
+  .mini-link:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+  }
+  .mini-link-soft{
+    color:var(--text);
+    background:rgba(148,163,184,.06);
+  }
+  .mini-link-soft:hover{
+    background:rgba(99,102,241,.10);
+    border-color:rgba(99,102,241,.25);
+    box-shadow:var(--shadow);
+  }
+  .mini-link-primary{
+    color:#fff;
+    border-color:transparent;
+    background:linear-gradient(135deg,var(--primary),var(--primary2));
+    box-shadow:0 14px 28px rgba(79,70,229,.26);
+  }
+
+  .sms-stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:1rem;
+    margin-bottom:1rem;
+  }
+  .sms-stat{
+    padding:1rem 1.05rem;
+    border-radius:1.1rem;
+    border:1px solid var(--border);
+    background:linear-gradient(180deg, rgba(99,102,241,.10), rgba(99,102,241,.03));
+    box-shadow:var(--shadow);
+  }
+  .sms-stat-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+    margin-bottom:.55rem;
+  }
+  .sms-stat-label{
+    font-size:.78rem;
+    text-transform:uppercase;
+    letter-spacing:.10em;
+    color:var(--muted);
+    font-weight:800;
+  }
+  .sms-stat-icon{
+    width:38px;
+    height:38px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(99,102,241,.12);
+    border:1px solid rgba(99,102,241,.20);
+    color:var(--primary);
+    font-size:1rem;
+  }
+  .sms-stat-value{
+    font-size:1.65rem;
+    font-weight:900;
+    letter-spacing:-.03em;
+    line-height:1;
+  }
+  .sms-stat-note{
+    margin-top:.35rem;
+    color:var(--muted);
+    font-size:.82rem;
+  }
+  .sms-stat.sent .sms-stat-icon{
+    background:rgba(34,197,94,.12);
+    border-color:rgba(34,197,94,.22);
+    color:#22c55e;
+  }
+  .sms-stat.failed .sms-stat-icon{
+    background:rgba(239,68,68,.12);
+    border-color:rgba(239,68,68,.22);
+    color:#ef4444;
+  }
+  .sms-stat.recipients .sms-stat-icon{
+    background:rgba(14,165,233,.12);
+    border-color:rgba(14,165,233,.22);
+    color:#0ea5e9;
+  }
+
+  .history-card .card-hd{
+    padding:1rem 1rem .9rem;
+  }
+  .history-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    width:100%;
+  }
+  .history-head h3{
+    margin:0;
+    font-size:1rem;
+    font-weight:900;
+    letter-spacing:-.02em;
+  }
+  .history-head p{
+    margin:.18rem 0 0;
+    color:var(--muted);
+    font-size:.88rem;
+  }
+
+  .toolbar{
+    padding:1rem;
+    border-bottom:1px solid var(--border);
+    display:grid;
+    grid-template-columns:minmax(220px,1.45fr) 165px 155px auto auto auto;
+    gap:.7rem;
+    align-items:center;
+    background:rgba(148,163,184,.05);
+  }
+
+  .field,
+  .select{
+    width:100%;
+    height:40px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--text);
+    border-radius:999px;
+    padding:0 .95rem;
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+    font-size:.9rem;
+  }
+  .field:focus,
+  .select:focus{
+    border-color:rgba(99,102,241,.55);
+    box-shadow:0 0 0 4px rgba(99,102,241,.14);
+  }
+
+  .toolbar-actions{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    flex-wrap:wrap;
+  }
+
+  .mini-btn{
+    height:36px;
+    border-radius:999px;
+    padding:0 .82rem;
+    font-size:.79rem;
+    font-weight:800;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.4rem;
+    border:1px solid var(--border);
+    background:rgba(148,163,184,.05);
+    color:var(--text);
+    transition:transform .08s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+    white-space:nowrap;
+  }
+  .mini-btn:hover{
+    transform:translateY(-1px);
+    box-shadow:var(--shadow);
+  }
+  .mini-btn.primary{
+    color:#fff;
+    border-color:transparent;
+    background:linear-gradient(135deg,var(--primary),var(--primary2));
+    box-shadow:0 12px 24px rgba(79,70,229,.24);
+  }
+  .mini-btn.soft:hover{
+    background:rgba(99,102,241,.08);
+    border-color:rgba(99,102,241,.25);
+  }
+  .mini-btn.danger{
+    color:#fca5a5;
+    background:rgba(239,68,68,.08);
+    border-color:rgba(239,68,68,.18);
+  }
+  .mini-btn.warn{
+    color:#fbbf24;
+    background:rgba(245,158,11,.08);
+    border-color:rgba(245,158,11,.18);
+  }
+
+  .bulk-bar{
+    padding:.78rem 1rem;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    border-bottom:1px solid var(--border);
+    background:rgba(148,163,184,.04);
+  }
+  .bulk-meta{
+    display:flex;
+    align-items:center;
+    gap:.65rem;
+    flex-wrap:wrap;
+    color:var(--muted);
+    font-size:.88rem;
+  }
+  .bulk-actions{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    flex-wrap:wrap;
+  }
+
+  .history-table-wrap{
+    overflow:auto;
+    border-radius:0 0 var(--radius-xl) var(--radius-xl);
+  }
+  .history-table{
+    width:100%;
+    min-width:980px;
+    margin:0;
+  }
+  .history-table thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:var(--surface);
+    white-space:nowrap;
+  }
+  .history-table tbody tr{
+    transition:background .14s ease;
+  }
+  .history-table tbody tr:hover{
+    background:rgba(99,102,241,.06);
+  }
+  .history-table td{
+    vertical-align:top;
+    padding:.95rem 1rem;
+    border-top:1px solid var(--border);
+  }
+
+  .row-check{
+    width:18px;
+    height:18px;
+    accent-color:var(--primary);
+  }
+
+  .recipient-name{
+    font-weight:800;
+    line-height:1.2;
+    margin-bottom:.18rem;
+  }
+  .recipient-phone{
+    font-size:.88rem;
+    color:var(--muted);
+    margin-bottom:.35rem;
+  }
+
+  .message-text{
+    font-weight:600;
+    color:var(--text);
+    line-height:1.45;
+    white-space:normal;
+    word-break:break-word;
+  }
+  .message-error{
+    margin-top:.5rem;
+    padding:.55rem .65rem;
+    border-radius:.8rem;
+    background:rgba(239,68,68,.09);
+    border:1px solid rgba(239,68,68,.18);
+    color:#f87171;
+    font-size:.84rem;
+    line-height:1.4;
+  }
+
+  .status-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.42rem;
+    padding:.34rem .62rem;
+    border-radius:999px;
+    font-size:.76rem;
+    font-weight:800;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+  .status-pill.sent{
+    background:rgba(34,197,94,.12);
+    border-color:rgba(34,197,94,.22);
+    color:#22c55e;
+  }
+  .status-pill.failed{
+    background:rgba(239,68,68,.12);
+    border-color:rgba(239,68,68,.22);
+    color:#ef4444;
+  }
+
+  .meta-stack{
+    display:flex;
+    flex-direction:column;
+    gap:.3rem;
+    font-size:.86rem;
+    color:var(--muted);
+  }
+  .meta-stack strong{
+    color:var(--text);
+    font-weight:800;
+  }
+
+  .empty-state{
+    padding:2.25rem 1.25rem;
+    text-align:center;
+  }
+  .empty-state .icon{
+    width:68px;
+    height:68px;
+    margin:0 auto .9rem;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(99,102,241,.10);
+    border:1px solid rgba(99,102,241,.18);
+    color:var(--primary);
+    font-size:1.4rem;
+  }
+  .empty-state h4{
+    margin:0 0 .3rem;
+    font-size:1.05rem;
+    font-weight:900;
+  }
+  .empty-state p{
+    margin:0;
+    color:var(--muted);
+  }
+
+  .filter-empty{
+    display:none;
+    padding:1.25rem 1rem;
+    text-align:center;
+    color:var(--muted);
+    border-top:1px solid var(--border);
+  }
+
+  @media (max-width:1199.98px){
+    .toolbar{
+      grid-template-columns:1fr 1fr 1fr;
+    }
+  }
+
+  @media (max-width:991.98px){
+    .sms-stats{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .toolbar{
+      grid-template-columns:1fr 1fr;
+    }
+  }
+
+  @media (max-width:767.98px){
+    .sms-stats{
+      grid-template-columns:1fr;
+      gap:.75rem;
+    }
+    .toolbar{
+      grid-template-columns:1fr;
+      padding:.85rem;
+    }
+    .bulk-bar{
+      flex-direction:column;
+      align-items:flex-start;
+      padding:.85rem;
+    }
+    .bulk-actions{
+      width:100%;
+    }
+    .history-table{
+      min-width:820px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sms-stats">
+    <div class="sms-stat">
+        <div class="sms-stat-head">
+            <div class="sms-stat-label">Total Messages</div>
+            <span class="sms-stat-icon"><i class="bi bi-chat-square-text"></i></span>
+        </div>
+        <div class="sms-stat-value">{{ total_sms|intcomma }}</div>
+        <div class="sms-stat-note">All SMS log records</div>
+    </div>
+
+    <div class="sms-stat sent">
+        <div class="sms-stat-head">
+            <div class="sms-stat-label">Sent</div>
+            <span class="sms-stat-icon"><i class="bi bi-check2-circle"></i></span>
+        </div>
+        <div class="sms-stat-value">{{ total_sent|intcomma }}</div>
+        <div class="sms-stat-note">Recent sent logs overview</div>
+    </div>
+
+    <div class="sms-stat failed">
+        <div class="sms-stat-head">
+            <div class="sms-stat-label">Failed</div>
+            <span class="sms-stat-icon"><i class="bi bi-x-circle"></i></span>
+        </div>
+        <div class="sms-stat-value">{{ total_failed|intcomma }}</div>
+        <div class="sms-stat-note">Messages needing attention</div>
+    </div>
+
+    <div class="sms-stat recipients">
+        <div class="sms-stat-head">
+            <div class="sms-stat-label">Unique Recipients</div>
+            <span class="sms-stat-icon"><i class="bi bi-people"></i></span>
+        </div>
+        <div class="sms-stat-value">{{ unique_recipients|intcomma }}</div>
+        <div class="sms-stat-note">Distinct phone numbers reached</div>
+    </div>
+</div>
+
+<div class="app-card history-card">
+    <div class="card-hd">
+        <div class="history-head">
+            <div>
+                <h3>Message Log</h3>
+                <p>Failed logs are prioritised. You can still search recent sent items and clear sent records when needed.</p>
+            </div>
+            <span class="badge-soft danger">
+                <i class="bi bi-filter-circle"></i> Failed first
+            </span>
+        </div>
+    </div>
+
+    {% if sms_messages %}
+        <div class="toolbar">
+            <input type="text" id="searchBox" class="field" placeholder="Search name, phone, or message...">
+            <input type="date" id="dateFilter" class="field">
+            <select id="statusFilter" class="select">
+                <option value="">All Status</option>
+                <option value="Failed" selected>Failed</option>
+                <option value="Sent">Sent</option>
+            </select>
+
+            <button type="button" class="mini-btn primary" id="btnFilter">
+                <i class="bi bi-funnel"></i>
+                <span>Filter</span>
+            </button>
+
+            <button type="button" class="mini-btn soft" id="btnClear">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span>Reset</span>
+            </button>
+
+            <div class="toolbar-actions">
+                <button type="button" class="mini-btn danger" id="bulkDelete">
+                    <i class="bi bi-trash"></i>
+                    <span>Delete Selected</span>
+                </button>
+
+                <form method="post" action="{% url 'clear_sent_sms' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="mini-btn warn" onclick="return confirm('Delete all sent SMS logs?')">
+                        <i class="bi bi-archive"></i>
+                        <span>Clear Sent</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="bulk-bar">
+            <div class="bulk-meta">
+                <label class="d-inline-flex align-items-center gap-2 mb-0">
+                    <input type="checkbox" id="selAll" class="row-check">
+                    <span>Select all visible rows</span>
+                </label>
+                <span class="badge-soft">
+                    <i class="bi bi-list-check"></i>
+                    <span id="selectedCount">0 selected</span>
+                </span>
+            </div>
+
+            <div class="bulk-actions">
+                <a href="{% url 'check_balance' %}" class="mini-link mini-link-soft">
+                    <i class="bi bi-wallet2"></i>
+                    <span>Balance</span>
+                </a>
+                <a href="{% url 'send_sms_form' %}" class="mini-link mini-link-primary">
+                    <i class="bi bi-send"></i>
+                    <span>New SMS</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="table-wrap history-table-wrap">
+            <table class="table history-table align-middle" id="smsTable">
+                <thead>
+                    <tr>
+                        <th style="width:56px;"></th>
+                        <th>Recipient</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                        <th>Sent At</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in sms_messages %}
+                    <tr
+                        data-row="sms"
+                        data-status="{{ m.status }}"
+                        data-date="{{ m.sent_date|date:'Y-m-d' }}"
+                        data-search="{{ m.first_name }} {{ m.last_name }} {{ m.dest_addr }} {{ m.message }} {{ m.error_message }}"
+                    >
+                        <td>
+                            <input type="checkbox" class="rowCB row-check" value="{{ m.id }}">
+                        </td>
+
+                        <td>
+                            <div class="recipient-name">
+                                {{ m.first_name|default:"" }} {{ m.last_name|default:"" }}
+                                {% if not m.first_name and not m.last_name %}Unknown Recipient{% endif %}
+                            </div>
+                            <div class="recipient-phone">{{ m.dest_addr }}</div>
+                            <span class="badge-soft">
+                                <i class="bi bi-person-badge"></i>
+                                {{ m.recipient_type|default:"other"|title }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="message-text">{{ m.message }}</div>
+                            {% if m.status == "Failed" and m.error_message %}
+                            <div class="message-error">
+                                <strong>Reason:</strong> {{ m.error_message }}
+                            </div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if m.status == "Sent" %}
+                                <span class="status-pill sent">
+                                    <i class="bi bi-check2-circle"></i> Sent
+                                </span>
+                            {% else %}
+                                <span class="status-pill failed">
+                                    <i class="bi bi-x-circle"></i> {{ m.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="meta-stack">
+                                <strong>{{ m.sent_date|date:"d M Y" }}</strong>
+                                <span>{{ m.sent_date|date:"H:i" }}</span>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="meta-stack">
+                                <span><strong>Sender:</strong> {{ m.source_addr|default:"ST.TH-AVILA" }}</span>
+                                <span><strong>Network:</strong> {{ m.network|default:"-" }}</span>
+                                <span><strong>Length:</strong> {{ m.length|default:0 }} chars</span>
+                                <span><strong>Units:</strong> {{ m.sms_count|default:0 }}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div id="noFilterResults" class="filter-empty">
+                No messages match the current filters.
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="icon"><i class="bi bi-inboxes"></i></div>
+            <h4>No SMS history yet</h4>
+            <p>Once messages are sent, they will appear here for tracking and review.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const table = document.getElementById('smsTable');
+    const searchBox = document.getElementById('searchBox');
+    const dateFilter = document.getElementById('dateFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const btnFilter = document.getElementById('btnFilter');
+    const btnClear = document.getElementById('btnClear');
+    const selAll = document.getElementById('selAll');
+    const bulkDelete = document.getElementById('bulkDelete');
+    const selectedCount = document.getElementById('selectedCount');
+    const noFilterResults = document.getElementById('noFilterResults');
+
+    if (!table) return;
+
+    function visibleRows() {
+        return [...table.querySelectorAll('tbody tr[data-row="sms"]')].filter(
+            row => row.style.display !== 'none'
+        );
+    }
+
+    function allRows() {
+        return [...table.querySelectorAll('tbody tr[data-row="sms"]')];
+    }
+
+    function updateSelectedCount() {
+        const checked = table.querySelectorAll('.rowCB:checked').length;
+        if (selectedCount) {
+            selectedCount.textContent = `${checked} selected`;
+        }
+    }
+
+    function syncSelectAllState() {
+        if (!selAll) return;
+        const rows = visibleRows();
+        const checks = rows.map(row => row.querySelector('.rowCB')).filter(Boolean);
+
+        if (!checks.length) {
+            selAll.checked = false;
+            selAll.indeterminate = false;
+            return;
+        }
+
+        const checkedCount = checks.filter(cb => cb.checked).length;
+        selAll.checked = checkedCount === checks.length;
+        selAll.indeterminate = checkedCount > 0 && checkedCount < checks.length;
+    }
+
+    function applyFilter() {
+        const term = (searchBox?.value || '').toLowerCase().trim();
+        const date = dateFilter?.value || '';
+        const status = statusFilter?.value || '';
+
+        let shown = 0;
+
+        allRows().forEach(row => {
+            const haystack = (row.dataset.search || '').toLowerCase();
+            const rowDate = row.dataset.date || '';
+            const rowStatus = row.dataset.status || '';
+
+            const okTerm = !term || haystack.includes(term);
+            const okDate = !date || rowDate === date;
+            const okStatus = !status || rowStatus === status;
+
+            const show = okTerm && okDate && okStatus;
+            row.style.display = show ? '' : 'none';
+            if (show) shown += 1;
+        });
+
+        if (noFilterResults) {
+            noFilterResults.style.display = shown ? 'none' : 'block';
+        }
+
+        syncSelectAllState();
+        updateSelectedCount();
+    }
+
+    function resetFilter() {
+        if (searchBox) searchBox.value = '';
+        if (dateFilter) dateFilter.value = '';
+        if (statusFilter) statusFilter.value = 'Failed';
+        applyFilter();
+    }
+
+    function getCookie(name) {
+        const match = document.cookie.match('(^|;)\\s*' + name + '=([^;]+)');
+        return match ? decodeURIComponent(match[2]) : null;
+    }
+
+    btnFilter?.addEventListener('click', applyFilter);
+    btnClear?.addEventListener('click', resetFilter);
+    searchBox?.addEventListener('input', applyFilter);
+    dateFilter?.addEventListener('change', applyFilter);
+    statusFilter?.addEventListener('change', applyFilter);
+
+    selAll?.addEventListener('change', function () {
+        visibleRows().forEach(row => {
+            const cb = row.querySelector('.rowCB');
+            if (cb) cb.checked = selAll.checked;
+        });
+        updateSelectedCount();
+        syncSelectAllState();
+    });
+
+    table.querySelectorAll('.rowCB').forEach(cb => {
+        cb.addEventListener('change', function () {
+            updateSelectedCount();
+            syncSelectAllState();
+        });
+    });
+
+    bulkDelete?.addEventListener('click', function () {
+        const ids = [...table.querySelectorAll('.rowCB:checked')].map(cb => cb.value);
+
+        if (!ids.length) {
+            alert('Select at least one message.');
+            return;
+        }
+
+        if (!confirm(`Delete ${ids.length} message(s)?`)) {
+            return;
+        }
+
+        const body = new URLSearchParams();
+        ids.forEach(id => body.append('sms_ids', id));
+
+        fetch("{% url 'delete_sms' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+            },
+            body: body.toString()
+        })
+        .then(response => {
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                alert('Delete failed.');
+            }
+        })
+        .catch(() => alert('Delete failed.'));
+    });
+
+    updateSelectedCount();
+    syncSelectAllState();
+    applyFilter();
+})();
+</script>
+{% endblock %}

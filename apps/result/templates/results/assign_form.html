@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block title %}Results • Assignment{% endblock %}
+{% block content %}
+{% include 'results/_ui_assets.html' %}
+
+<div class="ui">
+  <!-- Titlebar -->
+  <div class="header">
+    <div class="lh">
+      <span class="chip-icon brand"><i class="bi bi-person-workspace"></i></span>
+      <div>
+        <h1 class="gradient-title">Assign Subjects</h1>
+        <div class="kicker">Pick staff → class → one or more subjects</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-body">
+    {% if form.non_field_errors %}
+      <div class="r-alert r-alert--danger r-mb">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form id="assignForm" method="post" novalidate>
+      {% csrf_token %}
+
+      <!-- Staff & Class (z-index fix on class field) -->
+      <div class="form-row" style="row-gap:12px">
+        <label class="field" style="min-width:260px">
+          <div>Staff</div>
+          {{ form.staff }}
+          {% if form.staff.errors %}<div class="field-error">{{ form.staff.errors|join:", " }}</div>{% endif %}
+        </label>
+
+        <!-- zfix wrapper ensures the select is always on top & clickable -->
+        <label class="field zfix" style="min-width:260px">
+          <div>Student class</div>
+          {{ form.student_class }}
+          {% if form.student_class.errors %}<div class="field-error">{{ form.student_class.errors|join:", " }}</div>{% endif %}
+        </label>
+      </div>
+
+      <!-- Subjects row (Select box + Checkbox grid) -->
+      <div class="subjects-wrap">
+        <div class="row-head">
+          <span>Subjects</span>
+          <div class="subject-tools">
+            <input id="subjectFilter" class="chip-input" type="text" placeholder="Filter subjects…">
+            <button type="button" class="btn ghost" id="selAll"><i class="bi bi-check2-square"></i><span>Select all</span></button>
+            <button type="button" class="btn ghost" id="clrAll"><i class="bi bi-x-square"></i><span>Clear</span></button>
+            <button type="button" class="btn ghost" id="invAll"><i class="bi bi-arrow-repeat"></i><span>Invert</span></button>
+            <span class="muted">(<span id="selCount">0</span> selected)</span>
+          </div>
+        </div>
+
+        <div class="subj-layout">
+          <!-- Multi-select mirror -->
+          <div class="subj-box">
+            <label for="subjectsBox" class="muted tiny">Select subjects (hold Ctrl/Cmd to multi-select)</label>
+            <select id="subjectsBox" multiple size="12" aria-label="Subjects select box"></select>
+            <div class="muted tiny" style="margin-top:6px">This box mirrors the checkboxes on the right.</div>
+          </div>
+
+          <!-- Django's CheckboxSelectMultiple -->
+          <div class="subj-grid check-grid">
+            {{ form.subjects }}
+          </div>
+        </div>
+
+        {% if form.subjects.errors %}<div class="field-error">{{ form.subjects.errors|join:", " }}</div>{% endif %}
+      </div>
+
+      <!-- Role & Active -->
+      <div class="form-row" style="row-gap:12px;margin-top:8px">
+        <label style="min-width:260px">
+          <div>Role</div>
+          {{ form.role }}
+          {% if form.role.errors %}<div class="field-error">{{ form.role.errors|join:", " }}</div>{% endif %}
+        </label>
+
+        <label class="toggle-wrap" style="min-width:260px">
+          <div>Active</div>
+          <span class="toggle">
+            {{ form.active }}
+            <span class="track"><span class="thumb"></span></span>
+          </span>
+          {% if form.active.errors %}<div class="field-error">{{ form.active.errors|join:", " }}</div>{% endif %}
+        </label>
+      </div>
+
+      <!-- Optional scope -->
+      <div class="form-row" style="row-gap:12px;margin-top:8px">
+        <label style="min-width:220px">
+          <div>Session</div>
+          {{ form.session }}
+          {% if form.session.errors %}<div class="field-error">{{ form.session.errors|join:", " }}</div>{% endif %}
+        </label>
+        <label style="min-width:220px">
+          <div>Term</div>
+          {{ form.term }}
+          {% if form.term.errors %}<div class="field-error">{{ form.term.errors|join:", " }}</div>{% endif %}
+        </label>
+      </div>
+
+      <!-- Dates -->
+      <div class="form-row" style="row-gap:12px;margin-top:8px">
+        <label style="min-width:220px">
+          <div>Valid from</div>
+          {{ form.valid_from }}
+          {% if form.valid_from.errors %}<div class="field-error">{{ form.valid_from.errors|join:", " }}</div>{% endif %}
+        </label>
+        <label style="min-width:220px">
+          <div>Valid to</div>
+          {{ form.valid_to }}
+          {% if form.valid_to.errors %}<div class="field-error">{{ form.valid_to.errors|join:", " }}</div>{% endif %}
+        </label>
+      </div>
+
+      <!-- Note -->
+      <label style="display:block;margin-top:8px">
+        <div>Note</div>
+        {{ form.note }}
+        {% if form.note.errors %}<div class="field-error">{{ form.note.errors|join:", " }}</div>{% endif %}
+      </label>
+
+      <div class="chips" style="margin-top:10px">
+        <span class="chip"><i class="bi bi-shield-check"></i> Each selected subject becomes its own assignment</span>
+        <span class="chip"><i class="bi bi-info-circle"></i> Use the select box or the checkboxes — they’re synced</span>
+      </div>
+
+      <div class="action-row">
+        <button type="submit" class="btn brand">
+          <i class="bi bi-save2"></i><span>Save</span>
+        </button>
+        <a href="{% url 'result:assign-list' %}" class="btn ghost">
+          <i class="bi bi-x-circle"></i><span>Cancel</span>
+        </a>
+      </div>
+    </form>
+  </div></div>
+</div>
+
+<style>
+/* --- tiny fixes that make the class select always clickable --- */
+.card-body{position:relative; overflow:visible}
+.subjects-wrap,.subj-layout,.check-grid{position:relative; z-index:1}
+.zfix{position:relative; z-index:50}              /* wrapper above everything nearby */
+#id_student_class{position:relative; z-index:60; pointer-events:auto}
+
+/* nice-to-have (unchanged styles trimmed) */
+.field-error{color:#b91c1c;font-size:12px;margin-top:4px}
+.muted{opacity:.8} .tiny{font-size:.78rem}
+.subjects-wrap{margin-top:10px}
+.row-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.subject-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip-input{border:1px solid var(--brd);border-radius:999px;padding:8px 12px;min-width:200px;background:#fff}
+.subj-layout{display:grid;grid-template-columns:320px 1fr;gap:10px}
+@media (max-width:980px){.subj-layout{grid-template-columns:1fr}}
+.subj-box{border:1px solid var(--brd);border-radius:12px;padding:10px;background:#fff}
+.subj-box select{width:100%;min-height:280px;border:1px solid var(--brd);border-radius:10px;padding:6px;background:#f8fafc}
+.check-grid{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(160px,1fr));border:1px solid var(--brd);border-radius:12px;padding:10px;background:#fff;max-height:320px;overflow:auto}
+.check-grid ul{list-style:none;margin:0;padding:0;display:contents}
+.check-grid li{display:contents}
+.check-grid label{display:flex;align-items:center;gap:10px;border:1px solid #e5e7eb;border-radius:999px;padding:8px 12px;background:linear-gradient(180deg,#f8fafc,#f1f5f9);transition:.15s ease;font-weight:600}
+.check-grid label:hover{transform:translateY(-1px)}
+.check-grid input[type="checkbox"]{transform:scale(1.05);margin:0}
+.check-grid label.on{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.18);background:#fff}
+@media (max-width:1000px){ .check-grid{grid-template-columns:repeat(2,minmax(140px,1fr))} }
+@media (max-width:560px){  .check-grid{grid-template-columns:1fr} }
+.toggle-wrap{display:flex;flex-direction:column;gap:6px}
+.toggle{display:inline-flex;align-items:center;gap:10px}
+.toggle input[type="checkbox"]{appearance:none;position:relative;width:48px;height:28px;border-radius:999px;border:1px solid var(--brd);background:#e5e7eb;outline:none;cursor:pointer}
+.toggle .track{position:relative;width:48px;height:28px;margin-left:-48px;pointer-events:none}
+.toggle .thumb{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:.18s cubic-bezier(.2,.8,.2,1)}
+.toggle input[type="checkbox"]:checked{background:#2563eb;border-color:#2563eb}
+.toggle input[type="checkbox"]:checked + .track .thumb{transform:translateX(20px)}
+@media (max-width:640px){.action-row{display:flex;gap:8px}.action-row .btn{flex:1}}
+</style>
+
+<script>
+(function(){
+  // Keep the student_class select fully interactive.
+  const sc = document.getElementById('id_student_class');
+  if (sc){
+    sc.style.pointerEvents = 'auto';
+    sc.style.position = 'relative';
+    sc.style.zIndex = 60;
+    // If some previous render left it disabled by mistake, un-disable:
+    if (sc.hasAttribute('disabled')) sc.removeAttribute('disabled');
+  }
+
+  // --- Subjects UI sync (same as before) ---
+  const grid   = document.querySelector('.check-grid');
+  const box    = document.getElementById('subjectsBox');
+  const filter = document.getElementById('subjectFilter');
+  const selAll = document.getElementById('selAll');
+  const clrAll = document.getElementById('clrAll');
+  const invAll = document.getElementById('invAll');
+  const countEl= document.getElementById('selCount');
+
+  const boxes = () => grid ? grid.querySelectorAll('input[type="checkbox"][name="subjects"]') : [];
+  const byVal = {};
+
+  function buildSelect(){
+    box.innerHTML = '';
+    boxes().forEach(cb=>{
+      const li = cb.closest('li'); const label = li ? li.textContent.trim() : cb.value;
+      const opt = document.createElement('option');
+      opt.value = cb.value; opt.textContent = label; opt.selected = cb.checked;
+      box.appendChild(opt); byVal[cb.value] = {cb, labelEl: li?.querySelector('label')};
+    });
+  }
+  function syncFromCheckboxes(){
+    [...box.options].forEach(o=> o.selected = byVal[o.value]?.cb.checked);
+    grid?.querySelectorAll('label').forEach(l=>{
+      const c = l.querySelector('input[type="checkbox"]'); if(c) l.classList.toggle('on', c.checked);
+    });
+    if(countEl) countEl.textContent = [...boxes()].filter(b=>b.checked).length;
+  }
+  function syncFromSelect(){
+    [...box.options].forEach(o=>{ const m = byVal[o.value]; if(m){ m.cb.checked = o.selected; }});
+    grid?.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+
+  buildSelect(); syncFromCheckboxes();
+  grid?.addEventListener('change', syncFromCheckboxes);
+  box?.addEventListener('change', syncFromSelect);
+
+  selAll?.addEventListener('click', ()=>{ boxes().forEach(b=> b.checked = true); grid?.dispatchEvent(new Event('change',{bubbles:true})); });
+  clrAll?.addEventListener('click', ()=>{ boxes().forEach(b=> b.checked = false); grid?.dispatchEvent(new Event('change',{bubbles:true})); });
+  invAll?.addEventListener('click', ()=>{ boxes().forEach(b=> b.checked = !b.checked); grid?.dispatchEvent(new Event('change',{bubbles:true})); });
+
+  filter?.addEventListener('input', ()=>{
+    const q = (filter.value||'').trim().toLowerCase();
+    grid?.querySelectorAll('li').forEach(li=> li.style.display = li.textContent.trim().toLowerCase().includes(q) ? '' : 'none');
+    [...box.options].forEach(o=> o.hidden = !o.textContent.toLowerCase().includes(q));
+  });
+
+  // Preserve ?student_class=… preselect and keep it clickable
+  const params = new URLSearchParams(location.search);
+  if (params.get('student_class') && sc){
+    sc.value = params.get('student_class');
+  }
+})();
+</script>
+{% endblock %}

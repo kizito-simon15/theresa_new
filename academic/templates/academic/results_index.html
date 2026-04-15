@@ -1,0 +1,954 @@
+{% extends "academic/base.html" %}
+{% load static %}
+{% block title %}Academic • Results Index{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .ari-shell{
+    --ari-text:#0f172a;
+    --ari-muted:#64748b;
+    --ari-line:#e2e8f0;
+    --ari-soft:#f8fafc;
+    --ari-soft-blue:#eef2ff;
+    --ari-soft-green:#ecfdf5;
+    --ari-soft-orange:#fff7ed;
+    --ari-blue:#1d4ed8;
+    --ari-indigo:#4338ca;
+    --ari-cyan:#0891b2;
+    --ari-green:#15803d;
+    --ari-orange:#c2410c;
+    --ari-red:#b91c1c;
+    --ari-shadow:0 12px 28px rgba(15,23,42,.06);
+    --ari-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--ari-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .ari-shell{
+    --ari-text:#e5e7eb;
+    --ari-muted:#94a3b8;
+    --ari-line:rgba(255,255,255,.10);
+    --ari-soft:#111827;
+    --ari-soft-blue:#172036;
+    --ari-soft-green:#0f1f17;
+    --ari-soft-orange:#26180f;
+    --ari-shadow:0 16px 34px rgba(0,0,0,.28);
+    --ari-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .ari-btn{
+    border-radius:999px !important;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+  }
+
+  .ari-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--ari-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+    color:#fff;
+    padding:16px 18px;
+    margin-bottom:10px;
+  }
+
+  .ari-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .ari-hero-title{
+    font-size:22px;
+    font-weight:800;
+    line-height:1.1;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .ari-hero-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .ari-hero-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .ari-hero-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    font-size:10px;
+    font-weight:800;
+    border-radius:999px;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(8px);
+  }
+
+  .ari-hero-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .ari-hero-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.5rem .85rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.4rem;
+  }
+
+  .ari-hero-btn-soft{
+    color:#eff6ff !important;
+    border:1px solid rgba(255,255,255,.22) !important;
+    background:rgba(255,255,255,.08) !important;
+  }
+
+  .ari-hero-btn-green{
+    color:#fff !important;
+    border:none !important;
+    background:linear-gradient(135deg,#22c55e,#16a34a) !important;
+  }
+
+  .ari-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .ari-summary-box{
+    border:1px solid var(--ari-line);
+    background:var(--ari-soft);
+    padding:10px 12px;
+    border-radius:12px;
+    min-height:72px;
+    box-shadow:var(--ari-shadow);
+  }
+
+  .ari-summary-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--ari-muted);
+    text-transform:uppercase;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .ari-summary-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--ari-text);
+    line-height:1.15;
+  }
+
+  .ari-card{
+    border:1px solid var(--ari-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--ari-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .ari-card{
+    background:#0f172a;
+  }
+
+  .ari-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:11px 14px;
+    border-bottom:1px solid var(--ari-line);
+    background:var(--ari-soft);
+  }
+
+  .ari-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--ari-text);
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .ari-card-head span{
+    font-size:10px;
+    color:var(--ari-muted);
+    font-weight:700;
+  }
+
+  .ari-card-body{
+    padding:12px;
+  }
+
+  .ari-toolbar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:10px;
+    align-items:end;
+  }
+
+  .ari-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--ari-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .ari-input-wrap{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid var(--ari-line);
+    background:#fff;
+    border-radius:12px;
+    min-height:42px;
+    padding:0 12px;
+  }
+
+  html[data-theme="dark"] .ari-input-wrap{
+    background:#111827;
+  }
+
+  .ari-input-wrap input{
+    border:none !important;
+    outline:none !important;
+    box-shadow:none !important;
+    background:transparent !important;
+    color:var(--ari-text) !important;
+    width:100%;
+    min-height:40px;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .ari-toggle{
+    display:inline-flex;
+    align-items:center;
+    border:1px solid var(--ari-line);
+    background:#fff;
+    border-radius:999px;
+    padding:4px;
+    gap:4px;
+  }
+
+  html[data-theme="dark"] .ari-toggle{
+    background:#111827;
+  }
+
+  .ari-toggle a{
+    text-decoration:none;
+    padding:.45rem .8rem;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+    color:var(--ari-muted);
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+  }
+
+  .ari-toggle a.active{
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+  }
+
+  .ari-group-list{
+    display:grid;
+    gap:12px;
+  }
+
+  .ari-window-badges{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+
+  .ari-window-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid var(--ari-line);
+    background:#fff;
+    color:var(--ari-text);
+  }
+
+  html[data-theme="dark"] .ari-window-badge{
+    background:#111827;
+  }
+
+  .ari-window-badge-et{
+    color:#1d4ed8;
+    background:#eef2ff;
+    border-color:#c7d2fe;
+  }
+
+  .ari-window-badge-current{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .ari-class-grid{
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .ari-class-card{
+    grid-column:span 3;
+    border:1px solid var(--ari-line);
+    border-radius:16px;
+    background:#fff;
+    box-shadow:var(--ari-shadow);
+    padding:12px;
+    text-decoration:none;
+    color:inherit;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    position:relative;
+    transition:transform .16s ease, box-shadow .2s ease;
+  }
+
+  html[data-theme="dark"] .ari-class-card{
+    background:#111827;
+  }
+
+  .ari-class-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 16px 32px rgba(15,23,42,.10);
+  }
+
+  .ari-class-icon{
+    width:38px;
+    height:38px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:var(--ari-soft-blue);
+    color:var(--ari-blue);
+    flex:0 0 auto;
+  }
+
+  .ari-class-title{
+    font-size:14px;
+    font-weight:800;
+    color:var(--ari-text);
+    line-height:1.1;
+    margin-bottom:3px;
+  }
+
+  .ari-class-meta{
+    font-size:11px;
+    color:var(--ari-muted);
+    font-weight:700;
+  }
+
+  .ari-class-avg{
+    margin-left:auto;
+    text-align:right;
+  }
+
+  .ari-class-avg-num{
+    font-size:18px;
+    font-weight:800;
+    color:var(--ari-text);
+    line-height:1;
+  }
+
+  .ari-class-avg-lbl{
+    font-size:10px;
+    color:var(--ari-muted);
+    font-weight:700;
+    margin-top:4px;
+  }
+
+  .ari-live-dot{
+    position:absolute;
+    top:10px;
+    right:10px;
+    width:10px;
+    height:10px;
+    border-radius:999px;
+    background:radial-gradient(circle at 30% 30%,#86efac,#16a34a 60%);
+  }
+
+  .ari-live-dot::after{
+    content:"";
+    position:absolute;
+    inset:-5px;
+    border-radius:999px;
+    box-shadow:0 0 0 4px rgba(22,163,74,.18);
+  }
+
+  .ari-table-wrap{
+    overflow:auto;
+  }
+
+  .ari-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0 6px;
+  }
+
+  .ari-table thead th{
+    font-size:10px;
+    color:var(--ari-muted);
+    font-weight:800;
+    text-transform:uppercase;
+    padding:6px;
+    white-space:nowrap;
+  }
+
+  .ari-table tbody tr{
+    background:var(--ari-soft);
+  }
+
+  .ari-table td{
+    padding:10px 12px;
+    border-top:1px solid var(--ari-line);
+    border-bottom:1px solid var(--ari-line);
+    font-size:12px;
+    color:var(--ari-text);
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .ari-table td{
+    background:#111827;
+  }
+
+  .ari-table td:first-child{
+    border-left:1px solid var(--ari-line);
+    border-top-left-radius:10px;
+    border-bottom-left-radius:10px;
+  }
+
+  .ari-table td:last-child{
+    border-right:1px solid var(--ari-line);
+    border-top-right-radius:10px;
+    border-bottom-right-radius:10px;
+  }
+
+  .ari-go{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    border:1px solid var(--ari-line);
+    border-radius:10px;
+    padding:.4rem .7rem;
+    text-decoration:none;
+    font-weight:800;
+    color:var(--ari-text);
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .ari-go{
+    background:#111827;
+  }
+
+  .ari-go:hover{
+    box-shadow:0 8px 16px rgba(15,23,42,.08);
+  }
+
+  .ari-dot{
+    width:9px;
+    height:9px;
+    border-radius:999px;
+    background:#d1fae5;
+    border:1px solid #86efac;
+    display:inline-block;
+    margin-right:6px;
+  }
+
+  .ari-dot-live{
+    background:#16a34a;
+    border-color:#16a34a;
+    box-shadow:0 0 0 3px rgba(22,163,74,.18);
+  }
+
+  .ari-pending-grid{
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .ari-pending-card{
+    grid-column:span 4;
+    border:1px solid var(--ari-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--ari-shadow);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .ari-pending-card{
+    background:#111827;
+  }
+
+  .ari-pending-head{
+    padding:10px 12px;
+    border-bottom:1px solid var(--ari-line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    background:var(--ari-soft);
+  }
+
+  .ari-pending-title{
+    font-size:13px;
+    font-weight:800;
+    color:var(--ari-text);
+  }
+
+  .ari-chip-row{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+
+  .ari-chip{
+    display:inline-flex;
+    gap:.4rem;
+    align-items:center;
+    border:1px solid #dbeafe;
+    background:#eef2ff;
+    color:#1e40af;
+    padding:.35rem .6rem;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+  }
+
+  .ari-empty{
+    padding:18px;
+    text-align:center;
+    color:var(--ari-muted);
+    font-weight:700;
+  }
+
+  @media (max-width: 1200px){
+    .ari-summary-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .ari-class-card{
+      grid-column:span 4;
+    }
+  }
+
+  @media (max-width: 900px){
+    .ari-class-card{
+      grid-column:span 6;
+    }
+    .ari-pending-card{
+      grid-column:span 6;
+    }
+  }
+
+  @media (max-width: 768px){
+    .ari-toolbar{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 560px){
+    .ari-summary-grid{
+      grid-template-columns:1fr;
+    }
+    .ari-class-card,
+    .ari-pending-card{
+      grid-column:span 12;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 ari-shell">
+
+  <section class="ari-hero">
+    <div class="ari-hero-row">
+      <div>
+        <h1 class="ari-hero-title">
+          <i class="bi bi-card-checklist me-1"></i> Academic Results Index
+        </h1>
+        <p class="ari-hero-sub">
+          Browse published results by exam window and class inside the academic workspace.
+        </p>
+
+        <div class="ari-hero-chip-row">
+          <span class="ari-hero-chip">
+            <i class="bi bi-window-sidebar"></i>
+            {% if exam_window %}Current: <strong>{{ exam_window.name }}</strong>{% else %}No current window{% endif %}
+          </span>
+          <span class="ari-hero-chip">
+            <i class="bi bi-check2-circle"></i>
+            Approved in window: <strong>{{ approved_in_window }}</strong>
+          </span>
+          <span class="ari-hero-chip">
+            <i class="bi bi-collection"></i>
+            Published groups: <strong>{{ groups|length }}</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="ari-hero-actions">
+        <a class="btn ari-hero-btn ari-hero-btn-soft" href="{% url 'academic:dashboard' %}">
+          <i class="bi bi-house"></i> Dashboard
+        </a>
+
+        <a class="btn ari-hero-btn ari-hero-btn-soft" href="{% url 'academic:moderation-queue' %}">
+          <i class="bi bi-clipboard-check"></i> Moderation Queue
+        </a>
+
+        <a class="btn ari-hero-btn ari-hero-btn-soft" href="{% url 'academic:moderation-rejected' %}">
+          <i class="bi bi-x-octagon"></i> Rejected
+        </a>
+
+        {% if can_publish and publish_post_url %}
+        <form method="post" action="{{ publish_post_url }}" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="publish">
+          <button class="btn ari-hero-btn ari-hero-btn-green" type="submit">
+            <i class="bi bi-upload"></i> Publish ({{ approved_in_window }})
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="ari-summary-grid">
+    <div class="ari-summary-box">
+      <div class="ari-summary-label">Current Window</div>
+      <div class="ari-summary-value">
+        {% if exam_window %}{{ exam_window.name }}{% else %}Not set{% endif %}
+      </div>
+    </div>
+    <div class="ari-summary-box">
+      <div class="ari-summary-label">Published Groups</div>
+      <div class="ari-summary-value">{{ groups|length }}</div>
+    </div>
+    <div class="ari-summary-box">
+      <div class="ari-summary-label">Pending Classes</div>
+      <div class="ari-summary-value">{{ pending_classes|length }}</div>
+    </div>
+    <div class="ari-summary-box">
+      <div class="ari-summary-label">Approved Entries</div>
+      <div class="ari-summary-value">{{ approved_in_window }}</div>
+    </div>
+  </div>
+
+  <section class="ari-card">
+    <div class="ari-card-head">
+      <h3><i class="bi bi-search"></i> Search & View</h3>
+      <span>Find published class results quickly</span>
+    </div>
+
+    <div class="ari-card-body">
+      <div class="ari-toolbar">
+        <div>
+          <label class="ari-label">Search class / window / exam type</label>
+          <div class="ari-input-wrap">
+            <i class="bi bi-search"></i>
+            <input id="q" type="text" placeholder="Search class / window / exam type...">
+            <span id="qCount" class="small text-muted">—</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="ari-label">Display Mode</label>
+          <div class="ari-toggle" role="tablist" aria-label="View">
+            <a id="viewCards" class="active" href="#" role="tab" aria-selected="true">
+              <i class="bi bi-grid-3x3-gap"></i> Cards
+            </a>
+            <a id="viewTable" href="#" role="tab" aria-selected="false">
+              <i class="bi bi-table"></i> Table
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ari-group-list" id="cardsWrap">
+    {% if groups %}
+      {% for gid, g in groups.items %}
+      <div class="ari-card group"
+           data-window="{{ g.window_name|escape }}"
+           data-et="{{ g.exam_type|escape }}"
+           data-current="{% if exam_window and g.window_id == exam_window.id %}1{% else %}0{% endif %}">
+        <div class="ari-card-head">
+          <div class="ari-window-badges">
+            <span class="ari-window-badge ari-window-badge-et">
+              <i class="bi bi-tag"></i> {{ g.exam_type }}
+            </span>
+
+            <span class="ari-window-badge {% if exam_window and g.window_id == exam_window.id %}ari-window-badge-current{% endif %}">
+              {% if exam_window and g.window_id == exam_window.id %}
+                <i class="bi bi-dot"></i> Current •
+              {% endif %}
+              {{ g.window_name }}
+            </span>
+          </div>
+          <span>{{ g.classes|length }} class{{ g.classes|length|pluralize }}</span>
+        </div>
+
+        <div class="ari-card-body">
+          <div class="ari-class-grid">
+            {% for r in g.classes %}
+            <a class="ari-class-card cls"
+               href="{{ r.view_url }}"
+               data-class="{{ r.class_name|escape }}">
+              <span class="ari-class-icon"><i class="bi bi-collection"></i></span>
+
+              <div>
+                <div class="ari-class-title">{{ r.class_name }}</div>
+                <div class="ari-class-meta">
+                  <i class="bi bi-people"></i> {{ r.count }} students
+                </div>
+              </div>
+
+              <div class="ari-class-avg">
+                <div class="ari-class-avg-num">{{ r.avg|floatformat:1 }}</div>
+                <div class="ari-class-avg-lbl">avg</div>
+              </div>
+
+              {% if exam_window and g.window_id == exam_window.id %}
+                <i class="ari-live-dot" aria-label="Current window"></i>
+              {% endif %}
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <section class="ari-card">
+        <div class="ari-empty">
+          <i class="bi bi-inbox me-1"></i> Nothing published yet.
+        </div>
+      </section>
+    {% endif %}
+  </section>
+
+  <section id="tableWrap" class="ari-card mt-2" style="display:none">
+    <div class="ari-card-head">
+      <h3><i class="bi bi-table"></i> Published Results Table</h3>
+      <span>Academic class result links stay inside academic app</span>
+    </div>
+
+    <div class="ari-card-body">
+      <div class="ari-table-wrap">
+        <table class="ari-table" id="tbl">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Exam Type</th>
+              <th>Window</th>
+              <th class="text-end">Students</th>
+              <th class="text-end">Average</th>
+              <th style="width:170px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gid, g in groups.items %}
+              {% for r in g.classes %}
+              <tr data-class="{{ r.class_name|escape }}"
+                  data-window="{{ g.window_name|escape }}"
+                  data-et="{{ g.exam_type|escape }}"
+                  data-current="{% if exam_window and g.window_id == exam_window.id %}1{% else %}0{% endif %}">
+                <td>
+                  {% if exam_window and g.window_id == exam_window.id %}
+                    <span class="ari-dot ari-dot-live"></span>
+                  {% else %}
+                    <span class="ari-dot"></span>
+                  {% endif %}
+                  <strong>{{ r.class_name }}</strong>
+                </td>
+                <td>{{ g.exam_type }}</td>
+                <td>{{ g.window_name }}</td>
+                <td class="text-end">{{ r.count }}</td>
+                <td class="text-end">{{ r.avg|floatformat:1 }}</td>
+                <td class="text-end">
+                  <a class="ari-go" href="{{ r.view_url }}">
+                    <i class="bi bi-eye"></i> View Broadsheet
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {% if pending_classes %}
+  <section class="ari-card mt-2">
+    <div class="ari-card-head">
+      <h3><i class="bi bi-hourglass-split"></i> Pending in Current Window</h3>
+      <span>Approve submitted entries quickly</span>
+    </div>
+
+    <div class="ari-card-body">
+      <div class="ari-pending-grid">
+        {% for s in pending_classes %}
+        <div class="ari-pending-card">
+          <div class="ari-pending-head">
+            <div class="ari-pending-title">
+              <i class="bi bi-collection me-1"></i> {{ s.class_name }}
+            </div>
+            <span class="ari-window-badge ari-window-badge-current">
+              <i class="bi bi-dot"></i> Current
+            </span>
+          </div>
+
+          <div class="p-3">
+            <div class="ari-chip-row mb-3">
+              <span class="ari-chip"><i class="bi bi-upload"></i> {{ s.submitted }} submitted</span>
+              <span class="ari-chip"><i class="bi bi-check2-circle"></i> {{ s.approved }} approved</span>
+              {% if s.rejected %}
+              <span class="ari-chip"><i class="bi bi-x-octagon"></i> {{ s.rejected }} rejected</span>
+              {% endif %}
+            </div>
+
+            <form method="post" action="{{ s.approve_url }}">
+              {% csrf_token %}
+              <button class="btn btn-primary ari-btn" type="submit">
+                <i class="bi bi-check2-square"></i> Approve All Submitted
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const q = document.getElementById('q');
+  const cardsWrap = document.getElementById('cardsWrap');
+  const tableWrap = document.getElementById('tableWrap');
+  const count = document.getElementById('qCount');
+  const viewCards = document.getElementById('viewCards');
+  const viewTable = document.getElementById('viewTable');
+
+  (function orderGroups(){
+    if(!cardsWrap) return;
+    const groups = [...cardsWrap.querySelectorAll('.group')];
+    const currents = groups.filter(g => g.dataset.current === '1');
+    const others = groups.filter(g => g.dataset.current !== '1');
+    [...currents, ...others].forEach(g => cardsWrap.appendChild(g));
+  })();
+
+  (function orderTable(){
+    const tbody = document.querySelector('#tableWrap tbody');
+    if(!tbody) return;
+    const rows = [...tbody.querySelectorAll('tr')];
+    rows.sort((a,b)=>{
+      const ca = (b.dataset.current === '1') - (a.dataset.current === '1');
+      if(ca !== 0) return ca;
+      return (a.dataset.class || '').localeCompare(b.dataset.class || '');
+    }).forEach(r => tbody.appendChild(r));
+  })();
+
+  function setView(which){
+    const cardsOn = which === 'cards';
+    cardsWrap.style.display = cardsOn ? '' : 'none';
+    tableWrap.style.display = cardsOn ? 'none' : '';
+    viewCards.classList.toggle('active', cardsOn);
+    viewCards.setAttribute('aria-selected', cardsOn ? 'true' : 'false');
+    viewTable.classList.toggle('active', !cardsOn);
+    viewTable.setAttribute('aria-selected', !cardsOn ? 'true' : 'false');
+  }
+
+  viewCards?.addEventListener('click', e => {
+    e.preventDefault();
+    setView('cards');
+  });
+
+  viewTable?.addEventListener('click', e => {
+    e.preventDefault();
+    setView('table');
+  });
+
+  setView('cards');
+
+  function applyFilter(){
+    const t = (q.value || '').toLowerCase().trim();
+    let classVisible = 0;
+
+    cardsWrap?.querySelectorAll('.group').forEach(g => {
+      const win = (g.dataset.window || '').toLowerCase();
+      const et = (g.dataset.et || '').toLowerCase();
+      let any = false;
+
+      g.querySelectorAll('.cls').forEach(c => {
+        const cls = (c.dataset.class || '').toLowerCase();
+        const ok = !t || cls.includes(t) || win.includes(t) || et.includes(t);
+        c.style.display = ok ? '' : 'none';
+        if(ok){
+          any = true;
+          classVisible++;
+        }
+      });
+
+      g.style.display = any ? '' : 'none';
+    });
+
+    document.querySelectorAll('#tableWrap tbody tr').forEach(r => {
+      const cls = (r.dataset.class || '').toLowerCase();
+      const win = (r.dataset.window || '').toLowerCase();
+      const et = (r.dataset.et || '').toLowerCase();
+      const ok = !t || cls.includes(t) || win.includes(t) || et.includes(t);
+      r.style.display = ok ? '' : 'none';
+    });
+
+    count.textContent = (classVisible || 0) + ' class' + (classVisible === 1 ? '' : 'es');
+  }
+
+  q?.addEventListener('input', applyFilter);
+  applyFilter();
+})();
+</script>
+{% endblock %}

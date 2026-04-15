@@ -1,0 +1,521 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Content Dashboard{% endblock %}
+
+{% block breadcrumb %}
+  <div class="crumb">
+    <a href="#"><i class="bi bi-grid-1x2 me-1"></i>Home</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>Content</span>
+  </div>
+{% endblock %}
+
+{% block page_title %}Content Center{% endblock %}
+{% block page_subtitle %}Manage posts, updates, albums, photos & attachments from one premium dashboard.{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn-primary" href="{% url 'content:staff_post_create' %}">
+    <i class="bi bi-plus-lg me-1"></i> New Post
+  </a>
+  <a class="btn btn-outline" href="{% url 'content:staff_photo_upload' %}">
+    <i class="bi bi-cloud-arrow-up me-1"></i> Upload Photo
+  </a>
+  <a class="btn btn-outline" href="{% url 'content:staff_album_create' %}">
+    <i class="bi bi-folder-plus me-1"></i> New Album
+  </a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .kpi{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 12px;
+  }
+  .kpi .k{
+    grid-column: span 3;
+    padding: 14px 14px;
+  }
+  @media (max-width: 1199.98px){
+    .kpi .k{grid-column: span 4;}
+  }
+  @media (max-width: 767.98px){
+    .kpi .k{grid-column: span 6;}
+  }
+  @media (max-width: 420px){
+    .kpi .k{grid-column: span 12;}
+  }
+
+  .k .n{
+    font-size: 1.35rem;
+    font-weight: 900;
+    letter-spacing: -.02em;
+    margin: 0;
+  }
+  .k .t{color: var(--muted); font-size: .88rem;}
+  .k .icon{
+    width:44px;height:44px;border-radius:16px;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--border);
+    background: rgba(99,102,241,.10);
+  }
+
+  .media-grid{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 12px;
+  }
+  .media-grid .ph{
+    grid-column: span 2;
+    border-radius: 18px;
+    overflow:hidden;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    box-shadow: var(--shadow);
+    position:relative;
+  }
+  @media (max-width: 991.98px){ .media-grid .ph{grid-column: span 3;} }
+  @media (max-width: 575.98px){ .media-grid .ph{grid-column: span 4;} }
+  @media (max-width: 420px){ .media-grid .ph{grid-column: span 6;} }
+
+  .ph img{width:100%;height:120px;object-fit:cover;display:block;}
+  .ph .cap{
+    padding:.55rem .65rem;
+    font-size:.82rem;
+    color: var(--muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .album-grid{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 12px;
+  }
+  .album-grid .al{grid-column: span 3;}
+  @media (max-width: 991.98px){ .album-grid .al{grid-column: span 4;} }
+  @media (max-width: 575.98px){ .album-grid .al{grid-column: span 6;} }
+  @media (max-width: 420px){ .album-grid .al{grid-column: span 12;} }
+
+  .album-card{
+    border-radius: 22px;
+    overflow:hidden;
+    border:1px solid var(--border);
+    background: var(--surface-2);
+    box-shadow: var(--shadow);
+    height:100%;
+  }
+  .album-cover{
+    height:140px;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(99,102,241,.35), transparent 55%),
+      radial-gradient(circle at 80% 0%, rgba(14,165,233,.20), transparent 55%),
+      linear-gradient(135deg, rgba(2,6,23,.2), rgba(2,6,23,.05));
+    position:relative;
+  }
+  .album-cover img{width:100%;height:100%;object-fit:cover;display:block;}
+  .album-meta{padding: .85rem .95rem;}
+  .album-title{font-weight:900;letter-spacing:-.02em;margin:0;}
+  .album-sub{color: var(--muted); font-size:.85rem;}
+  .chipline{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.55rem;}
+</style>
+{% endblock %}
+
+{% block content %}
+
+  <!-- KPI -->
+  <div class="kpi mb-3">
+    <div class="app-card k">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div>
+          <div class="t">Total Posts</div>
+          <p class="n">{{ kpi.total_posts|default:0|intcomma }}</p>
+        </div>
+        <div class="icon"><i class="bi bi-journal-text"></i></div>
+      </div>
+      <div class="d-flex gap-2 mt-2 flex-wrap">
+        <span class="badge-soft ok"><i class="bi bi-check2-circle"></i> {{ kpi.published|default:0 }}</span>
+        <span class="badge-soft warn"><i class="bi bi-clock"></i> {{ kpi.scheduled|default:0 }}</span>
+        <span class="badge-soft"><i class="bi bi-pencil-square"></i> {{ kpi.drafts|default:0 }}</span>
+      </div>
+    </div>
+
+    <div class="app-card k">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div>
+          <div class="t">Blog</div>
+          <p class="n">{{ kpi.blog|default:0|intcomma }}</p>
+        </div>
+        <div class="icon"><i class="bi bi-feather"></i></div>
+      </div>
+      <div class="t mt-2">Published articles and stories.</div>
+    </div>
+
+    <div class="app-card k">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div>
+          <div class="t">Updates</div>
+          <p class="n">{{ kpi.announcements|default:0|intcomma }}</p>
+        </div>
+        <div class="icon"><i class="bi bi-megaphone"></i></div>
+      </div>
+      <div class="t mt-2">Announcements (and results if enabled).</div>
+    </div>
+
+    <div class="app-card k">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div>
+          <div class="t">Photos</div>
+          <p class="n">{{ kpi.photos|default:0|intcomma }}</p>
+        </div>
+        <div class="icon"><i class="bi bi-image"></i></div>
+      </div>
+      <div class="t mt-2">Gallery images uploaded.</div>
+    </div>
+
+    <div class="app-card k">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div>
+          <div class="t">Albums</div>
+          <p class="n">{{ kpi.albums|default:0|intcomma }}</p>
+        </div>
+        <div class="icon"><i class="bi bi-folder2-open"></i></div>
+      </div>
+      <div class="t mt-2">Public gallery collections.</div>
+    </div>
+
+    <div class="app-card k">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div>
+          <div class="t">Attachments</div>
+          <p class="n">{{ kpi.attachments_total|default:0|intcomma }}</p>
+        </div>
+        <div class="icon"><i class="bi bi-paperclip"></i></div>
+      </div>
+      <div class="d-flex gap-2 mt-2 flex-wrap">
+        <span class="badge-soft info"><i class="bi bi-card-image"></i> {{ kpi.attachments.image|default:0 }}</span>
+        <span class="badge-soft warn"><i class="bi bi-camera-video"></i> {{ kpi.attachments.video|default:0 }}</span>
+        <span class="badge-soft"><i class="bi bi-file-earmark"></i> {{ kpi.attachments.document|default:0 }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- chart -->
+    <div class="col-lg-7">
+      <div class="app-card">
+        <div class="card-hd">
+          <div>
+            <div class="fw-bold">Published (Last 14 days)</div>
+            <div class="text-muted small">Trend of published posts.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <a class="btn btn-outline btn-sm" href="{% url 'content:post_list' %}"><i class="bi bi-feather me-1"></i>Blog</a>
+            <a class="btn btn-outline btn-sm" href="{% url 'content:announcements' %}"><i class="bi bi-megaphone me-1"></i>Updates</a>
+          </div>
+        </div>
+        <div class="card-bd">
+          {{ posts_daily|json_script:"postsDailyData" }}
+          <canvas id="postsChart" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- quick actions -->
+    <div class="col-lg-5">
+      <div class="app-card">
+        <div class="card-hd">
+          <div>
+            <div class="fw-bold">Quick Shortcuts</div>
+            <div class="text-muted small">Most used actions.</div>
+          </div>
+          <span class="badge-soft info"><i class="bi bi-shield-lock"></i> Admin</span>
+        </div>
+        <div class="card-bd">
+          <div class="d-grid gap-2">
+            <a class="btn btn-primary" href="{% url 'content:staff_post_create' %}">
+              <i class="bi bi-plus-lg me-1"></i> Create Post
+            </a>
+            <a class="btn btn-outline" href="{% url 'content:staff_photo_upload' %}">
+              <i class="bi bi-cloud-arrow-up me-1"></i> Upload Photo
+            </a>
+            <a class="btn btn-outline" href="{% url 'content:staff_album_create' %}">
+              <i class="bi bi-folder-plus me-1"></i> Create Album
+            </a>
+            <a class="btn btn-outline" href="{% url 'content:staff_album_list' %}">
+              <i class="bi bi-images me-1"></i> View Albums
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent posts (admin) -->
+  <div class="app-card mt-3">
+    <div class="card-hd">
+      <div>
+        <div class="fw-bold">Recent Posts</div>
+        <div class="text-muted small">Latest 10 posts (any status). Use actions to manage quickly.</div>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <span class="badge-soft"><i class="bi bi-clock-history"></i> {{ today|date:"d M Y" }}</span>
+      </div>
+    </div>
+
+    <div class="card-bd">
+      <div class="table-wrap">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th style="width:40%">Title</th>
+              <th>Status</th>
+              <th>Kind</th>
+              <th class="text-nowrap">Publish At</th>
+              <th class="text-end" style="width:1%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in recent_posts %}
+              <tr data-post="{{ p.id }}">
+                <td>
+                  <div class="d-flex align-items-start gap-2">
+                    {% if p.pinned %}
+                      <span class="badge-soft warn"><i class="bi bi-pin-angle"></i> Pinned</span>
+                    {% endif %}
+                    <div class="min-w-0">
+                      <div class="fw-bold text-truncate" style="max-width:520px;">
+                        {{ p.title }}
+                      </div>
+                      <div class="text-muted small">
+                        <i class="bi bi-person-circle me-1"></i>
+                        {{ p.author|default:"" }}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  {% with s=p.status %}
+                    {% if s == "PUB" %}
+                      <span class="badge-soft ok"><i class="bi bi-check2-circle"></i> Published</span>
+                    {% elif s == "SCHED" %}
+                      <span class="badge-soft warn"><i class="bi bi-clock"></i> Scheduled</span>
+                    {% else %}
+                      <span class="badge-soft"><i class="bi bi-pencil-square"></i> Draft</span>
+                    {% endif %}
+                  {% endwith %}
+                </td>
+                <td><span class="badge-soft info"><i class="bi bi-tag"></i> {{ p.kind }}</span></td>
+                <td class="text-muted text-nowrap">{{ p.publish_at|date:"d M Y, H:i"|default:"—" }}</td>
+                <td class="text-end text-nowrap">
+                  <button class="btn btn-outline btn-sm js-pin" type="button" title="Toggle pin">
+                    <i class="bi bi-pin-angle"></i>
+                  </button>
+
+                  <div class="dropdown d-inline">
+                    <button class="btn btn-outline btn-sm" data-bs-toggle="dropdown" type="button" title="Status">
+                      <i class="bi bi-sliders"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end" style="min-width:220px">
+                      <div class="px-3 py-2 border-bottom" style="border-color:var(--border)!important">
+                        <div class="fw-bold small">Set status</div>
+                        <div class="text-muted small">Applies immediately.</div>
+                      </div>
+                      <button class="dropdown-item js-status" data-status="DRAFT" type="button">
+                        <i class="bi bi-pencil-square me-2"></i>Draft
+                      </button>
+                      <button class="dropdown-item js-status" data-status="SCHED" type="button">
+                        <i class="bi bi-clock me-2"></i>Scheduled
+                      </button>
+                      <button class="dropdown-item js-status" data-status="PUB" type="button">
+                        <i class="bi bi-check2-circle me-2"></i>Publish now
+                      </button>
+                    </div>
+                  </div>
+
+                  <a class="btn btn-outline btn-sm" href="{% url 'content:staff_post_update' p.slug %}" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <a class="btn btn-outline btn-sm" href="{% url 'content:staff_post_delete' p.slug %}" title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5">
+                  <div class="app-surface p-4 text-center">
+                    <div class="mb-2" style="font-size:32px;">📝</div>
+                    <div class="fw-bold">No posts found</div>
+                    <div class="text-muted small mb-3">Create your first post to get started.</div>
+                    <a class="btn btn-primary" href="{% url 'content:staff_post_create' %}">
+                      <i class="bi bi-plus-lg me-1"></i> Create Post
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <a class="btn btn-outline btn-sm" href="{% url 'content:post_list' %}"><i class="bi bi-feather me-1"></i>Public Blog</a>
+        <a class="btn btn-outline btn-sm" href="{% url 'content:announcements' %}"><i class="bi bi-megaphone me-1"></i>Public Updates</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent photos -->
+  <div class="app-card mt-3">
+    <div class="card-hd">
+      <div>
+        <div class="fw-bold">Recent Photos</div>
+        <div class="text-muted small">Latest uploads (public list used on website).</div>
+      </div>
+      <a class="btn btn-outline btn-sm" href="{% url 'content:staff_photo_upload' %}">
+        <i class="bi bi-cloud-arrow-up me-1"></i>Upload
+      </a>
+    </div>
+    <div class="card-bd">
+      <div class="media-grid">
+        {% for ph in recent_photos %}
+          <a class="ph" href="{% url 'content:album_list' %}" title="Open albums">
+            {% if ph.image %}
+              <img src="{{ ph.image.url }}" alt="">
+            {% else %}
+              <div style="height:120px;"></div>
+            {% endif %}
+            <div class="cap">{{ ph.caption|default:"Photo" }}</div>
+          </a>
+        {% empty %}
+          <div class="app-surface p-4 text-center w-100" style="grid-column:span 12;">
+            <div class="mb-2" style="font-size:32px;">🖼️</div>
+            <div class="fw-bold">No photos yet</div>
+            <div class="text-muted small">Upload your first photo to build the gallery.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent albums -->
+  <div class="app-card mt-3">
+    <div class="card-hd">
+      <div>
+        <div class="fw-bold">Recent Albums</div>
+        <div class="text-muted small">Collections visible on the gallery page.</div>
+      </div>
+      <a class="btn btn-outline btn-sm" href="{% url 'content:album_list' %}">
+        <i class="bi bi-images me-1"></i>Open Gallery
+      </a>
+    </div>
+    <div class="card-bd">
+      <div class="album-grid">
+        {% for a in recent_albums %}
+          <a class="album-card al" href="{% url 'content:photo_list' a.slug %}">
+            <div class="album-cover">
+              {% if a.cover %}
+                <img src="{{ a.cover.url }}" alt="">
+              {% endif %}
+            </div>
+            <div class="album-meta">
+              <p class="album-title">{{ a.title|default:a.name|default:"Album" }}</p>
+              <div class="album-sub">
+                {% if a.category %}{{ a.category.name }} • {% endif %}
+                {{ a.created|date:"d M Y"|default:"" }}
+              </div>
+              <div class="chipline">
+                {% if a.featured %}<span class="badge-soft warn"><i class="bi bi-star-fill"></i> Featured</span>{% endif %}
+                <span class="badge-soft info"><i class="bi bi-images"></i> {{ a.photo_count|default:0 }}</span>
+              </div>
+            </div>
+          </a>
+        {% empty %}
+          <div class="app-surface p-4 text-center w-100" style="grid-column:span 12;">
+            <div class="mb-2" style="font-size:32px;">📁</div>
+            <div class="fw-bold">No albums yet</div>
+            <div class="text-muted small">Create your first album to organize photos.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    // Chart
+    (function(){
+      const el = document.getElementById('postsChart');
+      const node = document.getElementById('postsDailyData');
+      if (!el || !node) return;
+      const data = JSON.parse(node.textContent);
+
+      new Chart(el, {
+        type: 'bar',
+        data: {
+          labels: data.labels || [],
+          datasets: [{
+            label: 'Published',
+            data: data.counts || [],
+            borderWidth: 1,
+            borderRadius: 10,
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+    })();
+
+    // CSRF helper
+    function getCookie(name){
+      const v = `; ${document.cookie}`;
+      const parts = v.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    // AJAX pin/status
+    (function(){
+      const csrftoken = getCookie('csrftoken');
+      document.querySelectorAll('tr[data-post]').forEach(row=>{
+        const id = row.getAttribute('data-post');
+
+        row.querySelector('.js-pin')?.addEventListener('click', async ()=>{
+          const res = await fetch("{% url 'content:staff_post_toggle_pin' 0 %}".replace('/0/', `/${id}/`), {
+            method: 'POST',
+            headers: {'X-CSRFToken': csrftoken}
+          });
+          if (!res.ok) return;
+          location.reload();
+        });
+
+        row.querySelectorAll('.js-status').forEach(btn=>{
+          btn.addEventListener('click', async ()=>{
+            const status = btn.getAttribute('data-status');
+            const res = await fetch("{% url 'content:staff_post_set_status' 0 %}".replace('/0/', `/${id}/`), {
+              method: 'POST',
+              headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/x-www-form-urlencoded'
+              },
+              body: new URLSearchParams({status})
+            });
+            if (!res.ok) return;
+            location.reload();
+          });
+        });
+      });
+    })();
+  </script>
+{% endblock %}

@@ -1,0 +1,437 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if is_edit %}Edit Album{% else %}New Album{% endif %}{% endblock %}
+
+{% block breadcrumb %}
+  <div class="crumb">
+    <a href="{% url 'content:staff_dashboard' %}">
+      <i class="bi bi-grid-1x2 me-1"></i>Content
+    </a>
+    <i class="bi bi-chevron-right"></i>
+    <a href="{% url 'content:staff_album_list' %}">Albums</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>{% if is_edit %}Edit{% else %}New{% endif %}</span>
+  </div>
+{% endblock %}
+
+{% block page_title %}{% if is_edit %}Edit Album{% else %}Create Album{% endif %}{% endblock %}
+{% block page_subtitle %}Manage gallery album details with live visual preview.{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn-outline" href="{% url 'content:staff_album_list' %}">
+    <i class="bi bi-arrow-left me-1"></i> Back to Albums
+  </a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .album-shell{
+    display:grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+    gap: 16px;
+  }
+  @media (max-width: 1199.98px){
+    .album-shell{grid-template-columns: 1fr;}
+  }
+
+  .app-panel{
+    border:1px solid var(--border);
+    border-radius:22px;
+    background: var(--surface-2);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  .panel-hd{
+    padding: 1rem 1.1rem;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .panel-bd{padding:1rem 1.1rem;}
+  .section-title{font-weight:900; letter-spacing:-.02em; margin:0;}
+  .section-sub{color:var(--muted); font-size:.9rem;}
+  .field-errors{margin-top:.35rem; color:#dc3545; font-size:.86rem;}
+  .sticky-col{position:sticky; top:12px; align-self:start;}
+  @media (max-width:1199.98px){ .sticky-col{position:static;} }
+
+  .check-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:10px;
+  }
+  @media (max-width:575.98px){
+    .check-grid{grid-template-columns:1fr;}
+  }
+
+  .check-tile{
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:.85rem .9rem;
+    background: var(--surface);
+  }
+
+  .album-card{
+    border-radius:24px;
+    overflow:hidden;
+    border:1px solid rgba(2,6,23,.08);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+  }
+  .album-cover{
+    aspect-ratio: 16/10;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(99,102,241,.35), transparent 55%),
+      radial-gradient(circle at 80% 0%, rgba(14,165,233,.20), transparent 55%),
+      linear-gradient(135deg, rgba(2,6,23,.2), rgba(2,6,23,.05));
+    position:relative;
+    overflow:hidden;
+  }
+  .album-cover img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .album-cover .placeholder{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#94a3b8;
+    font-size:2rem;
+  }
+  .album-meta{padding: 1rem;}
+  .album-title{margin:0; font-weight:950; letter-spacing:-.02em;}
+  .album-sub{color:var(--muted); font-size:.9rem; margin-top:.35rem;}
+  .chipline{display:flex; gap:.45rem; flex-wrap:wrap; margin-top:.8rem;}
+
+  .badge-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    border-radius:999px;
+    padding:.42rem .7rem;
+    font-weight:800;
+    font-size:.82rem;
+  }
+  .badge-soft-default{background: rgba(148,163,184,.15); color: var(--ink);}
+  .badge-soft-info{background: rgba(14,165,233,.14); color:#0369a1;}
+  .badge-soft-ok{background: rgba(34,197,94,.14); color:#15803d;}
+  .badge-soft-warn{background: rgba(245,158,11,.16); color:#b45309;}
+  .hidden{display:none !important;}
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate id="albumForm">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="album-shell">
+    <div>
+      <div class="app-panel mb-3">
+        <div class="panel-hd">
+          <div>
+            <p class="section-title">Album Details</p>
+            <div class="section-sub">Configure gallery collection settings and visibility.</div>
+          </div>
+          <span class="badge-soft info"><i class="bi bi-images"></i> Gallery</span>
+        </div>
+        <div class="panel-bd">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="{{ form.name.id_for_label }}">Album Name</label>
+              {{ form.name }}
+              {% if form.name.errors %}<div class="field-errors">{{ form.name.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-7">
+              <label class="form-label fw-semibold" for="{{ form.category.id_for_label }}">Category</label>
+              {{ form.category }}
+              {% if form.category.errors %}<div class="field-errors">{{ form.category.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-5">
+              <label class="form-label fw-semibold" for="{{ form.new_category.id_for_label }}">New Category</label>
+              <div class="input-group">
+                {{ form.new_category }}
+                <button class="btn btn-outline-secondary" type="button" id="createAlbumCategoryBtn">
+                  <i class="bi bi-plus-lg me-1"></i>Create
+                </button>
+              </div>
+              {% if form.new_category.errors %}<div class="field-errors">{{ form.new_category.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="{{ form.description.id_for_label }}">Description</label>
+              {{ form.description }}
+              {% if form.description.errors %}<div class="field-errors">{{ form.description.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.cover.id_for_label }}">Cover Image</label>
+              {{ form.cover }}
+              {% if form.cover.errors %}<div class="field-errors">{{ form.cover.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold" for="{{ form.status.id_for_label }}">Status</label>
+              {{ form.status }}
+              {% if form.status.errors %}<div class="field-errors">{{ form.status.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold" for="{{ form.publish_at.id_for_label }}">Publish At</label>
+              {{ form.publish_at }}
+              {% if form.publish_at.errors %}<div class="field-errors">{{ form.publish_at.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+              <div class="check-grid">
+                <label class="check-tile d-flex align-items-start gap-2">
+                  {{ form.featured }}
+                  <span>
+                    <span class="fw-semibold d-block">Featured</span>
+                    <small class="text-muted">Highlight this album more strongly.</small>
+                  </span>
+                </label>
+
+                <label class="check-tile d-flex align-items-start gap-2">
+                  {{ form.is_public }}
+                  <span>
+                    <span class="fw-semibold d-block">Public</span>
+                    <small class="text-muted">Visible on the public gallery.</small>
+                  </span>
+                </label>
+
+                <label class="check-tile d-flex align-items-start gap-2" style="grid-column:1/-1;">
+                  {{ form.is_graduations }}
+                  <span>
+                    <span class="fw-semibold d-block">Graduations Album</span>
+                    <small class="text-muted">Mark this collection as graduation-related.</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" type="submit">
+          <i class="bi bi-check2-circle me-1"></i>
+          {% if is_edit %}Save Changes{% else %}Create Album{% endif %}
+        </button>
+        <a class="btn btn-outline" href="{% url 'content:staff_album_list' %}">Cancel</a>
+      </div>
+    </div>
+
+    <div class="sticky-col">
+      <div class="app-panel mb-3">
+        <div class="panel-hd">
+          <div>
+            <p class="section-title">Live Album Preview</p>
+            <div class="section-sub">See how the card can look in gallery lists.</div>
+          </div>
+          <span class="badge-soft info"><i class="bi bi-eye"></i> Preview</span>
+        </div>
+        <div class="panel-bd">
+          <div class="album-card">
+            <div class="album-cover">
+              <img id="albumPreviewImage" src="" alt="" class="hidden">
+              <div class="placeholder" id="albumPreviewPlaceholder">
+                <i class="bi bi-image"></i>
+              </div>
+            </div>
+            <div class="album-meta">
+              <h3 class="album-title" id="albumPreviewTitle">Album name preview</h3>
+              <div class="album-sub" id="albumPreviewDescription">Description preview appears here.</div>
+              <div class="chipline">
+                <span class="badge-pill badge-soft-info hidden" id="albumPreviewCategory">Category</span>
+                <span class="badge-pill badge-soft-default" id="albumPreviewStatus">Draft</span>
+                <span class="badge-pill badge-soft-warn hidden" id="albumPreviewFeatured">
+                  <i class="bi bi-star-fill"></i>Featured
+                </span>
+                <span class="badge-pill badge-soft-ok hidden" id="albumPreviewPublic">
+                  <i class="bi bi-globe"></i>Public
+                </span>
+                <span class="badge-pill badge-soft-info hidden" id="albumPreviewGraduation">
+                  <i class="bi bi-mortarboard"></i>Graduations
+                </span>
+              </div>
+              <div class="album-sub mt-3" id="albumPreviewPublishInfo">Publish details will appear here.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-panel">
+        <div class="panel-hd">
+          <div>
+            <p class="section-title">Publishing Helper</p>
+            <div class="section-sub">Quick interpretation of album visibility.</div>
+          </div>
+        </div>
+        <div class="panel-bd">
+          <div class="alert alert-light mb-0" id="albumHint">
+            Draft albums stay hidden until published.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function getCookie(name){
+    const v = `; ${document.cookie}`;
+    const parts = v.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+  }
+
+  (function(){
+    const nameEl = document.getElementById('{{ form.name.id_for_label }}');
+    const categoryEl = document.getElementById('{{ form.category.id_for_label }}');
+    const newCategoryEl = document.getElementById('{{ form.new_category.id_for_label }}');
+    const createCategoryBtn = document.getElementById('createAlbumCategoryBtn');
+    const descriptionEl = document.getElementById('{{ form.description.id_for_label }}');
+    const coverEl = document.getElementById('{{ form.cover.id_for_label }}');
+    const statusEl = document.getElementById('{{ form.status.id_for_label }}');
+    const publishAtEl = document.getElementById('{{ form.publish_at.id_for_label }}');
+    const featuredEl = document.getElementById('{{ form.featured.id_for_label }}');
+    const publicEl = document.getElementById('{{ form.is_public.id_for_label }}');
+    const graduationEl = document.getElementById('{{ form.is_graduations.id_for_label }}');
+
+    const previewTitle = document.getElementById('albumPreviewTitle');
+    const previewDescription = document.getElementById('albumPreviewDescription');
+    const previewImage = document.getElementById('albumPreviewImage');
+    const previewPlaceholder = document.getElementById('albumPreviewPlaceholder');
+    const previewCategory = document.getElementById('albumPreviewCategory');
+    const previewStatus = document.getElementById('albumPreviewStatus');
+    const previewFeatured = document.getElementById('albumPreviewFeatured');
+    const previewPublic = document.getElementById('albumPreviewPublic');
+    const previewGraduation = document.getElementById('albumPreviewGraduation');
+    const previewPublishInfo = document.getElementById('albumPreviewPublishInfo');
+    const albumHint = document.getElementById('albumHint');
+
+    function updateAlbumPreview(){
+      previewTitle.textContent = (nameEl?.value || '').trim() || 'Album name preview';
+      previewDescription.textContent = (descriptionEl?.value || '').trim() || 'Description preview appears here.';
+
+      const categoryText = categoryEl?.selectedOptions?.[0]?.text?.trim() || '';
+      const categoryValue = categoryEl?.value || '';
+      if (categoryValue && categoryText) {
+        previewCategory.textContent = categoryText;
+        previewCategory.classList.remove('hidden');
+      } else {
+        previewCategory.classList.add('hidden');
+      }
+
+      const statusText = statusEl?.selectedOptions?.[0]?.text?.trim() || 'Draft';
+      const statusValue = (statusEl?.value || '').toUpperCase();
+      previewStatus.textContent = statusText;
+
+      if (statusValue.includes('PUB')) {
+        previewStatus.className = 'badge-pill badge-soft-ok';
+        albumHint.className = 'alert alert-success mb-0';
+        albumHint.textContent = 'This album is set to publish.';
+      } else if (statusValue.includes('SCHED')) {
+        previewStatus.className = 'badge-pill badge-soft-warn';
+        albumHint.className = 'alert alert-warning mb-0';
+        albumHint.textContent = 'This album is scheduled and should have a future date.';
+      } else {
+        previewStatus.className = 'badge-pill badge-soft-default';
+        albumHint.className = 'alert alert-light mb-0';
+        albumHint.textContent = 'Draft albums stay hidden until published.';
+      }
+
+      previewFeatured.classList.toggle('hidden', !featuredEl?.checked);
+      previewPublic.classList.toggle('hidden', !publicEl?.checked);
+      previewGraduation.classList.toggle('hidden', !graduationEl?.checked);
+
+      previewPublishInfo.textContent = publishAtEl?.value
+        ? `Publish at: ${publishAtEl.value.replace('T', ' ')}`
+        : 'Publish details will appear here.';
+    }
+
+    function updateAlbumCover(){
+      const file = coverEl?.files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e){
+          previewImage.src = e.target.result;
+          previewImage.classList.remove('hidden');
+          previewPlaceholder.classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      if (previewImage.getAttribute('src')) {
+        previewImage.classList.remove('hidden');
+        previewPlaceholder.classList.add('hidden');
+      } else {
+        previewImage.classList.add('hidden');
+        previewPlaceholder.classList.remove('hidden');
+      }
+    }
+
+    if (createCategoryBtn) {
+      createCategoryBtn.addEventListener('click', async function(){
+        const name = (newCategoryEl?.value || '').trim();
+        if (!name) {
+          newCategoryEl?.focus();
+          return;
+        }
+
+        const res = await fetch("{% url 'content:staff_create_category_ajax' %}", {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/x-www-form-urlencoded'
+          },
+          body: new URLSearchParams({name})
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          alert(data.error || 'Failed to create category.');
+          return;
+        }
+
+        const existing = Array.from(categoryEl.options).find(opt => String(opt.value) === String(data.id));
+        if (!existing) {
+          const option = new Option(data.name, data.id, true, true);
+          categoryEl.add(option);
+        } else {
+          existing.selected = true;
+        }
+
+        newCategoryEl.value = '';
+        updateAlbumPreview();
+      });
+    }
+
+    [nameEl, categoryEl, descriptionEl, statusEl, publishAtEl, featuredEl, publicEl, graduationEl].forEach(el => {
+      if (!el) return;
+      el.addEventListener('input', updateAlbumPreview);
+      el.addEventListener('change', updateAlbumPreview);
+    });
+
+    if (coverEl) coverEl.addEventListener('change', updateAlbumCover);
+
+    updateAlbumPreview();
+    updateAlbumCover();
+  })();
+</script>
+{% endblock %}

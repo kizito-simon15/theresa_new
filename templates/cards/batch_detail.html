@@ -1,0 +1,888 @@
+{% extends "base.html" %}
+
+{% block title %}Batch • {{ batch.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --rc-primary:#1e3a8a;
+  --rc-accent:#d97706;
+  --rc-soft:#f9fafb;
+  --rc-border:#e5e7eb;
+  --rc-danger:#ef4444;
+  --rc-success:#16a34a;
+}
+
+/* ===== HERO – gradient header ===== */
+.rc-batch-hero{
+  background:
+    radial-gradient(circle at top left, rgba(56,189,248,.25), transparent 55%),
+    radial-gradient(circle at bottom right, rgba(251,191,36,.25), transparent 55%),
+    linear-gradient(120deg,#0ea5e9,#6366f1,#f97316);
+  color:#fff;
+  border-radius:0 0 18px 18px;
+  padding:1rem 0 1rem;
+  box-shadow:0 16px 40px rgba(15,23,42,.45);
+  animation:rcSlideInDown .45s ease;
+}
+.rc-batch-hero-inner{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:.9rem;
+}
+.rc-batch-title-block{
+  max-width:540px;
+}
+.rc-batch-eyebrow{
+  font-size:.76rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  opacity:.9;
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+}
+.rc-batch-eyebrow-dot{
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  background:conic-gradient(from 220deg,#e0f2fe,#a5b4fc,#fef3c7,#e0f2fe);
+  box-shadow:0 0 0 4px rgba(191,219,254,.5);
+}
+
+.rc-batch-title{
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+  margin:.1rem 0;
+}
+.rc-batch-title-emoji{
+  font-size:1.8rem;
+  filter:drop-shadow(0 5px 10px rgba(15,23,42,.55));
+}
+.rc-batch-title-text{
+  font-size:clamp(1.55rem,5vw,2rem);
+  font-weight:800;
+  letter-spacing:.02em;
+  background:linear-gradient(90deg,#e0f2fe,#fef3c7,#fee2e2);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  text-shadow:0 0 14px rgba(8,47,73,.6);
+}
+
+.rc-batch-sub{
+  font-size:clamp(.84rem,3.5vw,.96rem);
+  opacity:.96;
+  margin-bottom:.25rem;
+}
+
+/* context pills under title */
+.rc-batch-context-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+  margin-top:.3rem;
+}
+.rc-context-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.28rem;
+  padding:.18rem .7rem;
+  border-radius:999px;
+  font-size:.75rem;
+  background:rgba(15,23,42,.24);
+  border:1px solid rgba(191,219,254,.9);
+  color:#e0f2fe;
+  box-shadow:0 6px 16px rgba(15,23,42,.45);
+}
+.rc-context-pill span:last-child{
+  text-transform:capitalize;
+}
+
+/* chips row */
+.rc-chip-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.35rem;
+  margin-top:.45rem;
+}
+.rc-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+  border-radius:9999px;
+  padding:.16rem .65rem;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  border:1px solid rgba(15,23,42,.55);
+  background:rgba(15,23,42,.3);
+  color:#e5e7eb;
+}
+.rc-chip i{
+  font-size:.78rem;
+}
+
+/* hero actions */
+.rc-hero-actions{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:.45rem;
+}
+.rc-status-pill-main{
+  border-radius:999px;
+  padding:.2rem .9rem;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  background:linear-gradient(90deg,rgba(3,105,161,.96),rgba(59,130,246,.96));
+  border:1px solid rgba(191,219,254,.9);
+  color:#e0f2fe;
+  box-shadow:0 10px 26px rgba(15,23,42,.7);
+}
+.rc-hero-buttons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+}
+.rc-hero-buttons .btn{
+  border-radius:999px;
+  font-size:.8rem;
+  padding:.45rem .95rem;
+}
+
+/* ===== PAGE BODY WRAPPER ===== */
+.rc-batch-body{
+  padding:1.1rem 0 1.5rem;
+}
+
+/* ===== KPI TILES ===== */
+.rc-kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:.75rem;
+  margin-bottom:1rem;
+}
+.rc-kpi-card{
+  background:#ffffff;
+  border-radius:16px;
+  border:1px solid var(--rc-border);
+  box-shadow:0 12px 26px rgba(15,23,42,.06);
+  padding:.75rem .9rem;
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+}
+.rc-kpi-icon{
+  width:38px;
+  height:38px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.35rem;
+  background:radial-gradient(circle at 30% 20%,#ffffff 0,#e0f2fe 40%,#bfdbfe 100%);
+  box-shadow:0 7px 18px rgba(37,99,235,.35);
+}
+.rc-kpi-label{
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:#6b7280;
+}
+.rc-kpi-value{
+  font-size:1.25rem;
+  font-weight:800;
+  color:#0f172a;
+}
+.rc-kpi-sub{
+  font-size:.76rem;
+  color:#9ca3af;
+}
+
+/* ===== CONTROLS BAR ===== */
+.rc-controls{
+  background:#ffffff;
+  border-radius:12px;
+  box-shadow:0 2px 8px rgba(15,23,42,.06);
+  padding:1rem;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.6rem;
+  align-items:center;
+  margin-bottom:1rem;
+}
+.rc-controls .form-control,
+.rc-controls .form-select{
+  border-radius:25px;
+  font-size:.85rem;
+}
+.rc-controls .form-control{
+  padding:.5rem 1rem;
+}
+.rc-controls .form-select{
+  padding:.45rem 2.1rem .45rem .9rem;
+}
+.rc-controls-left{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+  align-items:center;
+}
+.rc-controls-middle{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+  align-items:center;
+}
+.rc-controls-right{
+  margin-left:auto;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+  align-items:center;
+}
+.rc-btn-sort{
+  border-radius:25px;
+  font-size:.8rem;
+  font-weight:600;
+  background:#fee2e2;
+  border:none;
+  color:#b91c1c;
+  padding:.45rem .8rem;
+}
+.rc-btn-sort:hover{
+  background:#fecaca;
+}
+.rc-badge-count{
+  border-radius:999px;
+  padding:.2rem .75rem;
+  font-size:.78rem;
+  background:#e0f2fe;
+  color:#0f172a;
+}
+.rc-badge-secondary{
+  background:#f3f4f6;
+  color:#4b5563;
+}
+
+/* ===== TABLE SHELL ===== */
+.rc-table-shell{
+  background:#ffffff;
+  border-radius:16px;
+  box-shadow:0 8px 20px rgba(15,23,42,.06);
+  border:1px solid var(--rc-border);
+  overflow:hidden;
+}
+.rc-table-header{
+  padding:.7rem .9rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--rc-border);
+}
+.rc-table-header-left{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+}
+.rc-table-header-label{
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:#6b7280;
+}
+.rc-table-header-sub{
+  font-size:.78rem;
+  color:#9ca3af;
+}
+.rc-table-header-actions{
+  display:flex;
+  gap:.4rem;
+}
+.rc-table-header .btn{
+  border-radius:25px;
+  font-size:.8rem;
+  padding:.4rem .85rem;
+}
+
+/* custom table styling */
+.rc-table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+}
+.rc-table thead{
+  background:#0f172a;
+  color:#e5e7eb;
+}
+.rc-table thead th{
+  padding:.65rem .9rem;
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  white-space:nowrap;
+  border:none;
+}
+.rc-table tbody tr:nth-child(even){
+  background:#f9fafb;
+}
+.rc-table tbody tr:hover{
+  background:#e0f2fe;
+}
+.rc-table tbody td{
+  padding:.6rem .9rem;
+  font-size:.84rem;
+  border:none;
+  vertical-align:middle;
+}
+
+/* statuses */
+.rc-status-badge-printed{
+  border-radius:999px;
+  padding:.16rem .65rem;
+  font-size:.78rem;
+  background:#dcfce7;
+  color:#166534;
+}
+.rc-status-badge-pending{
+  border-radius:999px;
+  padding:.16rem .65rem;
+  font-size:.78rem;
+  background:#fef9c3;
+  color:#92400e;
+}
+
+/* buttons in actions */
+.rc-action-btn-group .btn{
+  border-radius:999px !important;
+}
+
+/* animation */
+@keyframes rcSlideInDown{
+  from{opacity:0;transform:translateY(-18px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* responsive tweaks */
+@media(max-width:992px){
+  .rc-hero-actions{
+    align-items:flex-start;
+  }
+}
+@media(max-width:768px){
+  .rc-batch-hero-inner{
+    flex-direction:column;
+  }
+  .rc-controls{
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .rc-controls-left,
+  .rc-controls-middle,
+  .rc-controls-right{
+    width:100%;
+    justify-content:space-between;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# ===== HERO ===== #}
+<div class="rc-batch-hero">
+  <div class="rc-batch-hero-inner">
+    <div class="rc-batch-title-block">
+      <div class="rc-batch-eyebrow">
+        <span class="rc-batch-eyebrow-dot"></span>
+        <span>Result cards • Batch</span>
+      </div>
+
+      <div class="rc-batch-title">
+        <span class="rc-batch-title-emoji">🗂️</span>
+        <span class="rc-batch-title-text">{{ batch.title }}</span>
+      </div>
+
+      <p class="rc-batch-sub mb-1">
+        Manage cards, printing status and positions for this specific Session + Term + Class + Exam type.
+      </p>
+
+      <div class="rc-batch-context-row">
+        <span class="rc-context-pill">
+          <span>📅</span><span>{{ batch.session }}</span>
+        </span>
+        <span class="rc-context-pill">
+          <span>📚</span><span>{{ batch.term }}</span>
+        </span>
+        <span class="rc-context-pill">
+          <span>🏫</span><span>{{ batch.student_class }}</span>
+        </span>
+        <span class="rc-context-pill">
+          <span>🧪</span><span>{{ batch.exam_type }}</span>
+        </span>
+      </div>
+
+      <div class="rc-chip-row">
+        <span class="rc-chip">
+          <i class="bi bi-calendar2-week"></i>
+          <span>{{ batch.exam_type }}</span>
+        </span>
+        <span class="rc-chip">
+          <i class="bi bi-layout-text-window-reverse"></i>
+          <span>Template: {{ batch.template.name }}</span>
+        </span>
+        <span class="rc-chip">
+          <i class="bi bi-circle-half"></i>
+          <span>Status: {{ batch.status|upper }}</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="rc-hero-actions">
+      <span class="rc-status-pill-main">
+        Batch status: {{ batch.status|upper }}
+      </span>
+      <div class="rc-hero-buttons">
+        <a href="{% url 'result:card-batch-form-status' batch.pk %}"
+           class="btn btn-sm btn-info text-nowrap">
+          📋 Form status
+        </a>
+
+        <a href="{% url 'result:card-batch-generate' batch.pk %}"
+           class="btn btn-sm btn-primary text-nowrap">
+          ✨ Generate / refresh
+        </a>
+
+        <a href="{% url 'result:card-batch-update' batch.pk %}"
+           class="btn btn-sm btn-outline-light text-nowrap">
+          ✏️ Edit batch
+        </a>
+
+        <a href="{% url 'result:card-batch-list' %}"
+           class="btn btn-sm btn-outline-light text-nowrap">
+          ⬅ Back to list
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ===== BODY ===== #}
+<div class="rc-batch-body">
+
+  <div class="rc-kpi-grid">
+    <div class="rc-kpi-card">
+      <div class="rc-kpi-icon">👥</div>
+      <div>
+        <div class="rc-kpi-label">Total cards</div>
+        <div class="rc-kpi-value" id="kpi-total-cards">{{ stats.total_cards|default:0 }}</div>
+        <div class="rc-kpi-sub">Students in this batch</div>
+      </div>
+    </div>
+    <div class="rc-kpi-card">
+      <div class="rc-kpi-icon">🖨️</div>
+      <div>
+        <div class="rc-kpi-label">Printed</div>
+        <div class="rc-kpi-value text-success" id="kpi-printed-cards">{{ stats.printed_cards|default:0 }}</div>
+        <div class="rc-kpi-sub">Marked as printed</div>
+      </div>
+    </div>
+    <div class="rc-kpi-card">
+      <div class="rc-kpi-icon">⏳</div>
+      <div>
+        <div class="rc-kpi-label">Pending</div>
+        <div class="rc-kpi-value text-warning" id="kpi-pending-cards">{{ stats.unprinted_cards|default:0 }}</div>
+        <div class="rc-kpi-sub">Not yet printed</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rc-controls">
+    <div class="rc-controls-left">
+      <input type="search"
+             id="cardSearch"
+             class="form-control"
+             placeholder="🔍 Search student by name…">
+      <select id="cardStatusFilter" class="form-select">
+        <option value="">All statuses</option>
+        <option value="printed">Printed</option>
+        <option value="pending">Pending</option>
+      </select>
+    </div>
+
+    <div class="rc-controls-middle">
+      <button type="button" class="rc-btn-sort" id="sortNameBtn">Name ▲</button>
+      <button type="button" class="rc-btn-sort" id="sortAvgBtn">Average ▲</button>
+      <button type="button" class="rc-btn-sort" id="sortPosBtn">Position ▲</button>
+    </div>
+
+    <div class="rc-controls-right">
+      <span class="rc-badge-count" id="cardsCountBadge">
+        {{ cards|length }} student{{ cards|length|pluralize }}
+      </span>
+      <span class="rc-badge-count rc-badge-secondary" id="selectedCountBadge">
+        0 selected
+      </span>
+    </div>
+  </div>
+
+  <div class="rc-table-shell" data-pdf-base="{{ pdf_url|escapejs }}">
+    <div class="rc-table-header">
+      <div class="rc-table-header-left">
+        <div>
+          <div class="rc-table-header-label">Cards</div>
+          <div class="rc-table-header-sub">
+            Live search, filter and sort are applied only on this page.
+          </div>
+        </div>
+      </div>
+      <div class="rc-table-header-actions">
+        <button type="button"
+                class="btn btn-outline-dark"
+                onclick="window.print()">
+          🖨️ Print page
+        </button>
+        <button type="button"
+                class="btn btn-outline-secondary"
+                id="btnPdfAll">
+          ⬇️ PDF – all (approved)
+        </button>
+        <button type="button"
+                class="btn btn-primary"
+                id="btnPdfSelected"
+                disabled>
+          ⬇️ PDF – selected
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="rc-table" id="cardsTable">
+        <thead>
+          <tr>
+            <th class="text-center">
+              <input type="checkbox" id="selectAllCards">
+            </th>
+            <th>🙎 Student</th>
+            <th>📊 Average</th>
+            <th>🏅 Grade</th>
+            <th># Position</th>
+            <th>🖨️ Status</th>
+            <th class="text-end">⚙️ Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in cards %}
+            <tr
+              data-student="{{ c.student|lower }}"
+              data-average="{{ c.overall_average|default_if_none:'0' }}"
+              data-position="{{ c.position_in_class|default_if_none:'9999' }}"
+              data-printed="{% if c.printed %}1{% else %}0{% endif %}"
+              data-card-id="{{ c.pk }}"
+            >
+              <td class="text-center">
+                <input type="checkbox"
+                       class="form-check-input rc-row-select"
+                       value="{{ c.pk }}">
+              </td>
+              <td class="fw-semibold">
+                <a href="{% url 'result:card-detail' c.pk %}"
+                   class="text-decoration-none text-primary">
+                  {{ c.student }}
+                </a>
+              </td>
+              <td class="small">
+                {% if c.overall_average %}
+                  {{ c.overall_average }} / 50
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="small">
+                {% if c.final_letter %}
+                  <span class="badge text-bg-dark border border-secondary rounded-pill">
+                    {{ c.final_letter }}
+                  </span>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="small">
+                {% if c.position_in_class %}
+                  #{{ c.position_in_class }}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="small">
+                {% if c.printed %}
+                  <span class="rc-status-badge-printed">
+                    <i class="bi bi-printer me-1"></i>Printed
+                  </span>
+                {% else %}
+                  <span class="rc-status-badge-pending">
+                    Pending
+                  </span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm rc-action-btn-group">
+                  <a href="{% url 'result:card-detail' c.pk %}"
+                     class="btn btn-outline-primary"
+                     title="Open card">
+                    👁️
+                  </a>
+                  <a href="{% url 'result:card-pdf' c.pk %}"
+                     class="btn btn-outline-success"
+                     title="Download PDF">
+                    ⬇️
+                  </a>
+                  <form method="post"
+                        action="{% url 'result:card-toggle-printed' c.pk %}"
+                        class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-outline-secondary" type="submit"
+                            title="{% if c.printed %}Mark as not printed{% else %}Mark as printed{% endif %}">
+                      {% if c.printed %}
+                        ❌
+                      {% else %}
+                        🖨️
+                      {% endif %}
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr id="emptyRow">
+              <td colspan="7" class="text-center text-muted py-4">
+                No cards generated yet.
+                <a href="{% url 'result:card-batch-generate' batch.pk %}">Generate cards now</a>.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const searchInput  = document.getElementById('cardSearch');
+  const statusFilter = document.getElementById('cardStatusFilter');
+  const table        = document.getElementById('cardsTable');
+  const tbody        = table.querySelector('tbody');
+
+  const rows  = Array.from(tbody.querySelectorAll('tr[data-student]'));
+  const emptyRow = document.getElementById('emptyRow');
+
+  const kpiTotal   = document.getElementById('kpi-total-cards');
+  const kpiPrinted = document.getElementById('kpi-printed-cards');
+  const kpiPending = document.getElementById('kpi-pending-cards');
+  const countBadge = document.getElementById('cardsCountBadge');
+  const selectedBadge = document.getElementById('selectedCountBadge');
+
+  const sortNameBtn = document.getElementById('sortNameBtn');
+  const sortAvgBtn  = document.getElementById('sortAvgBtn');
+  const sortPosBtn  = document.getElementById('sortPosBtn');
+
+  const selectAll   = document.getElementById('selectAllCards');
+  const rowCheckboxes = Array.from(tbody.querySelectorAll('.rc-row-select'));
+
+  const btnPdfAll      = document.getElementById('btnPdfAll');
+  const btnPdfSelected = document.getElementById('btnPdfSelected');
+  const pdfBaseUrl = document.querySelector('.rc-table-shell').dataset.pdfBase || '';
+
+  let nameAsc = localStorage.getItem('cardsNameAsc') !== 'false';
+  let avgAsc  = localStorage.getItem('cardsAvgAsc')  !== 'false';
+  let posAsc  = localStorage.getItem('cardsPosAsc')  !== 'false';
+
+  updateSortLabel(sortNameBtn,'Name',nameAsc);
+  updateSortLabel(sortAvgBtn,'Average',avgAsc);
+  updateSortLabel(sortPosBtn,'Position',posAsc);
+
+  function debounce(fn, wait){
+    let t;
+    return function(...args){
+      clearTimeout(t);
+      t = setTimeout(()=>fn.apply(this,args),wait);
+    };
+  }
+
+  function filterRows(){
+    const q = (searchInput.value || '').toLowerCase().trim();
+    const st = (statusFilter.value || '').toLowerCase();
+
+    rows.forEach(row=>{
+      const name = (row.dataset.student || '').toLowerCase();
+      const printed = row.dataset.printed === '1';
+
+      const matchesName = !q || name.includes(q);
+      const matchesStatus =
+        !st ||
+        (st === 'printed' && printed) ||
+        (st === 'pending' && !printed);
+
+      row.style.display = (matchesName && matchesStatus) ? '' : 'none';
+    });
+
+    const anyVisible = rows.some(r => r.style.display !== 'none');
+    if(emptyRow){
+      emptyRow.style.display = anyVisible ? 'none' : '';
+    }
+
+    updateKPIs();
+    updateSelectedState();
+  }
+
+  function sortRows(attr, asc, numeric=false){
+    const visibleRows = rows.filter(r => r.style.display !== 'none');
+    visibleRows.sort((a,b)=>{
+      const av = a.dataset[attr] || '';
+      const bv = b.dataset[attr] || '';
+      if(numeric){
+        const na = parseFloat(av) || 0;
+        const nb = parseFloat(bv) || 0;
+        return asc ? na - nb : nb - na;
+      }
+      return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+    });
+    visibleRows.forEach(r => tbody.appendChild(r));
+  }
+
+  function updateSortLabel(btn,label,asc){
+    if(!btn) return;
+    btn.textContent = `${label} ${asc ? '▲' : '▼'}`;
+  }
+
+  function updateKPIs(){
+    let total=0, printed=0, pending=0;
+    rows.forEach(row=>{
+      if(row.style.display === 'none') return;
+      total++;
+      if(row.dataset.printed === '1') printed++;
+      else pending++;
+    });
+
+    if(kpiTotal)   kpiTotal.textContent   = total;
+    if(kpiPrinted) kpiPrinted.textContent = printed;
+    if(kpiPending) kpiPending.textContent = pending;
+
+    if(countBadge){
+      countBadge.textContent = `${total} student${total === 1 ? '' : 's'}`;
+    }
+  }
+
+  function getSelectedIds(){
+    const ids = [];
+    rowCheckboxes.forEach(cb=>{
+      if(cb.checked){
+        ids.push(cb.value);
+      }
+    });
+    return ids;
+  }
+
+  function updateSelectedState(){
+    const ids = getSelectedIds();
+    if(selectedBadge){
+      selectedBadge.textContent = `${ids.length} selected`;
+    }
+    if(btnPdfSelected){
+      btnPdfSelected.disabled = ids.length === 0;
+    }
+
+    // update master checkbox: checked only if all visible rows are selected
+    if(selectAll){
+      const visibleRows = rows.filter(r => r.style.display !== 'none');
+      if(!visibleRows.length){
+        selectAll.checked = false;
+      } else {
+        const visibleIds = visibleRows.map(r => r.dataset.cardId);
+        const allVisibleSelected = visibleIds.every(id =>
+          ids.includes(id)
+        );
+        selectAll.checked = allVisibleSelected;
+      }
+    }
+  }
+
+  const debouncedFilter = debounce(filterRows,250);
+  if(searchInput)  searchInput.addEventListener('input', debouncedFilter);
+  if(statusFilter) statusFilter.addEventListener('change', filterRows);
+
+  if(sortNameBtn){
+    sortNameBtn.addEventListener('click',()=>{
+      nameAsc = !nameAsc;
+      localStorage.setItem('cardsNameAsc',nameAsc);
+      updateSortLabel(sortNameBtn,'Name',nameAsc);
+      sortRows('student',nameAsc,false);
+    });
+  }
+  if(sortAvgBtn){
+    sortAvgBtn.addEventListener('click',()=>{
+      avgAsc = !avgAsc;
+      localStorage.setItem('cardsAvgAsc',avgAsc);
+      updateSortLabel(sortAvgBtn,'Average',avgAsc);
+      sortRows('average',avgAsc,true);
+    });
+  }
+  if(sortPosBtn){
+    sortPosBtn.addEventListener('click',()=>{
+      posAsc = !posAsc;
+      localStorage.setItem('cardsPosAsc',posAsc);
+      updateSortLabel(sortPosBtn,'Position',posAsc);
+      sortRows('position',posAsc,true);
+    });
+  }
+
+  // selection: master checkbox
+  if(selectAll){
+    selectAll.addEventListener('change',function(){
+      const checked = this.checked;
+      rows.forEach(row=>{
+        if(row.style.display === 'none') return; // only visible rows
+        const cb = row.querySelector('.rc-row-select');
+        if(cb){
+          cb.checked = checked;
+        }
+      });
+      updateSelectedState();
+    });
+  }
+
+  // selection: per-row checkboxes
+  rowCheckboxes.forEach(cb=>{
+    cb.addEventListener('change',updateSelectedState);
+  });
+
+  // PDF buttons
+  if(btnPdfAll && pdfBaseUrl){
+    btnPdfAll.addEventListener('click',function(){
+      window.location.href = pdfBaseUrl; // all (approved) cards in batch
+    });
+  }
+
+  if(btnPdfSelected && pdfBaseUrl){
+    btnPdfSelected.addEventListener('click',function(){
+      const ids = getSelectedIds();
+      if(!ids.length) return;
+      const qs = encodeURIComponent(ids.join(','));
+      window.location.href = `${pdfBaseUrl}?cards=${qs}`;
+    });
+  }
+
+  // initial render
+  filterRows();
+});
+</script>
+{% endblock %}

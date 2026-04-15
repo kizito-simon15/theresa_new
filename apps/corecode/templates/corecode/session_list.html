@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Academic Sessions{% endblock %}
+{% block extra_css %}{% include "corecode/_styles.html" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+  <section class="hero mb-3">
+    <div class="d-flex align-items-center justify-content-between gap-2">
+      <div>
+        <h2 class="t-title">Academic Sessions</h2>
+        <div class="t-sub">Create, update and set the current session.</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'management_home' %}" class="pill-btn pill-outline">← Back to Management</a>
+        <a href="{% url 'session-create' %}" class="pill-btn pill-primary">＋ New Session</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-2">
+    <div class="col-lg-8">
+      <div class="cardx">
+        <div class="head"><div class="ttl">All Sessions</div></div>
+        <div class="body">
+          <table class="table-modern">
+            <thead>
+              <tr><th>Name</th><th>Status</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+              {% for obj in object_list %}
+                <tr>
+                  <td><strong>{{ obj.name }}</strong></td>
+                  <td>
+                    {% if obj.current %}
+                      <span class="badge bg-success">Current</span>
+                    {% else %}
+                      <span class="badge bg-light text-dark">Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <a class="link-soft" href="{% url 'session-update' pk=obj.pk %}">Edit</a>
+                    {% if not obj.current %}
+                      &nbsp;|&nbsp;
+                      <a class="link-soft text-danger" href="{% url 'session-delete' pk=obj.pk %}">Delete</a>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="3" class="muted t-small">No sessions yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="cardx">
+        <div class="head"><div class="ttl">Quick add</div></div>
+        <div class="body">
+          <form method="post" action="{% url 'session-create' %}">
+            {% csrf_token %}
+            <div class="form-row mb-2">
+              <label class="fw-bold">Name *</label>
+              {{ form.name }}
+            </div>
+            <div class="switch">
+              {{ form.current }} <label class="m-0">Set as current</label>
+            </div>
+            <div class="mt-2">
+              <button class="pill-btn pill-primary" type="submit">Add</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

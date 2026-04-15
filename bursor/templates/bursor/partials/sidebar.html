@@ -1,0 +1,534 @@
+{% load static %}
+{% with rm=request.resolver_match %}
+{% with view=rm.view_name|default_if_none:'' name=rm.url_name|default_if_none:'' %}
+{% url 'bursor:bursor_dashboard' as url_dashboard %}
+{% url 'bursor:bursor_student_list' as url_students %}
+{% url 'bursor:bursor_sms_send' as url_sms_send %}
+{% url 'bursor:bursor_sms_history' as url_sms_history %}
+{% url 'bursor:bursor_sms_balance' as url_sms_balance %}
+{% url 'bursor:bursor_budget_dashboard' as url_budget_dashboard %}
+{% url 'bursor:bursor_budget_list' as url_budget_list %}
+{% url 'bursor:bursor_schoolfees_list' as url_fees %}
+{% url 'bursor:bursor_invoice_list' as url_invoices %}
+{% url 'bursor:bursor_receipt_create' as url_receipt_create %}
+{% url 'bursor:bursor_advance_receipt_list' as url_advances %}
+{% url 'bursor:bursor_salaryinvoice_list' as url_salaries %}
+{% url 'bursor:bursor_salaryapproval_list' as url_salary_approvals %}
+
+{% url 'bursor:bursor_expenditure_dashboard' as url_exp_dashboard %}
+{% url 'bursor:bursor_stock_dashboard' as url_stock_dashboard %}
+{% url 'bursor:bursor_budgetline_list' as url_budgetlines %}
+{% url 'bursor:bursor_sheet_list' as url_sheets %}
+{% url 'bursor:bursor_dailyconsumption_list' as url_dailycons %}
+{% url 'bursor:bursor_seasonalproduct_list' as url_seasonal_products %}
+{% url 'bursor:bursor_seasonalpurchase_list' as url_seasonal_purchases %}
+{% url 'bursor:bursor_processed_inventory' as url_processed_inventory %}
+{% url 'bursor:bursor_processingbatch_list' as url_processing_batches %}
+{% url 'bursor:bursor_kitchen_dashboard' as url_kitchen_dashboard %}
+{% url 'bursor:bursor_kitchen_sheet_list' as url_kitchen_sheets %}
+{% url 'bursor:bursor_notifications_list' as url_exp_notifications %}
+
+{% url 'profile' as url_profile %}
+{% url 'logout' as url_logout %}
+
+<div class="sb-shell">
+  <div class="sb-header">
+    <div class="sb-logo-wrap">
+      <div class="sb-logo-badge">
+        <img src="{% static 'images/logo.jpg' %}" alt="School logo" class="sb-logo" loading="lazy">
+      </div>
+      <div class="sb-brand-text">
+        <span class="sb-brand-name">victory</span>
+        <span class="sb-brand-tag">Bursor</span>
+      </div>
+    </div>
+
+    <button id="sbClose" class="vs-icon sb-close d-lg-none" aria-label="Close sidebar" title="Close menu">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="sb-scroll">
+    <nav class="sb-nav" aria-label="Bursor navigation">
+
+      <details class="sb-section" data-key="grp-overview" open>
+        <summary class="sb-section-header">
+          <span class="sb-section-label">Overview &amp; People</span>
+          <i class="bi bi-chevron-down sb-section-chevron"></i>
+        </summary>
+        <div class="sb-links">
+          <a href="{{ url_dashboard|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_dashboard' or name == 'bursor_dashboard' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--indigo">
+              <i class="bi bi-speedometer2"></i>
+            </span>
+            <span class="sb-link-label">Dashboard</span>
+          </a>
+
+          <a href="{{ url_students|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_student_list' or view == 'bursor:bursor_student_detail' or name == 'bursor_student_list' or name == 'bursor_student_detail' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--blue">
+              <i class="bi bi-mortarboard-fill"></i>
+            </span>
+            <span class="sb-link-label">Students</span>
+          </a>
+        </div>
+      </details>
+
+      <details class="sb-section" data-key="grp-finance" open>
+        <summary class="sb-section-header">
+          <span class="sb-section-label">Finance</span>
+          <i class="bi bi-chevron-down sb-section-chevron"></i>
+        </summary>
+        <div class="sb-links">
+          <a href="{{ url_budget_dashboard|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_budget_dashboard' or name == 'bursor_budget_dashboard' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--purple">
+              <i class="bi bi-pie-chart-fill"></i>
+            </span>
+            <span class="sb-link-label">Budget dashboard</span>
+          </a>
+
+          <a href="{{ url_budget_list|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_budget_list' or view == 'bursor:bursor_budget_create' or view == 'bursor:bursor_budget_update' or view == 'bursor:bursor_budget_delete' or name == 'bursor_budget_list' or name == 'bursor_budget_create' or name == 'bursor_budget_update' or name == 'bursor_budget_delete' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--indigo">
+              <i class="bi bi-wallet2"></i>
+            </span>
+            <span class="sb-link-label">Budgets</span>
+          </a>
+
+          <a href="{{ url_fees|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_schoolfees_list' or view == 'bursor:bursor_schoolfees_create' or view == 'bursor:bursor_schoolfees_update' or view == 'bursor:bursor_schoolfees_delete' or name == 'bursor_schoolfees_list' or name == 'bursor_schoolfees_create' or name == 'bursor_schoolfees_update' or name == 'bursor_schoolfees_delete' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--yellow">
+              <i class="bi bi-file-earmark-ruled-fill"></i>
+            </span>
+            <span class="sb-link-label">School fees</span>
+          </a>
+
+          <a href="{{ url_invoices|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_invoice_list' or view == 'bursor:bursor_invoice_create' or view == 'bursor:bursor_invoice_detail' or view == 'bursor:bursor_invoice_update' or view == 'bursor:bursor_invoice_delete' or view == 'bursor:bursor_invoice_toggle' or view == 'bursor:bursor_invoice_inline_delete' or view == 'bursor:bursor_receipt_inline_delete' or name == 'bursor_invoice_list' or name == 'bursor_invoice_create' or name == 'bursor_invoice_detail' or name == 'bursor_invoice_update' or name == 'bursor_invoice_delete' or name == 'bursor_invoice_toggle' or name == 'bursor_invoice_inline_delete' or name == 'bursor_receipt_inline_delete' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--emerald">
+              <i class="bi bi-receipt-cutoff"></i>
+            </span>
+            <span class="sb-link-label">Invoices</span>
+          </a>
+
+          <a href="{{ url_receipt_create|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_receipt_create' or view == 'bursor:bursor_receipt_update' or view == 'bursor:bursor_receipt_delete' or view == 'bursor:bursor_receipt_reassign' or view == 'bursor:bursor_receipt_unlink' or name == 'bursor_receipt_create' or name == 'bursor_receipt_update' or name == 'bursor_receipt_delete' or name == 'bursor_receipt_reassign' or name == 'bursor_receipt_unlink' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--orange">
+              <i class="bi bi-cash-coin"></i>
+            </span>
+            <span class="sb-link-label">Receipts</span>
+          </a>
+
+          <a href="{{ url_advances|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_advance_receipt_list' or view == 'bursor:bursor_advance_receipt_create' or name == 'bursor_advance_receipt_list' or name == 'bursor_advance_receipt_create' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--teal">
+              <i class="bi bi-piggy-bank-fill"></i>
+            </span>
+            <span class="sb-link-label">Advance credits</span>
+          </a>
+
+          <a href="{{ url_salaries|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_salaryinvoice_list' or view == 'bursor:bursor_salaryinvoice_detail' or view == 'bursor:bursor_salaryinvoice_create' or view == 'bursor:bursor_salaryinvoice_update' or view == 'bursor:bursor_salaryinvoice_delete' or name == 'bursor_salaryinvoice_list' or name == 'bursor_salaryinvoice_detail' or name == 'bursor_salaryinvoice_create' or name == 'bursor_salaryinvoice_update' or name == 'bursor_salaryinvoice_delete' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--blue">
+              <i class="bi bi-cash-stack"></i>
+            </span>
+            <span class="sb-link-label">Salaries</span>
+          </a>
+
+          <a href="{{ url_salary_approvals|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_salaryapproval_list' or view == 'bursor:bursor_salaryapproval_detail' or view == 'bursor:bursor_salaryapproval_action' or view == 'bursor:bursor_salaryapproval_bulk' or name == 'bursor_salaryapproval_list' or name == 'bursor_salaryapproval_detail' or name == 'bursor_salaryapproval_action' or name == 'bursor_salaryapproval_bulk' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--pink">
+              <i class="bi bi-patch-check-fill"></i>
+            </span>
+            <span class="sb-link-label">Approvals</span>
+          </a>
+        </div>
+      </details>
+
+      <details class="sb-section" data-key="grp-expenditures" open>
+        <summary class="sb-section-header">
+          <span class="sb-section-label">Expenditures</span>
+          <i class="bi bi-chevron-down sb-section-chevron"></i>
+        </summary>
+        <div class="sb-links">
+          <a href="{{ url_exp_dashboard|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_expenditure_dashboard' or name == 'bursor_expenditure_dashboard' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--purple">
+              <i class="bi bi-bar-chart-line-fill"></i>
+            </span>
+            <span class="sb-link-label">Expenditure dashboard</span>
+          </a>
+
+          <a href="{{ url_stock_dashboard|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_stock_dashboard' or name == 'bursor_stock_dashboard' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--emerald">
+              <i class="bi bi-box-seam-fill"></i>
+            </span>
+            <span class="sb-link-label">Stock dashboard</span>
+          </a>
+
+          <a href="{{ url_budgetlines|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_budgetline_list' or view == 'bursor:bursor_budgetline_create' or view == 'bursor:bursor_budgetline_update' or view == 'bursor:bursor_budgetline_delete' or name == 'bursor_budgetline_list' or name == 'bursor_budgetline_create' or name == 'bursor_budgetline_update' or name == 'bursor_budgetline_delete' or name == 'bursor_budgetline_quick_create' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--indigo">
+              <i class="bi bi-diagram-3-fill"></i>
+            </span>
+            <span class="sb-link-label">Budget lines</span>
+          </a>
+
+          <a href="{{ url_sheets|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_sheet_list' or view == 'bursor:bursor_sheet_create' or view == 'bursor:bursor_sheet_update' or view == 'bursor:bursor_sheet_detail' or view == 'bursor:bursor_sheet_submit' or view == 'bursor:bursor_sheet_approve' or view == 'bursor:bursor_sheet_reject' or view == 'bursor:bursor_sheet_mark_purchased' or view == 'bursor:bursor_sheet_pdf' or name == 'bursor_sheet_list' or name == 'bursor_sheet_create' or name == 'bursor_sheet_update' or name == 'bursor_sheet_detail' or name == 'bursor_sheet_submit' or name == 'bursor_sheet_approve' or name == 'bursor_sheet_reject' or name == 'bursor_sheet_mark_purchased' or name == 'bursor_sheet_pdf' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--orange">
+              <i class="bi bi-journal-text"></i>
+            </span>
+            <span class="sb-link-label">Expense sheets</span>
+          </a>
+
+          <a href="{{ url_dailycons|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_dailyconsumption_list' or view == 'bursor:bursor_dailyconsumption_create' or view == 'bursor:bursor_dailyconsumption_update' or view == 'bursor:bursor_dailyconsumption_delete' or name == 'bursor_dailyconsumption_list' or name == 'bursor_dailyconsumption_create' or name == 'bursor_dailyconsumption_update' or name == 'bursor_dailyconsumption_delete' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--teal">
+              <i class="bi bi-basket2-fill"></i>
+            </span>
+            <span class="sb-link-label">Daily consumption</span>
+          </a>
+
+          <a href="{{ url_seasonal_products|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_seasonalproduct_list' or view == 'bursor:bursor_seasonalproduct_create' or view == 'bursor:bursor_seasonalproduct_update' or view == 'bursor:bursor_seasonalproduct_delete' or view == 'bursor:bursor_seasonalproduct_print' or name == 'bursor_seasonalproduct_list' or name == 'bursor_seasonalproduct_create' or name == 'bursor_seasonalproduct_update' or name == 'bursor_seasonalproduct_delete' or name == 'bursor_seasonalproduct_print' or name == 'bursor_seasonalproduct_quick_create' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--yellow">
+              <i class="bi bi-flower1"></i>
+            </span>
+            <span class="sb-link-label">Seasonal products</span>
+          </a>
+
+          <a href="{{ url_seasonal_purchases|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_seasonalpurchase_list' or view == 'bursor:bursor_seasonalpurchase_create' or view == 'bursor:bursor_seasonalpurchase_update' or view == 'bursor:bursor_seasonalpurchase_delete' or view == 'bursor:bursor_seasonalpurchase_print' or name == 'bursor_seasonalpurchase_list' or name == 'bursor_seasonalpurchase_create' or name == 'bursor_seasonalpurchase_update' or name == 'bursor_seasonalpurchase_delete' or name == 'bursor_seasonalpurchase_print' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--emerald">
+              <i class="bi bi-cart-check-fill"></i>
+            </span>
+            <span class="sb-link-label">Seasonal purchases</span>
+          </a>
+
+          <a href="{{ url_processed_inventory|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_processed_inventory' or view == 'bursor:bursor_processedproduct_list' or view == 'bursor:bursor_processedproduct_create' or view == 'bursor:bursor_processedproduct_update' or view == 'bursor:bursor_processedproduct_delete' or name == 'bursor_processed_inventory' or name == 'bursor_processedproduct_list' or name == 'bursor_processedproduct_create' or name == 'bursor_processedproduct_update' or name == 'bursor_processedproduct_delete' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--blue">
+              <i class="bi bi-box2-heart-fill"></i>
+            </span>
+            <span class="sb-link-label">Processed inventory</span>
+          </a>
+
+          <a href="{{ url_processing_batches|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_processingbatch_list' or view == 'bursor:bursor_processingbatch_create' or view == 'bursor:bursor_processingbatch_add_for_product' or view == 'bursor:bursor_processingbatch_update' or view == 'bursor:bursor_processingbatch_delete' or name == 'bursor_processingbatch_list' or name == 'bursor_processingbatch_create' or name == 'bursor_processingbatch_add_for_product' or name == 'bursor_processingbatch_update' or name == 'bursor_processingbatch_delete' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--pink">
+              <i class="bi bi-gear-wide-connected"></i>
+            </span>
+            <span class="sb-link-label">Processing batches</span>
+          </a>
+
+          <a href="{{ url_kitchen_dashboard|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_kitchen_dashboard' or name == 'bursor_kitchen_dashboard' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--purple">
+              <i class="bi bi-cup-hot-fill"></i>
+            </span>
+            <span class="sb-link-label">Kitchen dashboard</span>
+          </a>
+
+          <a href="{{ url_kitchen_sheets|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_kitchen_sheet_list' or view == 'bursor:bursor_kitchen_sheet_create' or view == 'bursor:bursor_kitchen_sheet_detail' or view == 'bursor:bursor_kitchen_sheet_update' or view == 'bursor:bursor_kitchen_sheet_delete' or view == 'bursor:bursor_kitchen_sheet_pdf' or view == 'bursor:bursor_kitchen_sheet_print' or view == 'bursor:bursor_kitchen_sheet_submit' or view == 'bursor:bursor_kitchen_sheet_approve' or view == 'bursor:bursor_kitchen_sheet_reject' or view == 'bursor:bursor_kitchen_sheet_mark_purchased' or name == 'bursor_kitchen_sheet_list' or name == 'bursor_kitchen_sheet_create' or name == 'bursor_kitchen_sheet_detail' or name == 'bursor_kitchen_sheet_update' or name == 'bursor_kitchen_sheet_delete' or name == 'bursor_kitchen_sheet_pdf' or name == 'bursor_kitchen_sheet_print' or name == 'bursor_kitchen_sheet_submit' or name == 'bursor_kitchen_sheet_approve' or name == 'bursor_kitchen_sheet_reject' or name == 'bursor_kitchen_sheet_mark_purchased' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--orange">
+              <i class="bi bi-basket3-fill"></i>
+            </span>
+            <span class="sb-link-label">Kitchen purchases</span>
+          </a>
+
+          <a href="{{ url_exp_notifications|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_notifications_list' or view == 'bursor:bursor_notification_mark_read' or view == 'bursor:bursor_notifications_mark_all_read' or name == 'bursor_notifications_list' or name == 'bursor_notification_mark_read' or name == 'bursor_notifications_mark_all_read' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--teal">
+              <i class="bi bi-bell-fill"></i>
+            </span>
+            <span class="sb-link-label">Expenditure alerts</span>
+          </a>
+        </div>
+      </details>
+
+      <details class="sb-section" data-key="grp-communications" open>
+        <summary class="sb-section-header">
+          <span class="sb-section-label">SMS &amp; Communication</span>
+          <i class="bi bi-chevron-down sb-section-chevron"></i>
+        </summary>
+        <div class="sb-links">
+          <a href="{{ url_sms_send|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_sms_send' or name == 'bursor_sms_send' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--orange">
+              <i class="bi bi-send-fill"></i>
+            </span>
+            <span class="sb-link-label">Send SMS</span>
+          </a>
+
+          <a href="{{ url_sms_history|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_sms_history' or name == 'bursor_sms_history' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--blue">
+              <i class="bi bi-chat-left-text-fill"></i>
+            </span>
+            <span class="sb-link-label">SMS history</span>
+          </a>
+
+          <a href="{{ url_sms_balance|default:'#' }}"
+             class="sb-link {% if view == 'bursor:bursor_sms_balance' or name == 'bursor_sms_balance' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--emerald">
+              <i class="bi bi-wallet-fill"></i>
+            </span>
+            <span class="sb-link-label">Credit balance</span>
+          </a>
+        </div>
+      </details>
+
+      <details class="sb-section" data-key="grp-account">
+        <summary class="sb-section-header">
+          <span class="sb-section-label">Account</span>
+          <i class="bi bi-chevron-down sb-section-chevron"></i>
+        </summary>
+        <div class="sb-links">
+          {% if url_profile %}
+          <a href="{{ url_profile }}"
+             class="sb-link {% if name == 'profile' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--teal">
+              <i class="bi bi-person-badge-fill"></i>
+            </span>
+            <span class="sb-link-label">Profile</span>
+          </a>
+          {% endif %}
+
+          <form action="{{ url_logout|default:'#' }}" method="post" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="sb-link sb-link-btn w-100 text-start">
+              <span class="sb-link-icon sb-link-icon--yellow">
+                <i class="bi bi-box-arrow-right"></i>
+              </span>
+              <span class="sb-link-label">Logout</span>
+            </button>
+          </form>
+        </div>
+      </details>
+    </nav>
+  </div>
+</div>
+
+<style>
+  .sb-shell{
+    display:flex;
+    flex-direction:column;
+    gap:.9rem;
+    min-height:100%;
+  }
+
+  .sb-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+    padding:0 .2rem .4rem;
+    border-bottom:1px solid rgba(15,23,42,.55);
+  }
+
+  .sb-logo-wrap{
+    display:flex;
+    align-items:center;
+    gap:.65rem;
+  }
+
+  .sb-logo-badge{
+    width:46px;
+    height:46px;
+    border-radius:18px;
+    padding:2px;
+    background:conic-gradient(from 220deg,#4f46e5,#22d3ee,#f97316,#4f46e5);
+    box-shadow:0 8px 18px rgba(15,23,42,.9);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .sb-logo{
+    width:38px;
+    height:38px;
+    border-radius:14px;
+    object-fit:cover;
+    box-shadow:0 0 0 2px rgba(15,23,42,.9);
+  }
+
+  .sb-brand-text{
+    display:flex;
+    flex-direction:column;
+  }
+
+  .sb-brand-name{
+    font-size:.9rem;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+  }
+
+  .sb-brand-tag{
+    font-size:.75rem;
+    color:rgba(226,232,240,.76);
+  }
+
+  .sb-close{
+    width:34px;
+    height:34px;
+    box-shadow:0 10px 24px rgba(15,23,42,.85);
+  }
+
+  .sb-scroll{
+    margin-top:.4rem;
+    padding-bottom:.6rem;
+  }
+
+  .sb-nav{
+    display:flex;
+    flex-direction:column;
+    gap:.6rem;
+  }
+
+  .sb-section{
+    border-radius:18px;
+    background:linear-gradient(135deg,rgba(15,23,42,.86),rgba(15,23,42,.94));
+    border:1px solid rgba(148,163,184,.45);
+    box-shadow:0 12px 30px rgba(15,23,42,.85);
+    overflow:hidden;
+  }
+
+  .sb-section[open]{
+    border-color:rgba(129,140,248,.85);
+    box-shadow:0 18px 40px rgba(15,23,42,.95);
+  }
+
+  .sb-section-header{
+    list-style:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:.55rem .85rem;
+    font-size:.72rem;
+    text-transform:uppercase;
+    letter-spacing:.16em;
+    color:#9ca3af;
+    background:radial-gradient(circle at 0 0,rgba(129,140,248,.32) 0,transparent 55%);
+  }
+
+  .sb-section-header::-webkit-details-marker{display:none;}
+
+  .sb-section-label{
+    white-space:nowrap;
+  }
+
+  .sb-section-chevron{
+    font-size:.8rem;
+    transition:transform .18s;
+  }
+
+  .sb-section[open] .sb-section-chevron{
+    transform:rotate(180deg);
+  }
+
+  .sb-links{
+    padding:.35rem .5rem .55rem;
+    display:flex;
+    flex-direction:column;
+    gap:.25rem;
+  }
+
+  .sb-link,
+  .sb-link-btn{
+    display:flex;
+    align-items:center;
+    gap:.55rem;
+    padding:.48rem .55rem;
+    border-radius:14px;
+    font-size:.86rem;
+    font-weight:600;
+    color:#e5e7eb;
+    background:linear-gradient(135deg,rgba(15,23,42,.9),rgba(15,23,42,.95));
+    box-shadow:0 0 0 rgba(0,0,0,0);
+    transition:background .14s, box-shadow .14s, transform .08s, border-color .14s;
+    border:1px solid transparent;
+    text-decoration:none;
+  }
+
+  .sb-link-btn{
+    width:100%;
+    border:none;
+  }
+
+  .sb-link-icon{
+    width:26px;
+    height:26px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:.9rem;
+    color:#0b1120;
+    background:#e5e7eb;
+    flex:0 0 auto;
+  }
+
+  .sb-link-icon--indigo  { background:#e0e7ff; color:#3730a3; }
+  .sb-link-icon--blue    { background:#dbeafe; color:#1d4ed8; }
+  .sb-link-icon--teal    { background:#ccfbf1; color:#0f766e; }
+  .sb-link-icon--emerald { background:#d1fae5; color:#047857; }
+  .sb-link-icon--yellow  { background:#fef9c3; color:#92400e; }
+  .sb-link-icon--orange  { background:#ffedd5; color:#c2410c; }
+  .sb-link-icon--pink    { background:#fce7f3; color:#be185d; }
+  .sb-link-icon--purple  { background:#ede9fe; color:#6d28d9; }
+
+  .sb-link-label{
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .sb-link:hover,
+  .sb-link-btn:hover{
+    background:linear-gradient(135deg,#1f2937,#020617);
+    transform:translateY(-1px);
+    box-shadow:0 8px 18px rgba(0,0,0,.65);
+    border-color:rgba(148,163,184,.75);
+  }
+
+  .sb-link.active{
+    background:linear-gradient(135deg,#4f46e5,#6366f1);
+    border-color:rgba(191,219,254,.95);
+    box-shadow:0 10px 24px rgba(37,99,235,.95);
+  }
+
+  .sb-link.active .sb-link-icon{
+    background:#0b1120;
+    color:#facc15;
+  }
+</style>
+
+<script>
+  document.getElementById('sbClose')?.addEventListener('click', () => {
+    document.getElementById('vsToggle')?.click?.();
+  });
+
+  (function() {
+    const KEY = 'sb-sections-state';
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) {}
+
+    document.querySelectorAll('.sb-section[data-key]').forEach(sec => {
+      const k = sec.getAttribute('data-key');
+      if (k in state) sec.open = !!state[k];
+      sec.addEventListener('toggle', () => {
+        state[k] = sec.open;
+        localStorage.setItem(KEY, JSON.stringify(state));
+      });
+    });
+  })();
+</script>
+{% endwith %}
+{% endwith %}

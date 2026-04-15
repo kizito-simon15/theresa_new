@@ -1,0 +1,469 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}
+  {% if object %}Edit Daily Consumption • Bursor{% else %}New Daily Consumption • Bursor{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.dcf{
+  --i:#4f46e5;
+  --c:#06b6d4;
+  --g:#10b981;
+  --r:#ef4444;
+  --y:#f59e0b;
+  --b:#2563eb;
+  --s:#64748b;
+  --t:#0f172a;
+  --soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --bg:
+    radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+    radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+    #f6f7fb;
+  background:var(--bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--t);
+  font:13px/1.45 Inter,system-ui,sans-serif;
+}
+.dcf *{box-sizing:border-box}
+.dcf a{text-decoration:none;color:inherit}
+
+.dcf .shell{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+.dcf .top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.dcf .brand{display:flex;gap:10px}
+.dcf .mark{
+  width:44px;height:44px;border-radius:14px;
+  background:linear-gradient(135deg,var(--i),var(--c));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900
+}
+.dcf h2{margin:0;font-size:18px;font-weight:900}
+.dcf .sub{margin-top:4px;color:var(--s);font-size:12px;font-weight:700}
+.dcf .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dcf .chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--soft);
+  padding:6px 10px;border-radius:999px;font-size:10.5px;font-weight:900
+}
+.dcf .chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--i)
+}
+
+.dcf .top-actions{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center
+}
+.dcf .btnx{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:40px;padding:0 16px;width:auto!important;height:auto!important;
+  border-radius:12px!important;border:1px solid var(--line);
+  background:#fff;color:var(--t);font:800 12px Inter,system-ui,sans-serif;
+  white-space:nowrap;line-height:1;transition:.18s ease;cursor:pointer
+}
+.dcf .btnx:hover{transform:translateY(-1px)}
+.dcf .btnx.primary{
+  background:linear-gradient(120deg,var(--i),var(--c));
+  color:#fff;border-color:transparent
+}
+.dcf .btnx.soft{background:#fff;color:var(--t)}
+.dcf .btnx.green{background:rgba(16,185,129,.10);color:#047857;border-color:rgba(16,185,129,.18)}
+.dcf .btnx.red{background:rgba(239,68,68,.10);color:#b91c1c;border-color:rgba(239,68,68,.18)}
+
+.dcf .grid{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:1.4fr .8fr;
+  gap:12px
+}
+@media(max-width:1100px){
+  .dcf .grid{grid-template-columns:1fr}
+}
+
+.dcf .card{
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:#fff;
+  overflow:hidden
+}
+.dcf .card-head{
+  display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:12px 14px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff)
+}
+.dcf .card-head .t{font-size:13px;font-weight:900}
+.dcf .card-head .m{color:var(--s);font-size:11px;font-weight:700}
+.dcf .card-body{padding:14px}
+
+.dcf .alert{
+  border:1px solid rgba(239,68,68,.16);
+  background:rgba(239,68,68,.06);
+  color:#991b1b;
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:12px;
+}
+.dcf .alert ul{margin:8px 0 0 18px;padding:0}
+
+.dcf .form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px
+}
+@media(max-width:760px){
+  .dcf .form-grid{grid-template-columns:1fr}
+}
+.dcf .field{display:flex;flex-direction:column;gap:6px}
+.dcf .field.full{grid-column:1 / -1}
+.dcf .field label{
+  font-size:11px;font-weight:900;color:var(--s);
+  text-transform:uppercase;letter-spacing:.05em
+}
+.dcf .field input,
+.dcf .field select,
+.dcf .field textarea{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:14px;
+  padding:11px 13px;
+  font:800 13px Inter,system-ui,sans-serif;
+  color:var(--t);
+  outline:none;
+}
+.dcf .field textarea{min-height:120px;resize:vertical}
+.dcf .field input:focus,
+.dcf .field select:focus,
+.dcf .field textarea:focus{
+  border-color:rgba(79,70,229,.35);
+  background:#fff;
+}
+.dcf .help{color:var(--s);font-size:11px;font-weight:700}
+.dcf .error{color:#b91c1c;font-size:11px;font-weight:800}
+
+.dcf .choice-panels{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:4px
+}
+@media(max-width:760px){
+  .dcf .choice-panels{grid-template-columns:1fr}
+}
+.dcf .choice{
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:16px;
+  padding:12px
+}
+.dcf .choice.active{
+  border-color:rgba(79,70,229,.35);
+  background:rgba(79,70,229,.05)
+}
+.dcf .choice-title{
+  font-size:12px;
+  font-weight:900;
+  margin-bottom:8px
+}
+
+.dcf .stat{
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:16px;
+  padding:12px;
+  margin-bottom:10px
+}
+.dcf .stat small{
+  display:block;color:var(--s);font-size:10px;font-weight:900;
+  text-transform:uppercase;margin-bottom:4px
+}
+.dcf .stat .val{font-size:15px;font-weight:900}
+.dcf .stat .subv{margin-top:4px;color:var(--s);font-size:11px;font-weight:700}
+
+.dcf .note{
+  border:1px dashed rgba(79,70,229,.25);
+  background:rgba(79,70,229,.05);
+  color:#3730a3;
+  border-radius:16px;
+  padding:12px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.dcf .hidden{display:none!important}
+.dcf .form-actions{
+  margin-top:14px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:flex-end
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dcf">
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">🍽</div>
+        <div>
+          <h2>{% if object %}Edit Daily Consumption{% else %}New Daily Consumption{% endif %}</h2>
+          <div class="sub">Record either processed stock usage or raw seasonal stock usage inside the bursor workflow.</div>
+          <div class="meta">
+            <span class="chip primary">{% if object %}EDIT MODE{% else %}CREATE MODE{% endif %}</span>
+            <span class="chip">Daily stock movement</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="{% url 'bursor:bursor_dailyconsumption_list' %}" class="btnx soft">← Back to List</a>
+        <a href="{% url 'bursor:bursor_stock_dashboard' %}" class="btnx soft">📊 Stock Dashboard</a>
+        <a href="{% url 'bursor:bursor_processed_inventory' %}" class="btnx soft">📦 Processed Inventory</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="t">Consumption form</div>
+            <div class="m">Choose one item source only: processed product or raw seasonal product.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if form.non_field_errors %}
+            <div class="alert">
+              <strong>Fix the following first:</strong>
+              <ul>
+                {% for error in form.non_field_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+
+            {% for hidden in form.hidden_fields %}
+              {{ hidden }}
+            {% endfor %}
+
+            <div class="form-grid">
+              {% if form.date %}
+              <div class="field">
+                <label for="{{ form.date.id_for_label }}">Date</label>
+                {{ form.date }}
+                {% if form.date.help_text %}<div class="help">{{ form.date.help_text }}</div>{% endif %}
+                {% for error in form.date.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.quantity_used %}
+              <div class="field">
+                <label for="{{ form.quantity_used.id_for_label }}">Quantity Used</label>
+                {{ form.quantity_used }}
+                <div class="help">Enter the quantity consumed in the item’s working unit.</div>
+                {% for error in form.quantity_used.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="choice-panels">
+              {% if form.processed_product %}
+              <div class="choice" id="processedPanel">
+                <div class="choice-title">Processed Product</div>
+                <div class="field">
+                  <label for="{{ form.processed_product.id_for_label }}">Processed Item</label>
+                  {{ form.processed_product }}
+                  <div class="help">Use this when consumption is from processed inventory.</div>
+                  {% for error in form.processed_product.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                </div>
+              </div>
+              {% endif %}
+
+              {% if form.seasonal_product %}
+              <div class="choice" id="seasonalPanel">
+                <div class="choice-title">Raw Seasonal Product</div>
+                <div class="field">
+                  <label for="{{ form.seasonal_product.id_for_label }}">Raw Item</label>
+                  {{ form.seasonal_product }}
+                  <div class="help">Use this when consumption is directly from raw seasonal stock.</div>
+                  {% for error in form.seasonal_product.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                </div>
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="form-grid" style="margin-top:12px;">
+              {% if form.remarks %}
+              <div class="field full">
+                <label for="{{ form.remarks.id_for_label }}">Remarks</label>
+                {{ form.remarks }}
+                {% for error in form.remarks.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% for field in form.visible_fields %}
+                {% if field.name != 'date' and field.name != 'quantity_used' and field.name != 'processed_product' and field.name != 'seasonal_product' and field.name != 'remarks' %}
+                  <div class="field {% if field.field.widget.input_type == 'textarea' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+
+            <div class="form-actions">
+              <a href="{% url 'bursor:bursor_dailyconsumption_list' %}" class="btnx soft">Cancel</a>
+              <button type="submit" class="btnx primary">
+                {% if object %}💾 Update Consumption{% else %}💾 Save Consumption{% endif %}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="t">Live summary</div>
+              <div class="m">Quick check before saving.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="stat">
+              <small>Date</small>
+              <div class="val" id="liveDate">
+                {% if object and object.date %}{{ object.date|date:"d M Y" }}{% else %}Not selected{% endif %}
+              </div>
+              <div class="subv">Consumption posting date.</div>
+            </div>
+
+            <div class="stat">
+              <small>Selected source</small>
+              <div class="val" id="liveSource">
+                {% if object and object.processed_product %}Processed product{% elif object and object.seasonal_product %}Raw seasonal product{% else %}None yet{% endif %}
+              </div>
+              <div class="subv">Exactly one source should be chosen.</div>
+            </div>
+
+            <div class="stat">
+              <small>Quantity preview</small>
+              <div class="val" id="liveQty">
+                {% if object and object.quantity_used %}
+                  {{ object.quantity_used|floatformat:3|intcomma }} {{ object.unit|default:"kg" }}
+                {% else %}
+                  0.000
+                {% endif %}
+              </div>
+              <div class="subv">Uses the item unit from the selected stock source.</div>
+            </div>
+
+            <div class="stat">
+              <small>Remarks</small>
+              <div class="val" id="liveRemarks">
+                {% if object and object.remarks %}Available{% else %}Optional{% endif %}
+              </div>
+              <div class="subv">Notes help explain unusual usage.</div>
+            </div>
+
+            <div class="note">
+              This screen should record either processed consumption or raw consumption, not both at once. If both items are selected, your form validation should reject the save.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const dateEl = document.getElementById('{{ form.date.id_for_label|default:"id_date" }}');
+  const qtyEl = document.getElementById('{{ form.quantity_used.id_for_label|default:"id_quantity_used" }}');
+  const processedEl = document.getElementById('{{ form.processed_product.id_for_label|default:"id_processed_product" }}');
+  const seasonalEl = document.getElementById('{{ form.seasonal_product.id_for_label|default:"id_seasonal_product" }}');
+  const remarksEl = document.getElementById('{{ form.remarks.id_for_label|default:"id_remarks" }}');
+
+  const processedPanel = document.getElementById('processedPanel');
+  const seasonalPanel = document.getElementById('seasonalPanel');
+
+  const liveDate = document.getElementById('liveDate');
+  const liveSource = document.getElementById('liveSource');
+  const liveQty = document.getElementById('liveQty');
+  const liveRemarks = document.getElementById('liveRemarks');
+
+  function fmtNumber(v, digits) {
+    return Number(v || 0).toLocaleString(undefined, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+  }
+
+  function refreshPanels() {
+    const processedVal = processedEl ? String(processedEl.value || '').trim() : '';
+    const seasonalVal = seasonalEl ? String(seasonalEl.value || '').trim() : '';
+
+    if (processedPanel) processedPanel.classList.toggle('active', !!processedVal);
+    if (seasonalPanel) seasonalPanel.classList.toggle('active', !!seasonalVal);
+
+    if (liveSource) {
+      if (processedVal && !seasonalVal) liveSource.textContent = 'Processed product';
+      else if (!processedVal && seasonalVal) liveSource.textContent = 'Raw seasonal product';
+      else if (processedVal && seasonalVal) liveSource.textContent = 'Conflict: both selected';
+      else liveSource.textContent = 'None yet';
+    }
+  }
+
+  function refreshSummary() {
+    if (liveDate) {
+      liveDate.textContent = dateEl && dateEl.value ? dateEl.value : 'Not selected';
+    }
+
+    if (liveQty) {
+      const qty = qtyEl ? parseFloat(qtyEl.value || '0') : 0;
+      liveQty.textContent = fmtNumber(isFinite(qty) ? qty : 0, 3);
+    }
+
+    if (liveRemarks) {
+      const txt = remarksEl ? (remarksEl.value || '').trim() : '';
+      liveRemarks.textContent = txt ? 'Available' : 'Optional';
+    }
+
+    refreshPanels();
+  }
+
+  [dateEl, qtyEl, processedEl, seasonalEl, remarksEl].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener('input', refreshSummary);
+    el.addEventListener('change', refreshSummary);
+  });
+
+  refreshSummary();
+})();
+</script>
+{% endblock %}

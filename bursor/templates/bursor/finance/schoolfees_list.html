@@ -1,0 +1,568 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}School Fees • Bursor{% endblock %}
+
+{% block extra_css %}
+<style>
+.sfl{
+  --i:#4f46e5;
+  --c:#06b6d4;
+  --g:#10b981;
+  --r:#ef4444;
+  --s:#64748b;
+  --t:#0f172a;
+  --bg:radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),#f6f7fb;
+  --soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  background:var(--bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--t);
+  font:13px/1.42 Inter,system-ui,sans-serif;
+}
+.sfl *{box-sizing:border-box}
+.sfl a{text-decoration:none;color:inherit}
+
+.sfl .shell{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+.sfl .top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.sfl .brand{display:flex;gap:10px}
+
+.sfl .mark{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--i),var(--c));
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+}
+
+.sfl h2{
+  margin:0;
+  font-size:16px;
+  font-weight:900;
+}
+
+.sfl .sub{
+  margin-top:3px;
+  color:var(--s);
+  font-size:11.5px;
+  font-weight:700;
+}
+
+.sfl .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+
+.sfl .chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  background:var(--soft);
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:900;
+}
+
+.sfl .chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--i);
+}
+
+.sfl .sfl-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.sfl .sfl-btn{
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:40px;
+  padding:0 16px;
+  width:auto !important;
+  height:auto !important;
+  border-radius:12px !important;
+  border:1px solid var(--line);
+  font:800 12px Inter,system-ui,sans-serif;
+  white-space:nowrap;
+  line-height:1;
+  box-shadow:none;
+  transition:.18s ease;
+}
+
+.sfl .sfl-btn.primary{
+  background:linear-gradient(120deg,var(--i),var(--c));
+  color:#fff;
+  border-color:transparent;
+}
+
+.sfl .sfl-btn.soft{
+  background:#fff;
+  color:var(--t);
+}
+
+.sfl .sfl-btn:hover{transform:translateY(-1px)}
+
+.sfl .kpis{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-top:12px;
+}
+@media(max-width:980px){.sfl .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.sfl .kpis{grid-template-columns:1fr}}
+
+.sfl .kpi{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:16px;
+  padding:10px 11px;
+}
+
+.sfl .kpi small{
+  display:block;
+  color:var(--s);
+  font-size:10px;
+  font-weight:900;
+  text-transform:uppercase;
+  margin-bottom:5px;
+}
+
+.sfl .kpi .v{
+  font-size:15px;
+  font-weight:900;
+}
+
+.sfl .filters{
+  margin-top:12px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:end;
+  padding:11px;
+  border-radius:16px;
+  background:#fff;
+  border:1px solid var(--line);
+}
+
+.sfl .fld{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.sfl .fld label{
+  font-size:10px;
+  font-weight:900;
+  color:var(--s);
+  text-transform:uppercase;
+  margin-left:8px;
+}
+
+.sfl .fld input,
+.sfl .fld select{
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:999px;
+  padding:8px 11px;
+  font:800 12px Inter,sans-serif;
+  min-width:220px;
+}
+
+.sfl .table-card{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  background:#fff;
+}
+
+.sfl .table-head{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:11px 13px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+
+.sfl .table-head .t{
+  font-size:13px;
+  font-weight:900;
+}
+
+.sfl .table-head .m{
+  color:var(--s);
+  font-size:11px;
+  font-weight:800;
+}
+
+.sfl .wrap{
+  overflow:auto;
+  background:var(--soft);
+}
+
+.sfl table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  min-width:760px;
+}
+
+.sfl th,
+.sfl td{
+  padding:9px 10px;
+  border-bottom:1px solid rgba(148,163,184,.14);
+}
+
+.sfl thead{
+  background:rgba(15,23,42,.04);
+}
+
+.sfl thead th{
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:.10em;
+  font-weight:900;
+}
+
+.sfl .title{font-weight:900}
+.sfl .sub2{
+  margin-top:2px;
+  color:var(--s);
+  font-size:10.5px;
+  font-weight:700;
+}
+
+.sfl .right{text-align:right}
+.sfl .money{
+  font-weight:900;
+  color:var(--g);
+}
+
+.sfl .sfl-row-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+}
+
+.sfl .sfl-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:34px;
+  padding:0 12px;
+  width:auto !important;
+  height:auto !important;
+  border-radius:10px !important;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--t);
+  font-size:11px;
+  font-weight:800;
+  white-space:nowrap;
+  line-height:1;
+  transition:.18s ease;
+}
+
+.sfl .sfl-link.edit{
+  background:rgba(79,70,229,.08);
+  color:var(--i);
+  border-color:rgba(79,70,229,.18);
+}
+
+.sfl .sfl-link.delete{
+  background:rgba(239,68,68,.08);
+  color:var(--r);
+  border-color:rgba(239,68,68,.18);
+}
+
+.sfl .sfl-link:hover{transform:translateY(-1px)}
+
+.sfl .empty{
+  padding:16px;
+  color:#64748b;
+  text-align:center;
+}
+
+.sfl .pager{
+  padding:12px 14px;
+  border-top:1px solid rgba(15,23,42,.08);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#fff;
+}
+
+.sfl .pager-meta{
+  font-size:12px;
+  color:#64748b;
+  font-weight:700;
+}
+
+.sfl .pager-links{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+@media(max-width:860px){
+  .sfl table,.sfl tbody,.sfl tr,.sfl td{display:block;width:100%}
+  .sfl thead{display:none}
+  .sfl table{min-width:0}
+  .sfl tr{
+    margin:10px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .sfl td::before{
+    content:attr(data-label);
+    display:block;
+    font-size:10px;
+    font-weight:900;
+    color:var(--s);
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .sfl .right{text-align:left}
+  .sfl .sfl-row-actions{justify-content:flex-start}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sfl">
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">F</div>
+        <div>
+          <h2>🏷️ School Fees</h2>
+          <div class="sub">Annual category amounts used to generate student invoices.</div>
+          <div class="meta">
+            <span class="chip primary">BURSOR FEE CATALOG</span>
+            <span class="chip">Annual fee setup</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sfl-actions">
+        <a href="{% url 'bursor:bursor_schoolfees_create' %}" class="sfl-btn primary">➕ New Fee</a>
+        <a href="{% url 'bursor:bursor_invoice_list' %}" class="sfl-btn soft">🧾 Invoices</a>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <small>Total fee entries</small>
+        <div class="v">
+          {% if page_obj and page_obj.paginator %}
+            {{ page_obj.paginator.count|intcomma }}
+          {% else %}
+            {{ object_list|length|intcomma }}
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="kpi">
+        <small>Total annual amount</small>
+        <div class="v">{{ total_annual_amount|default:0|intcomma }} TZS</div>
+      </div>
+
+      <div class="kpi">
+        <small>Categories</small>
+        <div class="v">{{ total_categories|default:0|intcomma }}</div>
+      </div>
+
+      <div class="kpi">
+        <small>Current session</small>
+        <div class="v">{{ current_session_entries|default:0|intcomma }}</div>
+      </div>
+    </div>
+
+    <form method="get" id="filterForm" class="filters">
+      <div class="fld">
+        <label for="q">Search</label>
+        <input id="q" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Category / session">
+      </div>
+
+      {% if sessions %}
+      <div class="fld">
+        <label for="session">Session</label>
+        <select id="session" name="session">
+          <option value="">All sessions</option>
+          {% for sess in sessions %}
+            <option value="{{ sess.id }}" {% if request.GET.session == sess.id|stringformat:"s" %}selected{% endif %}>
+              {{ sess }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+
+      {% if request.GET.q or request.GET.session %}
+      <div class="fld">
+        <label>&nbsp;</label>
+        <a href="{% url 'bursor:bursor_schoolfees_list' %}" class="sfl-btn soft">✖ Clear</a>
+      </div>
+      {% endif %}
+    </form>
+
+    <div class="table-card">
+      <div class="table-head">
+        <div class="t">📋 Fee catalog</div>
+        <div class="m">
+          {% if page_obj and page_obj.paginator %}
+            {{ page_obj.paginator.count|intcomma }} rows
+          {% else %}
+            {{ object_list|length|intcomma }} rows
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Category</th>
+              <th>Session</th>
+              <th class="right">Annual Amount</th>
+              <th style="text-align:center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in object_list %}
+              <tr>
+                <td data-label="#">
+                  {% if page_obj and page_obj.start_index %}
+                    {{ page_obj.start_index|add:forloop.counter0 }}
+                  {% else %}
+                    {{ forloop.counter }}
+                  {% endif %}
+                </td>
+
+                <td data-label="Category">
+                  <div class="title">{{ row.category }}</div>
+                </td>
+
+                <td data-label="Session">
+                  <div class="sub2">{{ row.session }}</div>
+                </td>
+
+                <td data-label="Annual Amount" class="right money">
+                  {{ row.annual_amount|intcomma }} TZS
+                </td>
+
+                <td data-label="Actions">
+                  <div class="sfl-row-actions">
+                    <a class="sfl-link edit" href="{% url 'bursor:bursor_schoolfees_update' row.pk %}" title="Edit">✏️ Edit</a>
+                    <a class="sfl-link delete" href="{% url 'bursor:bursor_schoolfees_delete' row.pk %}" title="Delete">🗑️ Delete</a>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="empty">No school fee entries found.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if is_paginated %}
+      <div class="pager">
+        <div class="pager-meta">
+          Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ page_obj.paginator.count|intcomma }}
+        </div>
+
+        <div class="pager-links">
+          {% if page_obj.has_previous %}
+            <a class="sfl-btn soft" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.session %}&session={{ request.GET.session }}{% endif %}">← Prev</a>
+          {% endif %}
+
+          <span class="sfl-btn soft" style="pointer-events:none;">
+            Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+          </span>
+
+          {% if page_obj.has_next %}
+            <a class="sfl-btn soft" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.session %}&session={{ request.GET.session }}{% endif %}">Next →</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const form = document.getElementById('filterForm');
+  const q = document.getElementById('q');
+  const session = document.getElementById('session');
+  let timer = null;
+
+  function submitNow() {
+    if (!form) return;
+    if (form.requestSubmit) form.requestSubmit();
+    else form.submit();
+  }
+
+  if (q) {
+    q.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(submitNow, 450);
+    });
+
+    q.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitNow();
+      }
+    });
+  }
+
+  if (session) {
+    session.addEventListener('change', submitNow);
+  }
+})();
+</script>
+{% endblock %}

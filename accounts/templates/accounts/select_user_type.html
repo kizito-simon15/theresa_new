@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Select User Type{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .sut-shell{
+    --sut-text:#0f172a;
+    --sut-muted:#64748b;
+    --sut-line:#e2e8f0;
+    --sut-soft:#f8fafc;
+    --sut-blue:#1d4ed8;
+    --sut-indigo:#4338ca;
+    --sut-cyan:#0891b2;
+    --sut-green:#15803d;
+    --sut-orange:#c2410c;
+    --sut-red:#b91c1c;
+    --sut-brown:#92400e;
+    --sut-shadow:0 12px 28px rgba(15,23,42,.06);
+    --sut-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--sut-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .sut-shell{
+    --sut-text:#e5e7eb;
+    --sut-muted:#94a3b8;
+    --sut-line:rgba(255,255,255,.10);
+    --sut-soft:#111827;
+    --sut-shadow:0 16px 34px rgba(0,0,0,.28);
+    --sut-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .sut-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    padding:16px 18px;
+    margin-bottom:10px;
+    color:#fff;
+    box-shadow:var(--sut-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+  }
+
+  .sut-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .sut-title{
+    font-size:22px;
+    font-weight:800;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .sut-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .sut-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .sut-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+  }
+
+  .sut-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .sut-card{
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    min-height:180px;
+    border:1px solid var(--sut-line);
+    border-radius:16px;
+    background:#fff;
+    box-shadow:var(--sut-shadow);
+    padding:14px;
+    text-decoration:none;
+    color:var(--sut-text);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+
+  html[data-theme="dark"] .sut-card{
+    background:#0f172a;
+  }
+
+  .sut-card:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--sut-shadow-lg);
+  }
+
+  .sut-icon{
+    width:48px;
+    height:48px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    font-size:22px;
+    margin-bottom:12px;
+    color:#fff;
+  }
+
+  .sut-parent .sut-icon{ background:linear-gradient(135deg,#2563eb,#1d4ed8); }
+  .sut-teacher .sut-icon{ background:linear-gradient(135deg,#16a34a,#15803d); }
+  .sut-headteacher .sut-icon{ background:linear-gradient(135deg,#06b6d4,#0891b2); }
+  .sut-bursor .sut-icon{ background:linear-gradient(135deg,#a16207,#92400e); }
+  .sut-secretary .sut-icon{ background:linear-gradient(135deg,#ea580c,#c2410c); }
+  .sut-academic .sut-icon{ background:linear-gradient(135deg,#4f46e5,#4338ca); }
+
+  .sut-name{
+    font-size:16px;
+    font-weight:800;
+    margin-bottom:6px;
+  }
+
+  .sut-desc{
+    font-size:12px;
+    color:var(--sut-muted);
+    line-height:1.55;
+    margin-bottom:12px;
+  }
+
+  .sut-link{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  @media (max-width: 980px){
+    .sut-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 640px){
+    .sut-grid{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 sut-shell">
+
+  <section class="sut-hero">
+    <div class="sut-hero-row">
+      <div>
+        <h1 class="sut-title"><i class="bi bi-diagram-3-fill me-1"></i> SELECT USER TYPE</h1>
+        <p class="sut-sub">Choose the kind of account you want to create in the system.</p>
+
+        <div class="sut-chip-row">
+          <span class="sut-chip"><i class="bi bi-people"></i> Multiple roles</span>
+          <span class="sut-chip"><i class="bi bi-phone"></i> Responsive layout</span>
+          <span class="sut-chip"><i class="bi bi-lightning-charge"></i> Quick creation flow</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sut-grid">
+    <a href="{% url 'create_parent_user' %}" class="sut-card sut-parent">
+      <div>
+        <div class="sut-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="sut-name">Parent</div>
+        <div class="sut-desc">Create a parent account linked to a single student for academic access and follow-up.</div>
+      </div>
+      <span class="sut-link">Open form <i class="bi bi-arrow-right"></i></span>
+    </a>
+
+    <a href="{% url 'create_teacher_user' %}" class="sut-card sut-teacher">
+      <div>
+        <div class="sut-icon"><i class="bi bi-mortarboard-fill"></i></div>
+        <div class="sut-name">Teacher</div>
+        <div class="sut-desc">Create a teaching account for class work, marks entry, and learning activities.</div>
+      </div>
+      <span class="sut-link">Open form <i class="bi bi-arrow-right"></i></span>
+    </a>
+
+    <a href="{% url 'create_headteacher_user' %}" class="sut-card sut-headteacher">
+      <div>
+        <div class="sut-icon"><i class="bi bi-person-badge-fill"></i></div>
+        <div class="sut-name">Head Teacher</div>
+        <div class="sut-desc">Create an executive academic leadership account for top-level school supervision.</div>
+      </div>
+      <span class="sut-link">Open form <i class="bi bi-arrow-right"></i></span>
+    </a>
+
+    <a href="{% url 'create_bursor_user' %}" class="sut-card sut-bursor">
+      <div>
+        <div class="sut-icon"><i class="bi bi-briefcase-fill"></i></div>
+        <div class="sut-name">Bursor</div>
+        <div class="sut-desc">Create a bursar account for finance operations and payment-related workflows.</div>
+      </div>
+      <span class="sut-link">Open form <i class="bi bi-arrow-right"></i></span>
+    </a>
+
+    <a href="{% url 'create_secretary_user' %}" class="sut-card sut-secretary">
+      <div>
+        <div class="sut-icon"><i class="bi bi-journal-text"></i></div>
+        <div class="sut-name">Secretary</div>
+        <div class="sut-desc">Create a secretary account for administrative tasks, records, and office coordination.</div>
+      </div>
+      <span class="sut-link">Open form <i class="bi bi-arrow-right"></i></span>
+    </a>
+
+    <a href="{% url 'create_academic_user' %}" class="sut-card sut-academic">
+      <div>
+        <div class="sut-icon"><i class="bi bi-book-half"></i></div>
+        <div class="sut-name">Academic</div>
+        <div class="sut-desc">Create an academic office account for result management, monitoring, and oversight.</div>
+      </div>
+      <span class="sut-link">Open form <i class="bi bi-arrow-right"></i></span>
+    </a>
+  </section>
+</div>
+{% endblock %}

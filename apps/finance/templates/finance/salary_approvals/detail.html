@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% load humanize static %}
+
+{% block title %}Salary Slip • {{ staff }} ({{ invoice.month|date:"F Y" }}){% endblock %}
+
+{% block extra_css %}
+<style>
+  :root{
+    --ink:#0f172a; --mut:#64748b; --wash:#f6f7fb; --paper:#fff; --brd:#e5e7eb;
+    --brand:#2563eb; --violet:#7c3aed; --ok:#16a34a; --bad:#dc2626; --warn:#f59e0b;
+    --r:18px; --shadow:0 14px 28px rgba(2,8,23,.08);
+  }
+  body{background:var(--wash)}
+  .wrap{padding:18px} @media(min-width:1024px){.wrap{padding:22px}}
+
+  /* Hero */
+  .hero{
+    border-radius:22px;color:#fff;padding:18px 20px;box-shadow:var(--shadow);
+    background:linear-gradient(135deg,#0b1220 0%,#1e3a8a 38%,#2563eb 66%,#7c3aed 100%);
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  }
+  .hero .t{margin:0;font-weight:900;font-size:clamp(1.05rem,2.2vw,1.5rem)}
+  .muted{color:var(--mut)}
+
+  /* Layout */
+  .grid{display:grid;gap:14px;margin-top:14px}
+  @media(min-width:1100px){.grid{grid-template-columns:7fr 5fr}}
+
+  .card{background:var(--paper);border:1px solid var(--brd);border-radius:var(--r);box-shadow:var(--shadow)}
+  .card-h{padding:.9rem 1rem;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+  .card-h .ttl{font-weight:900}
+  .card-b{padding:1rem}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+  .kpi{grid-column:span 4;background:#fff;border:1px solid var(--brd);border-radius:14px;padding:.85rem}
+  .kpi .lbl{font-size:.8rem;color:#64748b}
+  .kpi .val{font-weight:900;font-size:1.12rem}
+  .kpi.net{background:linear-gradient(180deg,#ecfdf5,#e7f7f0)}
+  .kpi.net .val{color:#065f46}
+  .kpi.ded{background:linear-gradient(180deg,#fff7ed,#fff3d8)}
+  .kpi.ded .val{color:#9a3412}
+
+  .bar{height:8px;border-radius:999px;background:#eef2ff;border:1px solid #e0e7ff;overflow:hidden}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#7c3aed)}
+
+  /* Tables */
+  .tbl{width:100%;border-collapse:separate;border-spacing:0}
+  .tbl th,.tbl td{padding:.65rem .75rem;border-bottom:1px solid var(--brd);vertical-align:middle}
+  .tbl thead th{background:#f8fafc;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#334155}
+  .tbl tfoot th{background:#f8fafc}
+
+  /* Status pill */
+  .pill{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .7rem;border-radius:999px;font-weight:800;border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(2px)}
+  .pill-p{background:rgba(245,158,11,.18)} .pill-a{background:rgba(22,163,74,.18)} .pill-r{background:rgba(220,38,38,.22)}
+  .pill i{font-size:1rem}
+
+  /* Approval box */
+  .avatar{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#eef2ff;border:1px solid #e0e7ff;color:#1e3a8a;font-weight:900}
+  .actions .btn{border:none;border-radius:999px;padding:.6rem 1rem;font-weight:800;cursor:pointer}
+  .btn-approve{background:var(--ok);color:#fff}
+  .btn-reject{background:var(--bad);color:#fff}
+  .btn-light{background:#fff;border:1px solid var(--brd)}
+  .input{width:100%;border:1px solid var(--brd);border-radius:12px;padding:.55rem .7rem}
+  .note{font-size:.82rem;color:#64748b}
+  .hint{font-size:.8rem;color:#475569}
+  .badge-soft{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:.22rem .6rem;font-size:.78rem}
+  .warn{border-left:4px solid var(--warn);background:#fffbeb;padding:.7rem .9rem;border-radius:12px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrap" data-approval="{{ appr.id }}">
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <h1 class="t">Salary Slip • {{ staff }} <span class="muted">• {{ invoice.month|date:"F Y" }}</span></h1>
+      <div class="muted">Slip #{{ invoice.id }} • Issued {{ invoice.issued_date|date:"d M Y" }}</div>
+    </div>
+    <div>
+      {% with st=appr.get_status_display|upper %}
+        {% include "finance/salary_approvals/_status_badge.html" with status=st size="md" variant="glass" show_icon=True pulse=True %}
+      {% endwith %}
+    </div>
+  </section>
+
+  {% if fp_mismatch %}
+    <div class="warn card" style="margin-top:10px">
+      <div class="hint"><strong>Heads up:</strong> figures changed after this slip was generated. Please recheck — actions are temporarily disabled.</div>
+    </div>
+  {% endif %}
+
+  <div class="grid">
+    <!-- LEFT: full breakdown -->
+    <section class="card">
+      <div class="card-h">
+        <div class="ttl">Breakdown</div>
+        <div class="note">All amounts in TZS</div>
+      </div>
+      <div class="card-b">
+        <!-- KPI strip -->
+        {% with g=invoice.gross_salary d=total_deductions n=invoice.net_salary %}
+        <div class="kpis">
+          <div class="kpi">
+            <div class="lbl">Gross Salary</div>
+            <div class="val">{{ g|floatformat:2|intcomma }}</div>
+            <div class="bar" title="Deductions share">
+              {% with pct=0 %}
+              {% if g and d %}
+                {% widthratio d g 100 as pct %}
+              {% endif %}
+              <i style="width:{{ pct|default:0 }}%"></i>
+              {% endwith %}
+            </div>
+          </div>
+          <div class="kpi ded">
+            <div class="lbl">Total Deductions</div>
+            <div class="val">{{ d|floatformat:2|intcomma }}</div>
+            <div class="note">Statutory {{ total_statutory|floatformat:2|intcomma }} + Others {{ ded_total|floatformat:2|intcomma }}</div>
+          </div>
+          <div class="kpi net">
+            <div class="lbl">Net to Receive</div>
+            <div class="val">{{ n|floatformat:2|intcomma }}</div>
+            <div class="note">What hits the wallet 💸</div>
+          </div>
+        </div>
+        {% endwith %}
+
+        <!-- Earnings -->
+        <div class="mt-3">
+          <h6 class="mb-2 fw-bold">Earnings</h6>
+          <div class="table-responsive">
+            <table class="tbl">
+              <thead><tr><th>Item</th><th class="text-end">Amount</th></tr></thead>
+              <tbody>
+              {% for name,amt in earnings %}
+                <tr><td>{{ name }}</td><td class="text-end">{{ amt|floatformat:2|intcomma }}</td></tr>
+              {% endfor %}
+              </tbody>
+              <tfoot><tr><th>Gross Salary</th><th class="text-end">{{ invoice.gross_salary|floatformat:2|intcomma }}</th></tr></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Statutory -->
+        <div class="mt-3">
+          <h6 class="mb-2 fw-bold">Statutory Deductions</h6>
+          <div class="table-responsive">
+            <table class="tbl">
+              <thead><tr><th>Type</th><th class="text-end">Amount</th></tr></thead>
+              <tbody>
+              {% for name,amt in statutory %}
+                <tr><td>{{ name }}</td><td class="text-end">{{ amt|floatformat:2|intcomma }}</td></tr>
+              {% endfor %}
+              </tbody>
+              <tfoot><tr><th>Total statutory</th><th class="text-end">{{ total_statutory|floatformat:2|intcomma }}</th></tr></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Extras -->
+        <div class="mt-3">
+          <h6 class="mb-2 fw-bold">Other Deductions</h6>
+          <div class="table-responsive">
+            <table class="tbl">
+              <thead><tr><th>#</th><th>Reason</th><th class="text-end">Amount</th></tr></thead>
+              <tbody>
+              {% for d in deductions %}
+                <tr><td>{{ forloop.counter }}</td><td>{{ d.reason }}</td><td class="text-end">{{ d.amount|floatformat:2|intcomma }}</td></tr>
+              {% empty %}
+                <tr><td colspan="3" class="muted">No extra deductions.</td></tr>
+              {% endfor %}
+              </tbody>
+              <tfoot><tr><th colspan="2">Total</th><th class="text-end">{{ ded_total|floatformat:2|intcomma }}</th></tr></tfoot>
+            </table>
+          </div>
+        </div>
+
+        {% if invoice.remarks %}
+          <div class="mt-3">
+            <h6 class="mb-2 fw-bold">Remarks</h6>
+            <div class="badge-soft" style="display:block;padding:.6rem .8rem;border-radius:12px">{{ invoice.remarks }}</div>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- RIGHT: approval & meta -->
+    <aside class="card">
+      <div class="card-h">
+        <div class="ttl">Approval</div>
+        <div class="badge-soft"><i class="bi bi-at"></i> {{ appr.approver.username }}</div>
+      </div>
+      <div class="card-b">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="avatar">{{ staff|default:"-"|upper|slice:":2" }}</span>
+          <div>
+            <div class="fw-bold">{{ staff }}</div>
+            <div class="note">Budget: {{ invoice.budget.name }}</div>
+          </div>
+        </div>
+
+        <div class="note mb-2">
+          {% if appr.decided_at %}Decided: {{ appr.decided_at|date:"d M Y, H:i" }}{% else %}Not decided yet{% endif %}
+        </div>
+        {% if appr.comment %}
+          <div class="note mb-2" style="white-space:pre-line">“{{ appr.comment }}”</div>
+        {% endif %}
+
+        <form id="actForm" action="{% url 'salary-approval-action' appr.pk %}" method="post" data-ajax="1">
+          {% csrf_token %}
+          <label class="note mb-1">Short note (optional)</label>
+          <textarea name="comment" class="input mb-2" rows="3" placeholder="e.g. figures look correct"></textarea>
+
+          <div class="actions d-flex gap-2 flex-wrap">
+            <button class="btn btn-approve" name="action" value="approve" {% if not can_act %}disabled{% endif %}>
+              <i class="bi bi-check2-circle me-1"></i> Approve
+            </button>
+            <button class="btn btn-reject"  name="action" value="reject"  {% if not can_act %}disabled{% endif %}>
+              <i class="bi bi-x-octagon me-1"></i> Reject
+            </button>
+            <a class="btn btn-light" href="{% url 'salary-approval-list' %}"><i class="bi bi-arrow-left-short"></i> Back</a>
+          </div>
+
+          {% if not can_act and not fp_mismatch %}
+            <div class="note mt-2">Action unavailable (already decided or not on your queue).</div>
+          {% endif %}
+        </form>
+
+        <hr class="my-3">
+        <div class="hint">
+          If figures change later, this approval auto-resets to <strong>Pending</strong>.
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  // Progressive enhancement: turn the approve/reject into AJAX so we update the UI instantly.
+  const form = document.getElementById('actForm');
+  if(!form || !form.dataset.ajax) return;
+
+  function getCSRF(){
+    const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/); return m? m[1] : '';
+  }
+  function setPill(status){
+    const slot = document.querySelector('[data-approval]');
+    const badge = document.querySelector('[data-status-badge], .status-badge'); // if your partial adds a marker
+    const pill = document.querySelector('.hero [class*="status"]') || badge;
+    // If you use the included _status_badge.html partial, simplest is to reload it from server;
+    // but we’ll just update text class generically here:
+    const map = { "A":"Approved", "APPROVED":"Approved", "R":"Rejected", "REJECTED":"Rejected", "P":"Pending", "PENDING":"Pending" };
+    const text = map[status] || "Pending";
+    if (pill) pill.textContent = text;
+  }
+
+  form.addEventListener('click', function(e){
+    const btn = e.target.closest('button[name="action"]');
+    if (!btn) return;
+
+    e.preventDefault();
+    if (btn.disabled) return;
+
+    const fd = new FormData(form);
+    fd.set('action', btn.value);
+
+    btn.disabled = true;
+
+    fetch(form.action, {
+      method: 'POST',
+      headers: { 'X-Requested-With':'XMLHttpRequest', 'X-CSRFToken': getCSRF(), 'Accept':'application/json' },
+      body: fd
+    }).then(async r=>{
+      let data=null; try{ data = await r.json(); }catch(_){}
+      if (!r.ok || !data || data.ok === false){
+        throw new Error((data && (data.error||data.message)) || 'Action failed');
+      }
+      // update UI
+      const decidedEl = document.querySelector('.note.mb-2');
+      if (decidedEl && data.decided_at){
+        const dt = new Date(data.decided_at);
+        decidedEl.textContent = 'Decided: ' + dt.toLocaleString();
+      }
+      setPill((data.status||'PENDING').toUpperCase());
+      // disable both buttons after decision
+      form.querySelectorAll('button[name="action"]').forEach(b => b.disabled = true);
+      // toast
+      if (window.toastr) toastr.success(data.message || ('Slip ' + btn.value + 'd.'));
+    }).catch(err=>{
+      if (window.toastr) toastr.error(err.message); else alert(err.message);
+      btn.disabled = false;
+    });
+  }, false);
+})();
+</script>
+{% endblock %}

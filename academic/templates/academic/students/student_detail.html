@@ -1,0 +1,113 @@
+{% extends "academic/base.html" %}
+{% block title %}Academic • Student • {{ student.firstname }} {{ student.surname }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .asd-shell{--c1:#0f172a;--c2:#64748b;--c3:#e2e8f0;--c4:#f8fafc;--sh:0 12px 28px rgba(15,23,42,.06);color:var(--c1);font-family:Inter,Helvetica,Arial,sans-serif}
+  .asd-hero{border-radius:18px;padding:16px 18px;margin-bottom:10px;color:#fff;background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);box-shadow:0 18px 40px rgba(15,23,42,.12)}
+  .asd-hero-row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .asd-title{font-size:22px;font-weight:800;margin:0 0 4px}
+  .asd-sub{font-size:12px;opacity:.92;margin:0}
+  .asd-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .asd-btn{border-radius:999px!important;font-weight:800!important;padding:.52rem .88rem!important;display:inline-flex!important;align-items:center;gap:.45rem;text-decoration:none}
+  .asd-btn-soft{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.22)!important;color:#eff6ff!important}
+  .asd-btn-green{background:linear-gradient(135deg,#22c55e,#16a34a)!important;border:none!important;color:#fff!important}
+  .asd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .asd-card{border:1px solid var(--c3);border-radius:14px;background:#fff;box-shadow:var(--sh);overflow:hidden;margin-bottom:10px}
+  .asd-card-head{padding:11px 14px;border-bottom:1px solid var(--c3);background:var(--c4);font-size:13px;font-weight:800}
+  .asd-card-body{padding:12px}
+  .asd-item{border:1px solid var(--c3);border-radius:12px;padding:10px;background:#fff}
+  .asd-label{font-size:10px;font-weight:800;color:var(--c2);text-transform:uppercase;margin-bottom:4px}
+  .asd-value{font-size:14px;font-weight:800}
+  .asd-badge{display:inline-flex;align-items:center;gap:.35rem;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800}
+  .good{background:#dcfce7;color:#166534}.mid{background:#ffedd5;color:#9a3412}.info{background:#dbeafe;color:#1d4ed8}.muted{background:#f8fafc;color:#475569}
+  .asd-table{width:100%;border-collapse:collapse}
+  .asd-table th,.asd-table td{padding:10px 8px;border-bottom:1px solid var(--c3);font-size:12px}
+  .asd-table th{font-size:10px;text-transform:uppercase;color:var(--c2)}
+  @media (max-width:768px){.asd-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 asd-shell">
+  <section class="asd-hero">
+    <div class="asd-hero-row">
+      <div>
+        <h1 class="asd-title"><i class="bi bi-person-badge me-1"></i> {{ student.firstname }} {{ student.middle_name }} {{ student.surname }}</h1>
+        <p class="asd-sub">{{ student.registration_number }}{% if student.current_class %} • {{ student.current_class.name }}{% endif %}</p>
+      </div>
+      <div class="asd-actions">
+        <a href="{% url 'academic:student-list' %}" class="btn asd-btn asd-btn-soft"><i class="bi bi-arrow-left"></i> Back</a>
+        <a href="{% url 'academic:student-update' student.pk %}" class="btn asd-btn asd-btn-green"><i class="bi bi-pencil"></i> Edit</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="asd-grid">
+    <section class="asd-card">
+      <div class="asd-card-head">Student Profile</div>
+      <div class="asd-card-body">
+        <div class="asd-grid">
+          <div class="asd-item"><div class="asd-label">Registration No</div><div class="asd-value">{{ student.registration_number }}</div></div>
+          <div class="asd-item"><div class="asd-label">Status</div><div class="asd-value">{% if student.current_status == "active" %}<span class="asd-badge good">Active</span>{% else %}<span class="asd-badge mid">Inactive</span>{% endif %}</div></div>
+          <div class="asd-item"><div class="asd-label">Gender</div><div class="asd-value">{{ student.get_gender_display }}</div></div>
+          <div class="asd-item"><div class="asd-label">Date of Birth</div><div class="asd-value">{{ student.date_of_birth }}</div></div>
+          <div class="asd-item"><div class="asd-label">Current Class</div><div class="asd-value">{{ student.current_class|default:"—" }}</div></div>
+          <div class="asd-item"><div class="asd-label">Date of Admission</div><div class="asd-value">{{ student.date_of_admission }}</div></div>
+          <div class="asd-item"><div class="asd-label">Category</div><div class="asd-value">{{ student.get_category_display }}</div></div>
+          <div class="asd-item"><div class="asd-label">Completed</div><div class="asd-value">{% if student.completed %}Yes{% else %}No{% endif %}</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="asd-card">
+      <div class="asd-card-head">Guardian & NHIF</div>
+      <div class="asd-card-body">
+        <div class="asd-grid">
+          <div class="asd-item"><div class="asd-label">Guardian 1</div><div class="asd-value">{{ student.guardian1_mobile_number|default:"—" }}</div></div>
+          <div class="asd-item"><div class="asd-label">Guardian 2</div><div class="asd-value">{{ student.guardian2_mobile_number|default:"—" }}</div></div>
+          <div class="asd-item"><div class="asd-label">Has NHIF</div><div class="asd-value">{% if student.has_nhif %}<span class="asd-badge info">Yes</span>{% else %}<span class="asd-badge muted">No</span>{% endif %}</div></div>
+          <div class="asd-item"><div class="asd-label">NHIF Source</div><div class="asd-value">{{ student.get_nhif_source_display|default:"—" }}</div></div>
+          <div class="asd-item"><div class="asd-label">NHIF Number</div><div class="asd-value">{{ student.nhif_number|default:"—" }}</div></div>
+          <div class="asd-item"><div class="asd-label">Parent Student ID</div><div class="asd-value">{{ student.parent_student_id|default:"—" }}</div></div>
+          <div class="asd-item" style="grid-column:span 2"><div class="asd-label">Address</div><div class="asd-value">{{ student.address|default:"—" }}</div></div>
+          <div class="asd-item" style="grid-column:span 2"><div class="asd-label">Other Notes</div><div class="asd-value">{{ student.others|default:"—" }}</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="asd-card">
+    <div class="asd-card-head">Term Assignments</div>
+    <div class="asd-card-body">
+      <div class="mb-2">
+        <a href="{% url 'academic:student-historical-terms' student.pk %}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-clock-history"></i> View Historical Terms
+        </a>
+      </div>
+
+      <table class="asd-table">
+        <thead>
+          <tr>
+            <th>Session</th>
+            <th>Term</th>
+            <th>Assigned Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in term_assignments %}
+          <tr>
+            <td>{{ t.academic_session }}</td>
+            <td>{{ t.academic_term }}</td>
+            <td>{{ t.assigned_date }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-muted">No current session assignments found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

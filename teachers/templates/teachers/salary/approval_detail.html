@@ -1,0 +1,230 @@
+{# templates/teachers/salary/approval_detail.html #}
+{% extends "teachers/teacher_base.html" %}
+{% load humanize %}
+
+{% block title %}Salary Approval • {{ approval.invoice.month|date:"F Y" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root{--ok:#065f46;--warn:#9a3412;--bad:#991b1b;--line:#e5e7eb}
+  .card-ios{border-radius:18px;border:1px solid #e6e8f0;box-shadow:0 6px 20px rgba(2,6,23,.06)}
+  .pill{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .75rem;border-radius:999px;font-weight:800}
+  .pill-p{background:#fff7ed;border:1px solid #fed7aa;color:var(--warn)}
+  .pill-a{background:#ecfdf5;border:1px solid #bbf7d0;color:var(--ok)}
+  .pill-r{background:#fef2f2;border:1px solid #fecaca;color:var(--bad)}
+  .table td,.table th{vertical-align:middle}
+  .table thead th{background:#f8fafc;border-bottom:2px solid #e5e7eb;font-weight:700}
+  .btn-round{border-radius:999px}
+
+  /* summary tiles */
+  .kpi{border-radius:16px;border:1px solid #e5e7eb;padding:14px 16px;background:#fff}
+  .kpi .label{font-size:.78rem;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .kpi .value{font-size:1.35rem;font-weight:800}
+  .kpi.good .value{color:#065f46}
+  .kpi.warn .value{color:#b45309}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-xxl" data-approval="{{ approval.id }}">
+
+  <!-- Header -->
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <div class="fw-bold fs-5">Salary Approval</div>
+      <div class="text-muted small">
+        Slip #{{ approval.invoice.id }} • {{ approval.invoice.month|date:"F Y" }}
+        • Staff: {{ approval.invoice.staff }}{% if approval.invoice.staff.job_title %} • {{ approval.invoice.staff.job_title }}{% endif %}
+      </div>
+    </div>
+    {% with s=approval.status|upper %}
+      <span id="statusPill" class="pill {% if s == 'A' %}pill-a{% elif s == 'R' %}pill-r{% else %}pill-p{% endif %}">
+        {% if s == 'A' %}Approved{% elif s == 'R' %}Rejected{% else %}Pending{% endif %}
+      </span>
+    {% endwith %}
+  </div>
+
+  {% if fp_mismatch %}
+    <div class="alert alert-warning border-0 shadow-sm mb-3">
+      Figures of this payslip changed after generation. Please refresh once payroll is finalized. Action is disabled for now.
+    </div>
+  {% endif %}
+
+  <!-- Summary KPIs -->
+  <div class="row g-2 mb-2">
+    <div class="col-md-4">
+      <div class="kpi">
+        <div class="label">Gross Salary</div>
+        <div class="value">{{ gross|floatformat:2|intcomma }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="kpi warn">
+        <div class="label">Total Deductions (Statutory + Others)</div>
+        <div class="value">{{ total_deductions|floatformat:2|intcomma }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="kpi good">
+        <div class="label">Net to Receive</div>
+        <div class="value">{{ net|floatformat:2|intcomma }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Left: Earnings + Other deductions + formula -->
+    <div class="col-lg-7">
+      <div class="card card-ios mb-3">
+        <div class="card-body">
+          <div class="fw-bold mb-2">Earnings</div>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <tbody>
+                <tr><td>Basic salary</td><td class="text-end fw-semibold">{{ approval.invoice.basic_salary|floatformat:2|intcomma }}</td></tr>
+                <tr><td>Special allowance</td><td class="text-end">{{ approval.invoice.special_allowance|floatformat:2|intcomma }}</td></tr>
+                <tr><td>Other allowance</td><td class="text-end">{{ approval.invoice.allowance|floatformat:2|intcomma }}</td></tr>
+                <tr class="table-light"><th>Gross salary</th><th class="text-end">{{ gross|floatformat:2|intcomma }}</th></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="fw-bold mt-3 mb-2">Other Deductions</div>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead class="table-light"><tr><th>Reason</th><th class="text-end">Amount</th></tr></thead>
+              <tbody>
+              {% for d in extras %}
+                <tr><td>{{ d.reason }}</td><td class="text-end">{{ d.amount|floatformat:2|intcomma }}</td></tr>
+              {% empty %}
+                <tr><td colspan="2" class="text-muted small">No extra deductions.</td></tr>
+              {% endfor %}
+              <tr class="table-light">
+                <th>Other deductions total</th>
+                <th class="text-end">{{ extras_total|floatformat:2|intcomma }}</th>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {% if approval.invoice.remarks %}
+          <div class="mt-3">
+            <div class="small text-muted mb-1">Remarks</div>
+            <div class="border rounded-3 p-2 bg-light">{{ approval.invoice.remarks }}</div>
+          </div>
+          {% endif %}
+
+          <!-- Net formula -->
+          <div class="mt-3 small text-muted">
+            <span class="fw-bold">Net to Receive</span> =
+            Gross ({{ gross|floatformat:0|intcomma }}) −
+            Statutory ({{ stat_total|floatformat:0|intcomma }}) −
+            Other ({{ extras_total|floatformat:0|intcomma }})
+            <span class="ms-1">→</span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">
+              {{ net|floatformat:0|intcomma }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Statutory + Decision -->
+    <div class="col-lg-5">
+      <div class="card card-ios mb-3">
+        <div class="card-body">
+          <div class="fw-bold mb-2">Statutory Deductions</div>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <tbody>
+                <tr><td>NSSF (10%)</td><td class="text-end">{{ approval.invoice.nssf_amount|floatformat:2|intcomma }}</td></tr>
+                <tr><td>WCF (0%)</td><td class="text-end">{{ approval.invoice.wcf_amount|floatformat:2|intcomma }}</td></tr>
+                <tr><td>PAYE</td><td class="text-end">{{ approval.invoice.paye_amount|floatformat:2|intcomma }}</td></tr>
+                <tr><td>HELSB</td><td class="text-end">{{ approval.invoice.helsb_amount|floatformat:2|intcomma }}</td></tr>
+                <tr class="table-light">
+                  <th>Total statutory</th>
+                  <th class="text-end">{{ stat_total|floatformat:2|intcomma }}</th>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-ios">
+        <div class="card-body">
+          <div class="fw-bold mb-2">Your Decision</div>
+
+          <form id="approvalForm" action="{% url 'teachers:salary-approval-action' approval.id %}" method="post" data-no-preload>
+            {% csrf_token %}
+            <div class="small text-muted mb-1">Short note (optional)</div>
+            <textarea name="comment" class="form-control mb-3" rows="3" placeholder="e.g. figures look correct"></textarea>
+
+            <div class="d-flex gap-2 align-items-center">
+              <button type="button"
+                      class="btn btn-success btn-round"
+                      hx-post="{% url 'teachers:salary-approval-action' approval.id %}"
+                      hx-include="#approvalForm"
+                      hx-vals='{"action":"approve"}'
+                      hx-swap="none"
+                      hx-indicator="#hxSpin"
+                      {% if not can_act %}disabled{% endif %}>
+                <i class="bi bi-check2-circle me-1"></i> Approve
+              </button>
+
+              <button type="button"
+                      class="btn btn-outline-danger btn-round"
+                      hx-post="{% url 'teachers:salary-approval-action' approval.id %}"
+                      hx-include="#approvalForm"
+                      hx-vals='{"action":"reject"}'
+                      hx-swap="none"
+                      hx-indicator="#hxSpin"
+                      {% if not can_act %}disabled{% endif %}>
+                <i class="bi bi-x-octagon me-1"></i> Reject
+              </button>
+
+              <a href="{% url 'teachers:salary-approvals' %}" class="btn btn-light ms-auto btn-round">Back</a>
+            </div>
+
+            <div class="small text-muted mt-2">
+              Decided: <span id="decidedAt">{% if approval.decided_at %}{{ approval.decided_at|date:"n/j/Y, g:i:s A" }}{% else %}—{% endif %}</span>
+            </div>
+
+            {% if not can_act and not fp_mismatch %}
+              <div class="small text-muted mt-1">Action unavailable (already decided or not assigned to you).</div>
+            {% endif %}
+
+            <div id="hxSpin" class="small text-muted mt-1" style="display:none">Processing…</div>
+          </form>
+        </div>
+      </div>
+
+      <div class="small text-muted mt-2">
+        If figures change later, this approval is automatically reset to <span class="fw-bold">Pending</span>.
+      </div>
+    </div>
+  </div>
+
+  <!-- OOB slot for HTMX -->
+  <div id="oob-slot" aria-hidden="true"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // show a toast from X-Status-Note (if toastr is available)
+  document.body.addEventListener('htmx:afterOnLoad', (e)=>{
+    const xhr = e?.detail?.xhr;
+    const note = xhr && xhr.getResponseHeader && xhr.getResponseHeader('X-Status-Note');
+    if (note && window.toastr) toastr.success(note);
+  });
+
+  // bubble the change so the list page can patch itself
+  document.body.addEventListener('approval:updated', (e)=>{
+    try{
+      localStorage.setItem('salary_approval_changed', JSON.stringify(e.detail));
+      setTimeout(()=>localStorage.removeItem('salary_approval_changed'), 300);
+    }catch(_){}
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+/* ===== Kitchen UI theme (Bootstrap-friendly) ===== */
+@font-face{
+  font-family: Inter; font-style: normal; font-weight: 100 900;
+  src: local("Inter"); font-display: swap;
+}
+
+:root{
+  --ink:#0f172a;         --muted:#64748b;
+  --paper:#f7f9fc;       --card:#ffffff;
+  --indigo:#4f46e5;      --sky:#0ea5e9;
+  --teal:#0d9488;        --rose:#e11d48;
+  --ring:#dbeafe;        --radius:18px;
+  --shadow:0 8px 30px rgba(2,6,23,.08);
+}
+
+body{ background:var(--paper); color:var(--ink); font-feature-settings:"cv02","cv03","cv04","cv11"; }
+
+.k-hero{
+  background: linear-gradient(90deg,#6366f1, #22c1dc);
+  color:#fff; padding:16px 20px; border-radius:24px; box-shadow:var(--shadow);
+}
+.k-hero h3{ letter-spacing:-.2px }
+
+.k-card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow) }
+.k-pill{ border-radius:9999px !important; font-weight:600 }
+.k-chip{ background:#eef2ff; color:#3730a3; padding:.18rem .6rem; border-radius:9999px; font-weight:700 }
+.k-muted{ color:var(--muted) }
+
+.k-ios input, .k-ios select, .k-ios textarea{
+  border-radius:14px !important; padding:.65rem .8rem; border:1px solid #e2e8f0;
+}
+.k-ios input:focus, .k-ios select:focus, .k-ios textarea:focus{
+  border-color:var(--ring); box-shadow:0 0 0 4px rgba(59,130,246,.15);
+}
+
+.k-table thead th{ background:#f1f5f9 !important; font-weight:700 }
+.k-table tfoot th{ background:#f8fafc }
+.k-ghost{ opacity:.8; transition:transform .16s ease }
+.k-ghost:hover{ transform:translateY(-2px) }
+
+.k-fab{
+  position:fixed; right:18px; bottom:18px; z-index:20;
+  border-radius:9999px; padding:.8rem 1rem; box-shadow:var(--shadow);
+}

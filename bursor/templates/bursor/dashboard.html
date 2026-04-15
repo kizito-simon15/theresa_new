@@ -1,0 +1,164 @@
+{# bursor/templates/bursor/dashboard.html #}
+{% extends "bursor/bursor_base.html" %}
+{% load static %}
+
+{% block title %}Bursor • Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Top cards -->
+  <div class="row g-3">
+    <div class="col-12 col-md-4">
+      <div class="card card-ios h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Active Students</strong>
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="card-body">
+          <div class="display-6 fw-bold">{{ kpi_active_students|default:"0" }}</div>
+          <div class="text-muted small">currently enrolled and active</div>
+          <a class="btn btn-sm btn-primary mt-3" href="{% url 'bursor:bursor_student_list' %}">Open student list</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4">
+      <div class="card card-ios h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Classes</strong>
+          <i class="bi bi-collection-fill"></i>
+        </div>
+        <div class="card-body">
+          <div class="h3 m-0">{{ kpi_total_classes|default:"0" }}</div>
+          <div class="text-muted small">class rooms defined</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4">
+      <div class="card card-ios h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Session &amp; Term</strong>
+          <i class="bi bi-calendar3-event"></i>
+        </div>
+        <div class="card-body">
+          <div class="fw-bold">{{ current_session|default:"—" }}</div>
+          <div class="text-muted small">{{ current_term|default:"—" }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-3 mt-1">
+    <div class="col-12 col-lg-7">
+      <div class="card card-ios">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Admissions (last 12 months)</strong>
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <div class="card-body">
+          <canvas id="admitChart" height="110"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div class="card card-ios h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Gender Distribution</strong>
+          <i class="bi bi-pie-chart-fill"></i>
+        </div>
+        <div class="card-body">
+          <canvas id="genderChart" height="140"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-12">
+      <div class="card card-ios">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Students per Class</strong>
+          <i class="bi bi-bar-chart-steps"></i>
+        </div>
+        <div class="card-body">
+          <canvas id="classChart" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  // Data from view
+  const months       = {{ months|safe }};
+  const admitVals    = {{ admit_vals|safe }};
+  const genderLabels = {{ gender_labels|safe }};
+  const genderVals   = {{ gender_vals|safe }};
+  const classLabels  = {{ class_labels|safe }};
+  const classVals    = {{ class_vals|safe }};
+
+  // Admissions (line)
+  const ac = document.getElementById('admitChart');
+  if (ac && window.Chart){
+    new Chart(ac.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [{
+          label: 'New Admissions',
+          data: admitVals,
+          tension: .35,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero:true, ticks: { precision:0 } }
+        }
+      }
+    });
+  }
+
+  // Gender (doughnut)
+  const gc = document.getElementById('genderChart');
+  if (gc && window.Chart){
+    new Chart(gc.getContext('2d'), {
+      type: 'doughnut',
+      data: { labels: genderLabels, datasets: [{ data: genderVals }] },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        cutout: '58%'
+      }
+    });
+  }
+
+  // Class distribution (bar)
+  const cc = document.getElementById('classChart');
+  if (cc && window.Chart){
+    new Chart(cc.getContext('2d'), {
+      type: 'bar',
+      data: { labels: classLabels, datasets: [{ label: 'Students', data: classVals }] },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display:false } },
+        scales: { y: { beginAtZero:true, ticks: { precision:0 } } }
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

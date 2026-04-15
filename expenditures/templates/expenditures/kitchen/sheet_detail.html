@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% load humanize static %}
+
+{% block title %}Kitchen • Sheet #{{ obj.id }}{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+:root{
+  --indigo:#4f46e5; --teal:#0d9488; --amber:#f59e0b; --rose:#e11d48; --emerald:#10b981;
+  --page-bg:#f5f7ff;
+  --card-bg:#ffffff;
+  --card-soft:#f9fafb;
+  --card-border:#e2e8f0;
+  --card-shadow:rgba(15,23,42,.10);
+  --text-main:#0f172a;
+  --text-muted:#64748b;
+  --table-head-bg:#e5e7eb;
+  --table-row-odd:#ffffff;
+  --table-row-even:#f9fafb;
+  --table-row-hover:#dbeafe;
+  --border-soft:#e5e7eb;
+}
+
+body.kit-dark{
+  --page-bg:radial-gradient(circle at top,#1e293b 0,#020617 52%);
+  --card-bg:#020617;
+  --card-soft:#0b1220;
+  --card-border:#1f2937;
+  --card-shadow:rgba(15,23,42,.8);
+  --text-main:#e2e8f0;
+  --text-muted:#94a3b8;
+  --table-head-bg:rgba(15,23,42,1);
+  --table-row-odd:rgba(15,23,42,.55);
+  --table-row-even:rgba(15,23,42,.75);
+  --table-row-hover:rgba(30,64,175,.55);
+  --border-soft:rgba(51,65,85,1);
+}
+
+html,body{margin:0;background:var(--page-bg);font:15px/1.45 Inter,system-ui,sans-serif;color:var(--text-main);}
+.wrap{max-width:1400px;margin:0 auto;padding:1rem}
+
+.card{
+  background:var(--card-bg);
+  border-radius:14px;
+  padding:1.05rem 1.15rem;
+  border:1px solid var(--card-border);
+  box-shadow:0 12px 30px var(--card-shadow);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.card:hover{transform:translateY(-2px) scale(1.01);border-color:rgba(129,140,248,.9);box-shadow:0 18px 40px var(--card-shadow);}
+
+.hero{
+  background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 40%, #2563eb 100%);
+  color:#fff;border-radius:16px;box-shadow:0 14px 34px rgba(2,6,23,.25);
+  padding:1rem 1.1rem;
+}
+.hero h1{margin:0;font-weight:900;letter-spacing:-.2px;font-size:1.2rem}
+.sub{opacity:.92;font-weight:700}
+.muted{color:var(--text-muted)!important}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,"Courier New",monospace}
+
+.actions{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;justify-content:flex-end}
+.btnx{
+  border:1px solid var(--border-soft);
+  background:var(--card-soft);
+  color:var(--text-main);
+  border-radius:999px;
+  padding:.55rem .9rem;
+  font-weight:900;
+  display:inline-flex;gap:.45rem;align-items:center;
+  text-decoration:none;cursor:pointer;
+}
+.btnx.primary{background:linear-gradient(135deg,#4f46e5,#312e81);border-color:transparent;color:#fff}
+.btnx.dark{background:linear-gradient(135deg,#0f172a,#334155);border-color:transparent;color:#fff}
+.btnx.danger{background:linear-gradient(135deg,#ef4444,#f97316);border-color:transparent;color:#fff}
+.btnx:disabled{opacity:.55;pointer-events:none}
+
+.pills{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.55rem}
+.pill{
+  border-radius:999px;padding:.22rem .6rem;font-size:.75rem;font-weight:900;border:1px solid transparent;
+}
+.p-draft{background:#e5e7eb;color:#111827;border-color:#d1d5db}
+.p-submitted{background:#e0f2fe;color:#075985;border-color:#bae6fd}
+.p-approved{background:#dcfce7;color:#14532d;border-color:#bbf7d0}
+.p-rejected{background:#fee2e2;color:#7f1d1d;border-color:#fecaca}
+.p-purchased{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+
+.kpis{display:grid;gap:.9rem;margin-top:1rem}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.tile{min-height:110px;color:#fff;position:relative;overflow:hidden}
+.tile h4{margin:0;font-size:1.35rem;font-weight:900}
+.tile small{font-weight:900;opacity:.95}
+.tile span{font-size:.76rem;font-weight:800;opacity:.95}
+.tile::after{
+  content:"";position:absolute;inset:auto -40%;height:140%;opacity:.25;
+  background:radial-gradient(circle at 5% 0%,rgba(248,250,252,.9),transparent 55%);
+  mix-blend-mode:screen;pointer-events:none;
+}
+.t-indigo{background:linear-gradient(135deg,#4f46e5,#312e81);}
+.t-teal{background:linear-gradient(135deg,#14b8a6,#0f766e);}
+.t-amber{background:linear-gradient(135deg,#f59e0b,#b45309);}
+.t-rose{background:linear-gradient(135deg,#fb7185,#9f1239);}
+
+.grid2{display:grid;gap:1rem;margin-top:1rem}
+@media(min-width:992px){.grid2{grid-template-columns:1fr 1fr}}
+
+.meta{list-style:none;margin:0;padding:0}
+.meta li{margin:.18rem 0;color:var(--text-muted);font-weight:700}
+.meta b{color:var(--text-main)}
+
+.tablewrap{overflow:auto;margin-top:1rem}
+.table{width:100%;border-collapse:collapse;font-size:.86rem}
+.table thead{background:var(--table-head-bg)}
+.table th{padding:.55rem .7rem;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;font-weight:900}
+body.kit-dark .table th{color:#9ca3af;}
+.table td{padding:.62rem .7rem;vertical-align:middle}
+.table tbody tr:nth-child(odd){background:var(--table-row-odd)}
+.table tbody tr:nth-child(even){background:var(--table-row-even)}
+.table tbody tr:hover{background:var(--table-row-hover)}
+.right{text-align:right}
+.grand{font-weight:900;color:var(--rose)}
+
+.theme-toggle{
+  width:38px;height:38px;border-radius:999px;
+  border:1px solid var(--border-soft);
+  background:var(--card-soft);
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.theme-toggle span{position:absolute;transition:opacity .18s ease,transform .18s ease;}
+.theme-toggle .icon-sun{opacity:1;transform:scale(1);}
+.theme-toggle .icon-moon{opacity:.25;transform:scale(.9);}
+body.kit-dark .theme-toggle .icon-sun{opacity:.25;transform:scale(.9);}
+body.kit-dark .theme-toggle .icon-moon{opacity:1;transform:scale(1);}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+
+  <section class="hero">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+      <div>
+        <h1><i class="bi bi-basket2-fill me-1"></i> Kitchen Purchase Sheet</h1>
+        <div class="sub mt-1">
+          <span class="mono">#{{ obj.id }}</span> • {{ obj.date|date:"d M Y" }} • {{ obj.budget.name }}
+        </div>
+
+        <div class="pills">
+          {% if obj.status == 10 %}<span class="pill p-draft">Draft</span>
+          {% elif obj.status == 20 %}<span class="pill p-submitted">Submitted</span>
+          {% elif obj.status == 30 %}<span class="pill p-approved">Approved</span>
+          {% elif obj.status == 40 %}<span class="pill p-rejected">Rejected</span>
+          {% elif obj.status == 50 %}<span class="pill p-purchased">Purchased</span>
+          {% else %}<span class="pill p-draft">Unknown</span>{% endif %}
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btnx" href="{% url 'kitchen_sheet_list' %}"><i class="bi bi-arrow-left"></i> Back</a>
+
+        <a class="btnx" href="{% url 'kitchen_sheet_pdf' obj.pk %}">
+          <i class="bi bi-filetype-pdf"></i> PDF
+        </a>
+
+        {% if obj.status == 10 %}
+          <a class="btnx dark" href="{% url 'kitchen_sheet_update' obj.pk %}">
+            <i class="bi bi-pencil-square"></i> Edit
+          </a>
+        {% endif %}
+
+        {% if obj.status == 10 or obj.status == 40 %}
+          <form method="post" action="{% url 'kitchen_sheet_submit' obj.pk %}" style="display:inline">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="btnx primary">
+              <i class="bi bi-send"></i> Submit
+            </button>
+          </form>
+        {% endif %}
+
+        {% if obj.status == 20 %}
+          {% if request.user.is_superuser or perms.expenditures.can_approve_kitchen_sheet or perms.expenditures.can_approve_expense_sheet %}
+            <form method="post" action="{% url 'kitchen_sheet_approve' obj.pk %}" style="display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btnx primary">
+                <i class="bi bi-check2-circle"></i> Approve
+              </button>
+            </form>
+
+            <form method="post" action="{% url 'kitchen_sheet_reject' obj.pk %}" style="display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btnx danger">
+                <i class="bi bi-x-octagon"></i> Reject
+              </button>
+            </form>
+          {% endif %}
+        {% endif %}
+
+        {% if obj.status == 30 %}
+          {% if request.user.is_superuser or perms.expenditures.can_mark_kitchen_purchased or perms.expenditures.can_mark_expense_purchased %}
+            <form method="post" action="{% url 'kitchen_sheet_mark_purchased' obj.pk %}" style="display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btnx">
+                <i class="bi bi-bag-check"></i> Mark purchased
+              </button>
+            </form>
+          {% endif %}
+        {% endif %}
+
+        <button type="button" id="themeToggle" class="theme-toggle" title="Toggle dark mode">
+          <span class="icon-sun">☀️</span>
+          <span class="icon-moon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="card tile t-indigo">
+      <small>Total Amount</small>
+      <h4>TZS {{ total|default:0|floatformat:0|intcomma }}</h4>
+      <span>Grand total of this sheet</span>
+    </div>
+
+    <div class="card tile t-teal">
+      <small>Items</small>
+      <h4>{{ lines|length }}</h4>
+      <span>Total line items</span>
+    </div>
+
+    <div class="card tile t-amber">
+      <small>Created by</small>
+      <h4 style="font-size:1.05rem">{{ obj.created_by|default:"—" }}</h4>
+      <span>Owner</span>
+    </div>
+
+    <div class="card tile t-rose">
+      <small>Approved by</small>
+      <h4 style="font-size:1.05rem">{% if obj.approved_by %}{{ obj.approved_by }}{% else %}—{% endif %}</h4>
+      <span>Approver</span>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h3 style="margin:0 0 .6rem;font-weight:900"><i class="bi bi-card-heading me-1"></i> Header</h3>
+      <div class="muted" style="font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem">Notes</div>
+      <div>{{ obj.notes|default:"—" }}</div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin:0 0 .6rem;font-weight:900"><i class="bi bi-activity me-1"></i> Lifecycle</h3>
+      <ul class="meta">
+        <li><b>Submitted:</b> {% if obj.submitted_at %}{{ obj.submitted_at|date:"d M Y H:i" }}{% else %}—{% endif %}</li>
+        <li><b>Approved:</b> {% if obj.approved_at %}{{ obj.approved_at|date:"d M Y H:i" }}{% else %}—{% endif %}</li>
+        <li><b>Rejected:</b> {% if obj.rejected_at %}{{ obj.rejected_at|date:"d M Y H:i" }}{% else %}—{% endif %}</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card tablewrap">
+    <h3 style="margin:0 0 .6rem;font-weight:900"><i class="bi bi-list-ul me-1"></i> Line Items</h3>
+
+    <div class="tablewrap" style="margin-top:.25rem">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th class="right">Qty</th>
+            <th>Unit</th>
+            <th class="right">Price</th>
+            <th class="right">Line total</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ln in lines %}
+            <tr>
+              <td style="font-weight:900">{{ ln.item_name|default:"—" }}</td>
+              <td class="right">{% if ln.quantity %}{{ ln.quantity|floatformat:2|intcomma }}{% else %}—{% endif %}</td>
+              <td>{{ ln.unit|default:"—" }}</td>
+              <td class="right">{% if ln.price_per_unit %}{{ ln.price_per_unit|floatformat:0|intcomma }}{% else %}0{% endif %}</td>
+              <td class="right" style="font-weight:900">{% if ln.total_cost %}{{ ln.total_cost|floatformat:0|intcomma }}{% else %}0{% endif %}</td>
+              <td class="muted">{{ ln.description|default:"—" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="muted">No items recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="4" class="right">Grand Total</th>
+            <th class="right grand">TZS {{ total|default:0|floatformat:0|intcomma }}</th>
+            <th></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const toggle = document.getElementById("themeToggle");
+  const applyTheme = (mode) => {
+    if (mode === "dark") document.body.classList.add("kit-dark");
+    else document.body.classList.remove("kit-dark");
+    if (toggle) toggle.dataset.mode = mode;
+  };
+  if (toggle) {
+    let saved = null;
+    try { saved = localStorage.getItem("kitchenSheetTheme"); } catch(e){}
+    const initial = (saved === "dark" || saved === "light") ? saved : "light";
+    applyTheme(initial);
+    toggle.addEventListener("click", () => {
+      const next = (toggle.dataset.mode === "dark") ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("kitchenSheetTheme", next); } catch(e){}
+    });
+  }
+})();
+</script>
+{% endblock %}

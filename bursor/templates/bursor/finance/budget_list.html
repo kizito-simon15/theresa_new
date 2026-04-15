@@ -1,0 +1,633 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}Budgets • Bursor{% endblock %}
+
+{% block extra_css %}
+<style>
+.bgl{
+  --i:#4f46e5;
+  --c:#06b6d4;
+  --g:#10b981;
+  --r:#ef4444;
+  --w:#f59e0b;
+  --s:#64748b;
+  --t:#0f172a;
+  --bg:radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),#f6f7fb;
+  --soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  background:var(--bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--t);
+  font:13px/1.42 Inter,system-ui,sans-serif;
+}
+.bgl *{box-sizing:border-box}
+.bgl a{text-decoration:none;color:inherit}
+
+.bgl .shell{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+.bgl .top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.bgl .brand{
+  display:flex;
+  gap:10px;
+}
+
+.bgl .mark{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--i),var(--c));
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+}
+
+.bgl h2{
+  margin:0;
+  font-size:16px;
+  font-weight:900;
+}
+
+.bgl .sub{
+  margin-top:3px;
+  color:var(--s);
+  font-size:11.5px;
+  font-weight:700;
+}
+
+.bgl .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+
+.bgl .chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  background:var(--soft);
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:900;
+}
+
+.bgl .chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--i);
+}
+
+.bgl .bgl-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.bgl .bgl-btn{
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:40px;
+  padding:0 16px;
+  width:auto !important;
+  height:auto !important;
+  border-radius:12px !important;
+  border:1px solid var(--line);
+  font:800 12px Inter,system-ui,sans-serif;
+  white-space:nowrap;
+  line-height:1;
+  box-shadow:none;
+  transition:.18s ease;
+  background:#fff;
+  color:var(--t);
+}
+
+.bgl .bgl-btn.primary{
+  background:linear-gradient(120deg,var(--i),var(--c));
+  color:#fff;
+  border-color:transparent;
+}
+
+.bgl .bgl-btn.soft{
+  background:#fff;
+  color:var(--t);
+}
+
+.bgl .bgl-btn:hover{transform:translateY(-1px)}
+
+.bgl .kpis{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-top:12px;
+}
+@media(max-width:980px){
+  .bgl .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .bgl .kpis{grid-template-columns:1fr}
+}
+
+.bgl .kpi{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:16px;
+  padding:10px 11px;
+}
+
+.bgl .kpi small{
+  display:block;
+  color:var(--s);
+  font-size:10px;
+  font-weight:900;
+  text-transform:uppercase;
+  margin-bottom:5px;
+}
+
+.bgl .kpi .v{
+  font-size:15px;
+  font-weight:900;
+}
+
+.bgl .filters{
+  margin-top:12px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:end;
+  padding:11px;
+  border-radius:16px;
+  background:#fff;
+  border:1px solid var(--line);
+}
+
+.bgl .fld{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.bgl .fld label{
+  font-size:10px;
+  font-weight:900;
+  color:var(--s);
+  text-transform:uppercase;
+  margin-left:8px;
+}
+
+.bgl .fld input{
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:999px;
+  padding:8px 11px;
+  font:800 12px Inter,sans-serif;
+  min-width:220px;
+}
+
+.bgl .table-card{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  background:#fff;
+}
+
+.bgl .table-head{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:11px 13px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+
+.bgl .table-head .t{
+  font-size:13px;
+  font-weight:900;
+}
+
+.bgl .table-head .m{
+  color:var(--s);
+  font-size:11px;
+  font-weight:800;
+}
+
+.bgl .wrap{
+  overflow:auto;
+  background:var(--soft);
+}
+
+.bgl table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  min-width:1100px;
+}
+
+.bgl th,
+.bgl td{
+  padding:9px 10px;
+  border-bottom:1px solid rgba(148,163,184,.14);
+}
+
+.bgl thead{
+  background:rgba(15,23,42,.04);
+}
+
+.bgl thead th{
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:.10em;
+  font-weight:900;
+}
+
+.bgl .title{font-weight:900}
+.bgl .sub2{
+  margin-top:2px;
+  color:var(--s);
+  font-size:10.5px;
+  font-weight:700;
+}
+
+.bgl .right{text-align:right}
+.bgl .money{font-weight:900}
+.bgl .money.alloc{color:#2563eb}
+.bgl .money.used{color:var(--w)}
+.bgl .money.remain{color:var(--g)}
+
+.bgl .parts{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+
+.bgl .part{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 8px;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid var(--line);
+  font-size:10.5px;
+  font-weight:800;
+  color:var(--t);
+}
+
+.bgl .bgl-row-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+}
+
+.bgl .bgl-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:34px;
+  padding:0 12px;
+  width:auto !important;
+  height:auto !important;
+  border-radius:10px !important;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--t);
+  font-size:11px;
+  font-weight:800;
+  white-space:nowrap;
+  line-height:1;
+  transition:.18s ease;
+}
+
+.bgl .bgl-link.edit{
+  background:rgba(79,70,229,.08);
+  color:var(--i);
+  border-color:rgba(79,70,229,.18);
+}
+
+.bgl .bgl-link.delete{
+  background:rgba(239,68,68,.08);
+  color:var(--r);
+  border-color:rgba(239,68,68,.18);
+}
+
+.bgl .bgl-link.disabled{
+  pointer-events:none;
+  opacity:.6;
+}
+
+.bgl .bgl-link:hover{transform:translateY(-1px)}
+
+.bgl .empty{
+  padding:16px;
+  color:#64748b;
+  text-align:center;
+}
+
+.bgl .pager{
+  padding:12px 14px;
+  border-top:1px solid rgba(15,23,42,.08);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#fff;
+}
+
+.bgl .pager-meta{
+  font-size:12px;
+  color:#64748b;
+  font-weight:700;
+}
+
+.bgl .pager-links{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+@media(max-width:860px){
+  .bgl table,.bgl tbody,.bgl tr,.bgl td{display:block;width:100%}
+  .bgl thead{display:none}
+  .bgl table{min-width:0}
+  .bgl tr{
+    margin:10px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .bgl td::before{
+    content:attr(data-label);
+    display:block;
+    font-size:10px;
+    font-weight:900;
+    color:var(--s);
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .bgl .right{text-align:left}
+  .bgl .bgl-row-actions{justify-content:flex-start}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bgl">
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">B</div>
+        <div>
+          <h2>📊 Budgets</h2>
+          <div class="sub">Manage operational and salary-linked budgets from the bursor area.</div>
+          <div class="meta">
+            <span class="chip primary">BURSOR BUDGETS</span>
+            <span class="chip">Budget register</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bgl-actions">
+        <a href="{% url 'bursor:bursor_budget_create' %}" class="bgl-btn primary">➕ New Budget</a>
+        <a href="{% url 'bursor:bursor_budget_dashboard' %}" class="bgl-btn soft">📈 Budget Dashboard</a>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <small>Total budgets</small>
+        <div class="v">
+          {% if page_obj and page_obj.paginator %}
+            {{ page_obj.paginator.count|intcomma }}
+          {% else %}
+            {{ object_list|length|intcomma }}
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="kpi">
+        <small>Total amount</small>
+        <div class="v">{{ total_budget_amount|default:0|intcomma }} TZS</div>
+      </div>
+
+      <div class="kpi">
+        <small>Active</small>
+        <div class="v">{{ active_budget_count|default:0|intcomma }}</div>
+      </div>
+
+      <div class="kpi">
+        <small>Salary linked</small>
+        <div class="v">{{ salary_budget_count|default:0|intcomma }}</div>
+      </div>
+    </div>
+
+    <form method="get" id="filterForm" class="filters">
+      <div class="fld">
+        <label for="q">Search</label>
+        <input id="q" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Budget / session">
+      </div>
+
+      {% if request.GET.q %}
+      <div class="fld">
+        <label>&nbsp;</label>
+        <a href="{% url 'bursor:bursor_budget_list' %}" class="bgl-btn soft">✖ Clear</a>
+      </div>
+      {% endif %}
+    </form>
+
+    <div class="table-card">
+      <div class="table-head">
+        <div class="t">📋 Budget records</div>
+        <div class="m">
+          {% if page_obj and page_obj.paginator %}
+            {{ page_obj.paginator.count|intcomma }} rows
+          {% else %}
+            {{ object_list|length|intcomma }} rows
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Budget</th>
+              <th class="right">Allocated</th>
+              <th class="right">Used</th>
+              <th class="right">Remaining</th>
+              <th>Breakdown</th>
+              <th style="text-align:center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in object_list %}
+              <tr>
+                <td data-label="#">
+                  {% if page_obj and page_obj.start_index %}
+                    {{ page_obj.start_index|add:forloop.counter0 }}
+                  {% else %}
+                    {{ forloop.counter }}
+                  {% endif %}
+                </td>
+
+                <td data-label="Budget">
+                  <div class="title">
+                    {% if row.obj %}
+                      {{ row.obj }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </div>
+                  <div class="sub2">
+                    {% if row.obj and row.obj.installment %}
+                      {{ row.obj.installment }}
+                    {% endif %}
+                    {% if row.obj and row.obj.installment and row.obj.term %}
+                      •
+                    {% endif %}
+                    {% if row.obj %}
+                      {{ row.obj.term|default:"" }}
+                    {% endif %}
+                  </div>
+                </td>
+
+                <td data-label="Allocated" class="right money alloc">
+                  {{ row.alloc|default:0|intcomma }} TZS
+                </td>
+
+                <td data-label="Used" class="right money used">
+                  {{ row.used|default:0|intcomma }} TZS
+                </td>
+
+                <td data-label="Remaining" class="right money remain">
+                  {{ row.remain|default:0|intcomma }} TZS
+                </td>
+
+                <td data-label="Breakdown">
+                  <div class="parts">
+                    {% if row.parts.salaries %}
+                      <span class="part">Salaries: {{ row.parts.salaries|intcomma }}</span>
+                    {% endif %}
+                    {% if row.parts.ops %}
+                      <span class="part">Ops: {{ row.parts.ops|intcomma }}</span>
+                    {% endif %}
+                    {% if row.parts.seasonal %}
+                      <span class="part">Seasonal: {{ row.parts.seasonal|intcomma }}</span>
+                    {% endif %}
+                    {% if row.parts.kitchen %}
+                      <span class="part">Kitchen: {{ row.parts.kitchen|intcomma }}</span>
+                    {% endif %}
+                    {% if row.parts.processing_fees %}
+                      <span class="part">Processing: {{ row.parts.processing_fees|intcomma }}</span>
+                    {% endif %}
+
+                    {% if not row.parts.salaries and not row.parts.ops and not row.parts.seasonal and not row.parts.kitchen and not row.parts.processing_fees %}
+                      <span class="sub2">No breakdown</span>
+                    {% endif %}
+                  </div>
+                </td>
+
+                <td data-label="Actions">
+                  <div class="bgl-row-actions">
+                    {% if row.obj and row.obj.pk %}
+                      <a class="bgl-link edit" href="{% url 'bursor:bursor_budget_update' row.obj.pk %}" title="Edit">✏️ Edit</a>
+                      <a class="bgl-link delete" href="{% url 'bursor:bursor_budget_delete' row.obj.pk %}" title="Delete">🗑️ Delete</a>
+                    {% else %}
+                      <span class="bgl-link disabled">Unavailable</span>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" class="empty">No budgets found.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if is_paginated %}
+      <div class="pager">
+        <div class="pager-meta">
+          Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ page_obj.paginator.count|intcomma }}
+        </div>
+
+        <div class="pager-links">
+          {% if page_obj.has_previous %}
+            <a class="bgl-btn soft" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">← Prev</a>
+          {% endif %}
+
+          <span class="bgl-btn soft" style="pointer-events:none;">
+            Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+          </span>
+
+          {% if page_obj.has_next %}
+            <a class="bgl-btn soft" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Next →</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const form = document.getElementById('filterForm');
+  const q = document.getElementById('q');
+  let timer = null;
+
+  function submitNow() {
+    if (!form) return;
+    if (form.requestSubmit) form.requestSubmit();
+    else form.submit();
+  }
+
+  if (q) {
+    q.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(submitNow, 450);
+    });
+
+    q.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitNow();
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

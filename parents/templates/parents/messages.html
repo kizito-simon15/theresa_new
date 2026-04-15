@@ -1,0 +1,1103 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}Messages{% endblock %}
+{% block page_kicker %}Inbox ya mwanafunzi{% endblock %}
+{% block page_title %}{{ student_name|default:student }}{% endblock %}
+{% block page_subtitle %}Academic na class teacher messages zimetenganishwa vizuri, halafu live chats na portal updates zimewekwa kama quick routes tofauti ili page iwe sahihi na rahisi kutumia.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .mx-page,
+  .mx-stack,
+  .mx-lanes,
+  .mx-metrics,
+  .mx-shortcut-grid,
+  .mx-shortcuts,
+  .mx-action-row,
+  .mx-route-row{
+    display:grid;
+    gap:14px;
+  }
+
+  .mx-page{gap:18px}
+
+  .mx-surface{
+    background:linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.58));
+    border:1px solid var(--pp-line);
+    border-radius:26px;
+    box-shadow:0 14px 34px rgba(2,8,23,.06);
+    overflow:hidden;
+    backdrop-filter:blur(14px);
+  }
+  html[data-theme="midnight"] .mx-surface{
+    background:linear-gradient(180deg, rgba(12,24,36,.84), rgba(12,24,36,.72));
+  }
+
+  .mx-summary{
+    padding:16px;
+    display:grid;
+    gap:14px;
+    background:
+      radial-gradient(circle at top right, rgba(255,255,255,.14), transparent 28%),
+      linear-gradient(135deg, rgba(14,165,233,.08), rgba(16,185,129,.06));
+  }
+
+  .mx-summary-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .mx-summary-title{
+    margin:0;
+    font-size:.92rem;
+    line-height:1.16;
+    font-weight:740;
+    letter-spacing:-.025em;
+    color:var(--pp-text);
+  }
+
+  .mx-summary-sub{
+    margin:.24rem 0 0;
+    font-size:.7rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .mx-route-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .mx-chip{
+    min-height:36px;
+    padding:0 .92rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    background:rgba(255,255,255,.82);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text-2);
+    font-size:.7rem;
+    font-weight:700;
+    text-decoration:none;
+    transition:.18s ease;
+  }
+  .mx-chip:hover{transform:translateY(-1px);color:var(--pp-text)}
+  html[data-theme="midnight"] .mx-chip{background:rgba(16,31,44,.78)}
+
+  .mx-metrics{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .mx-metric{
+    padding:12px 12px 10px;
+    border-radius:20px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(8,47,73,.08);
+    min-width:0;
+  }
+  html[data-theme="midnight"] .mx-metric{background:rgba(16,31,44,.72)}
+
+  .mx-metric small{
+    display:block;
+    font-size:.62rem;
+    line-height:1.4;
+    font-weight:700;
+    color:var(--pp-muted);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+
+  .mx-metric strong{
+    display:block;
+    margin-top:7px;
+    font-size:1.02rem;
+    line-height:1;
+    font-weight:760;
+    letter-spacing:-.03em;
+    color:var(--pp-text);
+  }
+
+  .mx-metric span{
+    display:block;
+    margin-top:6px;
+    font-size:.68rem;
+    line-height:1.55;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .mx-layout{
+    display:grid;
+    grid-template-columns:320px minmax(0,1fr);
+    gap:16px;
+    min-width:0;
+  }
+
+  .mx-nav,
+  .mx-stage{
+    min-width:0;
+  }
+
+  .mx-card-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    padding:16px 16px 12px;
+    border-bottom:1px solid rgba(8,47,73,.08);
+  }
+
+  .mx-title{
+    margin:0;
+    font-size:.9rem;
+    line-height:1.16;
+    font-weight:740;
+    letter-spacing:-.025em;
+    color:var(--pp-text);
+  }
+
+  .mx-sub{
+    margin:.24rem 0 0;
+    font-size:.7rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .mx-lanes{padding:14px}
+
+  .mx-lane{
+    width:100%;
+    padding:13px;
+    border-radius:22px;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.74);
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:10px;
+    align-items:center;
+    text-align:left;
+    cursor:pointer;
+    transition:.18s ease;
+  }
+  html[data-theme="midnight"] .mx-lane{background:rgba(16,31,44,.76)}
+  .mx-lane:hover{transform:translateY(-1px)}
+  .mx-lane.active{
+    background:linear-gradient(135deg, rgba(14,165,233,.10), rgba(16,185,129,.08));
+    border-color:rgba(8,47,73,.14);
+  }
+
+  .mx-lane-icon{
+    width:48px;
+    height:48px;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1rem;
+    box-shadow:0 16px 24px rgba(2,8,23,.10);
+    flex:0 0 auto;
+  }
+  .mx-lane-icon.academic{background:linear-gradient(135deg,#0ea5e9,#2563eb)}
+  .mx-lane-icon.teacher{background:linear-gradient(135deg,#22c55e,#10b981)}
+  .mx-lane-icon.live{background:linear-gradient(135deg,#14b8a6,#0ea5e9)}
+  .mx-lane-icon.portal{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+
+  .mx-lane-copy{min-width:0}
+  .mx-lane-title{
+    font-size:.82rem;
+    line-height:1.16;
+    font-weight:720;
+    color:var(--pp-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .mx-lane-preview{
+    margin-top:4px;
+    font-size:.68rem;
+    line-height:1.58;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .mx-lane-side{display:grid;justify-items:end;gap:6px;min-width:52px}
+  .mx-lane-time{
+    font-size:.6rem;
+    line-height:1;
+    font-weight:700;
+    color:var(--pp-muted);
+    letter-spacing:.03em;
+  }
+
+  .mx-badge{
+    min-width:22px;
+    height:22px;
+    padding:0 6px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:.62rem;
+    font-weight:760;
+    color:#fff;
+    background:var(--pp-success-grad);
+    box-shadow:0 12px 18px rgba(34,197,94,.18);
+  }
+
+  .mx-shortcuts{padding:0 14px 14px}
+  .mx-shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+  .mx-short-link{
+    min-height:58px;
+    padding:12px;
+    border-radius:20px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(8,47,73,.08);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    text-decoration:none;
+    color:inherit;
+    transition:.18s ease;
+  }
+  html[data-theme="midnight"] .mx-short-link{background:rgba(16,31,44,.72)}
+  .mx-short-link:hover{transform:translateY(-1px)}
+
+  .mx-short-link i{
+    width:34px;
+    height:34px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:var(--pp-soft-grad);
+    color:var(--pp-primary);
+    font-size:.84rem;
+    flex:0 0 auto;
+  }
+
+  .mx-short-link span{
+    font-size:.7rem;
+    line-height:1.45;
+    font-weight:700;
+    color:var(--pp-text-2);
+  }
+
+  .mx-stage{
+    display:grid;
+    grid-template-rows:auto 1fr auto;
+    min-height:calc(100vh - 255px);
+  }
+
+  .mx-stage-top{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:10px;
+    align-items:center;
+    width:100%;
+  }
+
+  .mx-stage-avatar{
+    width:52px;
+    height:52px;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1rem;
+    font-weight:760;
+    background:var(--pp-brand-grad);
+    box-shadow:0 18px 26px rgba(14,165,233,.18);
+  }
+
+  .mx-stage-copy{min-width:0}
+  .mx-stage-title{
+    margin:0;
+    font-size:1rem;
+    line-height:1.08;
+    font-weight:740;
+    letter-spacing:-.03em;
+    color:var(--pp-text);
+  }
+
+  .mx-stage-sub{
+    margin:.28rem 0 0;
+    font-size:.72rem;
+    line-height:1.65;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .mx-stage-tools{display:flex;align-items:center;gap:10px}
+
+  .mx-back,
+  .mx-icon-btn,
+  .mx-attach,
+  .mx-send{
+    width:44px;
+    height:44px;
+    border:none;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    box-shadow:var(--pp-shadow-soft);
+    cursor:pointer;
+    transition:.18s ease;
+  }
+  .mx-back,
+  .mx-icon-btn,
+  .mx-attach{
+    background:rgba(255,255,255,.78);
+    border:1px solid var(--pp-line);
+    color:var(--pp-muted);
+  }
+  html[data-theme="midnight"] .mx-back,
+  html[data-theme="midnight"] .mx-icon-btn,
+  html[data-theme="midnight"] .mx-attach{background:rgba(16,31,44,.78)}
+  .mx-send{background:var(--pp-nav-active);color:#fff}
+  .mx-send[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+  .mx-back:hover,.mx-icon-btn:hover,.mx-attach:hover,.mx-send:hover{transform:translateY(-1px)}
+
+  .mx-back{display:none;text-decoration:none}
+
+  .mx-body{
+    padding:16px;
+    overflow:auto;
+    display:grid;
+    align-content:start;
+    gap:12px;
+    background:
+      radial-gradient(circle at top left, rgba(14,165,233,.04), transparent 18%),
+      radial-gradient(circle at bottom right, rgba(16,185,129,.04), transparent 18%);
+  }
+
+  .mx-panel[hidden]{display:none !important}
+
+  .mx-day{
+    justify-self:center;
+    min-height:30px;
+    padding:0 .82rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(255,255,255,.78);
+    border:1px solid var(--pp-line);
+    font-size:.6rem;
+    font-weight:700;
+    color:var(--pp-muted);
+    letter-spacing:.05em;
+    text-transform:uppercase;
+  }
+  html[data-theme="midnight"] .mx-day{background:rgba(16,31,44,.78)}
+
+  .mx-empty{
+    width:min(100%, 540px);
+    justify-self:center;
+    text-align:center;
+    padding:1.5rem 1.1rem;
+    border-radius:26px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(8,47,73,.08);
+  }
+  html[data-theme="midnight"] .mx-empty{background:rgba(16,31,44,.72)}
+
+  .mx-empty-icon{
+    width:72px;
+    height:72px;
+    margin:0 auto 1rem;
+    border-radius:22px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1.45rem;
+    background:var(--pp-brand-grad);
+    box-shadow:0 18px 30px rgba(14,165,233,.18);
+  }
+
+  .mx-empty h3{
+    margin:0;
+    font-size:1.1rem;
+    line-height:1.04;
+    font-weight:740;
+    letter-spacing:-.03em;
+    color:var(--pp-text);
+  }
+
+  .mx-empty p{
+    margin:.7rem 0 0;
+    font-size:.78rem;
+    line-height:1.78;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .mx-bubble{
+    max-width:min(80%, 700px);
+    padding:.88rem .95rem;
+    border-radius:24px;
+    display:grid;
+    gap:.4rem;
+    background:rgba(255,255,255,.74);
+    border:1px solid rgba(8,47,73,.08);
+    animation:mxIn .18s ease;
+  }
+  html[data-theme="midnight"] .mx-bubble{background:rgba(16,31,44,.74)}
+  .mx-bubble.in{justify-self:start;border-top-left-radius:8px;color:var(--pp-text)}
+  .mx-bubble.out{
+    justify-self:end;
+    border-top-right-radius:8px;
+    background:linear-gradient(135deg, rgba(34,197,94,.16), rgba(16,185,129,.12));
+    color:#166534;
+  }
+  html[data-theme="midnight"] .mx-bubble.out{color:#bbf7d0}
+
+  .mx-bubble-name{
+    font-size:.6rem;
+    font-weight:700;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    opacity:.86;
+  }
+
+  .mx-bubble-text{
+    font-size:.8rem;
+    line-height:1.8;
+    font-weight:560;
+    word-break:break-word;
+    white-space:pre-wrap;
+  }
+
+  .mx-bubble-foot{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:.4rem;
+    font-size:.6rem;
+    font-weight:700;
+    letter-spacing:.03em;
+    opacity:.82;
+  }
+
+  .mx-shortcuts{padding:16px;display:grid;gap:12px}
+
+  .mx-short-card{
+    padding:14px;
+    border-radius:22px;
+    background:rgba(255,255,255,.74);
+    border:1px solid rgba(8,47,73,.08);
+    display:grid;
+    gap:12px;
+  }
+  html[data-theme="midnight"] .mx-short-card{background:rgba(16,31,44,.74)}
+
+  .mx-short-title{
+    font-size:.84rem;
+    line-height:1.28;
+    font-weight:720;
+    color:var(--pp-text);
+  }
+
+  .mx-short-sub{
+    font-size:.72rem;
+    line-height:1.7;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .mx-action-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .mx-action{
+    min-height:34px;
+    padding:0 .82rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.42rem;
+    color:var(--pp-text-2);
+    text-decoration:none;
+    font-size:.66rem;
+    font-weight:700;
+    background:rgba(255,255,255,.82);
+    border:1px solid rgba(8,47,73,.08);
+  }
+  html[data-theme="midnight"] .mx-action{background:rgba(16,31,44,.82)}
+
+  .mx-compose-wrap{
+    padding:16px;
+    border-top:1px solid rgba(8,47,73,.08);
+    background:linear-gradient(180deg, rgba(255,255,255,.08), transparent), linear-gradient(180deg, rgba(255,255,255,.18), transparent);
+  }
+
+  .mx-form[hidden]{display:none !important}
+
+  .mx-compose-row{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:10px;
+    align-items:end;
+  }
+
+  .mx-textbox{
+    min-height:54px;
+    display:flex;
+    align-items:flex-end;
+    gap:.55rem;
+    padding:.8rem .95rem;
+    border-radius:24px;
+    background:rgba(255,255,255,.82);
+    border:1px solid var(--pp-line);
+    box-shadow:var(--pp-shadow-soft);
+  }
+  html[data-theme="midnight"] .mx-textbox{background:rgba(16,31,44,.82)}
+
+  .mx-textbox textarea{
+    width:100%;
+    min-height:24px;
+    max-height:132px;
+    resize:none;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:.8rem;
+    line-height:1.75;
+    font-weight:560;
+  }
+
+  .mx-attach-box{
+    display:none;
+    gap:12px;
+    padding:.95rem;
+    margin-top:.8rem;
+    border-radius:22px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(8,47,73,.08);
+  }
+  html[data-theme="midnight"] .mx-attach-box{background:rgba(16,31,44,.72)}
+  .mx-attach-box.show{display:grid}
+
+  .mx-attach-box label{
+    display:block;
+    margin:0 0 .38rem;
+    font-size:.66rem;
+    font-weight:700;
+    color:var(--pp-text);
+  }
+
+  .mx-error{
+    margin-top:.75rem;
+    font-size:.7rem;
+    line-height:1.7;
+    font-weight:700;
+    color:#dc2626;
+  }
+  .mx-error.hidden{display:none}
+
+  @keyframes mxIn{
+    from{opacity:0;transform:translateY(8px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  @media (max-width: 1080px){
+    .mx-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .mx-layout{grid-template-columns:1fr}
+    .mx-stage{min-height:66vh}
+    .mx-back{display:grid}
+    .mx-page.mx-show-stage .mx-nav{display:none}
+    .mx-page.mx-show-stage .mx-stage{display:grid}
+  }
+
+  @media (min-width: 1081px){
+    .mx-stage{display:grid !important}
+    .mx-nav{display:block !important}
+  }
+
+  @media (max-width: 760px){
+    .mx-summary{padding:14px}
+    .mx-surface{border-radius:24px}
+    .mx-metrics{gap:10px}
+    .mx-metric{padding:11px}
+    .mx-card-head,
+    .mx-lanes,
+    .mx-shortcuts,
+    .mx-body,
+    .mx-compose-wrap{padding-left:14px;padding-right:14px}
+    .mx-shortcut-grid{grid-template-columns:1fr 1fr}
+    .mx-bubble{max-width:90%}
+  }
+
+  @media (max-width: 430px){
+    .mx-metrics{grid-template-columns:1fr 1fr}
+    .mx-shortcut-grid{grid-template-columns:1fr}
+    .mx-stage-top{grid-template-columns:auto minmax(0,1fr) auto}
+    .mx-stage-avatar{width:46px;height:46px;border-radius:16px;font-size:.9rem}
+    .mx-compose-row{grid-template-columns:auto minmax(0,1fr) auto}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% with portal_total=notification_count|default:0|add:nav_announcement_unread|default:0|add:nav_forum_unread|default:0|add:nav_challenge_unread|default:0 %}
+<div class="mx-page" id="mxPage">
+
+  <section class="mx-surface mx-summary">
+    <div class="mx-summary-head">
+      <div>
+        <h3 class="mx-summary-title">Message workspace</h3>
+        <p class="mx-summary-sub">Muundo huu umehamisha duplication ya title kutoka ndani ya template. Jina la mwanafunzi linaachwa kwenye base header, halirudiwi tena hapa ndani.</p>
+      </div>
+    </div>
+
+    <div class="mx-route-row">
+      {% if history_url %}<a href="{{ history_url }}" class="mx-chip"><i class="bi bi-clock-history"></i><span>History</span></a>{% endif %}
+      {% if chat_home_url %}<a href="{{ chat_home_url }}" class="mx-chip"><i class="bi bi-chat-square-text"></i><span>Live chats</span></a>{% endif %}
+      {% if challenge_home_url %}<a href="{{ challenge_home_url }}" class="mx-chip"><i class="bi bi-shield-exclamation"></i><span>Challenges</span></a>{% endif %}
+      {% if parent_forum_url %}<a href="{{ parent_forum_url }}" class="mx-chip"><i class="bi bi-people"></i><span>Forum</span></a>{% endif %}
+      {% if parent_notification_index_url %}<a href="{{ parent_notification_index_url }}" class="mx-chip"><i class="bi bi-bell"></i><span>Notifications</span></a>{% endif %}
+    </div>
+
+    <div class="mx-metrics">
+      <div class="mx-metric">
+        <small>Total messages</small>
+        <strong id="mxTotalMetric">{{ nav_message_count|default:0 }}</strong>
+        <span>Academic + class teacher + live chats</span>
+      </div>
+      <div class="mx-metric">
+        <small>Academic</small>
+        <strong id="mxAcademicMetric">{{ academic_unread|default:0 }}</strong>
+        <span>Unread / pending academic flow</span>
+      </div>
+      <div class="mx-metric">
+        <small>Teacher</small>
+        <strong id="mxTeacherMetric">{{ teacher_unread|default:0 }}</strong>
+        <span>Class teacher message count</span>
+      </div>
+      <div class="mx-metric">
+        <small>Portal alerts</small>
+        <strong id="mxPortalMetric">{{ portal_total }}</strong>
+        <span>Notifications + announcements + forum + challenges</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-layout">
+    <aside class="mx-surface mx-nav" id="mxNavCard">
+      <div class="mx-card-head">
+        <div>
+          <h2 class="mx-title">Message lanes</h2>
+          <p class="mx-sub">Chagua lane sahihi ya mawasiliano au portal action.</p>
+        </div>
+      </div>
+
+      <div class="mx-lanes">
+        <button type="button" class="mx-lane" data-panel-target="academic">
+          <div class="mx-lane-icon academic"><i class="bi bi-mortarboard-fill"></i></div>
+          <div class="mx-lane-copy">
+            <div class="mx-lane-title">Academic</div>
+            <div class="mx-lane-preview">Results, grading na direct academic clarification.</div>
+          </div>
+          <div class="mx-lane-side">
+            <div class="mx-lane-time">Now</div>
+            <div class="mx-badge" id="mxAcademicUnread" {% if academic_unread|default:0 < 1 %}hidden{% endif %}>{{ academic_unread|default:0 }}</div>
+          </div>
+        </button>
+
+        <button type="button" class="mx-lane" data-panel-target="teacher">
+          <div class="mx-lane-icon teacher"><i class="bi bi-person-workspace"></i></div>
+          <div class="mx-lane-copy">
+            <div class="mx-lane-title">Class Teacher</div>
+            <div class="mx-lane-preview">Mawasiliano ya karibu kuhusu mwanafunzi na class feedback.</div>
+          </div>
+          <div class="mx-lane-side">
+            <div class="mx-lane-time">Now</div>
+            <div class="mx-badge" id="mxTeacherUnread" {% if teacher_unread|default:0 < 1 %}hidden{% endif %}>{{ teacher_unread|default:0 }}</div>
+          </div>
+        </button>
+
+        <button type="button" class="mx-lane" data-panel-target="live">
+          <div class="mx-lane-icon live"><i class="bi bi-chat-square-text-fill"></i></div>
+          <div class="mx-lane-copy">
+            <div class="mx-lane-title">Live Chats</div>
+            <div class="mx-lane-preview">Realtime school chats na private parent rooms.</div>
+          </div>
+          <div class="mx-lane-side">
+            <div class="mx-lane-time">Open</div>
+            <div class="mx-badge" id="mxLiveUnread" {% if nav_chat_unread|default:0 < 1 %}hidden{% endif %}>{{ nav_chat_unread|default:0 }}</div>
+          </div>
+        </button>
+
+        <button type="button" class="mx-lane" data-panel-target="portal">
+          <div class="mx-lane-icon portal"><i class="bi bi-broadcast-pin"></i></div>
+          <div class="mx-lane-copy">
+            <div class="mx-lane-title">Portal Updates</div>
+            <div class="mx-lane-preview">Announcements, forum, notifications na challenge routes.</div>
+          </div>
+          <div class="mx-lane-side">
+            <div class="mx-lane-time">View</div>
+            <div class="mx-badge" id="mxPortalUnread" {% if portal_total < 1 %}hidden{% endif %}>{{ portal_total }}</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="mx-shortcuts">
+        <div class="mx-shortcut-grid">
+          {% if chat_home_url %}<a href="{{ chat_home_url }}" class="mx-short-link"><i class="bi bi-chat-square-text"></i><span>Open chats</span></a>{% endif %}
+          {% if challenge_home_url %}<a href="{{ challenge_home_url }}" class="mx-short-link"><i class="bi bi-shield-exclamation"></i><span>Challenges</span></a>{% endif %}
+          {% if parent_forum_url %}<a href="{{ parent_forum_url }}" class="mx-short-link"><i class="bi bi-people"></i><span>Forum</span></a>{% endif %}
+          {% if parent_announcement_index_url %}<a href="{{ parent_announcement_index_url }}" class="mx-short-link"><i class="bi bi-megaphone"></i><span>Announcements</span></a>{% endif %}
+        </div>
+      </div>
+    </aside>
+
+    <section class="mx-surface mx-stage" id="mxStageCard">
+      <div class="mx-card-head">
+        <div class="mx-stage-top">
+          <div class="mx-stage-avatar" id="mxStageAvatar">{{ student_initial|default:"M" }}</div>
+          <div class="mx-stage-copy">
+            <h2 class="mx-stage-title" id="mxStageTitle">Message workspace</h2>
+            <p class="mx-stage-sub" id="mxStageSub">Chagua lane upande wa kushoto kuona thread au quick action inayofaa.</p>
+          </div>
+          <div class="mx-stage-tools">
+            <button type="button" class="mx-back" id="mxBackBtn" title="Back"><i class="bi bi-arrow-left"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mx-body" id="mxStageBody">
+        <div class="mx-empty" id="mxIdlePanel">
+          <div class="mx-empty-icon"><i class="bi bi-chat-heart-fill"></i></div>
+          <h3>Messages zimepangiliwa vizuri sasa</h3>
+          <p>Academic na class teacher zipo kwenye lanes zao. Live chats na portal updates zimehamishwa kwenye sections tofauti ili muundo usiwe mbovu wala confusing.</p>
+        </div>
+
+        <div class="mx-panel" data-panel="academic" hidden>
+          <div class="mx-day">Academic lane</div>
+          {% if academic_messages %}
+            {% for item in academic_messages|slice:":20" %}
+              <div class="mx-bubble in">
+                <div class="mx-bubble-name">Academic</div>
+                <div class="mx-bubble-text">{{ item.comment|default:item.answer|default:item.body|default:"Academic response available" }}</div>
+                <div class="mx-bubble-foot"><span>{{ item.date_commented|date:"d M • H:i" }}</span></div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="mx-empty"><p style="margin:0;">Bado hakuna academic response kwenye lane hii. Tuma ujumbe wa kwanza chini.</p></div>
+          {% endif %}
+        </div>
+
+        <div class="mx-panel" data-panel="teacher" hidden>
+          <div class="mx-day">Class teacher lane</div>
+          {% if teacher_messages %}
+            {% for item in teacher_messages|slice:":20" %}
+              <div class="mx-bubble out">
+                <div class="mx-bubble-name">You</div>
+                <div class="mx-bubble-text">{{ item.comment|default:"Audio message sent" }}</div>
+                <div class="mx-bubble-foot"><span>{{ item.date_commented|date:"d M • H:i" }}</span></div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="mx-empty"><p style="margin:0;">Bado hujaanza mazungumzo na class teacher. Tuma ujumbe wa kwanza chini.</p></div>
+          {% endif %}
+        </div>
+
+        <div class="mx-panel" data-panel="live" hidden>
+          <div class="mx-day">Live chats</div>
+          <div class="mx-shortcuts">
+            <article class="mx-short-card">
+              <div>
+                <div class="mx-short-title">Realtime chat rooms</div>
+                <div class="mx-short-sub">Live school chats na private parent rooms hazijachanganywa tena na legacy academic / teacher messages.</div>
+              </div>
+              <div class="mx-action-row">
+                {% if chat_home_url %}<a href="{{ chat_home_url }}" class="mx-action"><i class="bi bi-chat-square-text"></i><span>Open live chats</span></a>{% endif %}
+                {% if challenge_home_url %}<a href="{{ challenge_home_url }}" class="mx-action"><i class="bi bi-shield-exclamation"></i><span>Challenge rooms</span></a>{% endif %}
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="mx-panel" data-panel="portal" hidden>
+          <div class="mx-day">Portal updates</div>
+          <div class="mx-shortcuts">
+            {% if parent_announcement_index_url %}
+              <article class="mx-short-card">
+                <div>
+                  <div class="mx-short-title">Announcements</div>
+                  <div class="mx-short-sub">Official school notices na read status ziko kwenye page yao maalum.</div>
+                </div>
+                <div class="mx-action-row">
+                  <a href="{{ parent_announcement_index_url }}" class="mx-action"><i class="bi bi-megaphone"></i><span>Open announcements</span></a>
+                </div>
+              </article>
+            {% endif %}
+
+            {% if parent_forum_url %}
+              <article class="mx-short-card">
+                <div>
+                  <div class="mx-short-title">Forum ya wazazi</div>
+                  <div class="mx-short-sub">Community topics na replies zimehamishwa kwenye forum section ili zisiingiliane na direct messages.</div>
+                </div>
+                <div class="mx-action-row">
+                  <a href="{{ parent_forum_url }}" class="mx-action"><i class="bi bi-people"></i><span>Open forum</span></a>
+                </div>
+              </article>
+            {% endif %}
+
+            {% if parent_notification_index_url or challenge_home_url %}
+              <article class="mx-short-card">
+                <div>
+                  <div class="mx-short-title">Notifications & challenges</div>
+                  <div class="mx-short-sub">Alerts za portal na challenge follow-ups zipo kwenye routes zao sahihi.</div>
+                </div>
+                <div class="mx-action-row">
+                  {% if parent_notification_index_url %}<a href="{{ parent_notification_index_url }}" class="mx-action"><i class="bi bi-bell"></i><span>Open notifications</span></a>{% endif %}
+                  {% if challenge_home_url %}<a href="{{ challenge_home_url }}" class="mx-action"><i class="bi bi-shield-exclamation"></i><span>Open challenges</span></a>{% endif %}
+                </div>
+              </article>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="mx-compose-wrap" id="mxComposerWrap" hidden>
+        <form method="post" enctype="multipart/form-data" action="{{ academic_send_url }}" class="mx-form" id="mxAcademicForm" hidden>
+          {% csrf_token %}
+          {% if selected_window %}<input type="hidden" name="window_id" value="{{ selected_window.id }}">{% endif %}
+          <div class="mx-compose-row">
+            <button type="button" class="mx-attach" data-attach-toggle="academic"><i class="bi bi-plus-lg"></i></button>
+            <div class="mx-textbox">{{ academic_form.comment }}</div>
+            <button type="submit" class="mx-send" data-send-btn="academic" disabled><i class="bi bi-send-fill"></i></button>
+          </div>
+          <div class="mx-attach-box" data-attach-box="academic">
+            <div>
+              <label for="{{ academic_form.audio_comment.id_for_label }}">Audio</label>
+              {{ academic_form.audio_comment }}
+            </div>
+          </div>
+          <div class="mx-error hidden" data-error-box="academic"></div>
+        </form>
+
+        <form method="post" enctype="multipart/form-data" action="{{ teacher_send_url }}" class="mx-form" id="mxTeacherForm" hidden>
+          {% csrf_token %}
+          {% if selected_window %}<input type="hidden" name="window_id" value="{{ selected_window.id }}">{% endif %}
+          <div class="mx-compose-row">
+            <button type="button" class="mx-attach" data-attach-toggle="teacher"><i class="bi bi-plus-lg"></i></button>
+            <div class="mx-textbox">{{ teacher_form.comment }}</div>
+            <button type="submit" class="mx-send" data-send-btn="teacher" disabled><i class="bi bi-send-fill"></i></button>
+          </div>
+          <div class="mx-attach-box" data-attach-box="teacher">
+            <div>
+              <label for="{{ teacher_form.audio_comment.id_for_label }}">Audio</label>
+              {{ teacher_form.audio_comment }}
+            </div>
+          </div>
+          <div class="mx-error hidden" data-error-box="teacher"></div>
+        </form>
+      </div>
+    </section>
+  </section>
+</div>
+{% endwith %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const page = document.getElementById('mxPage');
+  const laneButtons = Array.from(document.querySelectorAll('.mx-lane[data-panel-target]'));
+  const panels = Array.from(document.querySelectorAll('.mx-panel[data-panel]'));
+  const idlePanel = document.getElementById('mxIdlePanel');
+  const composerWrap = document.getElementById('mxComposerWrap');
+  const academicForm = document.getElementById('mxAcademicForm');
+  const teacherForm = document.getElementById('mxTeacherForm');
+  const stageTitle = document.getElementById('mxStageTitle');
+  const stageSub = document.getElementById('mxStageSub');
+  const stageAvatar = document.getElementById('mxStageAvatar');
+  const backBtn = document.getElementById('mxBackBtn');
+
+  const panelMeta = {
+    academic: {
+      title: 'Academic',
+      sub: 'Results, grading na direct academic clarification kwa lane iliyo dedicated.',
+      avatar: 'A',
+      composer: 'academic'
+    },
+    teacher: {
+      title: 'Class Teacher',
+      sub: 'Mawasiliano ya class teacher kuhusu mwanafunzi na maendeleo yake.',
+      avatar: 'T',
+      composer: 'teacher'
+    },
+    live: {
+      title: 'Live Chats',
+      sub: 'Realtime chat rooms za school na private parent communication.',
+      avatar: 'L',
+      composer: null
+    },
+    portal: {
+      title: 'Portal Updates',
+      sub: 'Announcements, forum na notifications zimewekwa panel tofauti na direct messages.',
+      avatar: 'P',
+      composer: null
+    }
+  };
+
+  function autoResize(textarea){
+    if (!textarea) return;
+    textarea.style.height = '24px';
+    textarea.style.height = Math.min(textarea.scrollHeight, 132) + 'px';
+  }
+
+  function updateSendState(form, kind){
+    if (!form) return;
+    const textarea = form.querySelector('textarea');
+    const files = Array.from(form.querySelectorAll('input[type="file"]'));
+    const btn = form.querySelector('[data-send-btn="' + kind + '"]');
+    const hasText = !!((textarea && textarea.value) ? textarea.value.trim() : '');
+    const hasFiles = files.some(input => input.files && input.files.length > 0);
+    if (btn) btn.disabled = !(hasText || hasFiles);
+  }
+
+  function wireForm(form, kind){
+    if (!form) return;
+    const textarea = form.querySelector('textarea');
+    if (textarea){
+      textarea.setAttribute('rows', '1');
+      autoResize(textarea);
+      textarea.addEventListener('input', function(){ autoResize(textarea); updateSendState(form, kind); });
+    }
+    form.querySelectorAll('input[type="file"]').forEach(input => {
+      input.addEventListener('change', function(){ updateSendState(form, kind); });
+    });
+    updateSendState(form, kind);
+  }
+
+  function hideComposer(){
+    composerWrap.hidden = true;
+    if (academicForm) academicForm.hidden = true;
+    if (teacherForm) teacherForm.hidden = true;
+  }
+
+  function toInt(value){
+    const n = parseInt(value || '0', 10);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function setBadgeCount(el, count){
+    if (!el) return;
+    const n = Math.max(toInt(count), 0);
+    el.textContent = String(n);
+    el.hidden = n < 1;
+  }
+
+  function updateMetrics(){
+    const academic = toInt(document.getElementById('mxAcademicUnread')?.textContent || '0');
+    const teacher = toInt(document.getElementById('mxTeacherUnread')?.textContent || '0');
+    const live = toInt(document.getElementById('mxLiveUnread')?.textContent || '0');
+    const portal = toInt(document.getElementById('mxPortalUnread')?.textContent || '0');
+
+    const totalEl = document.getElementById('mxTotalMetric');
+    const academicEl = document.getElementById('mxAcademicMetric');
+    const teacherEl = document.getElementById('mxTeacherMetric');
+    const portalEl = document.getElementById('mxPortalMetric');
+
+    if (totalEl) totalEl.textContent = String(academic + teacher + live);
+    if (academicEl) academicEl.textContent = String(academic);
+    if (teacherEl) teacherEl.textContent = String(teacher);
+    if (portalEl) portalEl.textContent = String(portal);
+  }
+
+  function showListMobile(){
+    if (window.innerWidth <= 1080){
+      page.classList.remove('mx-show-stage');
+    }
+  }
+
+  function showStageMobile(){
+    if (window.innerWidth <= 1080){
+      page.classList.add('mx-show-stage');
+    }
+  }
+
+  function resetStage(){
+    laneButtons.forEach(btn => btn.classList.remove('active'));
+    panels.forEach(panel => panel.hidden = true);
+    idlePanel.hidden = false;
+    hideComposer();
+    stageTitle.textContent = 'Message workspace';
+    stageSub.textContent = 'Chagua lane upande wa kushoto kuona thread au quick action inayofaa.';
+    stageAvatar.textContent = '{{ student_initial|default:"M" }}';
+    showListMobile();
+  }
+
+  function openPanel(name){
+    const meta = panelMeta[name];
+    if (!meta) return;
+    laneButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.panelTarget === name));
+    panels.forEach(panel => panel.hidden = panel.dataset.panel !== name);
+    idlePanel.hidden = true;
+    stageTitle.textContent = meta.title;
+    stageSub.textContent = meta.sub;
+    stageAvatar.textContent = meta.avatar;
+
+    if (meta.composer === 'academic'){
+      composerWrap.hidden = false;
+      academicForm.hidden = false;
+      teacherForm.hidden = true;
+      setBadgeCount(document.getElementById('mxAcademicUnread'), 0);
+      updateMetrics();
+    } else if (meta.composer === 'teacher'){
+      composerWrap.hidden = false;
+      academicForm.hidden = true;
+      teacherForm.hidden = false;
+      setBadgeCount(document.getElementById('mxTeacherUnread'), 0);
+      updateMetrics();
+    } else {
+      hideComposer();
+    }
+
+    showStageMobile();
+  }
+
+  laneButtons.forEach(btn => {
+    btn.addEventListener('click', function(){
+      openPanel(this.dataset.panelTarget);
+    });
+  });
+
+  document.querySelectorAll('[data-attach-toggle]').forEach(btn => {
+    btn.addEventListener('click', function(){
+      const box = document.querySelector('[data-attach-box="' + this.dataset.attachToggle + '"]');
+      if (box) box.classList.toggle('show');
+    });
+  });
+
+  backBtn?.addEventListener('click', showListMobile);
+
+  wireForm(academicForm, 'academic');
+  wireForm(teacherForm, 'teacher');
+  updateMetrics();
+  resetStage();
+
+  if (window.innerWidth > 1080 && laneButtons.length){
+    openPanel(laneButtons[0].dataset.panelTarget);
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,413 @@
+{# templates/expenditures/sheet_edit.html #}
+{% extends "base.html" %}
+{% load humanize %}
+{% load widget_tweaks %}
+
+{% block title %}
+  {% if object and object.pk %}Edit Expense Sheet{% else %}New Expense Sheet{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --indigo:#4f46e5; --teal:#0d9488; --amber:#f59e0b; --rose:#e11d48; --emerald:#10b981;
+  --page-bg:#f5f7ff;
+  --card-bg:#ffffff;
+  --card-bg-soft:#f9fafb;
+  --card-border:#e2e8f0;
+  --card-shadow:rgba(15,23,42,.10);
+  --text-main:#0f172a;
+  --text-muted:#64748b;
+  --table-head-bg:#e5e7eb;
+  --table-row-odd:#ffffff;
+  --table-row-even:#f9fafb;
+  --table-row-hover:#dbeafe;
+  --border-soft:#e5e7eb;
+}
+body.expdash-dark{
+  --page-bg:radial-gradient(circle at top,#1e293b 0,#020617 52%);
+  --card-bg:#020617;
+  --card-bg-soft:#020617;
+  --card-border:#1f2937;
+  --card-shadow:rgba(15,23,42,.8);
+  --text-main:#e2e8f0;
+  --text-muted:#94a3b8;
+  --table-head-bg:rgba(15,23,42,1);
+  --table-row-odd:rgba(15,23,42,.55);
+  --table-row-even:rgba(15,23,42,.75);
+  --table-row-hover:rgba(30,64,175,.55);
+  --border-soft:rgba(51,65,85,1);
+}
+*,*:before,*:after{box-sizing:border-box}
+html,body{margin:0;background:var(--page-bg);font:15px/1.45 Inter,system-ui,sans-serif;color:var(--text-main);}
+h3{margin:0 0 .6rem;font-size:1.05rem;font-weight:700;letter-spacing:-.2px}
+small,.muted{color:var(--text-muted)}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Cards */
+.card{
+  background:var(--card-bg);
+  border-radius:14px;
+  padding:1.1rem 1.3rem;
+  border:1px solid var(--card-border);
+  box-shadow:0 12px 30px var(--card-shadow);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,opacity .18s ease;
+  opacity:0;
+  transform:translateY(20px) scale(.99);
+}
+.card.show{opacity:1;transform:translateY(0) scale(1);}
+.card:hover{transform:translateY(-2px) scale(1.01);border-color:rgba(129,140,248,.9);box-shadow:0 18px 40px var(--card-shadow);}
+
+.section{margin-top:1.4rem}
+
+/* Inputs */
+.ui-input,
+.ui-select,
+.ui-file,
+textarea.ui-input{
+  width:100%;
+  border-radius:16px;
+  border:1px solid var(--card-border);
+  background:#f9fafb;
+  padding:.55rem .85rem;
+  font-size:.9rem;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+textarea.ui-input{min-height:80px;resize:vertical;}
+.ui-input:focus,
+.ui-select:focus,
+.ui-file:focus,
+textarea.ui-input:focus{
+  outline:none;
+  border-color:#6366f1;
+  box-shadow:0 0 0 3px rgba(99,102,241,.18);
+  background:#ffffff;
+}
+.helper-text{font-size:.78rem;color:#94a3b8;margin-top:.2rem;}
+.field-err{display:block;margin-top:.25rem;font-size:.78rem;color:#b91c1c;}
+
+/* Table */
+.table{width:100%;border-collapse:collapse;font-size:.78rem}
+.table th,.table td{padding:.44rem .6rem;vertical-align:middle}
+.table thead{background:var(--table-head-bg);font-weight:600}
+.table thead th{color:#111827;text-transform:uppercase;letter-spacing:.04em;font-size:.7rem}
+body.expdash-dark .table thead th{color:#9ca3af;}
+.table tbody tr:nth-child(odd){background:var(--table-row-odd)}
+.table tbody tr:nth-child(even){background:var(--table-row-even)}
+.table tbody tr:hover{background:var(--table-row-hover)}
+.right{text-align:right}
+
+/* Buttons */
+.btn-main{
+  display:inline-flex;align-items:center;justify-content:center;gap:.3rem;
+  border:none;border-radius:999px;padding:.55rem 1.1rem;
+  font-size:.9rem;font-weight:800;cursor:pointer;
+  transition:transform .12s,box-shadow .12s,filter .12s;
+  white-space:nowrap;
+}
+.btn-main:hover{filter:brightness(.96);transform:translateY(-1px);}
+.btn-stay{background:var(--indigo);color:#eef2ff;}
+.btn-draft{background:rgba(148,163,184,.25);color:var(--text-main);border:1px solid var(--border-soft);}
+.btn-submit{background:var(--amber);color:#111827;}
+.btn-cancel{background:var(--rose);color:#fee2e2;}
+.btn-add{background:var(--indigo);color:#fff;}
+
+/* Sticky actions */
+.sticky-actions{
+  position:sticky;bottom:0;z-index:10;background:var(--card-bg);
+  border-top:1px solid var(--card-border);
+  padding:1rem 1.3rem;
+  display:flex;justify-content:flex-end;gap:.75rem;flex-wrap:wrap;
+}
+
+/* Theme toggle */
+.theme-toggle{
+  width:32px;height:32px;border-radius:999px;
+  border:1px solid var(--border-soft);
+  background:var(--card-bg-soft);
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;margin-left:.4rem;
+  position:relative;overflow:hidden;
+}
+.theme-toggle span{position:absolute;transition:opacity .18s ease,transform .18s ease;}
+.theme-toggle .icon-sun{opacity:1;transform:scale(1);}
+.theme-toggle .icon-moon{opacity:.25;transform:scale(.9);}
+body.expdash-dark .theme-toggle .icon-sun{opacity:.25;transform:scale(.9);}
+body.expdash-dark .theme-toggle .icon-moon{opacity:1;transform:scale(1);}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Theme toggle
+  const toggle = document.getElementById("themeToggle");
+  const applyTheme = (mode) => {
+    const body = document.body;
+    if (mode === "dark") body.classList.add("expdash-dark");
+    else body.classList.remove("expdash-dark");
+    if (toggle) toggle.dataset.mode = mode;
+  };
+  if (toggle) {
+    let saved = null;
+    try { saved = localStorage.getItem("expDashTheme"); } catch(e){}
+    const initial = (saved === "dark" || saved === "light") ? saved : "light";
+    applyTheme(initial);
+    toggle.addEventListener("click", () => {
+      const next = (toggle.dataset.mode === "dark") ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("expDashTheme", next); } catch(e){}
+    });
+  }
+
+  // Card animation
+  document.querySelectorAll(".card").forEach((c, i) => setTimeout(() => c.classList.add("show"), 60 * i));
+
+  // Live totals
+  const fmt = n => new Intl.NumberFormat().format(Math.round(n || 0));
+  function recalc(){
+    let grand = 0;
+
+    document.querySelectorAll(".line-row").forEach(tr => {
+      const del = tr.querySelector('input[name$="-DELETE"]')?.checked;
+      const qty = parseFloat(tr.querySelector('input[name$="-quantity"]')?.value || 0);
+      const price = parseFloat(tr.querySelector('input[name$="-price_per_unit"]')?.value || 0);
+      const lineTotal = del ? 0 : (qty * price);
+
+      tr.querySelector(".line-total")?.replaceChildren(document.createTextNode(fmt(lineTotal)));
+      grand += lineTotal;
+    });
+
+    document.getElementById("grand-total")?.replaceChildren(document.createTextNode(fmt(grand)));
+  }
+
+  // Add row
+  document.getElementById("add-row")?.addEventListener("click", () => {
+    const total = document.getElementById("id_lines-TOTAL_FORMS");
+    if (!total) return;
+
+    const idx = parseInt(total.value || "0", 10);
+    const tpl = document.querySelector("#empty-form-template tr")?.cloneNode(true);
+    if (!tpl) return;
+
+    tpl.innerHTML = tpl.innerHTML.replaceAll("__prefix__", idx);
+    document.getElementById("lines-body")?.appendChild(tpl);
+
+    total.value = String(idx + 1);
+    recalc();
+  });
+
+  document.getElementById("lines-body")?.addEventListener("input", recalc);
+  document.getElementById("lines-body")?.addEventListener("change", recalc);
+
+  recalc();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+  <div class="text-end mb-2">
+    <button type="button" id="themeToggle" class="theme-toggle" title="Toggle dark mode">
+      <span class="icon-sun">☀️</span>
+      <span class="icon-moon">🌙</span>
+    </button>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+
+    {# ================= HEADER CARD ================= #}
+    <div class="card section">
+      <div style="background:linear-gradient(135deg,var(--indigo),var(--teal));color:#fff;padding:1.2rem 1.4rem;border-radius:14px 14px 0 0;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div>
+            <h3 style="margin:0;font-size:1.3rem;">🧾 Expense Sheet</h3>
+            <div style="opacity:.9;font-size:.85rem;margin-top:.3rem;">
+              {% if object and object.pk %}
+                Sheet #{{ object.pk }}
+              {% else %}
+                New sheet • {{ now|date:"d M Y" }}
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ request.GET.next|default:'javascript:history.back()' }}" class="btn-main" style="background:rgba(255,255,255,.15);color:#fff;">
+              ← Back to sheets
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4">
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Budget (hiari)</label>
+            {{ form.budget|add_class:"ui-select" }}
+            {% if form.budget.errors %}<span class="field-err">{{ form.budget.errors|striptags }}</span>{% endif %}
+            <div class="helper-text">Chagua budget (optional) ambayo itachajiwa matumizi haya.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Budget line</label>
+            {{ form.budget_line|add_class:"ui-select" }}
+            {% if form.budget_line.errors %}<span class="field-err">{{ form.budget_line.errors|striptags }}</span>{% endif %}
+            <div class="helper-text">Mfano: Stationery, Fuel, Repairs, Utilities...</div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Notes</label>
+            {{ form.notes|add_class:"ui-input" }}
+            {% if form.notes.errors %}<span class="field-err">{{ form.notes.errors|striptags }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ================= LINES CARD ================= #}
+    <div class="card section">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h3 style="margin-bottom:.15rem;">Items (Lines)</h3>
+          <small class="muted">Ongeza lines. Total itajihesabu moja kwa moja.</small>
+        </div>
+        <button type="button" id="add-row" class="btn-main btn-add">
+          ➕ Add line
+        </button>
+      </div>
+
+      {{ lines_formset.management_form }}
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="min-width:140px;">Date</th>
+              <th style="min-width:220px;">Item</th>
+              <th class="right" style="min-width:110px;">Qty</th>
+              <th style="min-width:110px;">Unit</th>
+              <th class="right" style="min-width:140px;">Price/Unit</th>
+              <th style="min-width:240px;">Description</th>
+              <th style="min-width:180px;">Attachment</th>
+              <th class="right" style="min-width:120px;">Line Total</th>
+              <th class="text-center" style="min-width:90px;">Delete</th>
+            </tr>
+          </thead>
+
+          <tbody id="lines-body">
+            {% for line_form in lines_formset %}
+            <tr class="line-row">
+              {% for hf in line_form.hidden_fields %}{{ hf }}{% endfor %}
+
+              <td>
+                {{ line_form.date|add_class:"ui-input" }}
+                {% if line_form.date.errors %}<span class="field-err">{{ line_form.date.errors|striptags }}</span>{% endif %}
+              </td>
+
+              <td>
+                {{ line_form.item_name|add_class:"ui-input" }}
+                {% if line_form.item_name.errors %}<span class="field-err">{{ line_form.item_name.errors|striptags }}</span>{% endif %}
+              </td>
+
+              <td class="right">
+                {{ line_form.quantity|add_class:"ui-input" }}
+                {% if line_form.quantity.errors %}<span class="field-err">{{ line_form.quantity.errors|striptags }}</span>{% endif %}
+              </td>
+
+              <td>
+                {{ line_form.unit|add_class:"ui-input" }}
+                {% if line_form.unit.errors %}<span class="field-err">{{ line_form.unit.errors|striptags }}</span>{% endif %}
+              </td>
+
+              <td class="right">
+                {{ line_form.price_per_unit|add_class:"ui-input" }}
+                {% if line_form.price_per_unit.errors %}<span class="field-err">{{ line_form.price_per_unit.errors|striptags }}</span>{% endif %}
+              </td>
+
+              <td>
+                {{ line_form.description|add_class:"ui-input" }}
+                {% if line_form.description.errors %}<span class="field-err">{{ line_form.description.errors|striptags }}</span>{% endif %}
+              </td>
+
+              <td>
+                {{ line_form.attachment|add_class:"ui-file" }}
+                {% if line_form.attachment.errors %}<span class="field-err">{{ line_form.attachment.errors|striptags }}</span>{% endif %}
+              </td>
+
+              <td class="right"><span class="line-total">—</span></td>
+
+              <td class="text-center">
+                {{ line_form.DELETE }}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" class="text-center muted">No lines yet – bonyeza “Add line” juu.</td></tr>
+            {% endfor %}
+          </tbody>
+
+          <tfoot>
+            <tr>
+              <td colspan="7" class="right fw-bold">Grand Total:</td>
+              <td class="right fw-bold" id="grand-total">—</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      {% if lines_formset.non_form_errors %}
+        <div class="alert alert-danger mt-3">{{ lines_formset.non_form_errors }}</div>
+      {% endif %}
+    </div>
+
+    {# ================= STICKY ACTIONS ================= #}
+    <div class="sticky-actions">
+      <button type="submit" name="intent" value="stay" class="btn-main btn-stay">
+        💾 Save &amp; Stay
+      </button>
+      <button type="submit" name="intent" value="draft" class="btn-main btn-draft">
+        📝 Save Draft
+      </button>
+      <button type="submit" name="intent" value="submit" class="btn-main btn-submit">
+        🚀 Submit
+      </button>
+      <a href="{{ request.GET.next|default:'javascript:history.back()' }}" class="btn-main btn-cancel">
+        ✖ Cancel
+      </a>
+    </div>
+
+  </form>
+
+  {# ================= EMPTY FORM TEMPLATE FOR JS ADD LINE ================= #}
+  <table class="d-none">
+    <tbody id="empty-form-template">
+      {% with ef=lines_formset.empty_form %}
+      <tr class="line-row">
+        {% for hf in ef.hidden_fields %}{{ hf }}{% endfor %}
+
+        <td>{{ ef.date|add_class:"ui-input" }}</td>
+        <td>{{ ef.item_name|add_class:"ui-input" }}</td>
+        <td class="right">{{ ef.quantity|add_class:"ui-input" }}</td>
+        <td>{{ ef.unit|add_class:"ui-input" }}</td>
+        <td class="right">{{ ef.price_per_unit|add_class:"ui-input" }}</td>
+        <td>{{ ef.description|add_class:"ui-input" }}</td>
+        <td>{{ ef.attachment|add_class:"ui-file" }}</td>
+        <td class="right"><span class="line-total">—</span></td>
+        <td class="text-center">{{ ef.DELETE }}</td>
+      </tr>
+      {% endwith %}
+    </tbody>
+  </table>
+
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Delete Sheet #{{ object.id }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .card-soft{background:#fff; border-radius:18px; box-shadow:0 6px 20px rgba(2,6,23,.06)}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card-soft p-3">
+    <h4 class="mb-2">Delete Kitchen Purchase Sheet #{{ object.id }}?</h4>
+    <p class="text-muted">This will remove the sheet and all its line items. This action cannot be undone.</p>
+    <form method="post">
+      {% csrf_token %}
+      <a href="{% url 'kitchen_sheet_detail' object.pk %}" class="btn btn-light">Cancel</a>
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,803 @@
+{% extends "academic/base.html" %}
+
+{% block title %}Parent Engagement Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ped-page{
+    display:grid;
+    gap:24px;
+    width:100%;
+  }
+
+  .ped-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:34px;
+    padding:30px 30px 28px;
+    background:
+      radial-gradient(circle at 10% 20%, rgba(59,130,246,.22), transparent 30%),
+      radial-gradient(circle at 90% 10%, rgba(99,102,241,.18), transparent 28%),
+      radial-gradient(circle at 80% 80%, rgba(14,165,233,.14), transparent 22%),
+      linear-gradient(135deg, #ffffff 0%, #f7fbff 42%, #eef4ff 100%);
+    border:1px solid rgba(59,130,246,.10);
+    box-shadow:
+      0 24px 60px rgba(15,23,42,.08),
+      inset 0 1px 0 rgba(255,255,255,.55);
+    isolation:isolate;
+  }
+
+  .ped-hero::before,
+  .ped-hero::after{
+    content:"";
+    position:absolute;
+    border-radius:999px;
+    filter:blur(10px);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .ped-hero::before{
+    width:180px;
+    height:180px;
+    right:-35px;
+    top:-30px;
+    background:linear-gradient(135deg, rgba(37,99,235,.18), rgba(79,70,229,.12));
+  }
+
+  .ped-hero::after{
+    width:220px;
+    height:220px;
+    left:-50px;
+    bottom:-80px;
+    background:linear-gradient(135deg, rgba(14,165,233,.13), rgba(59,130,246,.10));
+  }
+
+  .ped-hero-top{
+    position:relative;
+    z-index:1;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+
+  .ped-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:36px;
+    padding:0 14px;
+    border-radius:999px;
+    background:rgba(255,255,255,.75);
+    backdrop-filter:blur(10px);
+    color:#2563eb;
+    border:1px solid rgba(37,99,235,.10);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.02em;
+    box-shadow:0 10px 24px rgba(37,99,235,.08);
+  }
+
+  .ped-title{
+    margin:16px 0 0;
+    font-size:40px;
+    line-height:1;
+    letter-spacing:-.05em;
+    font-weight:950;
+    color:#0f172a;
+  }
+
+  .ped-subtitle{
+    margin:12px 0 0;
+    max-width:74ch;
+    color:#475569;
+    font-size:14px;
+    line-height:1.9;
+    font-weight:600;
+  }
+
+  .ped-live{
+    margin-top:16px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  .ped-live-chip{
+    min-height:34px;
+    padding:0 12px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.76);
+    border:1px solid rgba(148,163,184,.20);
+    color:#334155;
+    font-size:11px;
+    font-weight:800;
+    backdrop-filter:blur(8px);
+  }
+
+  .ped-live-dot{
+    width:9px;
+    height:9px;
+    border-radius:999px;
+    background:#22c55e;
+    box-shadow:0 0 0 0 rgba(34,197,94,.55);
+    animation:pedPulse 1.8s infinite;
+  }
+
+  @keyframes pedPulse{
+    0%{ box-shadow:0 0 0 0 rgba(34,197,94,.45); }
+    70%{ box-shadow:0 0 0 10px rgba(34,197,94,0); }
+    100%{ box-shadow:0 0 0 0 rgba(34,197,94,0); }
+  }
+
+  .ped-hero-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .ped-btn{
+    min-height:46px;
+    padding:0 16px;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    transition:.18s ease;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+
+  .ped-btn:hover{
+    transform:translateY(-1px);
+  }
+
+  .ped-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    box-shadow:0 16px 30px rgba(37,99,235,.20);
+  }
+
+  .ped-btn-soft{
+    background:rgba(255,255,255,.78);
+    color:#0f172a;
+    border-color:#e2e8f0;
+    backdrop-filter:blur(10px);
+    box-shadow:0 10px 20px rgba(15,23,42,.05);
+  }
+
+  .ped-stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:18px;
+  }
+
+  .ped-stat{
+    position:relative;
+    overflow:hidden;
+    border-radius:26px;
+    padding:22px 20px;
+    background:
+      radial-gradient(circle at top right, rgba(59,130,246,.09), transparent 26%),
+      linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    border:1px solid #e5e7eb;
+    box-shadow:0 18px 38px rgba(15,23,42,.05);
+    display:grid;
+    gap:10px;
+  }
+
+  .ped-stat::after{
+    content:"";
+    position:absolute;
+    inset:auto -30px -40px auto;
+    width:100px;
+    height:100px;
+    border-radius:999px;
+    background:linear-gradient(135deg, rgba(37,99,235,.08), rgba(99,102,241,.05));
+    pointer-events:none;
+  }
+
+  .ped-stat-top{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:flex-start;
+  }
+
+  .ped-stat-label{
+    font-size:12px;
+    font-weight:900;
+    color:#64748b;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+  }
+
+  .ped-stat-icon{
+    width:42px;
+    height:42px;
+    border-radius:15px;
+    display:grid;
+    place-items:center;
+    color:#2563eb;
+    font-size:18px;
+    background:linear-gradient(135deg, rgba(37,99,235,.12), rgba(79,70,229,.10));
+    border:1px solid rgba(37,99,235,.08);
+  }
+
+  .ped-stat-value{
+    font-size:48px;
+    line-height:1;
+    letter-spacing:-.06em;
+    font-weight:950;
+    color:#0f172a;
+  }
+
+  .ped-stat-sub{
+    font-size:11px;
+    line-height:1.8;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .ped-grid{
+    display:grid;
+    grid-template-columns:1.2fr .8fr;
+    gap:22px;
+    align-items:start;
+  }
+
+  .ped-stack{
+    display:grid;
+    gap:22px;
+  }
+
+  .ped-card{
+    border-radius:28px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    box-shadow:0 18px 38px rgba(15,23,42,.05);
+    overflow:hidden;
+  }
+
+  .ped-card-head{
+    padding:22px 22px 0;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .ped-card-title{
+    margin:0;
+    font-size:21px;
+    line-height:1.15;
+    font-weight:950;
+    color:#0f172a;
+    letter-spacing:-.03em;
+  }
+
+  .ped-card-sub{
+    margin:7px 0 0;
+    color:#64748b;
+    font-size:12px;
+    line-height:1.75;
+    font-weight:600;
+  }
+
+  .ped-card-body{
+    padding:22px;
+  }
+
+  .ped-link{
+    min-height:38px;
+    padding:0 13px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    border:1px solid #dbe4f0;
+    background:#fff;
+    color:#2563eb;
+    font-size:12px;
+    font-weight:900;
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+  }
+
+  .ped-list{
+    display:grid;
+    gap:14px;
+  }
+
+  .ped-item{
+    border:1px solid #e5eef9;
+    border-radius:22px;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.05), transparent 20%),
+      linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    box-shadow:0 10px 24px rgba(15,23,42,.04);
+    padding:18px;
+    display:grid;
+    gap:12px;
+    transition:.18s ease;
+  }
+
+  .ped-item:hover{
+    transform:translateY(-2px);
+    box-shadow:0 18px 34px rgba(15,23,42,.07);
+  }
+
+  .ped-item-top{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    align-items:flex-start;
+  }
+
+  .ped-item-title{
+    margin:0;
+    font-size:16px;
+    line-height:1.45;
+    font-weight:900;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  .ped-item-text{
+    font-size:13px;
+    line-height:1.8;
+    color:#475569;
+    font-weight:600;
+    word-break:break-word;
+  }
+
+  .ped-item-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .ped-meta-chip{
+    min-height:30px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#fff;
+    border:1px solid #dbe4f0;
+    color:#334155;
+    font-size:11px;
+    font-weight:800;
+  }
+
+  .ped-side-summary{
+    display:grid;
+    gap:14px;
+  }
+
+  .ped-summary{
+    border:1px solid #e5eef9;
+    border-radius:22px;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.05), transparent 20%),
+      linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    padding:18px;
+    display:grid;
+    gap:9px;
+  }
+
+  .ped-summary-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    font-weight:900;
+    color:#64748b;
+  }
+
+  .ped-summary-value{
+    font-size:28px;
+    line-height:1;
+    font-weight:950;
+    letter-spacing:-.04em;
+    color:#0f172a;
+  }
+
+  .ped-summary-text{
+    font-size:12px;
+    line-height:1.75;
+    color:#64748b;
+    font-weight:600;
+  }
+
+  .ped-empty{
+    padding:34px 18px;
+    border:1px dashed #dbe4f0;
+    border-radius:24px;
+    text-align:center;
+    background:#f8fbff;
+    color:#64748b;
+    font-size:13px;
+    line-height:1.8;
+    font-weight:700;
+  }
+
+  .ped-glow-line{
+    height:4px;
+    border-radius:999px;
+    background:linear-gradient(90deg,#2563eb,#4f46e5,#0ea5e9);
+    background-size:200% 100%;
+    animation:pedFlow 4s linear infinite;
+  }
+
+  @keyframes pedFlow{
+    0%{ background-position:0% 50%; }
+    100%{ background-position:200% 50%; }
+  }
+
+  @media (max-width: 1100px){
+    .ped-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 992px){
+    .ped-stats{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 768px){
+    .ped-hero{
+      padding:20px;
+      border-radius:24px;
+    }
+
+    .ped-title{
+      font-size:28px;
+    }
+
+    .ped-stats{
+      grid-template-columns:1fr;
+    }
+
+    .ped-card,
+    .ped-stat{
+      border-radius:22px;
+    }
+
+    .ped-card-head,
+    .ped-card-body{
+      padding-left:16px;
+      padding-right:16px;
+    }
+
+    .ped-hero-actions{
+      width:100%;
+    }
+
+    .ped-hero-actions .ped-btn{
+      flex:1 1 auto;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ped-page">
+
+  <section class="ped-hero">
+    <div class="ped-hero-top">
+      <div>
+        <div class="ped-kicker">
+          <i class="bi bi-broadcast-pin"></i>
+          <span>Live Parent Engagement</span>
+        </div>
+
+        <h1 class="ped-title">Parent Engagement Dashboard</h1>
+
+        <p class="ped-subtitle">
+          Muhtasari wa forums za wazazi, recent topics, replies na announcements kwa mwonekano wa kisasa wenye live counters, motion na activity focus.
+        </p>
+
+        <div class="ped-live">
+          <div class="ped-live-chip">
+            <span class="ped-live-dot"></span>
+            <span>Live monitoring active</span>
+          </div>
+          <div class="ped-live-chip">
+            <i class="bi bi-clock-history"></i>
+            <span id="pedLiveTime">Updated just now</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ped-hero-actions">
+        <a href="{% url 'academic:parent-engagement-forums' %}" class="ped-btn ped-btn-soft">
+          <i class="bi bi-people-fill"></i>
+          <span>Manage Forums</span>
+        </a>
+        <a href="{% url 'academic:parent-engagement-announcements' %}" class="ped-btn ped-btn-primary">
+          <i class="bi bi-megaphone-fill"></i>
+          <span>Manage Announcements</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ped-stats">
+    <article class="ped-stat">
+      <div class="ped-stat-top">
+        <div class="ped-stat-label">Forums</div>
+        <div class="ped-stat-icon"><i class="bi bi-collection-fill"></i></div>
+      </div>
+      <div class="ped-stat-value" data-count="{{ forums_count|default:0 }}">0</div>
+      <div class="ped-stat-sub">Forums zinazotumika kusimamia ushiriki wa wazazi.</div>
+      <div class="ped-glow-line"></div>
+    </article>
+
+    <article class="ped-stat">
+      <div class="ped-stat-top">
+        <div class="ped-stat-label">Topics</div>
+        <div class="ped-stat-icon"><i class="bi bi-chat-square-text-fill"></i></div>
+      </div>
+      <div class="ped-stat-value" data-count="{{ topics_count|default:0 }}">0</div>
+      <div class="ped-stat-sub">Mada zilizofunguliwa kwenye forums za wazazi.</div>
+      <div class="ped-glow-line"></div>
+    </article>
+
+    <article class="ped-stat">
+      <div class="ped-stat-top">
+        <div class="ped-stat-label">Replies</div>
+        <div class="ped-stat-icon"><i class="bi bi-reply-all-fill"></i></div>
+      </div>
+      <div class="ped-stat-value" data-count="{{ replies_count|default:0 }}">0</div>
+      <div class="ped-stat-sub">Majibu yote yaliyowekwa ndani ya discussions.</div>
+      <div class="ped-glow-line"></div>
+    </article>
+
+    <article class="ped-stat">
+      <div class="ped-stat-top">
+        <div class="ped-stat-label">Announcements</div>
+        <div class="ped-stat-icon"><i class="bi bi-megaphone-fill"></i></div>
+      </div>
+      <div class="ped-stat-value" data-count="{{ announcements_count|default:0 }}">0</div>
+      <div class="ped-stat-sub">Matangazo rasmi yanayoenda kwa wazazi.</div>
+      <div class="ped-glow-line"></div>
+    </article>
+  </section>
+
+  <div class="ped-grid">
+
+    <div class="ped-stack">
+      <section class="ped-card">
+        <div class="ped-card-head">
+          <div>
+            <h2 class="ped-card-title">Recent forum topics</h2>
+            <p class="ped-card-sub">Topics za karibuni kutoka kwenye forums zinazofuatiliwa na academic office.</p>
+          </div>
+          <a href="{% url 'academic:parent-engagement-forums' %}" class="ped-link">
+            <i class="bi bi-arrow-up-right"></i>
+            <span>Open forums</span>
+          </a>
+        </div>
+
+        <div class="ped-card-body">
+          {% if recent_topics %}
+            <div class="ped-list">
+              {% for topic in recent_topics %}
+                <article class="ped-item">
+                  <div class="ped-item-top">
+                    <h3 class="ped-item-title">
+                      {% if topic.title %}
+                        {{ topic.title }}
+                      {% else %}
+                        {{ topic.body|truncatechars:90 }}
+                      {% endif %}
+                    </h3>
+                  </div>
+
+                  <div class="ped-item-text">
+                    {{ topic.body|default:"Hakuna maelezo ya topic."|truncatechars:220 }}
+                  </div>
+
+                  <div class="ped-item-meta">
+                    {% if topic.forum %}
+                      <span class="ped-meta-chip">
+                        <i class="bi bi-collection"></i>
+                        <span>{{ topic.forum }}</span>
+                      </span>
+                    {% endif %}
+
+                    {% if topic.created_by_parent %}
+                      <span class="ped-meta-chip">
+                        <i class="bi bi-person-heart"></i>
+                        <span>{{ topic.created_by_parent }}</span>
+                      </span>
+                    {% elif topic.created_by %}
+                      <span class="ped-meta-chip">
+                        <i class="bi bi-person-badge"></i>
+                        <span>{{ topic.created_by }}</span>
+                      </span>
+                    {% endif %}
+
+                    {% if topic.created_at %}
+                      <span class="ped-meta-chip">
+                        <i class="bi bi-clock-history"></i>
+                        <span>{{ topic.created_at|date:"d M Y, H:i" }}</span>
+                      </span>
+                    {% endif %}
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="ped-empty">
+              Hakuna recent topic kwa sasa.
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="ped-card">
+        <div class="ped-card-head">
+          <div>
+            <h2 class="ped-card-title">Recent announcements</h2>
+            <p class="ped-card-sub">Matangazo mapya ya wazazi yanayopaswa kufuatiliwa kwa karibu.</p>
+          </div>
+          <a href="{% url 'academic:parent-engagement-announcements' %}" class="ped-link">
+            <i class="bi bi-arrow-up-right"></i>
+            <span>Open announcements</span>
+          </a>
+        </div>
+
+        <div class="ped-card-body">
+          {% if recent_announcements %}
+            <div class="ped-list">
+              {% for item in recent_announcements %}
+                <article class="ped-item">
+                  <div class="ped-item-top">
+                    <h3 class="ped-item-title">{{ item.title }}</h3>
+                  </div>
+
+                  <div class="ped-item-text">
+                    {{ item.body|truncatechars:220 }}
+                  </div>
+
+                  <div class="ped-item-meta">
+                    {% if item.scope_type %}
+                      <span class="ped-meta-chip">
+                        <i class="bi bi-diagram-3-fill"></i>
+                        <span>{{ item.get_scope_type_display|default:item.scope_type }}</span>
+                      </span>
+                    {% endif %}
+
+                    {% if item.publish_from %}
+                      <span class="ped-meta-chip">
+                        <i class="bi bi-calendar-event"></i>
+                        <span>{{ item.publish_from|date:"d M Y, H:i" }}</span>
+                      </span>
+                    {% endif %}
+
+                    {% if item.posted_by %}
+                      <span class="ped-meta-chip">
+                        <i class="bi bi-person-workspace"></i>
+                        <span>{{ item.posted_by }}</span>
+                      </span>
+                    {% endif %}
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="ped-empty">
+              Hakuna tangazo la kuonyesha kwa sasa.
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="ped-stack">
+      <section class="ped-card">
+        <div class="ped-card-head">
+          <div>
+            <h2 class="ped-card-title">Activity pulse</h2>
+            <p class="ped-card-sub">Snapshot ya hali ya parent engagement kwa sasa.</p>
+          </div>
+        </div>
+
+        <div class="ped-card-body">
+          <div class="ped-side-summary">
+            <div class="ped-summary">
+              <div class="ped-summary-label">Forum coverage</div>
+              <div class="ped-summary-value">{{ forums_count|default:0 }}</div>
+              <div class="ped-summary-text">Idadi ya forums zilizopo kwenye mfumo wa ushiriki wa wazazi.</div>
+            </div>
+
+            <div class="ped-summary">
+              <div class="ped-summary-label">Discussion load</div>
+              <div class="ped-summary-value">{{ topics_count|default:0 }}</div>
+              <div class="ped-summary-text">Kipimo cha mada zinazoendelea kujadiliwa na wazazi/staff.</div>
+            </div>
+
+            <div class="ped-summary">
+              <div class="ped-summary-label">Response energy</div>
+              <div class="ped-summary-value">{{ replies_count|default:0 }}</div>
+              <div class="ped-summary-text">Majibu yanayoonyesha movement ya mjadala kwenye mfumo.</div>
+            </div>
+
+            <div class="ped-summary">
+              <div class="ped-summary-label">Broadcast queue</div>
+              <div class="ped-summary-value">{{ announcements_count|default:0 }}</div>
+              <div class="ped-summary-text">Matangazo yaliyopo kwa ajili ya wazazi au groups zao.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const counters = document.querySelectorAll(".ped-stat-value[data-count]");
+
+  counters.forEach((counter) => {
+    const target = parseInt(counter.getAttribute("data-count") || "0", 10);
+    const duration = 1200;
+    const startTime = performance.now();
+
+    function animate(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = Math.round(target * eased);
+      counter.textContent = value.toLocaleString();
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        counter.textContent = target.toLocaleString();
+      }
+    }
+
+    requestAnimationFrame(animate);
+  });
+
+  const liveTime = document.getElementById("pedLiveTime");
+  if (liveTime) {
+    let seconds = 0;
+
+    function tick() {
+      if (seconds < 5) {
+        liveTime.textContent = "Updated just now";
+      } else if (seconds < 60) {
+        liveTime.textContent = "Updated " + seconds + " sec ago";
+      } else {
+        const mins = Math.floor(seconds / 60);
+        liveTime.textContent = "Updated " + mins + " min ago";
+      }
+      seconds += 1;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  }
+})();
+</script>
+{% endblock %}

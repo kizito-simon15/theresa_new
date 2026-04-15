@@ -1,0 +1,1036 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Student Result • {{ student_name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+  .crx-shell{
+    --crx-text:#0f172a;
+    --crx-muted:#64748b;
+    --crx-line:#e2e8f0;
+    --crx-soft:#f8fafc;
+    --crx-soft-blue:#eef2ff;
+    --crx-soft-green:#ecfdf5;
+    --crx-soft-orange:#fff7ed;
+    --crx-soft-red:#fef2f2;
+    --crx-blue:#1d4ed8;
+    --crx-indigo:#4338ca;
+    --crx-cyan:#0891b2;
+    --crx-green:#15803d;
+    --crx-orange:#c2410c;
+    --crx-red:#b91c1c;
+    --crx-shadow:0 12px 28px rgba(15,23,42,.06);
+    --crx-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--crx-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .crx-shell{
+    --crx-text:#e5e7eb;
+    --crx-muted:#94a3b8;
+    --crx-line:rgba(255,255,255,.10);
+    --crx-soft:#111827;
+    --crx-soft-blue:#172036;
+    --crx-soft-green:#0f1f17;
+    --crx-soft-orange:#26180f;
+    --crx-soft-red:#261313;
+    --crx-shadow:0 16px 34px rgba(0,0,0,.28);
+    --crx-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .crx-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--crx-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.25), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+    color:#fff;
+    padding:16px 18px;
+    margin-bottom:10px;
+  }
+
+  .crx-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .crx-hero-title{
+    font-size:22px;
+    font-weight:800;
+    line-height:1.1;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .crx-hero-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .crx-hero-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .crx-hero-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    font-size:10px;
+    font-weight:800;
+    border-radius:999px;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(8px);
+  }
+
+  .crx-hero-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .crx-hero-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.5rem .85rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.4rem;
+    text-decoration:none;
+  }
+
+  .crx-hero-btn-soft{
+    color:#eff6ff !important;
+    border:1px solid rgba(255,255,255,.22) !important;
+    background:rgba(255,255,255,.08) !important;
+  }
+
+  .crx-hero-btn-green{
+    color:#fff !important;
+    border:none !important;
+    background:linear-gradient(135deg,#22c55e,#16a34a) !important;
+  }
+
+  .crx-meta-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .crx-meta-box{
+    border:1px solid var(--crx-line);
+    background:var(--crx-soft);
+    padding:10px 12px;
+    border-radius:12px;
+    min-height:72px;
+    box-shadow:var(--crx-shadow);
+  }
+
+  .crx-meta-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--crx-muted);
+    text-transform:uppercase;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .crx-meta-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--crx-text);
+    line-height:1.15;
+  }
+
+  .crx-card{
+    border:1px solid var(--crx-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--crx-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .crx-card{
+    background:#0f172a;
+  }
+
+  .crx-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:11px 14px;
+    border-bottom:1px solid var(--crx-line);
+    background:var(--crx-soft);
+  }
+
+  .crx-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--crx-text);
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .crx-card-head span{
+    font-size:10px;
+    color:var(--crx-muted);
+    font-weight:700;
+  }
+
+  .crx-card-body{
+    padding:12px;
+  }
+
+  .crx-kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:12px;
+  }
+
+  .crx-kpi{
+    border:1px solid var(--crx-line);
+    border-radius:12px;
+    background:#fff;
+    padding:10px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    box-shadow:var(--crx-shadow);
+  }
+
+  html[data-theme="dark"] .crx-kpi{
+    background:#111827;
+  }
+
+  .crx-kpi-icon{
+    width:38px;
+    height:38px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    background:var(--crx-soft-blue);
+    color:var(--crx-blue);
+  }
+
+  .crx-kpi-num{
+    font-size:18px;
+    font-weight:800;
+    line-height:1;
+    color:var(--crx-text);
+    margin-bottom:3px;
+  }
+
+  .crx-kpi-label{
+    font-size:11px;
+    color:var(--crx-muted);
+    font-weight:700;
+  }
+
+  .crx-chart-grid{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:12px;
+  }
+
+  .crx-chart-box{
+    border:1px solid var(--crx-line);
+    border-radius:12px;
+    background:#fff;
+    padding:10px;
+  }
+
+  html[data-theme="dark"] .crx-chart-box{
+    background:#111827;
+  }
+
+  .crx-chart-title{
+    font-size:12px;
+    font-weight:800;
+    margin-bottom:8px;
+    color:var(--crx-text);
+    display:flex;
+    align-items:center;
+    gap:.4rem;
+  }
+
+  .crx-chart-wrap{
+    position:relative;
+    width:100%;
+    height:240px;
+  }
+
+  .crx-split-grid{
+    display:grid;
+    grid-template-columns:1.7fr 1fr;
+    gap:12px;
+  }
+
+  .crx-toolbar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:10px;
+    align-items:end;
+  }
+
+  .crx-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--crx-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .crx-input-wrap{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid var(--crx-line);
+    background:#fff;
+    border-radius:12px;
+    min-height:42px;
+    padding:0 12px;
+  }
+
+  html[data-theme="dark"] .crx-input-wrap{
+    background:#111827;
+  }
+
+  .crx-input-wrap input,
+  .crx-toolbar select{
+    border:none !important;
+    outline:none !important;
+    box-shadow:none !important;
+    background:transparent !important;
+    color:var(--crx-text) !important;
+    width:100%;
+    min-height:40px;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .crx-toolbar select{
+    border:1px solid var(--crx-line) !important;
+    background:#fff !important;
+    border-radius:12px !important;
+    padding:.55rem .8rem !important;
+    min-height:42px !important;
+  }
+
+  html[data-theme="dark"] .crx-toolbar select{
+    background:#111827 !important;
+  }
+
+  .crx-table-wrap{
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .crx-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+  }
+
+  .crx-table thead th{
+    border-bottom:1px solid var(--crx-line);
+    border-right:1px solid var(--crx-line);
+    padding:8px 8px;
+    font-weight:800;
+    text-transform:uppercase;
+    font-size:10px;
+    white-space:nowrap;
+  }
+
+  .crx-table thead tr:first-child th{
+    background:linear-gradient(90deg,#1d4ed8 0,#22c55e 50%,#06b6d4 100%);
+    color:#f9fafb;
+    border-bottom-color:#1e40af;
+  }
+
+  .crx-table thead th:last-child,
+  .crx-table tbody td:last-child{
+    border-right:none;
+  }
+
+  .crx-table tbody td{
+    border-bottom:1px solid var(--crx-line);
+    border-right:1px solid var(--crx-line);
+    padding:9px 8px;
+    vertical-align:middle;
+    background:#fff;
+    color:var(--crx-text);
+  }
+
+  html[data-theme="dark"] .crx-table tbody td{
+    background:#0f172a;
+  }
+
+  .crx-table tbody tr:nth-child(even) td{
+    background:#f9fafb;
+  }
+
+  html[data-theme="dark"] .crx-table tbody tr:nth-child(even) td{
+    background:#111827;
+  }
+
+  .crx-table tbody tr:hover td{
+    background:#eef2ff;
+  }
+
+  html[data-theme="dark"] .crx-table tbody tr:hover td{
+    background:#172036;
+  }
+
+  .crx-grade-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:34px;
+    padding:3px 8px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid transparent;
+  }
+
+  .crx-grade-a{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .crx-grade-b{
+    color:#1d4ed8;
+    background:#dbeafe;
+    border-color:#bfdbfe;
+  }
+
+  .crx-grade-c{
+    color:#a16207;
+    background:#fef3c7;
+    border-color:#fde68a;
+  }
+
+  .crx-grade-d{
+    color:#92400e;
+    background:#ffedd5;
+    border-color:#fdba74;
+  }
+
+  .crx-grade-e,
+  .crx-grade-f{
+    color:#b91c1c;
+    background:#fee2e2;
+    border-color:#fecaca;
+  }
+
+  .crx-status-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:3px 8px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid transparent;
+  }
+
+  .crx-status-good{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .crx-status-mid{
+    color:#92400e;
+    background:#ffedd5;
+    border-color:#fdba74;
+  }
+
+  .crx-status-bad{
+    color:#b91c1c;
+    background:#fee2e2;
+    border-color:#fecaca;
+  }
+
+  .crx-progress{
+    width:100%;
+    height:8px;
+    border-radius:999px;
+    background:#e5e7eb;
+    overflow:hidden;
+  }
+
+  .crx-progress-bar{
+    height:100%;
+    border-radius:999px;
+    background:linear-gradient(90deg,#1d4ed8,#22c55e);
+  }
+
+  .crx-rank-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .crx-rank-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 12px;
+    border:1px solid var(--crx-line);
+    border-radius:12px;
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .crx-rank-item{
+    background:#111827;
+  }
+
+  .crx-rank-item.active{
+    border-color:#93c5fd;
+    background:#eff6ff;
+    box-shadow:0 0 0 1px rgba(59,130,246,.12) inset;
+  }
+
+  html[data-theme="dark"] .crx-rank-item.active{
+    background:#172036;
+  }
+
+  .crx-rank-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+
+  .crx-rank-pos{
+    width:34px;
+    height:34px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    font-size:12px;
+    font-weight:800;
+    background:var(--crx-soft-blue);
+    color:var(--crx-blue);
+    flex:0 0 auto;
+  }
+
+  .crx-rank-name{
+    font-weight:800;
+    color:var(--crx-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .crx-rank-sub{
+    font-size:11px;
+    color:var(--crx-muted);
+    font-weight:700;
+  }
+
+  .crx-rank-score{
+    font-weight:800;
+    color:var(--crx-text);
+    font-variant-numeric:tabular-nums;
+  }
+
+  @media (max-width: 1200px){
+    .crx-meta-grid,
+    .crx-kpi-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 900px){
+    .crx-chart-grid,
+    .crx-split-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 768px){
+    .crx-toolbar{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 576px){
+    .crx-meta-grid,
+    .crx-kpi-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media print{
+    .crx-hero-actions,
+    #btnPrint,
+    .crx-toolbar,
+    .crx-card-head span{
+      display:none !important;
+    }
+
+    .crx-card,
+    .crx-hero{
+      box-shadow:none !important;
+    }
+
+    body{
+      background:#fff !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 crx-shell">
+
+  <section class="crx-hero">
+    <div class="crx-hero-row">
+      <div>
+        <h1 class="crx-hero-title">
+          <i class="bi bi-person-vcard me-1"></i> STUDENT RESULT DETAIL
+        </h1>
+        <p class="crx-hero-sub">
+          {{ student_name }}
+          {% if student_class %} • {{ student_class.name }}{% endif %}
+          • {{ window.session }} • {{ window.term }} • {{ window.exam_type }}
+        </p>
+
+        <div class="crx-hero-chip-row">
+          <span class="crx-hero-chip">
+            <i class="bi bi-trophy"></i>
+            Position:
+            <strong>
+              {% if summary.position %}{{ summary.position }}{% else %}—{% endif %}
+              / {{ summary.class_size|default:0 }}
+            </strong>
+          </span>
+          <span class="crx-hero-chip">
+            <i class="bi bi-speedometer2"></i>
+            Average: <strong>{{ summary.average|floatformat:1 }}</strong>
+          </span>
+          <span class="crx-hero-chip">
+            <i class="bi bi-stars"></i>
+            Grade: <strong>{{ summary.letter|default:"—" }}</strong>
+          </span>
+          <span class="crx-hero-chip">
+            <i class="bi bi-journal-check"></i>
+            Subjects: <strong>{{ summary.subject_count|default:0 }}</strong>
+          </span>
+          <span class="crx-hero-chip">
+            <i class="bi bi-check2-circle"></i>
+            Passed: <strong>{{ summary.passed_count|default:0 }}</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="crx-hero-actions">
+        <a class="btn crx-hero-btn crx-hero-btn-soft" href="{% url 'result:home' %}">
+          <i class="bi bi-house"></i> Dashboard
+        </a>
+
+        <a class="btn crx-hero-btn crx-hero-btn-soft" href="{{ back_url }}">
+          <i class="bi bi-arrow-left"></i> Class Results
+        </a>
+
+        <button class="btn crx-hero-btn crx-hero-btn-green" id="btnPrint" type="button">
+          <i class="bi bi-printer"></i> Print
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="crx-meta-grid">
+    <div class="crx-meta-box">
+      <div class="crx-meta-label">Student</div>
+      <div class="crx-meta-value">{{ student_name }}</div>
+    </div>
+    <div class="crx-meta-box">
+      <div class="crx-meta-label">Class</div>
+      <div class="crx-meta-value">{% if student_class %}{{ student_class.name }}{% else %}—{% endif %}</div>
+    </div>
+    <div class="crx-meta-box">
+      <div class="crx-meta-label">Class Teacher</div>
+      <div class="crx-meta-value">{% if class_teacher %}{{ class_teacher }}{% else %}—{% endif %}</div>
+    </div>
+    <div class="crx-meta-box">
+      <div class="crx-meta-label">Remark</div>
+      <div class="crx-meta-value">{{ summary.remark|default:"—" }}</div>
+    </div>
+  </div>
+
+  <section class="crx-card">
+    <div class="crx-card-head">
+      <h3><i class="bi bi-bar-chart-line"></i> Summary & Analytics</h3>
+      <span>Performance overview for this student</span>
+    </div>
+    <div class="crx-card-body">
+
+      <div class="crx-kpi-grid">
+        <div class="crx-kpi">
+          <div class="crx-kpi-icon"><i class="bi bi-trophy"></i></div>
+          <div>
+            <div class="crx-kpi-num">
+              {% if summary.position %}{{ summary.position }}{% else %}—{% endif %}
+            </div>
+            <div class="crx-kpi-label">Position in class</div>
+          </div>
+        </div>
+
+        <div class="crx-kpi">
+          <div class="crx-kpi-icon"><i class="bi bi-speedometer2"></i></div>
+          <div>
+            <div class="crx-kpi-num">{{ summary.average|floatformat:1 }}</div>
+            <div class="crx-kpi-label">Overall average</div>
+          </div>
+        </div>
+
+        <div class="crx-kpi">
+          <div class="crx-kpi-icon"><i class="bi bi-calculator"></i></div>
+          <div>
+            <div class="crx-kpi-num">{{ summary.total_score|floatformat:1 }}</div>
+            <div class="crx-kpi-label">Total score</div>
+          </div>
+        </div>
+
+        <div class="crx-kpi">
+          <div class="crx-kpi-icon"><i class="bi bi-award"></i></div>
+          <div>
+            <div class="crx-kpi-num">{{ summary.total_points|floatformat:1 }}</div>
+            <div class="crx-kpi-label">Total points</div>
+          </div>
+        </div>
+
+        <div class="crx-kpi">
+          <div class="crx-kpi-icon"><i class="bi bi-journal-check"></i></div>
+          <div>
+            <div class="crx-kpi-num">{{ summary.subject_count|default:0 }}</div>
+            <div class="crx-kpi-label">Subjects counted</div>
+          </div>
+        </div>
+
+        <div class="crx-kpi">
+          <div class="crx-kpi-icon"><i class="bi bi-check2-circle"></i></div>
+          <div>
+            <div class="crx-kpi-num">{{ summary.passed_count|default:0 }}</div>
+            <div class="crx-kpi-label">Passed subjects</div>
+          </div>
+        </div>
+
+        <div class="crx-kpi">
+          <div class="crx-kpi-icon"><i class="bi bi-exclamation-triangle"></i></div>
+          <div>
+            <div class="crx-kpi-num">{{ summary.failed_count|default:0 }}</div>
+            <div class="crx-kpi-label">Failed subjects</div>
+          </div>
+        </div>
+
+        <div class="crx-kpi">
+          <div class="crx-kpi-icon"><i class="bi bi-stars"></i></div>
+          <div>
+            <div class="crx-kpi-num">{{ summary.letter|default:"—" }}</div>
+            <div class="crx-kpi-label">Final grade</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="crx-chart-grid">
+        <div class="crx-chart-box">
+          <div class="crx-chart-title">
+            <i class="bi bi-bar-chart-steps"></i> Subject scores
+          </div>
+          <div class="crx-chart-wrap">
+            <canvas id="chart-subject-scores"></canvas>
+          </div>
+        </div>
+
+        <div class="crx-chart-box">
+          <div class="crx-chart-title">
+            <i class="bi bi-pie-chart"></i> Result mix
+          </div>
+          <div class="crx-chart-wrap">
+            <canvas id="chart-result-mix"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="crx-split-grid">
+
+    <section class="crx-card">
+      <div class="crx-card-head">
+        <h3><i class="bi bi-table"></i> Subject Results</h3>
+        <span>All counted subjects for this student</span>
+      </div>
+
+      <div class="crx-card-body">
+        <div class="crx-toolbar mb-3">
+          <div>
+            <label class="crx-label">Search subject</label>
+            <div class="crx-input-wrap">
+              <i class="bi bi-search"></i>
+              <input id="qSubject" type="text" placeholder="Search subject name...">
+            </div>
+          </div>
+
+          <div>
+            <label class="crx-label">Filter grade</label>
+            <select id="gradeFilter">
+              <option value="">Any grade</option>
+              <option value="A">Grade A</option>
+              <option value="B">Grade B</option>
+              <option value="C">Grade C</option>
+              <option value="D">Grade D</option>
+              <option value="E">Grade E</option>
+              <option value="F">Grade F</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="crx-table-wrap">
+          <table class="crx-table">
+            <thead>
+              <tr>
+                <th style="width:60px;">#</th>
+                <th>Subject</th>
+                <th style="width:110px;">Score</th>
+                <th style="width:120px;">Grade</th>
+                <th style="width:100px;">Points</th>
+                <th style="min-width:150px;">Progress</th>
+                <th style="width:140px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="subjectTbody">
+              {% for row in subject_rows %}
+              <tr data-name="{{ row.subject.name }}" data-grade="{{ row.letter }}">
+                <td>{{ forloop.counter }}</td>
+                <td><strong>{{ row.subject.name }}</strong></td>
+                <td>{{ row.score|floatformat:1 }}</td>
+                <td>
+                  <span class="crx-grade-badge crx-grade-{{ row.letter|default:'x'|lower }}">
+                    {{ row.letter|default:"—" }}
+                  </span>
+                </td>
+                <td>{{ row.points|floatformat:1 }}</td>
+                <td>
+                  <div class="crx-progress">
+                    <div class="crx-progress-bar" style="width: {{ row.score|floatformat:0 }}%;"></div>
+                  </div>
+                </td>
+                <td>
+                  {% if row.letter == 'A' or row.letter == 'B' %}
+                    <span class="crx-status-badge crx-status-good">{{ row.status|default:"Good" }}</span>
+                  {% elif row.letter == 'C' or row.letter == 'D' %}
+                    <span class="crx-status-badge crx-status-mid">{{ row.status|default:"Average" }}</span>
+                  {% elif row.letter == 'E' or row.letter == 'F' %}
+                    <span class="crx-status-badge crx-status-bad">{{ row.status|default:"Fail" }}</span>
+                  {% else %}
+                    <span class="crx-status-badge crx-status-bad">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">
+                  Hakuna published subject results kwa mwanafunzi huyu.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="crx-card">
+      <div class="crx-card-head">
+        <h3><i class="bi bi-trophy"></i> Top 5 in Class</h3>
+        <span>Current student is highlighted</span>
+      </div>
+
+      <div class="crx-card-body">
+        {% if top_students %}
+        <div class="crx-rank-list">
+          {% for item in top_students %}
+          <div class="crx-rank-item {% if item.is_current %}active{% endif %}">
+            <div class="crx-rank-left">
+              <div class="crx-rank-pos">{{ item.position }}</div>
+              <div style="min-width:0;">
+                <div class="crx-rank-name">{{ item.name }}</div>
+                <div class="crx-rank-sub">
+                  {% if item.is_current %}
+                    Current student
+                  {% else %}
+                    Class ranking
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            <div class="crx-rank-score">{{ item.average|floatformat:1 }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-muted">No class leaderboard available.</div>
+        {% endif %}
+      </div>
+    </section>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  const btnPrint = document.getElementById('btnPrint');
+  if (btnPrint) {
+    btnPrint.addEventListener('click', () => window.print());
+  }
+
+  (function(){
+    const q = document.getElementById('qSubject');
+    const grade = document.getElementById('gradeFilter');
+    const tbody = document.getElementById('subjectTbody');
+
+    function apply(){
+      if (!tbody) return;
+      const term = (q?.value || '').toLowerCase().trim();
+      const g = (grade?.value || '').toUpperCase();
+      const rows = [...tbody.querySelectorAll('tr')];
+
+      rows.forEach(r => {
+        const name = (r.dataset.name || '').toLowerCase();
+        const rowGrade = (r.dataset.grade || '').toUpperCase();
+        const okName = !term || name.includes(term);
+        const okGrade = !g || rowGrade === g;
+        r.style.display = (okName && okGrade) ? '' : 'none';
+      });
+    }
+
+    q?.addEventListener('input', apply);
+    grade?.addEventListener('change', apply);
+    apply();
+  })();
+
+  const subjectLabels = [
+    {% for row in subject_rows %}
+      "{{ row.subject.name|escapejs }}"{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ];
+
+  const subjectScores = [
+    {% for row in subject_rows %}
+      {{ row.score|default:0 }}{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ];
+
+  const gradeOrder = ['A','B','C','D','E','F'];
+  const gradeCounts = [
+    {% for letter in "ABCDEF"|make_list %}
+      0{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ];
+
+  {% for row in subject_rows %}
+    (function(){
+      const idx = gradeOrder.indexOf("{{ row.letter|default:''|escapejs }}");
+      if (idx >= 0) gradeCounts[idx] += 1;
+    })();
+  {% endfor %}
+
+  const barCanvas = document.getElementById('chart-subject-scores');
+  if (barCanvas && subjectLabels.length) {
+    new Chart(barCanvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: subjectLabels,
+        datasets: [{
+          label: 'Score',
+          data: subjectScores,
+          backgroundColor: '#3b82f6',
+          borderColor: '#1d4ed8',
+          borderWidth: 1.5,
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { font: { size: 10 } }
+          },
+          x: {
+            ticks: { font: { size: 10 } }
+          }
+        }
+      }
+    });
+  }
+
+  const doughnutCanvas = document.getElementById('chart-result-mix');
+  if (doughnutCanvas) {
+    new Chart(doughnutCanvas.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: gradeOrder,
+        datasets: [{
+          data: gradeCounts,
+          backgroundColor: ['#22c55e','#3b82f6','#eab308','#f97316','#ef4444','#991b1b'],
+          borderColor: '#ffffff',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { font: { size: 10 } }
+          }
+        },
+        cutout: '58%'
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,273 @@
+{% load humanize static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8" />
+  <title>Ankara {{ invoice.invoice_number }}</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* (same styles as your original; unchanged) */
+    @page{ size:A4 portrait; margin:16mm 13mm 18mm }
+    :root{
+      --bg:#f2f2f7; --card:#ffffff; --sep:#e5e7eb; --ink:#0f172a; --muted:#64748b;
+      --blue:#0a84ff; --violet:#7c3aed; --green:#16a34a; --amber:#f59e0b; --red:#ef4444;
+      --radius:20px; --shadow:0 6px 28px rgba(2,8,23,.08);
+      --fz:11.6px; --fz-sm:10.6px;
+    }
+    *{ box-sizing:border-box }
+    html,body{ margin:0; background:var(--bg); color:var(--ink); font:400 var(--fz)/1.55 Inter,system-ui,-apple-system,sans-serif; }
+
+    .wrap{
+      max-width:820px; margin:auto; background:var(--card); border-radius:var(--radius);
+      border:1px solid var(--sep); box-shadow:var(--shadow); padding:26px 28px;
+    }
+
+    .head{ display:flex; align-items:center; gap:16px }
+    .logo{ width:74px; height:74px; border-radius:16px; object-fit:cover; box-shadow:0 2px 10px rgba(2,8,23,.14) }
+    .title{ margin:0; font:800 1.25rem/1 Inter; letter-spacing:.2px; color:var(--blue) }
+    .sub{ margin:2px 0 0; color:var(--muted); font-size:var(--fz-sm) }
+    .hr{
+      height:3px; border:none; margin:18px 0 16px; border-radius:999px;
+      background:linear-gradient(90deg,var(--violet) 0,#60a5fa 45%,var(--green) 100%);
+    }
+
+    table{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
+    th,td{ padding:6px 7px; vertical-align:top }
+    th{ text-align:left; font-weight:700 }
+    .num{ text-align:right }
+
+    .meta th{ width:28% }
+    .meta td{ background:#f8fafc }
+    .meta tr + tr td{ border-top:1px solid var(--sep) }
+
+    h2{ margin:20px 0 8px; font:700 .95rem/1 Inter; color:#334155 }
+
+    .thead th{
+      font-size:var(--fz-sm); text-transform:uppercase; letter-spacing:.3px;
+      background:#f1f5f9; border-bottom:1px solid var(--sep);
+    }
+    tbody tr:nth-child(even) td{ background:#fbfdff }
+
+    .badge{
+      display:inline-block; padding:.18rem .55rem; border-radius:999px; font-weight:800; font-size:.78rem;
+      background:#e5e7eb; color:#111827
+    }
+    .badge.green{ background:#dcfce7; color:#065f46 }
+    .badge.yellow{ background:#fef9c3; color:#854d0e }
+    .status-ok{ color:var(--green); font-weight:800 }
+    .status-open{ color:var(--amber); font-weight:800 }
+
+    .totals{ max-width:360px; margin:18px 0 0 auto; border-collapse:separate; border-spacing:0 4px }
+    .totals .label{ width:58%; color:var(--muted) }
+    .totals .val{ width:42%; text-align:right; font-weight:600 }
+    .totals .grand .label{ color:#0f172a; font-weight:800 }
+
+    .sig{ width:46%; text-align:center; margin-top:44px }
+    .sig .line{ height:1px; background:#111827; margin:34px 0 6px }
+    .print{ position:fixed; top:14px; right:16px; z-index:1000; border:none; border-radius:999px;
+            padding:7px 16px; background:#111827; color:#fff; font:800 11.5px/1 Inter; box-shadow:0 4px 18px rgba(2,8,23,.18); cursor:pointer }
+    @media print{
+      body{ background:#fff; -webkit-print-color-adjust:exact }
+      .wrap{ border:none; box-shadow:none; padding:0 }
+      .print{ display:none }
+      table,tr,td,th{ page-break-inside:avoid }
+    }
+  </style>
+</head>
+<body>
+
+<button class="print" onclick="window.print()">🖨 Chapisha</button>
+
+<section class="wrap">
+  <div class="head">
+    <img src="{% static 'images/logo.jpg' %}" class="logo" alt="Logo">
+    <div>
+      <h1 class="title">Victory English Medium pre & primary School</h1>
+      <div class="sub">📍 Biharamulo — kagera &nbsp;•&nbsp; 📞 0757613972 &nbsp;•&nbsp; 🌐 www.victoryschools.ac.tz</div>
+    </div>
+  </div>
+  <hr class="hr">
+
+  <table class="meta">
+    <tr>
+      <th>Ankara #</th><td>{{ invoice.invoice_number }}</td>
+      <th>Tarehe</th><td>{{ invoice.created_at|date:"d M Y" }}</td>
+    </tr>
+    <tr>
+      <th>Hadi (Due)</th><td>{{ invoice.due_date|date:"d M Y" }}</td>
+      <th>Hali</th>
+      <td>
+        {% if invoice.status|upper == "CLOSED" %}
+          <span class="badge green">IMEKAMILIKA</span>
+        {% else %}
+          <span class="badge yellow">INAENDELEA</span>
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <th>Mwaka</th><td>{{ invoice.session }}</td>
+      <th>Muhula</th><td>{{ invoice.installment|default:"—" }}</td>
+    </tr>
+    <tr>
+      <th>Mwanafunzi</th><td>{{ invoice.student }}</td>
+      <th>Darasa</th><td>{{ invoice.class_for|default:"—" }}</td>
+    </tr>
+    <tr>
+      <th>Usajili #</th><td>{{ invoice.student.registration_number|default:"—" }}</td>
+      <td></td><td></td>
+    </tr>
+  </table>
+
+  {% if items %}
+    <h2>🗂 Vipengele</h2>
+    <table>
+      <thead class="thead"><tr>
+        <th>Maelezo</th><th class="num">QTY</th><th class="num">Bei/TZS</th><th class="num">Jumla/TZS</th>
+      </tr></thead>
+      <tbody>
+        {% for it in items %}
+          <tr>
+            <td>{{ it.description|default:it.name|default:"—" }}</td>
+            <td class="num">{{ it.quantity|default:"—" }}</td>
+            <td class="num">{{ it.unit_price|default:it.price|default:0|intcomma }}</td>
+            <td class="num">{{ it.amount|default:it.total|default:0|intcomma }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% if receipts %}
+    <h2>🧾 Malipo (Ankara hii)</h2>
+    <table>
+      <thead class="thead"><tr>
+        <th>#</th><th>Tarehe</th><th class="num">Kiasi</th><th>Njia</th><th>Rejea</th>
+      </tr></thead>
+      <tbody>
+        {% for r in receipts %}
+          <tr>
+            <td>{{ r.receipt_number }}</td>
+            <td>{{ r.date_paid|date:"d M Y" }}</td>
+            <td class="num">{{ r.amount_paid|intcomma }}</td>
+            <td>{{ r.get_payment_method_display }}</td>
+            <td>{{ r.transaction_reference|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr style="font-weight:800;border-top:1px solid var(--sep)">
+          <td colspan="2">Jumla (ankara hii)</td>
+          <td class="num">{{ total_paid_this|intcomma }}</td>
+          <td colspan="2"></td>
+        </tr>
+        {% if credit_on_invoice > 0 %}
+        <tr>
+          <td colspan="5" class="num" style="color:#065f46;font-weight:800">
+            Ziada (CREDIT) kwenye ankara hii: {{ credit_on_invoice|intcomma }}
+          </td>
+        </tr>
+        {% endif %}
+      </tfoot>
+    </table>
+  {% endif %}
+
+  <h2>📅 Muhtasari wa Mwaka — {{ invoice.session }}</h2>
+  <table>
+    <thead class="thead"><tr>
+      <th>Muhula</th><th>Ankara #</th>
+      <th class="num">Expected</th><th class="num">Cash</th><th class="num">Credit</th>
+      <th class="num">Balance</th><th>Hali</th>
+    </tr></thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.inst }}</td>
+          <td>{{ r.invoice_no }}</td>
+          <td class="num">{{ r.expected|intcomma }}</td>
+          <td class="num">{{ r.cash|intcomma }}</td>
+          <td class="num">{{ r.credit|intcomma }}</td>
+          <td class="num">
+            {% if r.balance < 0 %}
+              ({{ r.balance|floatformat:2|slice:"1:"|intcomma }})
+            {% else %}
+              {{ r.balance|intcomma }}
+            {% endif %}
+          </td>
+          <td>
+            {% if r.status == "CLOSED" %}
+              <span class="status-ok">Closed</span>
+            {% else %}
+              <span class="status-open">Active</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr style="font-weight:800;border-top:1px solid var(--sep)">
+        <td colspan="2">Jumla</td>
+        <td class="num">{{ tot_exp|intcomma }}</td>
+        <td class="num">{{ tot_cash|intcomma }}</td>
+        <td class="num">{{ tot_credit|intcomma }}</td>
+        <td class="num">
+          {% if tot_bal < 0 %}({{ tot_bal|floatformat:2|slice:"1:"|intcomma }})
+          {% else %}{{ tot_bal|intcomma }}{% endif %}
+        </td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <table class="totals">
+    <tr><td class="label">Jumla ya Ankara (subtotal)</td><td class="val">{{ invoice.invoice_amount|intcomma }}</td></tr>
+    <tr><td class="label">Salio la awali (kabla ya ankara hii)</td><td class="val">{{ previous_balance|intcomma }}</td></tr>
+    <tr>
+      {% with paid=tot_cash|add:tot_credit %}
+        <td class="label">Jumla iliyolipwa (cash + credit)</td><td class="val">{{ paid|intcomma }}</td>
+      {% endwith %}
+    </tr>
+
+    {% if credit_on_invoice > 0 %}
+      <tr><td class="label">Ziada kwenye ankara hii (CREDIT)</td>
+          <td class="val">({{ credit_on_invoice|intcomma }})</td></tr>
+    {% endif %}
+    {% if wallet_credit > 0 %}
+      <tr><td class="label">Wallet credit (mwanafunzi)</td>
+          <td class="val">({{ wallet_credit|intcomma }})</td></tr>
+    {% endif %}
+
+    <tr class="grand">
+      <td class="label">Deni/Salio kwa jumla</td>
+      <td class="val">
+        {% if overall_balance < 0 %}
+          <span class="badge green">CREDIT</span>
+          ({{ overall_balance|floatformat:2|slice:"1:"|intcomma }})
+        {% else %}
+          {% if overall_balance == 0 %}<span class="badge green">IMEKAMILIKA</span>{% endif %}
+          {{ overall_balance|intcomma }}
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <h2>💳 Njia za Malipo</h2>
+  <ul style="margin:6px 0 0 18px; font-size:var(--fz-sm); line-height:1.6">
+    <li><strong>NMB Bank</strong> — {{ banks.NMB.name }} — A/C <strong>{{ banks.NMB.acct }}</strong></li>
+    <li><strong>CRDB Bank</strong> — {{ banks.CRDB.name }} — A/C <strong>{{ banks.CRDB.acct }}</strong></li>
+  </ul>
+  <p style="margin-top:4px;color:var(--muted);font-size:var(--fz-sm)">Taja namba ya ankara kwenye kila malipo. Asante!</p>
+
+  <div class="sig">
+    <div class="line"></div>
+    Sahihi ya Mhasibu
+  </div>
+
+  <footer style="margin-top:34px;text-align:center;color:var(--muted);font-size:var(--fz-sm)">
+    Imetolewa {{ now|date:"d F Y • H:i" }} — Victory SMS
+  </footer>
+</section>
+
+</body>
+</html>

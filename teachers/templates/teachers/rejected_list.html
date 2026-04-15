@@ -1,0 +1,182 @@
+{% extends "teachers/teacher_base.html" %}
+{% load tz humanize %}
+
+{% block title %}Rejected Scores • Fix Queue{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --paper:#ffffff; --wash:#f8fafc; --brd:#e5e7eb;
+    --p:#2563eb; --indigo:#4f46e5; --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+  }
+
+  .hero{
+    background: radial-gradient(1200px 220px at 10% -40%, rgba(59,130,246,.25), transparent 60%),
+                radial-gradient(900px 180px at 80% -40%, rgba(79,70,229,.25), transparent 60%),
+                linear-gradient(135deg,#0f172a 0%, #1e3a8a 34%, #2563eb 100%);
+    color:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(2,6,23,.25);padding:12px 14px;
+  }
+  .hero .title{margin:0;font-weight:900;letter-spacing:.2px}
+  .hero .sub{opacity:.85;font-size:.85rem;margin-top:.1rem}
+  .pill{display:inline-flex;align-items:center;gap:.4rem;padding:.32rem .6rem;border-radius:999px;font-weight:800;font-size:.75rem}
+  .pill.soft{background:rgba(255,255,255,.14)}
+  .pill.light{background:#fff;color:#0f172a;border:1px solid rgba(15,23,42,.08)}
+
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  .input{border:1px solid var(--brd);background:#fff;border-radius:12px;padding:10px 12px;min-width:240px}
+  .select{border:1px solid var(--brd);background:#fff;border-radius:12px;padding:10px 12px}
+  .btn{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--brd);background:#fff;color:#0f172a;
+       padding:9px 12px;border-radius:12px;font-weight:800;text-decoration:none;line-height:1}
+  .btn.brand{background:linear-gradient(135deg,var(--p),var(--indigo));border-color:transparent;color:#fff}
+  .btn.ghost{background:var(--wash)}
+
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+  .card{grid-column:span 4;background:var(--paper);border:1px solid var(--brd);border-radius:16px;overflow:hidden;
+        box-shadow:0 8px 22px rgba(2,6,23,.06);display:flex;flex-direction:column}
+  @media(max-width:1200px){.card{grid-column:span 6}}
+  @media(max-width:780px){.card{grid-column:span 12}}
+
+  .c-head{padding:10px 12px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .c-title{margin:0;font-weight:900;font-size:1rem;color:#0b2b61;display:flex;gap:.5rem;align-items:center}
+  .c-meta{display:flex;flex-wrap:wrap;gap:6px}
+  .badge{display:inline-flex;gap:.4rem;align-items:center;border-radius:999px;padding:.25rem .55rem;border:1px solid var(--brd);
+         font-size:.72rem;font-weight:800;background:#f8fafc;color:#334155}
+  .badge.status-open{background:#dcfce7;border-color:#86efac;color:#065f46}
+  .badge.status-published{background:#eef2ff;border-color:#c7d2fe;color:#1e3a8a}
+  .badge.status-closed{background:#fee2e2;border-color:#fecaca;color:#991b1b}
+  .c-body{padding:12px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{display:inline-flex;gap:.45rem;align-items:center;padding:.38rem .65rem;border-radius:999px;background:#f1f5f9;border:1px solid #e2e8f0;
+        font-size:.78rem;color:#334155}
+  .chip.red{background:#fff7ed;border-color:#fde68a;color:#7c2d12}
+  .count{font-weight:900}
+  .foot{padding:10px 12px;border-top:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center}
+  .dim{color:var(--muted);font-size:.8rem}
+  .mini{font-size:.72rem}
+  .mute{color:var(--muted)}
+  .link{color:var(--p);text-decoration:none;font-weight:800}
+
+  /* empty */
+  .empty{border:2px dashed #cbd5e1;border-radius:16px;padding:18px;background:#f8fafc;text-align:center;color:#475569}
+  .empty .big{font-size:1.05rem;font-weight:900}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+
+  <!-- Hero -->
+  <section class="hero mb-3">
+    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+      <div>
+        <h2 class="title">🚩 Rejected Scores</h2>
+        <div class="sub">Fix and resubmit your rejected entries quickly</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'teachers:entry-select' %}" class="pill light">✍️ Enter new scores</a>
+        <a href="{% url 'teachers:teacher_dashboard' %}" class="pill soft">📊 Dashboard</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tools -->
+  <section class="toolbar">
+    <input id="q" class="input" type="text" placeholder="Search window / class / subject…">
+    <select id="sort" class="select">
+      <option value="date_desc">Sort: Newest first</option>
+      <option value="date_asc">Sort: Oldest first</option>
+      <option value="name">Sort: Name (A→Z)</option>
+    </select>
+    <span class="mute mini ms-auto"><span id="shown">0</span> shown</span>
+  </section>
+
+  <!-- Cards -->
+  {% if groups %}
+    <section class="grid" id="grid">
+      {% for g in groups %}
+      {% with w=g.window c=g.student_class s=g.subject %}
+      <article class="card"
+               data-key="{{ w.name }} {{ c.name }} {{ s.name }}"
+               data-date="{{ w.open_from|default:w.created_at|date:'U' }}"
+               data-name="{{ w.name }} {{ c.name }} {{ s.name }}">
+        <div class="c-head">
+          <h3 class="c-title">
+            <i class="bi bi-flag"></i> {{ s.name }}
+          </h3>
+          <div class="c-meta">
+            {% if w.is_open_now or w.status == 'open' %}
+              <span class="badge status-open">Open</span>
+            {% elif w.status == 'published' %}
+              <span class="badge status-published">Published</span>
+            {% else %}
+              <span class="badge status-closed">{{ w.get_status_display|default:w.status|title }}</span>
+            {% endif %}
+            <span class="badge"><i class="bi bi-mortarboard"></i> {{ c.name }}</span>
+            <span class="badge"><i class="bi bi-collection"></i> {{ w.exam_type }}</span>
+          </div>
+        </div>
+
+        <div class="c-body">
+          <div class="row">
+            <span class="chip red"><i class="bi bi-exclamation-octagon"></i> <span class="count">{{ g.count }}</span> rejected</span>
+            {% if w.open_to %}
+              <span class="chip"><i class="bi bi-calendar2-week"></i> Closes {{ w.open_to|localtime|date:"d M, H:i" }}</span>
+            {% endif %}
+            <span class="chip"><i class="bi bi-clock-history"></i> Opened {{ w.open_from|default:w.created_at|naturaltime }}</span>
+          </div>
+          <a class="btn brand" href="{{ g.url }}">Fix now</a>
+        </div>
+
+        <div class="foot">
+          <div class="dim mini">
+            Window: <strong>{{ w.name }}</strong>
+          </div>
+          <a class="link mini" href="{% url 'teachers:teacher_windows' %}"><i class="bi bi-calendar3"></i> All windows</a>
+        </div>
+      </article>
+      {% endwith %}
+      {% endfor %}
+    </section>
+  {% else %}
+    <div class="empty">
+      <div class="big">All clear — no rejected rows 🎉</div>
+      <div class="mt-1">Head to <a href="{% url 'teachers:entry-select' %}" class="link">Enter Scores</a> or view <a class="link" href="{% url 'teachers:teacher_dashboard' %}">Dashboard</a>.</div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const $ = (s, r=document)=>r.querySelector(s);
+  const $$ = (s, r=document)=>Array.from(r.querySelectorAll(s));
+  const cards = $$('#grid .card');
+  const q = $('#q'), sort = $('#sort'), shown = $('#shown');
+
+  function apply(){
+    const term = (q?.value||'').toLowerCase().trim();
+    let live = cards;
+    // filter
+    live.forEach(c=>{
+      const key = (c.getAttribute('data-key')||'').toLowerCase();
+      c.style.display = (!term || key.includes(term)) ? '' : 'none';
+    });
+    live = cards.filter(c => c.style.display !== 'none');
+
+    // sort
+    const mode = sort?.value || 'date_desc';
+    const cmp = {
+      'date_desc': (a,b)=> Number(b.dataset.date)-Number(a.dataset.date),
+      'date_asc' : (a,b)=> Number(a.dataset.date)-Number(b.dataset.date),
+      'name'     : (a,b)=> (a.dataset.name||'').localeCompare(b.dataset.name||'')
+    }[mode] || (()=>0);
+    live.sort(cmp).forEach(c=> c.parentNode.appendChild(c));
+    shown.textContent = live.length;
+  }
+  q?.addEventListener('input', apply);
+  sort?.addEventListener('change', apply);
+  apply();
+})();
+</script>
+{% endblock %}

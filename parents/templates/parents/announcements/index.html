@@ -1,0 +1,714 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}Matangazo ya Shule{% endblock %}
+{% block page_kicker %}School updates{% endblock %}
+{% block page_title %}Matangazo ya shule{% endblock %}
+{% block page_subtitle %}Orodha ya matangazo yaliyotumwa kwa mzazi huyu{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pp-page-head{display:none}
+
+  .pa-shell{
+    display:grid;
+    gap:1rem;
+  }
+
+  .pa-hero,
+  .pa-toolbar,
+  .pa-card,
+  .pa-empty,
+  .pa-pagination a,
+  .pa-pagination span{
+    background:linear-gradient(180deg,var(--pp-surface),var(--pp-surface-strong));
+    border:1px solid var(--pp-line);
+    box-shadow:var(--pp-shadow-md);
+  }
+
+  .pa-hero{
+    border-radius:30px;
+    padding:1rem;
+    display:grid;
+    gap:.95rem;
+    overflow:hidden;
+    position:relative;
+    background:
+      radial-gradient(circle at top right, rgba(14,165,233,.14), transparent 28%),
+      radial-gradient(circle at bottom left, rgba(20,184,166,.10), transparent 22%),
+      linear-gradient(180deg,var(--pp-surface),var(--pp-surface-strong));
+  }
+
+  .pa-hero-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .pa-hero-main{
+    display:flex;
+    align-items:flex-start;
+    gap:.9rem;
+    min-width:0;
+  }
+
+  .pa-hero-icon{
+    width:58px;
+    height:58px;
+    border-radius:20px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    color:#fff;
+    font-size:1.12rem;
+    background:var(--pp-brand-grad);
+    box-shadow:0 18px 28px rgba(14,165,233,.18);
+  }
+
+  .pa-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    min-height:30px;
+    padding:0 .76rem;
+    border-radius:999px;
+    background:var(--pp-soft-grad);
+    border:1px solid color-mix(in srgb, var(--pp-primary) 16%, var(--pp-line));
+    color:var(--pp-teal-2);
+    font-size:.64rem;
+    font-weight:850;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+  }
+
+  .pa-title{
+    margin:.62rem 0 0;
+    font-size:clamp(1.36rem, 2vw, 2.1rem);
+    line-height:.96;
+    font-weight:930;
+    letter-spacing:-.05em;
+    color:var(--pp-text);
+  }
+
+  .pa-subtitle{
+    margin:.44rem 0 0;
+    max-width:68ch;
+    font-size:.82rem;
+    line-height:1.75;
+    font-weight:610;
+    color:var(--pp-muted);
+  }
+
+  .pa-hero-actions{
+    display:flex;
+    align-items:center;
+    gap:.55rem;
+    flex-wrap:wrap;
+  }
+
+  .pa-btn{
+    min-height:40px;
+    padding:0 .96rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.5rem;
+    background:var(--pp-surface-strong);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    font-size:.73rem;
+    font-weight:820;
+    box-shadow:var(--pp-shadow-sm);
+    text-decoration:none;
+    transition:.18s ease;
+    cursor:pointer;
+  }
+  .pa-btn:hover{transform:translateY(-1px);color:var(--pp-text)}
+  .pa-btn.primary{color:#fff;background:var(--pp-nav-grad);border-color:transparent}
+
+  .pa-stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:.7rem;
+  }
+
+  .pa-stat{
+    padding:.82rem .86rem;
+    border-radius:20px;
+    background:var(--pp-surface-strong);
+    border:1px solid var(--pp-line);
+  }
+
+  .pa-stat small{
+    display:block;
+    font-size:.58rem;
+    font-weight:820;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--pp-muted);
+  }
+
+  .pa-stat strong{
+    display:block;
+    margin-top:.34rem;
+    font-size:1rem;
+    line-height:1;
+    font-weight:900;
+    color:var(--pp-text);
+  }
+
+  .pa-toolbar{
+    border-radius:24px;
+    padding:.82rem;
+    display:grid;
+    gap:.8rem;
+  }
+
+  .pa-search{
+    min-height:50px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    gap:.7rem;
+    padding:0 .95rem;
+    background:var(--pp-surface-strong);
+    border:1px solid var(--pp-line);
+  }
+
+  .pa-search i{color:var(--pp-muted)}
+
+  .pa-search input{
+    flex:1 1 auto;
+    min-width:0;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:.8rem;
+    font-weight:650;
+  }
+
+  .pa-chip-row{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    flex-wrap:wrap;
+  }
+
+  .pa-chip{
+    min-height:34px;
+    padding:0 .82rem;
+    border-radius:999px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-surface-strong);
+    color:var(--pp-muted);
+    font-size:.68rem;
+    font-weight:800;
+    display:inline-flex;
+    align-items:center;
+    gap:.42rem;
+    cursor:pointer;
+    transition:.18s ease;
+  }
+
+  .pa-chip.is-active{
+    color:#fff;
+    border-color:transparent;
+    background:var(--pp-nav-grad);
+    box-shadow:0 14px 22px rgba(14,165,233,.16);
+  }
+
+  .pa-list{
+    display:grid;
+    gap:.82rem;
+  }
+
+  .pa-card{
+    border-radius:26px;
+    padding:1rem;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:.95rem;
+    align-items:flex-start;
+    transition:.18s ease;
+  }
+
+  .pa-card:hover{transform:translateY(-1px)}
+
+  .pa-card.is-unread{
+    border-color:color-mix(in srgb, var(--pp-primary) 20%, var(--pp-line));
+    box-shadow:0 0 0 1px rgba(14,165,233,.08), var(--pp-shadow-md);
+  }
+
+  .pa-avatar{
+    width:52px;
+    height:52px;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1rem;
+    flex:0 0 auto;
+    background:var(--pp-brand-grad);
+    box-shadow:0 14px 24px rgba(14,165,233,.16);
+  }
+
+  .pa-avatar.is-direct{background:linear-gradient(135deg,#ef4444,#dc2626)}
+  .pa-avatar.is-class{background:linear-gradient(135deg,#22c55e,#10b981)}
+  .pa-avatar.is-pinned{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+
+  .pa-main{min-width:0}
+
+  .pa-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:.8rem;
+  }
+
+  .pa-item-title{
+    margin:0;
+    font-size:.98rem;
+    line-height:1.35;
+    font-weight:860;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .pa-item-sub{
+    margin:.28rem 0 0;
+    font-size:.72rem;
+    line-height:1.66;
+    font-weight:620;
+    color:var(--pp-muted);
+  }
+
+  .pa-body{
+    margin-top:.74rem;
+    font-size:.8rem;
+    line-height:1.8;
+    font-weight:640;
+    color:var(--pp-text-2);
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .pa-meta{
+    margin-top:.76rem;
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+    flex-wrap:wrap;
+  }
+
+  .pa-pill{
+    min-height:28px;
+    padding:0 .72rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    font-size:.62rem;
+    font-weight:820;
+    border:1px solid var(--pp-line);
+    background:var(--pp-surface-strong);
+    color:var(--pp-text);
+  }
+
+  .pa-pill.green{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+  .pa-pill.red{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+  .pa-pill.orange{background:#ffedd5;color:#9a3412;border-color:#fdba74}
+  .pa-pill.blue{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+
+  .pa-attachment{
+    margin-top:.78rem;
+    display:flex;
+    align-items:center;
+    gap:.72rem;
+    padding:.82rem;
+    border-radius:18px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-surface-strong);
+  }
+
+  .pa-attachment-icon{
+    width:40px;
+    height:40px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    background:var(--pp-soft-grad);
+    color:var(--pp-primary);
+    border:1px solid color-mix(in srgb, var(--pp-primary) 14%, var(--pp-line));
+  }
+
+  .pa-attachment-copy{min-width:0;flex:1 1 auto}
+
+  .pa-attachment-name{
+    font-size:.72rem;
+    line-height:1.45;
+    font-weight:780;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .pa-attachment-sub{
+    margin-top:.18rem;
+    font-size:.66rem;
+    line-height:1.6;
+    color:var(--pp-muted);
+    font-weight:600;
+  }
+
+  .pa-attachment-link,
+  .pa-open{
+    min-height:36px;
+    padding:0 .9rem;
+    border-radius:999px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-surface);
+    color:var(--pp-text);
+    font-size:.68rem;
+    font-weight:820;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.42rem;
+    text-decoration:none;
+  }
+
+  .pa-side{
+    min-width:96px;
+    display:grid;
+    justify-items:end;
+    gap:.6rem;
+  }
+
+  .pa-time{
+    font-size:.66rem;
+    line-height:1.55;
+    font-weight:700;
+    color:var(--pp-muted);
+    text-align:right;
+    white-space:nowrap;
+  }
+
+  .pa-dot{
+    width:10px;
+    height:10px;
+    border-radius:999px;
+    background:var(--pp-success-grad);
+    box-shadow:0 0 0 7px rgba(34,197,94,.10);
+    animation:paPulse 1.8s infinite;
+  }
+
+  .pa-empty{
+    border-radius:28px;
+    padding:2rem 1.15rem;
+    text-align:center;
+  }
+
+  .pa-empty-icon{
+    width:74px;
+    height:74px;
+    margin:0 auto 1rem;
+    border-radius:24px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1.45rem;
+    background:var(--pp-brand-grad);
+    box-shadow:0 18px 30px rgba(14,165,233,.18);
+  }
+
+  .pa-empty h3{
+    margin:0;
+    font-size:1.2rem;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:-.04em;
+    color:var(--pp-text);
+  }
+
+  .pa-empty p{
+    margin:.72rem 0 0;
+    font-size:.8rem;
+    line-height:1.78;
+    font-weight:620;
+    color:var(--pp-muted);
+  }
+
+  .pa-pagination{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.6rem;
+    flex-wrap:wrap;
+  }
+
+  .pa-pagination a,
+  .pa-pagination span{
+    min-height:40px;
+    padding:0 .95rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.42rem;
+    font-size:.72rem;
+    font-weight:820;
+    color:var(--pp-text);
+    text-decoration:none;
+  }
+
+  .pa-pagination .meta{color:var(--pp-muted)}
+
+  @keyframes paPulse{
+    0%{transform:scale(1);box-shadow:0 0 0 0 rgba(34,197,94,.24)}
+    70%{transform:scale(1.05);box-shadow:0 0 0 10px rgba(34,197,94,0)}
+    100%{transform:scale(1);box-shadow:0 0 0 0 rgba(34,197,94,0)}
+  }
+
+  @media (max-width: 860px){
+    .pa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+
+  @media (max-width: 780px){
+    .pa-card{grid-template-columns:auto minmax(0,1fr)}
+    .pa-side{grid-column:2;justify-items:start;min-width:0}
+    .pa-time{text-align:left}
+  }
+
+  @media (max-width: 560px){
+    .pa-hero,.pa-toolbar,.pa-card,.pa-empty{border-radius:22px}
+    .pa-hero,.pa-toolbar,.pa-card{padding:.86rem}
+    .pa-hero-icon,.pa-avatar{width:48px;height:48px;border-radius:16px}
+    .pa-stats{grid-template-columns:1fr}
+    .pa-hero-actions{width:100%}
+    .pa-hero-actions .pa-btn{flex:1 1 auto}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pa-shell">
+      <div class="pa-hero-actions">
+        {% if notification_nav_url %}
+          <a href="{{ notification_nav_url }}" class="pa-btn"><i class="fa-regular fa-bell"></i><span>Notifications</span></a>
+        {% endif %}
+        <button type="button" class="pa-btn primary" id="paRefreshBtn"><i class="fa-solid fa-rotate"></i><span>Refresh</span></button>
+      </div>
+    </div>
+
+    <div class="pa-stats">
+      <div class="pa-stat">
+        <small>Total</small>
+        <strong id="paTotalCount">{% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ recipients|length }}{% endif %}</strong>
+      </div>
+      <div class="pa-stat">
+        <small>Unread</small>
+        <strong id="paUnreadCount">0</strong>
+      </div>
+      <div class="pa-stat">
+        <small>Page</small>
+        <strong>{% if page_obj %}{{ page_obj.number }}{% else %}1{% endif %}</strong>
+      </div>
+      <div class="pa-stat">
+        <small>Mode</small>
+        <strong>{% if unread_only %}Unread{% else %}All{% endif %}</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="pa-toolbar">
+    <label class="pa-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="paSearchInput" placeholder="Search title, body, class, subject...">
+    </label>
+
+    <div class="pa-chip-row">
+      <button type="button" class="pa-chip is-active" data-filter="all"><i class="fa-solid fa-table-cells"></i><span>All</span></button>
+      <button type="button" class="pa-chip" data-filter="unread"><i class="fa-solid fa-circle-dot"></i><span>Unread</span></button>
+      <button type="button" class="pa-chip" data-filter="pinned"><i class="fa-solid fa-thumbtack"></i><span>Pinned</span></button>
+      <button type="button" class="pa-chip" data-filter="class"><i class="fa-solid fa-school"></i><span>Class</span></button>
+      <button type="button" class="pa-chip" data-filter="direct"><i class="fa-solid fa-user"></i><span>Direct</span></button>
+    </div>
+  </section>
+
+  <section class="pa-list" id="paAnnouncementList">
+    {% for recipient in recipients %}
+      {% with ann=recipient.announcement %}
+      <article
+        class="pa-card {% if not recipient.is_read and not recipient.read_at %}is-unread{% endif %}"
+        data-read="{% if recipient.is_read or recipient.read_at %}1{% else %}0{% endif %}"
+        data-pinned="{% if ann.pinned %}1{% else %}0{% endif %}"
+        data-scope="{{ ann.scope_type|default:'' }}"
+        data-search="{{ ann.title|default:''|lower }} {{ ann.body|default:''|lower }} {{ ann.scope_type|default:''|lower }} {{ ann.student_class|default:''|lower }} {{ ann.subject|default:''|lower }} {{ ann.student|default:''|lower }}"
+      >
+        <div class="pa-avatar {% if ann.pinned %}is-pinned{% elif ann.scope_type == 'single_parent' or ann.scope_type == 'single_student_parent' %}is-direct{% elif ann.scope_type == 'class' or ann.scope_type == 'subject_class' %}is-class{% endif %}">
+          {% if ann.pinned %}
+            <i class="fa-solid fa-thumbtack"></i>
+          {% elif ann.scope_type == 'single_parent' or ann.scope_type == 'single_student_parent' %}
+            <i class="fa-solid fa-user"></i>
+          {% elif ann.scope_type == 'class' or ann.scope_type == 'subject_class' %}
+            <i class="fa-solid fa-school"></i>
+          {% else %}
+            <i class="fa-solid fa-bullhorn"></i>
+          {% endif %}
+        </div>
+
+        <div class="pa-main">
+          <div class="pa-top">
+            <div>
+              <h2 class="pa-item-title">{{ ann.title|default:"School announcement" }}</h2>
+              <p class="pa-item-sub">
+                {{ ann.posted_by|default:"School" }}
+                {% if ann.student_class %} • {{ ann.student_class }}{% endif %}
+                {% if ann.subject %} • {{ ann.subject }}{% endif %}
+              </p>
+            </div>
+          </div>
+
+          <div class="pa-body">{{ ann.body|default:"No details available." }}</div>
+
+          <div class="pa-meta">
+            {% if ann.scope_type == 'single_parent' or ann.scope_type == 'single_student_parent' %}
+              <span class="pa-pill red"><i class="fa-solid fa-user"></i><span>Direct</span></span>
+            {% elif ann.scope_type == 'class' %}
+              <span class="pa-pill green"><i class="fa-solid fa-school"></i><span>Class</span></span>
+            {% elif ann.scope_type == 'subject_class' %}
+              <span class="pa-pill blue"><i class="fa-solid fa-book-open"></i><span>Subject Class</span></span>
+            {% else %}
+              <span class="pa-pill"><i class="fa-solid fa-broadcast-tower"></i><span>{{ ann.scope_type|default:"announcement" }}</span></span>
+            {% endif %}
+
+            {% if ann.pinned %}
+              <span class="pa-pill orange"><i class="fa-solid fa-thumbtack"></i><span>Pinned</span></span>
+            {% endif %}
+
+            {% if recipient.is_read or recipient.read_at %}
+              <span class="pa-pill"><i class="fa-solid fa-check-circle"></i><span>Read</span></span>
+            {% else %}
+              <span class="pa-pill green"><i class="fa-solid fa-sparkles"></i><span>Unread</span></span>
+            {% endif %}
+
+            {% if ann.student %}
+              <span class="pa-pill"><i class="fa-solid fa-user-graduate"></i><span>{{ ann.student }}</span></span>
+            {% endif %}
+          </div>
+
+          {% if ann.attachment %}
+            <div class="pa-attachment">
+              <div class="pa-attachment-icon"><i class="fa-solid fa-paperclip"></i></div>
+              <div class="pa-attachment-copy">
+                <div class="pa-attachment-name">{{ ann.attachment.name|default:"Attachment" }}</div>
+                <div class="pa-attachment-sub">Attachment imeambatanishwa kwenye tangazo hili.</div>
+              </div>
+              <a href="{{ ann.attachment.url }}" target="_blank" rel="noopener" class="pa-attachment-link">Open</a>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="pa-side">
+          <div class="pa-time">
+            {{ recipient.delivered_at|default:ann.publish_from|default:ann.created_at|date:"d M" }}<br>
+            {{ recipient.delivered_at|default:ann.publish_from|default:ann.created_at|date:"H:i" }}
+          </div>
+
+          <a href="{% url 'parents:announcement-detail' recipient.id %}" class="pa-open">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i><span>Open</span>
+          </a>
+
+          {% if not recipient.is_read and not recipient.read_at %}
+            <div class="pa-dot"></div>
+          {% endif %}
+        </div>
+      </article>
+      {% endwith %}
+    {% empty %}
+      <div class="pa-empty" id="paEmptyState">
+        <div class="pa-empty-icon"><i class="fa-solid fa-bullhorn"></i></div>
+        <h3>No announcements yet</h3>
+        <p>Bado hakuna tangazo la kuonyesha kwa sasa. Taarifa mpya zitaonekana hapa zikifika kwa recipient huyu.</p>
+      </div>
+    {% endfor %}
+  </section>
+
+  {% if page_obj and page_obj.has_other_pages %}
+    <nav class="pa-pagination">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}"><i class="fa-solid fa-arrow-left"></i><span>Previous</span></a>
+      {% endif %}
+
+      <span class="meta">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}"><span>Next</span><i class="fa-solid fa-arrow-right"></i></a>
+      {% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const list = document.getElementById('paAnnouncementList');
+  const searchInput = document.getElementById('paSearchInput');
+  const chips = Array.from(document.querySelectorAll('[data-filter]'));
+  const refreshBtn = document.getElementById('paRefreshBtn');
+  const totalCountEl = document.getElementById('paTotalCount');
+  const unreadCountEl = document.getElementById('paUnreadCount');
+  let activeFilter = 'all';
+
+  function applyFilter(){
+    if (!list) return;
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    const items = Array.from(list.querySelectorAll('.pa-card'));
+    let visible = 0;
+    let unreadVisible = 0;
+
+    items.forEach((item) => {
+      const isRead = item.dataset.read === '1';
+      const isPinned = item.dataset.pinned === '1';
+      const scope = item.dataset.scope || '';
+      const hay = item.dataset.search || '';
+      let ok = true;
+
+      if (activeFilter === 'unread') ok = !isRead;
+      else if (activeFilter === 'pinned') ok = isPinned;
+      else if (activeFilter === 'class') ok = scope === 'class' || scope === 'subject_class';
+      else if (activeFilter === 'direct') ok = scope === 'single_parent' || scope === 'single_student_parent';
+
+      if (q && !hay.includes(q)) ok = false;
+
+      item.style.display = ok ? '' : 'none';
+      if (ok) {
+        visible += 1;
+        if (!isRead) unreadVisible += 1;
+      }
+    });
+
+    if (totalCountEl) totalCountEl.textContent = String(visible);
+    if (unreadCountEl) unreadCountEl.textContent = String(unreadVisible);
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', function(){
+      chips.forEach((x) => x.classList.remove('is-active'));
+      this.classList.add('is-active');
+      activeFilter = this.dataset.filter || 'all';
+      applyFilter();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilter);
+  refreshBtn?.addEventListener('click', function(){ window.location.reload(); });
+  applyFilter();
+})();
+</script>
+{% endblock %}

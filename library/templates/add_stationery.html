@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Library • Stationery{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+  <div class="hdr-grad d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2>✏️ {{ form.instance.pk|yesno:"Edit Stationery,Add New Stationery" }}</h2>
+    <div class="d-flex gap-2">
+      <a href="{% url 'stationery_list' %}" class="btn btn-ghost btn-pill">View&nbsp;All</a>
+      <button type="submit" form="st-form" class="btn btn-primary btn-pill">Save</button>
+    </div>
+  </div>
+
+  <form id="st-form" method="post" class="card mt-3" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      {% for f in form.visible_fields %}
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ f.label }}</label>
+          {{ f }}
+          {% if f.errors %}<div class="tag tag-red mt-1">{{ f.errors|join:", " }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </form>
+
+  {% if message %}
+    <div class="alert alert-success mt-3">{{ message }}</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Content Dashboard · Victory{% endblock %}
+
+{% block content %}
+<div class="container-xxl py-4">
+
+  <!-- HEADER -->
+  <div class="v-head d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 p-3 rounded-3">
+    <div>
+      <h2 class="mb-0 fw-bold title-colored">Content Dashboard</h2>
+      <div class="small opacity-75">Manage posts, announcements, photos & documents</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary d-inline-flex align-items-center gap-2" href="{% url 'content:post_create' %}">
+        <i class="bi bi-plus-lg"></i> New Post
+      </a>
+      <a class="btn btn-info text-white d-inline-flex align-items-center gap-2" href="{% url 'content:photo_upload' %}">
+        <i class="bi bi-cloud-upload"></i> Upload Photo
+      </a>
+      <a class="btn btn-outline-secondary" href="{% url 'content:post_list' %}">Blog</a>
+      <a class="btn btn-outline-secondary" href="{% url 'content:announcements' %}">Announcements</a>
+      <a class="btn btn-outline-secondary" href="{% url 'content:album_list' %}">Graduations</a>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="row g-3">
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card kpi-sky h-100">
+        <div class="kpi-label">Total Posts</div>
+        <div class="kpi-value">{{ kpi.total_posts }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card kpi-teal h-100">
+        <div class="kpi-label">Published</div>
+        <div class="kpi-value">{{ kpi.published }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card kpi-gold h-100">
+        <div class="kpi-label">Scheduled</div>
+        <div class="kpi-value">{{ kpi.scheduled }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card kpi-ink h-100">
+        <div class="kpi-label">Drafts</div>
+        <div class="kpi-value">{{ kpi.drafts }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card kpi-teal h-100">
+        <div class="kpi-label">Announcements</div>
+        <div class="kpi-value">{{ kpi.announcements }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card kpi-sky h-100">
+        <div class="kpi-label">Blog Posts</div>
+        <div class="kpi-value">{{ kpi.blog }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card kpi-ink h-100">
+        <div class="kpi-label">Photos</div>
+        <div class="kpi-value">{{ kpi.photos }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-8 col-xl-4">
+      <div class="kpi-card kpi-gold h-100">
+        <div class="kpi-label">Attachments</div>
+        <div class="kpi-value">{{ kpi.attachments_total }}</div>
+        <div class="kpi-sub">IMG {{ kpi.attachments.image }} · VID {{ kpi.attachments.video }} · PDF {{ kpi.attachments.document }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="row g-4 mt-1">
+    <div class="col-lg-8">
+      <div class="v-card p-3 h-100">
+        <div class="d-flex align-items-center justify-content-between">
+          <h5 class="fw-bold mb-0">Last 14 Days — Published Posts</h5>
+          <small class="text-muted">{{ today|date:"M d, Y" }}</small>
+        </div>
+        <div class="chart-box chart-bar"><canvas id="postsDailyChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="v-card p-3 h-100">
+        <h5 class="fw-bold mb-0">Content Mix</h5>
+        <div class="chart-box chart-doughnut"><canvas id="mixChart"></canvas></div>
+        <div class="small text-muted mt-2">Published {{ kpi.published }} · Scheduled {{ kpi.scheduled }} · Drafts {{ kpi.drafts }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT POSTS -->
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7">
+      <div class="v-card p-3">
+        <div class="d-flex align-items-center justify-content-between">
+          <h5 class="fw-bold mb-2">Recent Posts</h5>
+          <div class="d-flex align-items-center gap-2">
+            <button id="bulkDeleteBtn" class="btn btn-sm btn-outline-danger" disabled>
+              <i class="bi bi-trash"></i> Bulk Delete
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width:36px">
+                  <input class="form-check-input" type="checkbox" id="selectAll">
+                </th>
+                <th>Title</th>
+                <th>Kind</th>
+                <th>Status</th>
+                <th>Publish</th>
+                <th class="text-end" style="width:160px">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="postsTbody">
+              {% for p in recent_posts %}
+              <tr data-id="{{ p.id }}">
+                <td>
+                  <input class="form-check-input row-check" type="checkbox">
+                </td>
+                <td class="fw-semibold">
+                  <a class="text-decoration-none" href="{{ p.get_absolute_url }}">{{ p.title|truncatechars:54 }}</a>
+                </td>
+                <td>
+                  <span class="badge text-bg-primary">{{ p.get_kind_display }}</span>
+                </td>
+                <td>
+                  <span class="status-badge badge
+                    {% if p.status == 'PUB' %}text-bg-success{% elif p.status == 'SCHED' %}text-bg-info{% else %}text-bg-secondary{% endif %}">
+                    {% if p.status == 'PUB' %}Published{% elif p.status == 'SCHED' %}Scheduled{% else %}Draft{% endif %}
+                  </span>
+                  {% if p.pinned %}<span class="pin-pill badge text-bg-warning">Pinned</span>{% endif %}
+                </td>
+                <td><small class="text-muted">{{ p.publish_at|date:"M d, Y" }}</small></td>
+                <td class="text-end">
+                  <div class="btn-group btn-group-sm" role="group">
+                    <!-- View -->
+                    <a class="btn btn-outline-secondary" href="{{ p.get_absolute_url }}" data-bs-toggle="tooltip" title="Open">
+                      <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                    <!-- Edit -->
+                    <a class="btn btn-outline-primary" href="{% url 'content:post_update' slug=p.slug %}" data-bs-toggle="tooltip" title="Edit">
+                      <i class="bi bi-pencil"></i>
+                    </a>
+                    <!-- Pin toggle (AJAX) -->
+                    <button class="btn btn-outline-warning pin-btn" type="button" data-bs-toggle="tooltip" title="Pin/Unpin">
+                      <i class="bi {% if p.pinned %}bi-pin-angle-fill{% else %}bi-pin{% endif %}"></i>
+                    </button>
+                    <!-- Status dropdown (AJAX) -->
+                    <div class="btn-group" role="group">
+                      <button class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" data-bs-offset="0,8" title="Change status">
+                        <i class="bi bi-sliders2-vertical"></i>
+                      </button>
+                      <ul class="dropdown-menu dropdown-menu-end">
+                        <li><button class="dropdown-item set-status" data-status="DRAFT">Set Draft</button></li>
+                        <li><button class="dropdown-item set-status" data-status="SCHED">Set Scheduled</button></li>
+                        <li><button class="dropdown-item set-status" data-status="PUB">Publish</button></li>
+                      </ul>
+                    </div>
+                    <!-- Delete (confirm page) -->
+                    <a class="btn btn-outline-danger" href="{% url 'content:post_delete' slug=p.slug %}" data-bs-toggle="tooltip" title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-3">No posts yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RECENT PHOTOS -->
+    <div class="col-lg-5">
+      <div class="v-card p-3">
+        <h5 class="fw-bold mb-2">Recent Photos</h5>
+        <div class="row g-2">
+          {% for ph in recent_photos %}
+          <div class="col-4">
+            <div class="photo-wrap">
+              <img src="{{ ph.image.url }}" class="rounded w-100" alt="{{ ph.caption|default:'Photo' }}" loading="lazy" decoding="async" style="aspect-ratio:1/1;object-fit:cover">
+              <div class="photo-actions">
+                {% if ph.album %}
+                  <a class="action-pill" href="{% url 'content:photo_list' slug=ph.album.slug %}" data-bs-toggle="tooltip" title="Open Album"><i class="bi bi-images"></i></a>
+                {% endif %}
+                <a class="action-pill action-danger" href="{% url 'content:photo_delete' pk=ph.pk %}" data-bs-toggle="tooltip" title="Delete Photo"><i class="bi bi-trash"></i></a>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="col-12 text-center text-muted">No photos yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- hidden form only for CSRF lookup in JS -->
+  <form id="csrf-holder" class="d-none">{% csrf_token %}</form>
+</div>
+
+<!-- STYLES -->
+<style>
+  :root{
+    --teal:#14b8a6; --gold:#d4af37; --sky:#00bfff; --ink:#0b0f19; --ink-2:#64748b;
+    --paper:#fff; --shadow:0 10px 30px rgba(2,6,23,.08),0 1px 1px rgba(2,6,23,.06);
+  }
+  [data-theme="dark"]{ --paper:#0b1220; --ink:#e6ebf3; --ink-2:#9fb0c2; --shadow:0 10px 30px rgba(0,0,0,.45),0 1px 1px rgba(0,0,0,.4); }
+  .v-card{border:1px solid rgba(2,6,23,.07); background:var(--paper); border-radius:16px; box-shadow:var(--shadow)}
+  .title-colored{background:linear-gradient(90deg,#00bfff 0%, #14b8a6 50%, #d4af37 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .v-head{background:linear-gradient(90deg,#0b3b9c 0%, #00bfff 65%, #14b8a6 100%); color:#fff}
+  .kpi-card{background:var(--paper); border-radius:16px; box-shadow:var(--shadow); padding:16px; border:1px solid rgba(2,6,23,.07)}
+  .kpi-label{font-size:.8rem; color:var(--ink-2)} .kpi-value{font-weight:900; font-size:2rem; line-height:1.1}
+  .kpi-sub{font-size:.8rem; color:var(--ink-2); margin-top:.25rem}
+  .kpi-sky{border-left:6px solid var(--sky)} .kpi-teal{border-left:6px solid var(--teal)} .kpi-gold{border-left:6px solid var(--gold)} .kpi-ink{border-left:6px solid #0b0f19}
+  .chart-box{ position:relative; width:100% } .chart-bar{ height:300px } .chart-doughnut{ height:260px }
+  @media (max-width: 991.98px){ .chart-bar{ height:260px } .chart-doughnut{ height:240px } }
+
+  /* photo hover actions */
+  .photo-wrap{position:relative}
+  .photo-actions{position:absolute; inset:auto 6px 6px auto; display:flex; gap:6px; opacity:0; transform:translateY(6px); transition:.2s ease}
+  .photo-wrap:hover .photo-actions{opacity:1; transform:none}
+  .action-pill{display:inline-grid; place-items:center; width:34px; height:34px; border-radius:999px; background:rgba(255,255,255,.85); color:#111; border:1px solid rgba(0,0,0,.08)}
+  .action-danger{background:rgba(229,62,62,.9); color:#fff; border-color:rgba(0,0,0,.1)}
+</style>
+
+<!-- CHARTS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  // tooltips
+  const tList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+  tList.map(el => new bootstrap.Tooltip(el));
+
+  // CSRF
+  const CSRF = document.querySelector('#csrf-holder [name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}';
+
+  // Select all / bulk enable
+  const selectAll = document.getElementById('selectAll');
+  const rowChecks = document.querySelectorAll('.row-check');
+  const bulkBtn = document.getElementById('bulkDeleteBtn');
+
+  function updateBulkBtn(){
+    const any = [...rowChecks].some(cb => cb.checked);
+    bulkBtn.disabled = !any;
+  }
+  selectAll?.addEventListener('change', () => {
+    rowChecks.forEach(cb => cb.checked = selectAll.checked);
+    updateBulkBtn();
+  });
+  rowChecks.forEach(cb => cb.addEventListener('change', updateBulkBtn));
+
+  // Bulk delete (AJAX)
+  bulkBtn?.addEventListener('click', async () => {
+    const ids = [...document.querySelectorAll('#postsTbody tr')]
+      .filter(tr => tr.querySelector('.row-check')?.checked)
+      .map(tr => tr.dataset.id);
+    if (!ids.length) return;
+    if (!confirm(`Delete ${ids.length} selected post(s)?`)) return;
+
+    const resp = await fetch("{% url 'content:posts_bulk_delete' %}", {
+      method: 'POST',
+      headers: { 'X-CSRFToken': CSRF, 'Content-Type':'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ ids: ids.join(',') })
+    });
+    const data = await resp.json();
+    if (data.ok){
+      ids.forEach(id => {
+        const row = document.querySelector(`#postsTbody tr[data-id="${id}"]`);
+        row?.remove();
+      });
+      updateBulkBtn();
+    } else {
+      alert('Bulk delete failed.');
+    }
+  });
+
+  // Helper URL builders
+  const pinURL = id => "{% url 'content:post_toggle_pin' 0 %}".replace('/0/','/'+id+'/');
+  const statusURL = id => "{% url 'content:post_set_status' 0 %}".replace('/0/','/'+id+'/');
+
+  // Pin toggle (AJAX)
+  document.querySelectorAll('#postsTbody .pin-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const tr = btn.closest('tr'); const id = tr.dataset.id;
+      const resp = await fetch(pinURL(id), { method:'POST', headers:{'X-CSRFToken': CSRF} });
+      const data = await resp.json();
+      if (data.ok){
+        const icon = btn.querySelector('i');
+        const pill = tr.querySelector('.pin-pill');
+        if (data.pinned){
+          icon.className = 'bi bi-pin-angle-fill';
+          if (!pill){
+            const s = document.createElement('span');
+            s.className = 'pin-pill badge text-bg-warning';
+            s.textContent = 'Pinned';
+            tr.querySelector('td:nth-child(4)').appendChild(s);
+          }
+        } else {
+          icon.className = 'bi bi-pin';
+          pill?.remove();
+        }
+      }
+    });
+  });
+
+  // Status change (AJAX)
+  document.querySelectorAll('#postsTbody .set-status').forEach(item => {
+    item.addEventListener('click', async () => {
+      const status = item.dataset.status;
+      const tr = item.closest('tr'); const id = tr.dataset.id;
+      const resp = await fetch(statusURL(id), {
+        method:'POST',
+        headers:{'X-CSRFToken': CSRF, 'Content-Type':'application/x-www-form-urlencoded'},
+        body: new URLSearchParams({status})
+      });
+      const data = await resp.json();
+      if (data.ok){
+        const badge = tr.querySelector('.status-badge');
+        if (status === 'PUB'){ badge.className = 'status-badge badge text-bg-success'; badge.textContent = 'Published'; }
+        else if (status === 'SCHED'){ badge.className = 'status-badge badge text-bg-info'; badge.textContent = 'Scheduled'; }
+        else { badge.className = 'status-badge badge text-bg-secondary'; badge.textContent = 'Draft'; }
+      } else {
+        alert(data.error || 'Failed to update status');
+      }
+    });
+  });
+
+  // Charts
+  const dailyLabels = {{ posts_daily.labels|safe }};
+  const dailyCounts = {{ posts_daily.counts|safe }};
+
+  function makeGrad(ctx, from, to){
+    const g = ctx.createLinearGradient(0,0,0,400);
+    g.addColorStop(0, from); g.addColorStop(1, to);
+    return g;
+  }
+
+  const ctx1 = document.getElementById('postsDailyChart').getContext('2d');
+  const gradBar = makeGrad(ctx1, 'rgba(0,191,255,.9)', 'rgba(20,184,166,.9)');
+  new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: dailyLabels,
+      datasets: [{ label: 'Published', data: dailyCounts, backgroundColor: gradBar, borderRadius: 9, borderSkipped: false, maxBarThickness: 22, categoryPercentage:.6, barPercentage:.7 }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false, animation:{duration:300},
+      plugins:{ legend:{display:false}, tooltip:{padding:8, displayColors:false} },
+      scales:{
+        x:{ grid:{display:false}, ticks:{font:{size:10}}},
+        y:{ beginAtZero:true, grid:{color:'rgba(148,163,184,.25)', drawBorder:false}, ticks:{font:{size:10}, precision:0, stepSize:1}}
+      }
+    }
+  });
+
+  const ctx2 = document.getElementById('mixChart').getContext('2d');
+  const mixLabels = ['Published','Scheduled','Drafts','Announcements','Blog','Photos'];
+  const mixValues = [{{ kpi.published }}, {{ kpi.scheduled }}, {{ kpi.drafts }}, {{ kpi.announcements }}, {{ kpi.blog }}, {{ kpi.photos }}];
+  new Chart(ctx2, {
+    type:'doughnut',
+    data:{ labels: mixLabels, datasets:[{ data: mixValues, backgroundColor:['#00bfff','#14b8a6','#0b0f19','#d4af37','#5b76ff','#8b5cf6'], borderWidth:0, hoverOffset:4 }]},
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'58%', plugins:{ legend:{position:'bottom', labels:{padding:10, boxWidth:10, font:{size:11}}}, tooltip:{padding:8} } }
+  });
+});
+</script>
+{% endblock %}

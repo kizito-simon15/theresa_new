@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+{% load humanize static %}
+{% block title %}Kitchen • Purchase Sheets{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+:root{
+  --ink:#0f172a; --mut:#64748b; --paper:#fff; --wash:#f8fafc; --brd:#e5e7eb;
+  --brand:#2563eb; --brand-2:#3b82f6; --ok:#16a34a; --bad:#ef4444; --warn:#f59e0b;
+  --chips:#eef2ff; --chips-brd:#e0e7ff; --chips-ink:#1e40af;
+  --r-lg:16px; --r-md:12px;
+}
+body{color:var(--ink); background:var(--wash)}
+.muted{color:var(--mut)!important}
+.compact .card-grid .card{padding:10px}
+.compact .card .top .title{font-size:.98rem}
+.compact .k-actions .btnx{padding:.34rem .6rem;font-size:.85rem}
+
+/* Hero */
+.hero{
+  background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 36%, #2563eb 100%);
+  color:#fff;border-radius:var(--r-lg);box-shadow:0 10px 24px rgba(2,6,23,.22);padding:16px;
+}
+.hero h1{margin:0;font-weight:900;font-size:1.18rem;letter-spacing:.2px}
+.hero .links{display:flex;gap:.5rem;flex-wrap:wrap}
+.count-pill{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:.22rem .62rem;font-weight:800;color:#0f172a}
+
+/* Buttons */
+.btnx{
+  display:inline-flex;gap:.45rem;align-items:center;border:1px solid var(--chips-brd);
+  background:var(--chips);color:var(--chips-ink);padding:.48rem .8rem;
+  border-radius:999px;font-weight:800;text-decoration:none;line-height:1;
+}
+.btnx.brand{background:linear-gradient(135deg,var(--brand),var(--brand-2));border-color:transparent;color:#fff}
+.btnx.ghost{background:#fff;border-color:#e5e7eb;color:var(--ink)}
+.btnx.bad{background:linear-gradient(135deg,#ef4444,#f97316);border-color:transparent;color:#fff}
+
+/* Filter card */
+.cardx{background:var(--paper);border:1px solid var(--brd);border-radius:var(--r-lg);box-shadow:0 10px 22px rgba(2,6,23,.06)}
+.cardx .head{padding:12px 14px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.cardx .body{padding:14px}
+.filters{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.filters .col{grid-column: span 3}
+@media (max-width:1100px){ .filters .col{grid-column: span 6} }
+@media (max-width:640px){  .filters .col{grid-column: span 12} }
+.input, select{width:100%;border:1px solid var(--brd);background:#fff;border-radius:10px;padding:.62rem .7rem;font-size:.94rem}
+select.input{padding:.55rem .7rem}
+label.small{font-size:.8rem;color:var(--mut);font-weight:700}
+
+/* Toolbar */
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap}
+.toolbar .seg{display:flex;background:#fff;border:1px solid var(--brd);border-radius:999px;overflow:hidden}
+.toolbar .seg a{padding:.45rem .7rem;text-decoration:none;color:#111;border-right:1px solid var(--brd)}
+.toolbar .seg a:last-child{border-right:none}
+.toolbar .seg a.active{background:var(--chips);color:var(--chips-ink);font-weight:800}
+.toolbar .search{display:flex;gap:.4rem}
+.toolbar .search input{border:1px solid var(--brd);border-radius:999px;padding:.48rem .8rem;background:#fff;min-width:220px}
+
+/* Cards */
+.card-grid{display:grid;gap:12px}
+@media(min-width:720px){ .card-grid{grid-template-columns:repeat(2,1fr)} }
+@media(min-width:1100px){.card-grid{grid-template-columns:repeat(3,1fr)} }
+.card{background:#fff;border:1px solid var(--brd);border-radius:14px;box-shadow:0 8px 18px rgba(2,6,23,.06);padding:14px}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:.8rem}
+.card .top .title{font-weight:900}
+.k-chip{background:var(--chips);border:1px solid var(--chips-brd);border-radius:999px;padding:.16rem .6rem;font-weight:800;color:var(--chips-ink)}
+.k-meta{font-size:.9rem;color:var(--mut)}
+.amount{font-weight:900}
+.k-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.k-actions form{margin:0}
+
+/* Status */
+.badge-soft{padding:.25rem .62rem;border-radius:999px;font-size:.75rem;font-weight:800;border:1px solid transparent}
+.b-draft{background:#EEF2F6;color:#475569;border-color:#E2E8F0}
+.b-submitted{background:#E6F4FF;color:#0EA5E9;border-color:#BFE3FF}
+.b-approved{background:#E9FBEF;color:#16A34A;border-color:#CFF7DB}
+.b-rejected{background:#FDEFF0;color:#EF4444;border-color:#FAD4D6}
+.b-purchased{background:#FFF7E6;color:#D97706;border-color:#FFE3B0}
+
+/* Footer */
+.footer-stats{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2" id="list-root">
+
+  <!-- HERO -->
+  <section class="hero mb-2">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1>🍽️ Kitchen Purchase Sheets</h1>
+        <div class="mt-1" style="opacity:.9">Browse, filter, sort, and act on kitchen purchases.</div>
+      </div>
+      <div class="links">
+        <a href="{% url 'kitchen_sheet_create' %}" class="btnx brand">
+          <i class="bi bi-plus-lg"></i> New Sheet
+        </a>
+
+        <span class="count-pill" title="Draft"><i class="bi bi-pencil-square"></i> {{ status_counts.10|default:0 }} Draft</span>
+        <span class="count-pill" title="Submitted"><i class="bi bi-hourglass-split"></i> {{ status_counts.20|default:0 }} Submitted</span>
+        <span class="count-pill" title="Approved"><i class="bi bi-check2-circle"></i> {{ status_counts.30|default:0 }} Approved</span>
+        <span class="count-pill" title="Rejected"><i class="bi bi-x-octagon"></i> {{ status_counts.40|default:0 }} Rejected</span>
+        <span class="count-pill" title="Purchased"><i class="bi bi-bag-check"></i> {{ status_counts.50|default:0 }} Purchased</span>
+
+        <a class="btnx ghost" href="{{ print_url }}" target="_blank">
+          <i class="bi bi-printer"></i> Print list
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTERS -->
+  <section class="cardx">
+    <div class="head">
+      <div class="fw-bold"><i class="bi bi-funnel"></i> Filter</div>
+      <div class="toolbar">
+
+        <!-- Sort -->
+        <div class="seg" role="tablist" aria-label="Sort">
+          <a href="?{{ request.GET.urlencode|cut:'o='|cut:'&o=' }}{% if request.GET %}&{% endif %}o=date_desc" class="{% if ordering == 'date_desc' %}active{% endif %}">Newest</a>
+          <a href="?{{ request.GET.urlencode|cut:'o='|cut:'&o=' }}{% if request.GET %}&{% endif %}o=amount_desc" class="{% if ordering == 'amount_desc' %}active{% endif %}">Amount ↓</a>
+          <a href="?{{ request.GET.urlencode|cut:'o='|cut:'&o=' }}{% if request.GET %}&{% endif %}o=amount_asc"  class="{% if ordering == 'amount_asc' %}active{% endif %}">Amount ↑</a>
+          <a href="?{{ request.GET.urlencode|cut:'o='|cut:'&o=' }}{% if request.GET %}&{% endif %}o=lines_desc"   class="{% if ordering == 'lines_desc' %}active{% endif %}">Lines ↓</a>
+        </div>
+
+        <!-- Density -->
+        <div class="seg">
+          <a href="#" id="dens-normal" class="active">Comfort</a>
+          <a href="#" id="dens-compact">Compact</a>
+        </div>
+
+        <!-- Per page -->
+        <div class="seg">
+          {% with p=per|stringformat:"s" %}
+            <a href="?{{ request.GET.urlencode|cut:'per='|cut:'&per=' }}{% if request.GET %}&{% endif %}per=12" class="{% if p == '12' %}active{% endif %}">12</a>
+            <a href="?{{ request.GET.urlencode|cut:'per='|cut:'&per=' }}{% if request.GET %}&{% endif %}per=24" class="{% if p == '24' %}active{% endif %}">24</a>
+            <a href="?{{ request.GET.urlencode|cut:'per='|cut:'&per=' }}{% if request.GET %}&{% endif %}per=40" class="{% if p == '40' %}active{% endif %}">40</a>
+            <a href="?{{ request.GET.urlencode|cut:'per='|cut:'&per=' }}{% if request.GET %}&{% endif %}per=60" class="{% if p == '60' %}active{% endif %}">60</a>
+          {% endwith %}
+        </div>
+
+        <!-- Search -->
+        <form class="search" method="get">
+          {% for k,v in request.GET.items %}
+            {% if k != 'q' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}
+          {% endfor %}
+          <input type="search" name="q" value="{{ filters.q|default:'' }}" placeholder="Search note / item name…">
+        </form>
+      </div>
+    </div>
+
+    <div class="body">
+      <form method="get" class="filters" id="filters">
+        <div class="col">
+          <label class="form-label small mb-1">Budget</label>
+          <select name="budget" class="input" data-autosubmit>
+            <option value="">All Budgets</option>
+            {% for b in budgets %}
+              <option value="{{ b.id }}" {% if filters.budget == b.id|stringformat:'s' %}selected{% endif %}>
+                {{ b.name }}{% if b.session %} ({{ b.session }}){% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col">
+          <label class="form-label small mb-1">Start</label>
+          <input type="date" name="start" class="input" value="{{ filters.start|default:'' }}" data-autosubmit>
+        </div>
+
+        <div class="col">
+          <label class="form-label small mb-1">End</label>
+          <input type="date" name="end" class="input" value="{{ filters.end|default:'' }}" data-autosubmit>
+        </div>
+
+        <div class="col">
+          <label class="form-label small mb-1">Status</label>
+          <select name="status" class="input" data-autosubmit>
+            {% with s=filters.status %}
+              <option value=""  {% if not s %}selected{% endif %}>All</option>
+              <option value="10" {% if s == '10' %}selected{% endif %}>Draft</option>
+              <option value="20" {% if s == '20' %}selected{% endif %}>Submitted</option>
+              <option value="30" {% if s == '30' %}selected{% endif %}>Approved</option>
+              <option value="40" {% if s == '40' %}selected{% endif %}>Rejected</option>
+              <option value="50" {% if s == '50' %}selected{% endif %}>Purchased</option>
+            {% endwith %}
+          </select>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section class="card-grid mt-2">
+    {% for row in rows %}
+      <article class="card">
+        <div class="top">
+          <div class="title">Sheet #{{ row.id }}</div>
+          <span class="k-chip"><i class="bi bi-calendar3 me-1"></i>{{ row.date|date:"d M Y" }}</span>
+        </div>
+
+        <div class="k-meta mt-1">Budget: <span class="fw-bold text-dark">{{ row.budget.name }}</span></div>
+        <div class="k-meta">Lines: <span class="fw-bold">{{ row.lines_count|default:row.lines.count }}</span></div>
+
+        <div class="d-flex align-items-center justify-content-between mt-2">
+          <div>
+            {% if row.status == 10 %}<span class="badge-soft b-draft">Draft</span>
+            {% elif row.status == 20 %}<span class="badge-soft b-submitted">Submitted</span>
+            {% elif row.status == 30 %}<span class="badge-soft b-approved">Approved</span>
+            {% elif row.status == 40 %}<span class="badge-soft b-rejected">Rejected</span>
+            {% elif row.status == 50 %}<span class="badge-soft b-purchased">Purchased</span>
+            {% else %}<span class="badge-soft b-draft">{{ row.get_status_display }}</span>{% endif %}
+          </div>
+          <div class="amount">TZS {{ row.total_spent|default:0|floatformat:0|intcomma }}</div>
+        </div>
+
+        <!-- ACTIONS (CHAIN) -->
+        <div class="k-actions">
+          <a class="btnx ghost" href="{% url 'kitchen_sheet_detail' row.pk %}">
+            <i class="bi bi-eye"></i> View
+          </a>
+
+          {% if row.status == 10 %}
+            <a class="btnx" href="{% url 'kitchen_sheet_update' row.pk %}">
+              <i class="bi bi-pencil"></i> Edit
+            </a>
+
+            <form method="post" action="{% url 'kitchen_sheet_submit' row.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btnx brand">
+                <i class="bi bi-send"></i> Submit
+              </button>
+            </form>
+
+            <a class="btnx bad" href="{% url 'kitchen_sheet_delete' row.pk %}">
+              <i class="bi bi-trash3"></i> Delete
+            </a>
+
+          {% elif row.status == 20 %}
+            {% if request.user.is_superuser or perms.expenditures.can_approve_kitchen_sheet or perms.expenditures.can_approve_expense_sheet %}
+              <form method="post" action="{% url 'kitchen_sheet_approve' row.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btnx brand">
+                  <i class="bi bi-check2-circle"></i> Approve
+                </button>
+              </form>
+
+              <form method="post" action="{% url 'kitchen_sheet_reject' row.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btnx bad">
+                  <i class="bi bi-x-octagon"></i> Reject
+                </button>
+              </form>
+            {% endif %}
+
+          {% elif row.status == 30 %}
+            {% if request.user.is_superuser or perms.expenditures.can_mark_kitchen_purchased or perms.expenditures.can_mark_expense_purchased %}
+              <form method="post" action="{% url 'kitchen_sheet_mark_purchased' row.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btnx brand">
+                  <i class="bi bi-bag-check"></i> Mark purchased
+                </button>
+              </form>
+            {% endif %}
+          {% endif %}
+
+          <a class="btnx" href="{% url 'kitchen_sheet_pdf' row.pk %}">
+            <i class="bi bi-filetype-pdf"></i> PDF
+          </a>
+        </div>
+      </article>
+    {% empty %}
+      <article class="card text-center muted">
+        <div class="py-4">
+          <div class="fw-bold mb-1">No sheets found</div>
+          <div>Try adjusting your filters or create a new sheet.</div>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+
+  <!-- FOOTER TOTALS -->
+  <section class="cardx mt-3">
+    <div class="body footer-stats">
+      <div>
+        Shown here: <strong>{{ page_obj.object_list|length }}</strong> sheets •
+        Page total: <strong>TSh {{ page_total_spent|floatformat:0|intcomma }}</strong>
+      </div>
+      <div>
+        Overall (filtered): <strong>{{ total_items|floatformat:0|intcomma }}</strong> items •
+        <strong>TSh {{ total_spent|floatformat:0|intcomma }}</strong> spent
+      </div>
+    </div>
+  </section>
+
+  {% if is_paginated %}
+  <nav class="mt-3">
+    <ul class="pagination pagination-sm">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode|urlencode }}">Prev</a>
+        </li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode|urlencode }}">Next</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Auto-submit filters
+  (function(){
+    const form = document.getElementById('filters');
+    if(!form) return;
+    let t;
+    form.querySelectorAll('[data-autosubmit]').forEach(el=>{
+      el.addEventListener('change', ()=>{
+        clearTimeout(t); t = setTimeout(()=>form.submit(), 120);
+      });
+    });
+  })();
+
+  // Density toggle (persists)
+  (function(){
+    const root = document.getElementById('list-root');
+    const key = 'kitchen_list_density';
+    const set = (c)=>{
+      root.classList.toggle('compact', c==='compact');
+      document.getElementById('dens-normal').classList.toggle('active', c!=='compact');
+      document.getElementById('dens-compact').classList.toggle('active', c==='compact');
+    };
+    set(localStorage.getItem(key)||'');
+    document.getElementById('dens-normal').addEventListener('click', e=>{
+      e.preventDefault(); localStorage.setItem(key,''); set('');
+    });
+    document.getElementById('dens-compact').addEventListener('click', e=>{
+      e.preventDefault(); localStorage.setItem(key,'compact'); set('compact');
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static humanize library_extras %}
+
+{% block title %}Stationery • List{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">
+<style>
+  .filter-bar input,
+  .filter-bar select{border-radius:999px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+  <div class="hdr-grad d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2>📎 Stationery Inventory</h2>
+    <a href="{% url 'add_stationery' %}" class="btn btn-success btn-pill">+ New</a>
+  </div>
+
+  <!-- Filters -->
+  <form class="card mt-3 p-3 filter-bar row g-2">
+    <div class="col-md-3"><input type="text" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Search name…"></div>
+    <div class="col-md-3"><input type="text" name="dept" value="{{ request.GET.dept }}" class="form-control" placeholder="Department…"></div>
+    <div class="col-md-3">
+      <select name="month" class="form-select">
+        <option value="">Any month</option>
+        {% for m in months %}
+          <option value="{{ m.0 }}" {% if request.GET.month == m.0|stringformat:'s' %}selected{% endif %}>{{ m.1 }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-grid"><button class="btn btn-primary btn-pill">Filter</button></div>
+  </form>
+
+  <!-- Grouped tables -->
+  {% for month, items in grouped_stationeries.items %}
+    <div class="card mt-3 tbl-wrap" id="month-{{ month|date:'Ym' }}">
+      <div class="card-header fw-bold">{{ month|date:"F Y" }}</div>
+      <table>
+        <thead><tr>
+          <th>#</th><th>Name</th><th>Qty</th><th>Dept</th><th>Date</th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for st in items %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ st.name }}</td>
+            <td>{{ st.quantity }} {{ st.type }}</td>
+            <td>{{ st.office_department }}</td>
+            <td>{{ st.date_buyed }}</td>
+            <td class="text-end">
+              <a href="{% url 'stationery_detail' st.id %}" class="btn btn-info btn-sm btn-pill">View</a>
+              <a href="{% url 'stationery_update' st.id %}" class="btn btn-secondary btn-sm btn-pill">Edit</a>
+              <a href="{% url 'stationery_delete' st.id %}" class="btn btn-danger btn-sm btn-pill">Del</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty-row">—</td></tr>
+        {% endfor %}
+        </tbody>
+        <tfoot><tr>
+          <th colspan="2">Total</th>
+          <th>{{ month_totals|get_item:month|intcomma }}</th>
+          <th colspan="3"></th>
+        </tr></tfoot>
+      </table>
+    </div>
+  {% empty %}
+    <div class="card mt-3 p-4 text-center empty-row">No stationery found.</div>
+  {% endfor %}
+</div>
+{% endblock %}

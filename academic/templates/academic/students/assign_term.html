@@ -1,0 +1,101 @@
+{% extends "academic/base.html" %}
+{% block title %}Assign Students To Term{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .aat-wrap{max-width:1200px;margin:auto}
+  .aat-hero{
+    border-radius:18px;padding:16px 18px;margin-bottom:10px;color:#fff;
+    background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+    box-shadow:0 18px 40px rgba(15,23,42,.12)
+  }
+  .aat-table{width:100%;border-collapse:collapse}
+  .aat-table th,.aat-table td{padding:10px 8px;border-bottom:1px solid #e2e8f0}
+  .aat-table th{font-size:11px;text-transform:uppercase;color:#64748b}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 aat-wrap">
+  <section class="aat-hero">
+    <h2 class="m-0 fw-bold"><i class="bi bi-calendar-plus me-1"></i> Assign Students To Current Term</h2>
+    <div class="small mt-1">
+      {% if current_term and current_session %}
+        {{ current_term }} • {{ current_session }}
+      {% else %}
+        No current term/session set
+      {% endif %}
+    </div>
+  </section>
+
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="fw-bold">Eligible Students</div>
+          <button type="button" id="selectAllBtn" class="btn btn-outline-primary rounded-pill">
+            <i class="bi bi-check2-square"></i> Select all
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="aat-table">
+            <thead>
+              <tr>
+                <th style="width:60px">Pick</th>
+                <th>Reg No</th>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in students %}
+              <tr>
+                <td><input type="checkbox" name="students" value="{{ s.id }}"></td>
+                <td><strong>{{ s.registration_number }}</strong></td>
+                <td>{{ s.firstname }} {{ s.middle_name }} {{ s.surname }}</td>
+                <td>{{ s.current_class|default:"—" }}</td>
+                <td>{{ s.get_current_status_display }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-muted py-4">No students waiting for assignment.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap mt-3">
+          <button type="submit" class="btn btn-primary rounded-pill px-4">
+            <i class="bi bi-save2"></i> Assign Selected
+          </button>
+          <a href="{% url 'academic:student-list' %}" class="btn btn-outline-secondary rounded-pill px-4">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const btn = document.getElementById('selectAllBtn');
+  const boxes = Array.from(document.querySelectorAll('input[name="students"]'));
+  let allOn = false;
+
+  btn?.addEventListener('click', function(){
+    allOn = !allOn;
+    boxes.forEach(b => b.checked = allOn);
+    btn.innerHTML = allOn
+      ? '<i class="bi bi-x-square"></i> Clear all'
+      : '<i class="bi bi-check2-square"></i> Select all';
+  });
+})();
+</script>
+{% endblock %}

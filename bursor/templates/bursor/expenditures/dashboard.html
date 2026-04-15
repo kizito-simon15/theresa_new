@@ -1,0 +1,633 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}Expenditures Dashboard • Bursor{% endblock %}
+
+{% block extra_css %}
+<style>
+.exd{
+  --i:#4f46e5;
+  --c:#06b6d4;
+  --g:#10b981;
+  --r:#ef4444;
+  --y:#f59e0b;
+  --b:#2563eb;
+  --s:#64748b;
+  --t:#0f172a;
+  --soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --bg:
+    radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+    radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+    #f6f7fb;
+  background:var(--bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--t);
+  font:13px/1.45 Inter,system-ui,sans-serif;
+}
+.exd *{box-sizing:border-box}
+.exd a{text-decoration:none;color:inherit}
+
+.exd .shell{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+.exd .top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.exd .brand{display:flex;gap:10px}
+.exd .mark{
+  width:44px;height:44px;border-radius:14px;
+  background:linear-gradient(135deg,var(--i),var(--c));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900
+}
+.exd h2{margin:0;font-size:18px;font-weight:900}
+.exd .sub{margin-top:4px;color:var(--s);font-size:12px;font-weight:700}
+.exd .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.exd .chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--soft);
+  padding:6px 10px;border-radius:999px;font-size:10.5px;font-weight:900
+}
+.exd .chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--i)
+}
+
+.exd .top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.exd .btnx{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:40px;padding:0 16px;width:auto!important;height:auto!important;
+  border-radius:12px!important;border:1px solid var(--line);
+  background:#fff;color:var(--t);font:800 12px Inter,system-ui,sans-serif;
+  white-space:nowrap;line-height:1;transition:.18s ease
+}
+.exd .btnx:hover{transform:translateY(-1px)}
+.exd .btnx.primary{
+  background:linear-gradient(120deg,var(--i),var(--c));
+  color:#fff;border-color:transparent
+}
+.exd .btnx.soft{background:#fff;color:var(--t)}
+
+.exd .filters{
+  margin-top:12px;
+  display:flex;gap:8px;flex-wrap:wrap;align-items:end;
+  padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff
+}
+.exd .fld{display:flex;flex-direction:column;gap:5px}
+.exd .fld label{
+  font-size:10px;font-weight:900;color:var(--s);
+  text-transform:uppercase;letter-spacing:.05em;margin-left:6px
+}
+.exd .fld input,
+.exd .fld select{
+  min-width:180px;
+  border:1px solid var(--line);background:var(--soft);
+  border-radius:12px;padding:10px 12px;font:800 12px Inter,sans-serif;color:var(--t)
+}
+
+.exd .kpis{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px
+}
+@media(max-width:1100px){.exd .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.exd .kpis{grid-template-columns:1fr}}
+
+.exd .kpi{
+  border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px
+}
+.exd .kpi small{
+  display:block;color:var(--s);font-size:10px;font-weight:900;
+  text-transform:uppercase;margin-bottom:6px
+}
+.exd .kpi .v{font-size:18px;font-weight:900}
+.exd .kpi .m{margin-top:4px;color:var(--s);font-size:11px;font-weight:700}
+.exd .v.green{color:var(--g)}
+.exd .v.red{color:var(--r)}
+.exd .v.blue{color:var(--b)}
+.exd .v.orange{color:var(--y)}
+
+.exd .grid{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:1.35fr .85fr;
+  gap:12px
+}
+@media(max-width:1100px){.exd .grid{grid-template-columns:1fr}}
+
+.exd .card{
+  border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden
+}
+.exd .card-head{
+  display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:12px 14px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff)
+}
+.exd .card-head .t{font-size:13px;font-weight:900}
+.exd .card-head .m{color:var(--s);font-size:11px;font-weight:700}
+.exd .card-body{padding:14px}
+
+.exd .list{
+  display:flex;flex-direction:column;gap:10px
+}
+.exd .item{
+  border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:11px 12px
+}
+.exd .item-top{
+  display:flex;justify-content:space-between;gap:8px;align-items:flex-start
+}
+.exd .item-title{font-weight:900}
+.exd .item-sub{margin-top:3px;color:var(--s);font-size:11px;font-weight:700}
+.exd .amt{font-weight:900;white-space:nowrap}
+
+.exd .badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;
+  font-size:10px;font-weight:900;border:1px solid var(--line);background:#fff
+}
+.exd .badge.green{background:rgba(16,185,129,.10);color:#047857;border-color:rgba(16,185,129,.18)}
+.exd .badge.yellow{background:rgba(245,158,11,.10);color:#92400e;border-color:rgba(245,158,11,.18)}
+.exd .badge.red{background:rgba(239,68,68,.10);color:#b91c1c;border-color:rgba(239,68,68,.18)}
+
+.exd .table-wrap{overflow:auto}
+.exd table{width:100%;border-collapse:collapse;font-size:12px;min-width:720px}
+.exd th,.exd td{padding:10px 10px;border-bottom:1px solid rgba(148,163,184,.16)}
+.exd thead{background:rgba(15,23,42,.04)}
+.exd thead th{text-transform:uppercase;font-size:10px;letter-spacing:.10em;font-weight:900}
+.exd .right{text-align:right}
+
+.exd .empty{
+  padding:14px;border:1px dashed var(--line);border-radius:14px;background:var(--soft);
+  color:var(--s);font-weight:700
+}
+
+.exd .chart-box{
+  position:relative;
+  min-height:340px;
+}
+.exd canvas{max-width:100%}
+
+.exd .legend{
+  display:flex;gap:8px;flex-wrap:wrap;margin-top:10px
+}
+.exd .legend span{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--soft);
+  padding:5px 8px;border-radius:999px;font-size:10px;font-weight:800
+}
+.exd .dot{width:10px;height:10px;border-radius:999px;display:inline-block}
+.exd .dot.exp{background:#4f46e5}
+.exd .dot.sea{background:#10b981}
+.exd .dot.kit{background:#f59e0b}
+.exd .dot.proc{background:#06b6d4}
+
+.exd .split{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px
+}
+@media(max-width:920px){.exd .split{grid-template-columns:1fr}}
+
+.exd .linkline{
+  display:flex;gap:8px;flex-wrap:wrap;margin-top:10px
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exd">
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">E</div>
+        <div>
+          <h2>📊 Expenditures Dashboard</h2>
+          <div class="sub">Analytics, approvals, budget pressure, and expenditure trends.</div>
+          <div class="meta">
+            <span class="chip primary">BURSOR EXPENDITURES</span>
+            <span class="chip">Year {{ filter_year }}</span>
+            {% if selected_budget %}
+              <span class="chip">Budget: {{ selected_budget }}</span>
+            {% else %}
+              <span class="chip">All budgets</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="{% url 'bursor:bursor_sheet_create' %}" class="btnx primary">➕ New Expense Sheet</a>
+        <a href="{% url 'bursor:bursor_sheet_list' %}" class="btnx soft">🧾 Expense Sheets</a>
+        <a href="{% url 'bursor:bursor_stock_dashboard' %}" class="btnx soft">📦 Stock</a>
+      </div>
+    </div>
+
+    <form method="get" class="filters">
+      <div class="fld">
+        <label for="year">Year</label>
+        <input id="year" type="number" name="year" value="{{ filter_year }}">
+      </div>
+
+      <div class="fld">
+        <label for="budget">Budget</label>
+        <select id="budget" name="budget">
+          <option value="">All budgets</option>
+          {% for b in budgets_all %}
+            <option value="{{ b.id }}" {% if filter_budget == b.id|stringformat:"s" %}selected{% endif %}>
+              {{ b.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="fld">
+        <label>&nbsp;</label>
+        <button type="submit" class="btnx primary">Apply Filters</button>
+      </div>
+
+      {% if request.GET.year or request.GET.budget %}
+      <div class="fld">
+        <label>&nbsp;</label>
+        <a href="{% url 'bursor:bursor_expenditure_dashboard' %}" class="btnx soft">✖ Clear</a>
+      </div>
+      {% endif %}
+    </form>
+
+    <div class="kpis">
+      <div class="kpi">
+        <small>Total allocated</small>
+        <div class="v blue">{{ total_allocated|default:0|intcomma }} TZS</div>
+        <div class="m">Current allocation scope</div>
+      </div>
+
+      <div class="kpi">
+        <small>Total spent</small>
+        <div class="v orange">{{ spent_total|default:0|intcomma }} TZS</div>
+        <div class="m">Across approved expense activity</div>
+      </div>
+
+      <div class="kpi">
+        <small>Remaining</small>
+        <div class="v {% if remaining_all < 0 %}red{% else %}green{% endif %}">
+          {{ remaining_all|default:0|intcomma }} TZS
+        </div>
+        <div class="m">Balance after current spend</div>
+      </div>
+
+      <div class="kpi">
+        <small>Burn rate</small>
+        <div class="v {% if burn_rate_pct > 100 %}red{% else %}blue{% endif %}">
+          {{ burn_rate_pct|default:0|floatformat:1 }}%
+        </div>
+        <div class="m">Spend ÷ allocation</div>
+      </div>
+
+      <div class="kpi">
+        <small>Forecast end of year</small>
+        <div class="v">{{ forecast_eoy|default:0|intcomma }} TZS</div>
+        <div class="m">Projected annual spend</div>
+      </div>
+
+      <div class="kpi">
+        <small>Forecast overshoot</small>
+        <div class="v {% if forecast_overshoot > 0 %}red{% else %}green{% endif %}">
+          {{ forecast_overshoot|default:0|intcomma }} TZS
+        </div>
+        <div class="m">Positive means pressure ahead</div>
+      </div>
+
+      <div class="kpi">
+        <small>Processed on hand</small>
+        <div class="v green">{{ processed_totals.on_hand|default:0|intcomma }}</div>
+        <div class="m">
+          Produced {{ processed_totals.produced|default:0|intcomma }} •
+          Consumed {{ processed_totals.consumed|default:0|intcomma }}
+        </div>
+      </div>
+
+      <div class="kpi">
+        <small>Sheet queue</small>
+        <div class="v">{{ sheet_status.submitted|default:0|intcomma }}</div>
+        <div class="m">Draft {{ sheet_status.draft|default:0 }} • Approved {{ sheet_status.approved|default:0 }}</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="t">Monthly expenditure trend</div>
+            <div class="m">Approved expenses, seasonal purchases, kitchen purchases, and processing fees.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-box">
+            <canvas id="expTrendChart"></canvas>
+          </div>
+          <div class="legend">
+            <span><i class="dot exp"></i> Expense sheets</span>
+            <span><i class="dot sea"></i> Seasonal purchases</span>
+            <span><i class="dot kit"></i> Kitchen purchases</span>
+            <span><i class="dot proc"></i> Processing fees</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="t">Submitted approvals</div>
+              <div class="m">Latest sheets waiting action.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            {% if approvals %}
+              <div class="list">
+                {% for row in approvals %}
+                  <div class="item">
+                    <div class="item-top">
+                      <div>
+                        <div class="item-title">{{ row.budget_line|default:"Expense sheet" }}</div>
+                        <div class="item-sub">
+                          {% if row.budget %}{{ row.budget }}{% else %}No linked budget{% endif %}
+                          {% if row.created_by %} • {{ row.created_by }}{% endif %}
+                        </div>
+                      </div>
+                      <span class="amt">{{ row.total|default:0|intcomma }} TZS</span>
+                    </div>
+                    <div class="linkline">
+                      <span class="badge yellow">Submitted</span>
+                      <a href="{% url 'bursor:bursor_sheet_detail' row.pk %}" class="btnx soft">Open</a>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty">No submitted sheets in the queue.</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="t">Anomalies</div>
+              <div class="m">Months where spend exceeded the calculated threshold.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            {% if anomalies %}
+              <div class="list">
+                {% for row in anomalies %}
+                  <div class="item">
+                    <div class="item-top">
+                      <div class="item-title">{{ row.label }}</div>
+                      <span class="badge red">Spike</span>
+                    </div>
+                    <div class="item-sub">{{ row.value|intcomma }} TZS</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty">No anomaly spikes detected for the selected year.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="t">Budget risk watch</div>
+            <div class="m">Forward-looking ratio based on pace vs remaining allocation.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if budget_risks %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Budget</th>
+                    <th>Risk band</th>
+                    <th class="right">Ratio</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in budget_risks %}
+                    <tr>
+                      <td>{{ row.name }}</td>
+                      <td>
+                        <span class="badge {% if row.band == 'red' %}red{% elif row.band == 'yellow' %}yellow{% else %}green{% endif %}">
+                          {{ row.band|title }}
+                        </span>
+                      </td>
+                      <td class="right">{{ row.ratio|floatformat:2 }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="empty">No budget risk data available.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="t">Overrun budgets</div>
+            <div class="m">Budgets whose spend has already exceeded allocation.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if budgets_red %}
+            <div class="list">
+              {% for row in budgets_red %}
+                <div class="item">
+                  <div class="item-top">
+                    <div class="item-title">{{ row.name }}</div>
+                    <span class="badge red">Overrun</span>
+                  </div>
+                  <div class="item-sub">
+                    Allocated {{ row.allocated|floatformat:0|intcomma }} TZS •
+                    Spent {{ row.spent|floatformat:0|intcomma }} TZS
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty">No overspent budgets right now.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="t">Top budget lines</div>
+            <div class="m">Highest expense-sheet spend categories.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if top_budget_lines %}
+            <div class="list">
+              {% for row in top_budget_lines %}
+                <div class="item">
+                  <div class="item-top">
+                    <div class="item-title">{{ row.sheet__budget_line__name|default:"—" }}</div>
+                    <span class="amt">{{ row.total|default:0|intcomma }} TZS</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty">No budget-line spend data yet.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="t">Top seasonal purchases</div>
+            <div class="m">Highest-spend raw product purchases.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if top_seasonal %}
+            <div class="list">
+              {% for row in top_seasonal %}
+                <div class="item">
+                  <div class="item-top">
+                    <div class="item-title">{{ row.product__name|default:"—" }}</div>
+                    <span class="amt">{{ row.total|default:0|intcomma }} TZS</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty">No seasonal purchase data yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="t">Top kitchen items</div>
+            <div class="m">Kitchen lines with the highest total cost.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if top_kitchen %}
+            <div class="list">
+              {% for row in top_kitchen %}
+                <div class="item">
+                  <div class="item-top">
+                    <div class="item-title">{{ row.item_name|default:"—" }}</div>
+                    <span class="amt">{{ row.total|default:0|intcomma }} TZS</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty">No kitchen spend data yet.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="t">Quick links</div>
+            <div class="m">Move fast across bursor expenditures workflows.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="linkline">
+            <a href="{% url 'bursor:bursor_budgetline_list' %}" class="btnx soft">Budget lines</a>
+            <a href="{% url 'bursor:bursor_sheet_list' %}" class="btnx soft">Expense sheets</a>
+            <a href="{% url 'bursor:bursor_dailyconsumption_list' %}" class="btnx soft">Daily consumption</a>
+            <a href="{% url 'bursor:bursor_seasonalproduct_list' %}" class="btnx soft">Seasonal products</a>
+            <a href="{% url 'bursor:bursor_seasonalpurchase_list' %}" class="btnx soft">Seasonal purchases</a>
+            <a href="{% url 'bursor:bursor_processed_inventory' %}" class="btnx soft">Processed inventory</a>
+            <a href="{% url 'bursor:bursor_processingbatch_list' %}" class="btnx soft">Processing batches</a>
+            <a href="{% url 'bursor:bursor_kitchen_dashboard' %}" class="btnx soft">Kitchen dashboard</a>
+            <a href="{% url 'bursor:bursor_kitchen_sheet_list' %}" class="btnx soft">Kitchen sheets</a>
+            <a href="{% url 'bursor:bursor_notifications_list' %}" class="btnx soft">Alerts</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const labels = {{ chart_labels|safe }};
+  const expData = {{ chart_exp|safe }};
+  const seaData = {{ chart_sea|safe }};
+  const kitData = {{ chart_kit|safe }};
+  const procData = {{ chart_proc|safe }};
+
+  const canvas = document.getElementById('expTrendChart');
+  if (!canvas || typeof Chart === 'undefined') return;
+
+  new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Expense Sheets', data: expData, backgroundColor: 'rgba(79,70,229,.75)', borderColor: 'rgba(79,70,229,1)', borderWidth: 1 },
+        { label: 'Seasonal Purchases', data: seaData, backgroundColor: 'rgba(16,185,129,.75)', borderColor: 'rgba(16,185,129,1)', borderWidth: 1 },
+        { label: 'Kitchen Purchases', data: kitData, backgroundColor: 'rgba(245,158,11,.75)', borderColor: 'rgba(245,158,11,1)', borderWidth: 1 },
+        { label: 'Processing Fees', data: procData, backgroundColor: 'rgba(6,182,212,.75)', borderColor: 'rgba(6,182,212,1)', borderWidth: 1 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        x: {
+          grid: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: {
+            callback: function(value) {
+              return value.toLocaleString() + ' TZS';
+            }
+          }
+        }
+      }
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,485 @@
+{% load static humanize %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Expense Sheet #{{ obj.id }}</title>
+
+<style>
+/* ─────────────────────────────  PAGE / ORIENTATION  ─────────────────────────── */
+@page{
+  size: {% if orientation == "landscape" %}A4 landscape{% else %}A4{% endif %};
+  margin: 16mm 16mm 20mm;
+  @bottom-left  { content: element(footerL) }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-size:9px; color:#6b7280;
+  }
+}
+
+html,body{
+  font: 400 13px/1.55 system-ui, -apple-system, "Inter", Segoe UI, Roboto, Arial, sans-serif;
+  color:#020617;
+  background:#e5edff;
+}
+*{ box-sizing:border-box }
+
+/* ─────────────────────────────  COLOR PALETTE  ─────────────────────────────── */
+:root{
+  --brand-a:#1d4ed8;
+  --brand-b:#4f46e5;
+  --accent:#10b981;
+  --warn:#f59e0b;
+  --danger:#ef4444;
+  --ink:#020617;
+  --mut:#6b7280;
+  --line:#e5e7eb;
+  --thead:#f8fafc;
+  --zebra:#f9fbff;
+  --card:#ffffff;
+  --shadow:0 14px 32px rgba(15,23,42,.16);
+}
+
+/* kama utawahi kutumia bw_mode kwa template hii pia */
+{% if bw_mode %}
+:root{
+  --brand-a:#222;
+  --brand-b:#222;
+  --accent:#111;
+  --warn:#111;
+  --danger:#111;
+  --ink:#111;
+  --mut:#555;
+  --line:#cfcfcf;
+  --thead:#f3f3f3;
+  --zebra:#f8f8f8;
+  --card:#ffffff;
+  --shadow:none;
+}
+{% endif %}
+
+/* ─────────────────────────────  WRAPPER CARD  ──────────────────────────────── */
+.wrap{
+  max-width: 860px;
+  margin: 0 auto;
+  background:var(--card);
+  border-radius:20px;
+  border:1px solid var(--line);
+  padding:24px 28px 20px;
+  box-shadow:var(--shadow);
+}
+
+/* ─────────────────────────────  HEADER / BRAND  ────────────────────────────── */
+.header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.logo{
+  width:46px;
+  height:46px;
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 2px 10px rgba(15,23,42,.35);
+}
+.logo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.header-main{
+  flex:1 1 auto;
+}
+.school-name{
+  margin:0;
+  font-weight:800;
+  font-size:16px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:#0f172a;
+}
+.school-sub{
+  margin-top:2px;
+  font-size:11px;
+  color:var(--mut);
+}
+.header-meta{
+  text-align:right;
+  font-size:11px;
+  color:var(--mut);
+}
+
+/* status badge */
+.status-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:800;
+  color:#f9fafb;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.status-draft     { background:#0ea5e9; }
+.status-submitted { background:var(--warn); }
+.status-approved  { background:var(--accent); }
+.status-rejected  { background:var(--danger); }
+.status-purchased {
+  background:#22c55e;
+}
+
+/* divider */
+.divider{
+  height:3px;
+  margin:12px 0 14px;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--brand-a),var(--brand-b),var(--accent),#fb923c);
+}
+
+/* ─────────────────────────────  TITLE ROW  ─────────────────────────────────── */
+.title-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:10px;
+  margin-bottom:8px;
+}
+.doc-title{
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:.04em;
+}
+.doc-sub{
+  margin-top:2px;
+  font-size:11px;
+  color:var(--mut);
+}
+.title-right{
+  text-align:right;
+  font-size:11px;
+  color:var(--mut);
+}
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 9px;
+  border-radius:999px;
+  background:#eef2ff;
+  font-size:10px;
+  font-weight:600;
+  color:#1f2937;
+}
+.chip strong{font-weight:800;}
+
+/* ─────────────────────────────  META GRID  ─────────────────────────────────── */
+.meta-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-column-gap:40px;
+  grid-row-gap:6px;
+  font-size:12px;
+  margin:2px 0 10px;
+}
+.meta-row{
+  display:flex;
+}
+.meta-label{
+  width:130px;
+  font-weight:600;
+  color:#111827;
+}
+.meta-value{
+  flex:1 1 auto;
+  border-bottom:1px dashed #e5e7eb;
+  padding-bottom:2px;
+}
+
+/* ─────────────────────────────  LINES TABLE  ──────────────────────────────── */
+.tbl{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12.1px;
+}
+.tbl col.sno{width:40px}
+.tbl col.date{width:96px}
+.tbl col.qty{width:56px}
+.tbl col.unit{width:70px}
+.tbl col.price{width:96px}
+.tbl col.total{width:108px}
+
+.tbl thead th{
+  background:var(--thead);
+  border:1px solid var(--line);
+  font-weight:700;
+  padding:6px 8px;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+.tbl td{
+  padding:6px 8px;
+  border:1px solid var(--line);
+  vertical-align:top;
+}
+.tbl tbody tr:nth-child(even) td{
+  background:var(--zebra);
+}
+.tbl tfoot th,
+.tbl tfoot td{
+  font-weight:800;
+  background:#f3f4f6;
+}
+.right{text-align:right;}
+.wrapw{ word-break:break-word; }
+
+/* ─────────────────────────────  NOTES / SIGNATURES  ────────────────────────── */
+.note{
+  margin:14px 0 8px;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px dashed var(--line);
+  background:#f9fafb;
+  font-size:12px;
+  color:#1f2933;
+}
+.note strong{font-weight:700;}
+
+.sign{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:22px;
+  margin-top:16px;
+}
+.sigbox{
+  padding-top:10px;
+  border-top:2px solid var(--line);
+  font-size:11px;
+  color:#374151;
+}
+.siglbl{
+  font-weight:700;
+}
+
+/* ─────────────────────────────  FOOTER (RUNNING)  ─────────────────────────── */
+.footer{
+  position: running(footerL);
+  font-size:9px;
+  color:var(--mut);
+  margin-top:12px;
+}
+.footer .sep{opacity:.55;margin:0 6px}
+
+/* ─────────────────────────────  PRINT TWEAKS  ─────────────────────────────── */
+@media print{
+  body{ background:#fff; -webkit-print-color-adjust:exact }
+  .wrap{
+    max-width:100%;
+    border-radius:0;
+    border:none;
+    box-shadow:none;
+    padding:0;
+  }
+}
+</style>
+</head>
+<body>
+<section class="wrap">
+
+  {# ────────── HEADER / BRAND ────────── #}
+  <header class="header">
+    <div class="logo">
+      <img src="{% static 'images/logo.jpg' %}" alt="Logo">
+    </div>
+    <div class="header-main">
+      <h1 class="school-name">Victory pre & primary school</h1>
+      <div class="school-sub">Central finance • Expense management</div>
+    </div>
+    <div class="header-meta">
+      <div>Today: {% now "d M Y" %}</div>
+      <div>
+        {% with st=obj.get_status_display|lower %}
+          <span class="status-badge
+            {% if st == 'draft' %}status-draft
+            {% elif st == 'submitted' %}status-submitted
+            {% elif st == 'approved' %}status-approved
+            {% elif st == 'rejected' %}status-rejected
+            {% else %}status-purchased{% endif %}">
+            {{ obj.get_status_display }}
+          </span>
+        {% endwith %}
+      </div>
+    </div>
+  </header>
+
+  <div class="divider"></div>
+
+  {# ────────── TITLE ROW ────────── #}
+  <div class="title-row">
+    <div>
+      <div class="doc-title">Expense Sheet #{{ obj.id }}</div>
+      <div class="doc-sub">Detailed breakdown of authorised expenditure.</div>
+    </div>
+    <div class="title-right">
+      <div class="chip">
+        <span>Lines:</span>
+        <strong>{{ obj.line_count }}</strong>
+      </div>
+      <div class="chip" style="margin-top:4px;">
+        <span>Total:</span>
+        <strong>{{ obj.total_cost|floatformat:0|intcomma }} TZS</strong>
+      </div>
+    </div>
+  </div>
+
+  {# ────────── META GRID ────────── #}
+  <section class="meta-grid">
+    <div class="meta-row">
+      <div class="meta-label">Budget</div>
+      <div class="meta-value">
+        {% if obj.budget %}
+          {{ obj.budget.name }}
+        {% else %}
+          <span style="color:var(--mut)">Not linked (request only)</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="meta-row">
+      <div class="meta-label">Budget line</div>
+      <div class="meta-value">{{ obj.budget_line.name }}</div>
+    </div>
+
+    <div class="meta-row">
+      <div class="meta-label">Created on</div>
+      <div class="meta-value">{{ obj.created|date:"d M Y, H:i" }}</div>
+    </div>
+    <div class="meta-row">
+      <div class="meta-label">Prepared by</div>
+      <div class="meta-value">
+        {% if obj.created_by %}
+          {{ obj.created_by.get_full_name|default:obj.created_by.username }}
+        {% else %}—{% endif %}
+      </div>
+    </div>
+
+    {% if obj.submitted_at %}
+      <div class="meta-row">
+        <div class="meta-label">Submitted on</div>
+        <div class="meta-value">{{ obj.submitted_at|date:"d M Y, H:i" }}</div>
+      </div>
+    {% endif %}
+
+    {% if obj.approved_by %}
+      <div class="meta-row">
+        <div class="meta-label">
+          {% if obj.get_status_display|lower == 'rejected' %}Rejected by{% else %}Approved by{% endif %}
+        </div>
+        <div class="meta-value">
+          {{ obj.approved_by.get_full_name|default:obj.approved_by.username }}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if obj.approved_at %}
+      <div class="meta-row">
+        <div class="meta-label">
+          {% if obj.get_status_display|lower == 'rejected' %}Rejected on{% else %}Approved on{% endif %}
+        </div>
+        <div class="meta-value">{{ obj.approved_at|date:"d M Y, H:i" }}</div>
+      </div>
+    {% endif %}
+
+    {% if obj.purchased_at %}
+      <div class="meta-row">
+        <div class="meta-label">Marked purchased</div>
+        <div class="meta-value">
+          {{ obj.purchased_at|date:"d M Y, H:i" }}
+          {% if obj.purchased_by %}
+            by {{ obj.purchased_by.get_full_name|default:obj.purchased_by.username }}
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  {# ────────── LINES TABLE ────────── #}
+  <table class="tbl">
+    <colgroup>
+      <col class="sno"><col class="date"><col><col class="qty">
+      <col class="unit"><col class="price"><col class="total">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>S/N</th>
+        <th>Date</th>
+        <th>Item</th>
+        <th class="right">Qty</th>
+        <th>Unit</th>
+        <th class="right">Price / unit</th>
+        <th class="right">Line total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in obj.lines.all %}
+        <tr>
+          <td class="right">{{ forloop.counter }}</td>
+          <td>{{ l.date|date:"d M Y" }}</td>
+          <td class="wrapw">{{ l.item_name }}</td>
+          <td class="right">{{ l.quantity|floatformat:2 }}</td>
+          <td>{{ l.unit }}</td>
+          <td class="right">{{ l.price_per_unit|floatformat:0|intcomma }}</td>
+          <td class="right">{{ l.total_cost|floatformat:0|intcomma }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7">No lines recorded.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th colspan="6" class="right">TOTAL</th>
+        <th class="right">{{ obj.total_cost|floatformat:0|intcomma }}</th>
+      </tr>
+    </tfoot>
+  </table>
+
+  {# ────────── NOTES ────────── #}
+  {% if obj.notes %}
+    <div class="note">
+      <strong>Notes:</strong> {{ obj.notes }}
+    </div>
+  {% endif %}
+
+  {# ────────── SIGNATURES ────────── #}
+  <div class="sign">
+    <div class="sigbox">
+      <div class="siglbl">Prepared by</div>
+      {% if obj.created_by %}
+        {{ obj.created_by.get_full_name|default:obj.created_by.username }}
+      {% else %}
+        ________________________
+      {% endif %}
+    </div>
+    <div class="sigbox">
+      <div class="siglbl">
+        {% if obj.get_status_display|lower == 'rejected' %}Rejected by{% else %}Approved by{% endif %}
+      </div>
+      {% if obj.approved_by %}
+        {{ obj.approved_by.get_full_name|default:obj.approved_by.username }}
+      {% else %}
+        ________________________
+      {% endif %}
+    </div>
+  </div>
+
+  {# ────────── FOOTER (RUNNING ELEMENT) ────────── #}
+  <div class="footer">
+    Generated {% now "d M Y • H:i" %}
+    <span class="sep">•</span>
+    Sheet #{{ obj.id }}
+  </div>
+
+</section>
+</body>
+</html>

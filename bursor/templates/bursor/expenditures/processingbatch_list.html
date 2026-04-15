@@ -1,0 +1,427 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}Processing Batches • Bursor{% endblock %}
+
+{% block extra_css %}
+<style>
+.pbl{
+  --i:#4f46e5;
+  --c:#06b6d4;
+  --g:#10b981;
+  --r:#ef4444;
+  --y:#f59e0b;
+  --b:#2563eb;
+  --s:#64748b;
+  --t:#0f172a;
+  --soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --bg:
+    radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+    radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+    #f6f7fb;
+  background:var(--bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--t);
+  font:13px/1.45 Inter,system-ui,sans-serif;
+}
+.pbl *{box-sizing:border-box}
+.pbl a{text-decoration:none;color:inherit}
+
+.pbl .shell{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+.pbl .top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.pbl .brand{display:flex;gap:10px}
+.pbl .mark{
+  width:44px;height:44px;border-radius:14px;
+  background:linear-gradient(135deg,var(--i),var(--c));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900
+}
+.pbl h2{margin:0;font-size:18px;font-weight:900}
+.pbl .sub{margin-top:4px;color:var(--s);font-size:12px;font-weight:700}
+.pbl .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pbl .chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--soft);
+  padding:6px 10px;border-radius:999px;font-size:10.5px;font-weight:900
+}
+.pbl .chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--i)
+}
+
+.pbl .top-actions{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center
+}
+.pbl .btnx{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:40px;padding:0 16px;width:auto!important;height:auto!important;
+  border-radius:12px!important;border:1px solid var(--line);
+  background:#fff;color:var(--t);font:800 12px Inter,system-ui,sans-serif;
+  white-space:nowrap;line-height:1;transition:.18s ease;cursor:pointer
+}
+.pbl .btnx:hover{transform:translateY(-1px)}
+.pbl .btnx.primary{
+  background:linear-gradient(120deg,var(--i),var(--c));
+  color:#fff;border-color:transparent
+}
+.pbl .btnx.soft{background:#fff;color:var(--t)}
+.pbl .btnx.green{background:rgba(16,185,129,.10);color:#047857;border-color:rgba(16,185,129,.18)}
+.pbl .btnx.red{background:rgba(239,68,68,.10);color:#b91c1c;border-color:rgba(239,68,68,.18)}
+
+.pbl .filters{
+  margin-top:12px;
+  display:flex;gap:10px;flex-wrap:wrap;align-items:end;
+  padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff
+}
+.pbl .fld{display:flex;flex-direction:column;gap:5px;min-width:240px}
+.pbl .fld label{
+  font-size:10px;font-weight:900;color:var(--s);
+  text-transform:uppercase;letter-spacing:.05em;margin-left:6px
+}
+.pbl .fld input,
+.pbl .fld select{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:12px;
+  padding:10px 12px;
+  font:800 12px Inter,sans-serif;
+  color:var(--t)
+}
+
+.pbl .table-card{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  overflow:hidden;
+  background:#fff
+}
+.pbl .table-head{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:12px 14px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff)
+}
+.pbl .table-head .t{font-size:13px;font-weight:900}
+.pbl .table-head .m{color:var(--s);font-size:11px;font-weight:700}
+
+.pbl .table-wrap{overflow:auto;background:var(--soft)}
+.pbl table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  min-width:1220px
+}
+.pbl th,.pbl td{
+  padding:10px 10px;
+  border-bottom:1px solid rgba(148,163,184,.16)
+}
+.pbl thead{background:rgba(15,23,42,.04)}
+.pbl thead th{
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:.10em;
+  font-weight:900
+}
+.pbl .right{text-align:right}
+.pbl .title{font-weight:900}
+.pbl .sub2{margin-top:3px;color:var(--s);font-size:11px;font-weight:700}
+.pbl .money{font-weight:900;color:var(--g)}
+
+.pbl .badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 8px;border-radius:999px;
+  font-size:10px;font-weight:900;border:1px solid var(--line);background:#fff
+}
+.pbl .badge.green{background:rgba(16,185,129,.10);color:#047857;border-color:rgba(16,185,129,.18)}
+.pbl .badge.yellow{background:rgba(245,158,11,.10);color:#92400e;border-color:rgba(245,158,11,.18)}
+.pbl .badge.blue{background:rgba(37,99,235,.10);color:#1d4ed8;border-color:rgba(37,99,235,.18)}
+.pbl .badge.gray{background:rgba(148,163,184,.12);color:#475569;border-color:rgba(148,163,184,.18)}
+
+.pbl .actions{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  align-items:center
+}
+
+.pbl .empty{
+  padding:18px;
+  color:var(--s);
+  text-align:center;
+  font-weight:700
+}
+
+.pbl .pager{
+  padding:12px 14px;
+  border-top:1px solid rgba(15,23,42,.08);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#fff;
+}
+.pbl .pager-meta{font-size:12px;color:var(--s);font-weight:700}
+.pbl .pager-links{display:flex;gap:8px;flex-wrap:wrap}
+
+.pbl .linkline{
+  margin-top:12px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap
+}
+
+@media(max-width:860px){
+  .pbl table,.pbl tbody,.pbl tr,.pbl td{display:block;width:100%}
+  .pbl thead{display:none}
+  .pbl table{min-width:0}
+  .pbl tr{
+    margin:10px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .pbl td::before{
+    content:attr(data-label);
+    display:block;
+    font-size:10px;
+    font-weight:900;
+    color:var(--s);
+    text-transform:uppercase;
+    margin-bottom:4px
+  }
+  .pbl .right{text-align:left}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pbl">
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">⚙️</div>
+        <div>
+          <h2>Processing Batches</h2>
+          <div class="sub">Track conversion from seasonal purchases into processed products using kg or bag input/output.</div>
+          <div class="meta">
+            <span class="chip primary">BURSOR PROCESSING FLOW</span>
+            <span class="chip">Raw → Processed</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="{% url 'bursor:bursor_processingbatch_create' %}" class="btnx primary">➕ New Batch</a>
+        <a href="{% url 'bursor:bursor_processed_inventory' %}" class="btnx soft">📦 Processed Inventory</a>
+        <a href="{% url 'bursor:bursor_seasonalpurchase_list' %}" class="btnx soft">🌾 Purchases</a>
+        <a href="{% url 'bursor:bursor_stock_dashboard' %}" class="btnx soft">📊 Stock Dashboard</a>
+      </div>
+    </div>
+
+    <form method="get" class="filters">
+      <div class="fld">
+        <label for="product">Processed Product</label>
+        <select id="product" name="product">
+          <option value="">All processed products</option>
+          {% for p in processed_products|default:rows %}
+            {% if p.id and p.name %}
+              <option value="{{ p.id }}" {% if request.GET.product == p.id|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="fld" style="min-width:unset;">
+        <label>&nbsp;</label>
+        <button type="submit" class="btnx primary">Apply</button>
+      </div>
+
+      {% if request.GET.product %}
+      <div class="fld" style="min-width:unset;">
+        <label>&nbsp;</label>
+        <a href="{% url 'bursor:bursor_processingbatch_list' %}" class="btnx soft">✖ Clear</a>
+      </div>
+      {% endif %}
+    </form>
+
+    <div class="table-card">
+      <div class="table-head">
+        <div class="t">Processing batch register</div>
+        <div class="m">
+          {% if page_obj and page_obj.paginator %}
+            {{ page_obj.paginator.count|intcomma }} rows
+          {% else %}
+            {{ rows|length|intcomma }} rows
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Source Purchase</th>
+              <th>Processed Product</th>
+              <th class="right">Input</th>
+              <th class="right">Input Kg</th>
+              <th class="right">Output</th>
+              <th class="right">Output Kg</th>
+              <th class="right">Processing Fee</th>
+              <th class="right">Yield %</th>
+              <th>Session</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td data-label="#">
+                  {% if page_obj and page_obj.start_index %}
+                    {{ page_obj.start_index|add:forloop.counter0 }}
+                  {% else %}
+                    {{ forloop.counter }}
+                  {% endif %}
+                </td>
+
+                <td data-label="Date">
+                  <div class="title">{{ row.date|date:"d M Y" }}</div>
+                </td>
+
+                <td data-label="Source Purchase">
+                  <div class="title">{{ row.source_purchase|default:"—" }}</div>
+                  <div class="sub2">
+                    {% if row.source_purchase and row.source_purchase.product %}
+                      Raw: {{ row.source_purchase.product }}
+                    {% endif %}
+                  </div>
+                </td>
+
+                <td data-label="Processed Product">
+                  <div class="title">{{ row.processed_product|default:"—" }}</div>
+                  <div class="sub2">
+                    {% if row.processed_product and row.processed_product.source_product %}
+                      Source: {{ row.processed_product.source_product }}
+                    {% endif %}
+                  </div>
+                </td>
+
+                <td data-label="Input" class="right">
+                  {% if row.input_amount %}
+                    {{ row.input_amount|floatformat:3|intcomma }} {{ row.input_unit|default:"KG" }}
+                  {% elif row.input_quantity %}
+                    {{ row.input_quantity|floatformat:3|intcomma }} KG
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+
+                <td data-label="Input Kg" class="right">
+                  {{ row.input_quantity|default:0|floatformat:3|intcomma }} kg
+                </td>
+
+                <td data-label="Output" class="right">
+                  {% if row.output_amount %}
+                    {{ row.output_amount|floatformat:3|intcomma }} {{ row.output_unit|default:"KG" }}
+                  {% elif row.output_quantity %}
+                    {{ row.output_quantity|floatformat:3|intcomma }} KG
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+
+                <td data-label="Output Kg" class="right">
+                  {{ row.output_quantity|default:0|floatformat:3|intcomma }} kg
+                </td>
+
+                <td data-label="Processing Fee" class="right money">
+                  {{ row.processing_fee|default:0|intcomma }} TZS
+                </td>
+
+                <td data-label="Yield %" class="right">
+                  {% if row.input_quantity and row.output_quantity and row.input_quantity > 0 %}
+                    {% widthratio row.output_quantity row.input_quantity 100 %}%
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+
+                <td data-label="Session">
+                  {% if row.academic_session %}
+                    <span class="badge blue">{{ row.academic_session }}</span>
+                  {% else %}
+                    <span class="badge gray">No session</span>
+                  {% endif %}
+                </td>
+
+                <td data-label="Actions">
+                  <div class="actions">
+                    <a href="{% url 'bursor:bursor_processingbatch_update' row.pk %}" class="btnx soft">Edit</a>
+                    <a href="{% url 'bursor:bursor_processingbatch_delete' row.pk %}" class="btnx red">Delete</a>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="12" class="empty">No processing batches found.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if is_paginated %}
+      <div class="pager">
+        <div class="pager-meta">
+          Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ page_obj.paginator.count|intcomma }}
+        </div>
+
+        <div class="pager-links">
+          {% if page_obj.has_previous %}
+            <a class="btnx soft" href="?page={{ page_obj.previous_page_number }}{% if request.GET.product %}&product={{ request.GET.product }}{% endif %}">← Prev</a>
+          {% endif %}
+
+          <span class="btnx soft" style="pointer-events:none;">
+            Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+          </span>
+
+          {% if page_obj.has_next %}
+            <a class="btnx soft" href="?page={{ page_obj.next_page_number }}{% if request.GET.product %}&product={{ request.GET.product }}{% endif %}">Next →</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="linkline">
+      <a href="{% url 'bursor:bursor_processed_inventory' %}" class="btnx soft">📦 Processed Inventory</a>
+      <a href="{% url 'bursor:bursor_seasonalpurchase_list' %}" class="btnx soft">🌾 Seasonal Purchases</a>
+      <a href="{% url 'bursor:bursor_dailyconsumption_list' %}" class="btnx soft">🍽 Daily Consumption</a>
+      <a href="{% url 'bursor:bursor_stock_dashboard' %}" class="btnx soft">📊 Stock Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

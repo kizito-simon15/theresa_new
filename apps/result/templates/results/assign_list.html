@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% load static humanize %}
+{% block title %}Teaching Assignments{% endblock %}
+
+{# ••• DESIGN + THEME ••• #}
+{% block extra_css %}
+  {% include "results/_ui_assets.html" %}
+  <style>
+  /* ======================== Zenith theme (distinct) ======================== */
+  :root{
+    --zen-bg:#0b1020;
+    --zen-grad: linear-gradient(90deg,#5b21b6 0%, #2563eb 45%, #06b6d4 100%);
+    --zen-grad-soft: linear-gradient(135deg, rgba(99,102,241,.12), rgba(37,99,235,.10));
+    --glass: rgba(255,255,255,.06);
+    --glass-strong: rgba(255,255,255,.18);
+    --ink-deep:#0f172a; --ink:#1e293b; --ink-soft:#475569;
+    --paper:#ffffff; --panel:#fbfdff;
+  }
+  html[data-theme="dark"]{
+    --zen-bg:#060a15; --paper:#0b1220; --panel:#0c1527; --ink:#e6ebf5; --ink-soft:#a5b4cf; --ink-deep:#e6ebf5;
+  }
+
+  body{ background:linear-gradient(180deg,var(--panel),#f6f9ff) }
+  html[data-theme="dark"] body{ background:linear-gradient(180deg,#060a16,#0b1220 60%, #0a1226) }
+
+  .zen-wrap{max-width:1180px;margin-inline:auto;padding:10px}
+
+  /* Hero */
+  .zen-hero{
+    border:1px solid var(--brd); border-radius:22px; padding:16px; position:relative; overflow:hidden;
+    background:var(--zen-grad); color:#fff; box-shadow:var(--shadow);
+  }
+  .zen-hero .brand{display:flex;align-items:center;gap:.75rem}
+  .zen-hero .orb{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+                 background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28)}
+  .zen-hero h1{margin:0;font-weight:1000;letter-spacing:.2px}
+  .zen-hero .sub{opacity:.95}
+  .zen-hero .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .zen-hero .btn-hero{display:inline-flex;gap:.45rem;align-items:center;border-radius:999px;
+                      padding:.55rem .9rem;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);
+                      color:#fff;font-weight:900;text-decoration:none}
+  .zen-hero .btn-hero.brand{background:#ffffff; color:#1e2b55}
+  .zen-hero .btn-hero:hover{filter:brightness(1.08)}
+
+  /* Toolbar */
+  .zen-toolbar{
+    margin-top:10px; border-radius:18px; border:1px solid var(--brd); padding:10px 12px;
+    background:linear-gradient(180deg,rgba(255,255,255,.70),rgba(255,255,255,.55));
+    box-shadow:var(--shadow); backdrop-filter: blur(10px);
+  }
+  html[data-theme="dark"] .zen-toolbar{
+    background:linear-gradient(180deg,rgba(13,22,40,.7),rgba(13,22,40,.5));
+  }
+  .zen-grid{display:grid;grid-template-columns:220px 220px 160px 1fr auto;gap:8px}
+  @media (max-width:1100px){ .zen-grid{grid-template-columns: 1fr 1fr 1fr} }
+  @media (max-width:640px){  .zen-grid{grid-template-columns: 1fr} }
+  .zen-select,.zen-input{
+    border:1px solid var(--brd); border-radius:12px; background:var(--paper);
+    padding:.58rem .72rem; outline:0; font-size:.96rem;
+  }
+  .zen-input:focus,.zen-select:focus{ border-color:#4f46e5; box-shadow:0 0 0 4px var(--ring) }
+  .zen-p{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--brd);border-radius:999px;padding:.45rem .8rem;font-weight:900}
+  .zen-p.brand{background:var(--zen-grad);color:#fff;border-color:transparent}
+  .zen-p.soft{background:#f1f5f9}
+  html[data-theme="dark"] .zen-p.soft{background:#0f172a;color:#e6ebf5;border-color:#1f2a44}
+
+  /* Teacher bands */
+  .band{border:1px solid var(--brd);border-radius:18px;background:var(--paper);box-shadow:var(--shadow);overflow:hidden}
+  .band-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+             background:var(--zen-grad-soft);border-bottom:1px solid var(--brd)}
+  .band-left{display:flex;align-items:center;gap:10px}
+  .avatar{
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:1000;
+    background:linear-gradient(135deg,#a5b4fc,#93c5fd); color:#0b1640; border:1px solid #e2e8f0
+  }
+  html[data-theme="dark"] .avatar{background:linear-gradient(135deg,#334155,#1e293b); color:#e6ebf5; border-color:#1f2a44}
+  .tname{font-weight:1000;font-size:1.06rem}
+  .tmeta{font-size:.86rem;color:var(--ink-soft)}
+  .band-tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{display:inline-flex;gap:.35rem;align-items:center;padding:.24rem .55rem;border-radius:999px;background:#eef2ff;color:#1e3a8a;border:1px solid #dbeafe;font-weight:900;font-size:.78rem}
+  .tag.ok{background:#dcfce7;color:#065f46;border-color:#bbf7d0}
+  .tag.muted{background:#f1f5f9;color:#334155;border-color:#e2e8f0}
+  html[data-theme="dark"] .tag{background:#0a1632;color:#9cc8ff;border-color:#1e3a8a}
+  html[data-theme="dark"] .tag.ok{background:#0e2c1f;color:#9ef2c0;border-color:#134e35}
+  html[data-theme="dark"] .tag.muted{background:#0f172a;color:#a3b2c7;border-color:#1f2a44}
+
+  /* Class tiles */
+  .band-body{padding:12px;display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+  .tile{grid-column:span 6;border:1px solid var(--brd);border-radius:16px;background:var(--panel);padding:10px;transition:.16s transform,.18s box-shadow}
+  .tile:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(2,6,23,.08)}
+  @media (max-width:980px){.tile{grid-column:span 12}}
+  .tile-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .tile-name{font-weight:1000;display:flex;gap:.5rem;align-items:center}
+  .tile-name .ico{width:26px;height:26px;border-radius:8px;background:#eef2ff;display:grid;place-items:center;color:#1e3a8a}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .schip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--brd);border-radius:999px;padding:.40rem .62rem;font-weight:900;font-size:.82rem;background:#fff}
+  .schip.ok{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.28);color:#065f46}
+  .schip.muted{background:#f1f5f9;color:#334155}
+  html[data-theme="dark"] .schip{background:#0e172a;color:#e6ebf5;border-color:#1f2a44}
+  html[data-theme="dark"] .schip.muted{background:#0f172a;color:#a3b2c7}
+
+  .chip-del{display:inline-flex;align-items:center;text-decoration:none;margin-left:6px}
+  .chip-del i{color:#dc2626} .chip-del:hover i{color:#b91c1c}
+
+  /* Subtle wave divider between bands */
+  .wave{height:14px;background:
+        radial-gradient(60px 12px at 30px 12px, rgba(0,0,0,.04), transparent 70%),
+        radial-gradient(60px 12px at 90px 2px, rgba(0,0,0,.04), transparent 70%);
+        opacity:.6}
+  html[data-theme="dark"] .wave{opacity:.12}
+  </style>
+{% endblock %}
+
+{# ••• CONTENT ••• #}
+{% block content %}
+<div class="zen-wrap results-ui">
+
+  <!-- HERO -->
+  <section class="zen-hero">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="brand">
+        <div class="orb"><i class="bi bi-layers"></i></div>
+        <div>
+          <h1>Teaching Assignments</h1>
+          <div class="sub">Staff bands • Class tiles • Subject chips</div>
+        </div>
+      </div>
+      <div class="tools">
+        <a class="btn-hero" href="{% url 'result:assign-bulk' %}"><i class="bi bi-list-check"></i> Bulk add</a>
+        <a class="btn-hero brand" href="{% url 'result:assign-create' %}"><i class="bi bi-plus-circle"></i> New</a>
+        <button class="btn-hero js-theme-toggle" type="button"><i class="bi bi-brightness-high"></i> Theme</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLBAR -->
+  <section class="zen-toolbar">
+    <form method="get" class="zen-grid">
+      <select class="zen-select" name="class" id="fltClass">
+        <option value="">All classes</option>
+        {% for c in classes %}
+          <option value="{{ c.id }}" {% if request.GET.class == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+
+      <select class="zen-select" name="subject" id="fltSubject">
+        <option value="">All subjects</option>
+        {% for s in subjects %}
+          <option value="{{ s.id }}" {% if request.GET.subject == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+
+      <select class="zen-select" name="active" id="fltActive">
+        <option value="">All</option>
+        <option value="true"  {% if request.GET.active == 'true' %}selected{% endif %}>Active</option>
+        <option value="false" {% if request.GET.active == 'false' %}selected{% endif %}>Inactive</option>
+      </select>
+
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-search" style="color:#6477ff"></i>
+        <input class="zen-input w-100" id="q" name="q" value="{{ q }}" placeholder="Quick search: staff / user / class / subject…">
+      </div>
+
+      <div class="d-flex align-items-center gap-2 justify-content-end">
+        <button class="zen-p soft" type="submit"><i class="bi bi-funnel"></i> Server filter</button>
+        <a class="zen-p" href="{% url 'result:assign-list' %}"><i class="bi bi-arrow-counterclockwise"></i> Reset</a>
+        <span class="zen-p soft"><i class="bi bi-eye"></i> <span id="visCount">—</span></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- BANDS -->
+  <div class="stack-12" style="margin-top:10px">
+    {% regroup assignments by staff as by_staff %}
+    {% for sgrp in by_staff %}
+      {% with a0=sgrp.list.0 %}
+      <section class="band">
+        <header class="band-head">
+          <div class="band-left">
+            <div class="avatar">{{ sgrp.grouper|slice:":1" }}</div>
+            <div>
+              <div class="tname">{{ sgrp.grouper }}</div>
+              <div class="tmeta">User: <strong>{% if a0.user %}{{ a0.user.username }}{% else %}—{% endif %}</strong></div>
+            </div>
+          </div>
+          <div class="band-tags">
+            <span class="tag"><i class="bi bi-hash"></i> <span class="js-total">0</span> subjects</span>
+            <span class="tag ok js-a" style="display:none"><i class="bi bi-check2-circle"></i> 0 active</span>
+            <span class="tag muted js-i" style="display:none"><i class="bi bi-slash-circle"></i> 0 inactive</span>
+          </div>
+        </header>
+
+        <div class="band-body">
+          {% regroup sgrp.list by student_class as by_class %}
+          {% for cgrp in by_class %}
+          <article class="tile"
+                   data-class="{{ cgrp.grouper.name|escape }}"
+                   data-class-id="{{ cgrp.grouper.id }}"
+                   data-subjects="{% for a in cgrp.list %}{{ a.subject.name|escape }} {% endfor %}">
+            <div class="tile-top">
+              <div class="tile-name"><span class="ico"><i class="bi bi-backpack2"></i></span> {{ cgrp.grouper.name }}</div>
+              <span class="zen-p soft"><i class="bi bi-hash"></i> {{ cgrp.list|length }}</span>
+            </div>
+
+            <div class="chips">
+              {% for a in cgrp.list %}
+                <span class="schip {% if a.active %}ok{% else %}muted{% endif %}" data-active="{% if a.active %}1{% else %}0{% endif %}">
+                  {% if a.active %}<i class="bi bi-check2"></i>{% else %}<i class="bi bi-slash-circle"></i>{% endif %}
+                  {{ a.subject.name }}
+                  {% if can_manage or request.user.is_superuser %}
+                    <a class="chip-del js-del" href="{% url 'result:assign-delete' a.id %}"
+                       data-name="{{ a.subject.name }} ({{ cgrp.grouper.name }})" title="Delete assignment">
+                      <i class="bi bi-trash3-fill"></i>
+                    </a>
+                  {% endif %}
+                </span>
+              {% endfor %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      <div class="wave"></div>
+      {% endwith %}
+    {% empty %}
+      <div class="card"><div class="body">No assignments yet.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{# ••• JS: client filter + counters + confirms ••• #}
+{% block extra_js %}
+<script>
+(function(){
+  const bands = Array.from(document.querySelectorAll('.band'));
+  const q = document.getElementById('q');
+  const selClass  = document.getElementById('fltClass');
+  const selSubj   = document.getElementById('fltSubject');
+  const selActive = document.getElementById('fltActive');
+  const visCount  = document.getElementById('visCount');
+
+  // counters per band
+  bands.forEach(b=>{
+    const chips = b.querySelectorAll('.schip');
+    const act = b.querySelectorAll('.schip[data-active="1"]').length;
+    const ina = chips.length - act;
+    b.querySelector('.js-total').textContent = chips.length;
+    const aEl=b.querySelector('.js-a'), iEl=b.querySelector('.js-i');
+    if(aEl){ aEl.style.display='inline-flex'; aEl.innerHTML = '<i class="bi bi-check2-circle"></i> '+act+' active'; }
+    if(iEl){ iEl.style.display='inline-flex'; iEl.innerHTML = '<i class="bi bi-slash-circle"></i> '+ina+' inactive'; }
+  });
+
+  const show = (el,on)=>{ el.style.display = on ? '' : 'none'; };
+  const deb = (fn,ms=120)=>{ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),ms); }; };
+
+  function apply(){
+    const t = (q?.value||'').trim().toLowerCase();
+    const classId = selClass?.value || '';
+    const subjLabel = selSubj && selSubj.selectedIndex>0 ? selSubj.options[selSubj.selectedIndex].text.toLowerCase() : '';
+    const activePref = selActive?.value || ''; // '', 'true', 'false'
+    let visible = 0;
+
+    bands.forEach(b=>{
+      const head = b.querySelector('.tname')?.innerText || '';
+      const user = b.querySelector('.tmeta')?.innerText || '';
+      let bandOk = !t || (head+' '+user).toLowerCase().includes(t);
+      const tiles = b.querySelectorAll('.tile');
+      let any = false;
+
+      tiles.forEach(tile=>{
+        const classOk = !classId || String(tile.dataset.classId) === String(classId);
+        const subjOk  = !subjLabel || (tile.dataset.subjects||'').toLowerCase().includes(subjLabel);
+        let activeOk = true;
+        if(activePref==='true'){ activeOk = tile.querySelector('.schip[data-active="1"]')!==null; }
+        else if(activePref==='false'){ activeOk = tile.querySelector('.schip[data-active="0"]')!==null; }
+        const textOk = !t || (tile.dataset.subjects||'').toLowerCase().includes(t) || (tile.dataset.class||'').toLowerCase().includes(t);
+
+        const ok = classOk && subjOk && activeOk && textOk;
+        show(tile, ok); if(ok) any = true;
+      });
+
+      bandOk = bandOk && any;
+      show(b, bandOk);
+      if(bandOk) visible++;
+    });
+
+    if(visCount) visCount.textContent = visible;
+  }
+
+  const run = deb(apply, 140);
+  ['input','change'].forEach(evt=>{
+    q?.addEventListener(evt, run);
+    selClass?.addEventListener(evt, run);
+    selSubj?.addEventListener(evt, run);
+    selActive?.addEventListener(evt, run);
+  });
+  apply();
+
+  // delete confirm
+  document.querySelectorAll('.js-del').forEach(a=>{
+    a.addEventListener('click', e=>{
+      const name = a.dataset.name || 'this assignment';
+      if(!confirm('Delete ' + name + '?')) e.preventDefault();
+    });
+  });
+})();
+</script>
+{% endblock %}

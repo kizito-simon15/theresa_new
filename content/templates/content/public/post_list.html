@@ -1,0 +1,266 @@
+{% extends "public/base_public.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}
+  {% if kind_mode == "updates" %}Updates | Victory Schools{% else %}Blog | Victory Schools{% endif %}
+{% endblock %}
+
+{% block extra_head %}
+<style>
+  .page-hero{
+    padding: clamp(18px, 2.2vw, 26px);
+    border-radius: 24px;
+    border: 1px solid rgba(2,6,23,.08);
+    background:
+      radial-gradient(900px 360px at 12% 0%, rgba(0,191,255,.14), transparent 60%),
+      radial-gradient(900px 360px at 92% 12%, rgba(20,184,166,.14), transparent 55%),
+      linear-gradient(135deg, rgba(255,255,255,.90) 0%, rgba(245,247,251,.92) 55%, rgba(238,242,255,.95) 120%);
+    box-shadow: var(--shadow);
+  }
+  [data-theme="dark"] .page-hero{
+    border-color: rgba(255,255,255,.10);
+    background:
+      radial-gradient(900px 360px at 12% 0%, rgba(0,191,255,.12), transparent 60%),
+      radial-gradient(900px 360px at 92% 12%, rgba(20,184,166,.12), transparent 55%),
+      linear-gradient(135deg, rgba(11,18,32,.92) 0%, rgba(14,21,39,.92) 55%, rgba(9,14,26,.92) 120%);
+  }
+
+  .hero-title{font-weight:950; letter-spacing:-.02em; margin:0; line-height:1.1}
+  .hero-sub{color:var(--muted); font-weight:700}
+
+  .search-mini{position:relative; min-width:min(320px,100%);}
+  .search-mini i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#64748b;}
+  .search-mini input{
+    width:100%;
+    padding:.7rem 1rem .7rem 2.2rem;
+    border-radius:999px;
+    border:1px solid rgba(2,6,23,.12);
+    background:rgba(255,255,255,.72);
+    outline:0;
+  }
+  [data-theme="dark"] .search-mini input{
+    background:rgba(255,255,255,.06);
+    border-color:rgba(255,255,255,.12);
+    color:var(--ink);
+  }
+  .search-mini input:focus{
+    border-color: rgba(0,191,255,.45);
+    box-shadow:0 0 0 .2rem rgba(0,191,255,.14);
+  }
+
+  .catbar{display:flex; gap:.55rem; flex-wrap:wrap; margin-top:12px;}
+  .catbar a{
+    text-decoration:none;
+    padding:.55rem .85rem;
+    border-radius:999px;
+    border:1px solid rgba(2,6,23,.10);
+    background: rgba(255,255,255,.60);
+    color: var(--ink);
+    font-weight:900;
+    font-size:.86rem;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+  }
+  [data-theme="dark"] .catbar a{border-color:rgba(255,255,255,.12); background:rgba(255,255,255,.06);}
+  .catbar a.active{
+    background: linear-gradient(90deg, rgba(0,191,255,.22), rgba(20,184,166,.18));
+    border-color: rgba(0,191,255,.35);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .grid .it{grid-column: span 4;}
+  @media (max-width: 991.98px){ .grid .it{grid-column: span 6;} }
+  @media (max-width: 575.98px){ .grid .it{grid-column: span 12;} }
+
+  .post-card{
+    display:block;
+    text-decoration:none;
+    color:inherit;
+    border-radius: 22px;
+    overflow:hidden;
+    border:1px solid rgba(2,6,23,.08);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+    transition: transform .14s ease, box-shadow .18s ease, border-color .18s ease;
+    height:100%;
+  }
+  [data-theme="dark"] .post-card{border-color: rgba(255,255,255,.10);}
+  .post-card:hover{transform: translateY(-2px); border-color: rgba(0,191,255,.28); box-shadow: var(--shadow-2);}
+
+  .cover{
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, rgba(2,6,23,.25), rgba(2,6,23,.06));
+    position:relative;
+    overflow:hidden;
+  }
+  .cover img{width:100%;height:100%;object-fit:cover;display:block;}
+  .cover:after{
+    content:"";
+    position:absolute; inset:0;
+    background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.28));
+    pointer-events:none;
+  }
+
+  .badges{
+    position:absolute;
+    left:12px; bottom:12px;
+    display:flex; gap:8px; flex-wrap:wrap;
+    z-index:2;
+  }
+
+  .badges .badge{
+    border-radius:999px;
+    padding:.45rem .7rem;
+    font-weight:900;
+    border:1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .meta{padding: .95rem 1rem 1.05rem;}
+  .title{margin:0;font-weight:950;letter-spacing:-.02em;line-height:1.2}
+  .sub{color: var(--muted); font-size:.90rem; font-weight:700; margin-top:.35rem}
+  .clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section pt-4">
+  <div class="container-xxl">
+
+    <div class="page-hero" data-aos="fade-up">
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+        <div>
+          <h1 class="hero-title">
+            {% if kind_mode == "updates" %}
+              <i class="bi bi-megaphone me-2"></i>School Updates
+            {% else %}
+              <i class="bi bi-journal-text me-2"></i>Blog
+            {% endif %}
+          </h1>
+          <div class="hero-sub mt-1">
+            Latest published content
+            {% if preview_mode %}
+              <span class="ms-2 badge bg-info text-dark">Preview mode</span>
+            {% endif %}
+          </div>
+
+          <div class="catbar">
+            <a href="?{% if q %}q={{ q|urlencode }}{% endif %}" class="{% if not active_cat %}active{% endif %}">
+              <i class="bi bi-grid-3x3-gap"></i> All
+            </a>
+            {% for c in categories %}
+              <a href="?cat={{ c.slug }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if active_cat == c.slug %}active{% endif %}">
+                <i class="bi bi-tag"></i> {{ c.name }}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="d-flex flex-column align-items-lg-end gap-2">
+          <div class="search-mini">
+            <i class="bi bi-search"></i>
+            <input id="postSearch" type="search" placeholder="Search posts..." value="{{ q }}">
+          </div>
+
+          {% if can_manage_content %}
+            <a class="btn btn-soft btn-brand d-inline-flex align-items-center gap-2" href="{% url 'content:post_create' %}">
+              <i class="bi bi-plus-lg"></i> New Post
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" id="postGrid" data-aos="fade-up">
+      {% for post in object_list %}
+        <div class="it post-item"
+             data-search="{{ post.title }} {{ post.summary|default:'' }} {% if post.category %}{{ post.category.name }}{% endif %}">
+
+          <a class="post-card" href="{% url 'content:post_detail' post.slug %}">
+            <div class="cover">
+              {% if post.cover %}
+                <img src="{{ post.cover.url }}" alt="{{ post.title }}" loading="lazy" decoding="async">
+              {% endif %}
+
+              <div class="badges">
+                {% if post.pinned %}
+                  <span class="badge bg-warning text-dark"><i class="bi bi-pin-angle me-1"></i>Pinned</span>
+                {% endif %}
+                {% if post.category %}
+                  <span class="badge bg-dark"><i class="bi bi-folder2-open me-1"></i>{{ post.category.name }}</span>
+                {% endif %}
+                {% if post.kind == "ANN" %}
+                  <span class="badge bg-primary"><i class="bi bi-megaphone me-1"></i>Announcement</span>
+                {% elif post.kind == "RES" %}
+                  <span class="badge bg-success"><i class="bi bi-award me-1"></i>Results</span>
+                {% else %}
+                  <span class="badge bg-secondary"><i class="bi bi-journal-text me-1"></i>Blog</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="meta">
+              <div class="sub">
+                <i class="bi bi-calendar-event me-1"></i>
+                {{ post.publish_at|date:"d M Y • H:i" }}
+                {% if preview_mode and post.status != "PUB" and post.status != "PUBLISHED" %}
+                  <span class="ms-2 badge bg-info text-dark">{{ post.get_status_display }}</span>
+                {% endif %}
+              </div>
+              <p class="title mt-2">{{ post.title }}</p>
+              {% if post.summary %}
+                <div class="text-muted small clamp-3 mt-2">{{ post.summary }}</div>
+              {% endif %}
+            </div>
+          </a>
+
+          {% if can_manage_content %}
+            <div class="d-flex gap-2 mt-2">
+              <a class="btn btn-outline-primary btn-sm rounded-pill" href="{% url 'content:post_update' post.slug %}">
+                <i class="bi bi-pencil-square me-1"></i>Edit
+              </a>
+              <a class="btn btn-outline-danger btn-sm rounded-pill" href="{% url 'content:post_delete' post.slug %}">
+                <i class="bi bi-trash me-1"></i>Delete
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="v-card p-4 text-center" style="grid-column:span 12;">
+          <div class="mb-2" style="font-size:32px;">📝</div>
+          <div class="fw-bold">No posts found</div>
+          <div class="text-muted small">Posts will appear here when published.</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% include "content/partials/pagination.html" %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function(){
+    const input = document.getElementById('postSearch');
+    const grid = document.getElementById('postGrid');
+    if(!input || !grid) return;
+
+    input.addEventListener('input', ()=>{
+      const q = input.value.trim().toLowerCase();
+      grid.querySelectorAll('.post-item').forEach(el=>{
+        const hay = (el.dataset.search || '').toLowerCase();
+        el.style.display = (!q || hay.includes(q)) ? '' : 'none';
+      });
+    });
+  })();
+</script>
+{% endblock %}

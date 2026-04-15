@@ -1,0 +1,78 @@
+{% extends "academic/base.html" %}
+
+{% block title %}Announcement Detail{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">{{ announcement.title }}</h3>
+      <p class="text-muted mb-0">
+        {{ announcement.get_scope_type_display|default:announcement.scope_type }}
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <form method="post" action="{% url 'academic:parent-engagement-announcement-sync' announcement.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-success">Sync Recipients</button>
+      </form>
+      <a href="{{ back_url }}" class="btn btn-outline-secondary">Back</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white">
+          <h5 class="mb-0">Announcement Content</h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-3" style="white-space: pre-line;">{{ announcement.body }}</div>
+
+          <div class="small text-muted">
+            Publish from: {{ announcement.publish_from|date:"d M Y H:i" }}<br>
+            Publish to: {{ announcement.publish_to|date:"d M Y H:i"|default:"Open ended" }}
+          </div>
+
+          {% if announcement.attachment %}
+            <div class="mt-3">
+              <a href="{{ announcement.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                Open Attachment
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white">
+          <h5 class="mb-0">Recipients</h5>
+        </div>
+        <div class="card-body">
+          {% if recipients %}
+            <div class="list-group list-group-flush">
+              {% for item in recipients %}
+                <div class="list-group-item px-0">
+                  <div class="fw-semibold">{{ item.parent }}</div>
+                  <div class="small text-muted">
+                    Delivered: {{ item.delivered_at|date:"d M Y H:i"|default:"—" }}
+                    {% if item.is_read %}
+                      • Read
+                    {% else %}
+                      • Unread
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-muted">Hakuna recipients bado.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

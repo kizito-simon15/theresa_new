@@ -1,0 +1,167 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<title>Risiti {{ receipt.receipt_number }}</title>
+
+<style>
+/* ──  PAGE & FONTS  ───────────────────────────────────────────── */
+@font-face{font-family:'Inter';font-weight:400;
+  src:url("https://cdnjs.cloudflare.com/ajax/libs/inter-ui/3.19.3/Inter-Regular.woff2") format("woff2")}
+@font-face{font-family:'Inter';font-weight:600;
+  src:url("https://cdnjs.cloudflare.com/ajax/libs/inter-ui/3.19.3/Inter-SemiBold.woff2") format("woff2")}
+@font-face{font-family:'Inter';font-weight:700;
+  src:url("https://cdnjs.cloudflare.com/ajax/libs/inter-ui/3.19.3/Inter-Bold.woff2") format("woff2")}
+
+@page{size:A4;margin:18mm 16mm 20mm}
+html,body{
+  font:400 13px/1.6 "Inter",sans-serif; color:#111827; background:#ecf7ff;
+}
+
+/* ──  PALETTE  ── */
+:root{
+  --blue:#29a5ff;  --green:#16a34a;  --carrot:#fb923c; --bdr:#d1d5db;
+  --shadow:0 10px 22px rgba(0,0,0,.08);
+}
+
+/* ──  WRAPPER  ── */
+.wrapper{
+  max-width:780px;margin:0 auto;background:#fff;border:1px solid var(--bdr);
+  border-radius:22px;padding:32px 36px;box-shadow:var(--shadow)
+}
+
+/* ──  HEADER  ── */
+.header{display:flex;gap:18px;align-items:center;margin-bottom:26px}
+.logo{width:92px;height:92px;border-radius:50%;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.ttl{margin:0;color:var(--blue);font-weight:700;font-size:1.75rem}
+.tag{margin:2px 0 10px;font-size:12px;opacity:.82}
+.addr{margin:1px 0;font-size:11.4px;opacity:.88}
+.divider{height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--blue)0%,var(--green)55%,var(--carrot)95%);
+  margin-bottom:26px}
+
+/* ──  TABLES  ── */
+.table{width:100%;border-collapse:collapse;font-size:12.6px}
+.table th{width:150px;text-align:left;font-weight:600;padding:5px 10px 5px 0;white-space:nowrap}
+.table td{padding:5px 0}
+.table tr:nth-child(even) td{background:#f9fafb}
+.pay-method{color:var(--carrot);font-weight:600}
+
+/* ──  AMOUNT BOX  ── */
+.box-amt{
+  margin:26px 0 18px;padding:18px 20px;background:#ecfdf5;border-left:6px solid var(--green);
+  border-radius:14px;display:flex;justify-content:space-between;align-items:center}
+.box-amt .big{font-size:1.95rem;font-weight:700;color:var(--green)}
+
+/* ──  BANK LIST  ── */
+.banks{font-size:11.7px;margin:-8px 0 22px 2px}
+.banks li{margin:2px 0}
+
+/* ──  BADGES  ── */
+.badge{display:inline-block;font-size:10px;padding:3px 8px;border-radius:8px;font-weight:600;color:#fff}
+.badge.paid{background:var(--green)} .badge.bal{background:var(--carrot)}
+
+/* ──  SIGNATURE  ── */
+.sig{margin-top:70px;text-align:center}
+.sig .line{width:65%;height:1px;background:#000;margin:0 auto 6px}
+
+/* ──  FOOTER & PRINT BUTTON  ── */
+footer{
+  margin-top:42px;text-align:center;font-size:11.2px;opacity:.78;
+  border-top:1px dashed var(--bdr);padding-top:14px}
+.tools{position:fixed;top:22px;right:22px;z-index:999}
+.tools button{
+  background:linear-gradient(135deg,var(--green),var(--blue));border:none;border-radius:999px;
+  color:#fff;font-size:12px;padding:8px 24px;font-weight:600;cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,.16)
+}
+
+/* ──  PRINT OVERRIDES  ── */
+@media print{
+  body{background:#fff;-webkit-print-color-adjust:exact}
+  .wrapper{max-width:100%;border:none;box-shadow:none;padding:0}
+  .divider{margin-bottom:22px}
+  .tools{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<!-- quick-print (only shows in browser) -->
+<div class="tools"><button onclick="window.print()">🖨️ Chapisha</button></div>
+
+<section class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <img src="{% static 'img/lake.png' %}" alt="Logo" class="logo">
+    <div>
+      <h1 class="ttl">Victory English Medium Pre&nbsp;&amp;&nbsp;Primary School</h1>
+      <p class="tag">“Together for exellence”</p>
+      <p class="addr">📞 +255 757613972  •  S.L.P 52, Biharamulo— Kagera</p>
+      <p class="addr">🌐 www.victoryschools.ac.tz</p>
+    </div>
+  </div>
+  <div class="divider"></div>
+
+  <!-- RECEIPT META -->
+  <table class="table">
+    <tr><th>Namba ya Risiti</th><td>{{ receipt.receipt_number }}</td></tr>
+    <tr><th>Tarehe ya Malipo</th><td>{{ receipt.date_paid|date:"d F Y" }}</td></tr>
+    <tr><th>Njia ya Malipo</th><td class="pay-method">{{ receipt.get_payment_method_display }}</td></tr>
+    {% if receipt.transaction_reference %}
+      <tr><th>Kumbukumbu</th><td>{{ receipt.transaction_reference }}</td></tr>
+    {% endif %}
+  </table>
+
+  <!-- STUDENT / INVOICE INFO -->
+  <table class="table" style="margin-top:22px">
+    <tr><th>Mwanafunzi</th><td>{{ receipt.invoice.student }}</td></tr>
+    <tr><th>Darsa</th><td>{{ receipt.invoice.class_for }}</td></tr>
+    <tr><th>Kipindi</th><td>{{ receipt.invoice.session }}</td></tr>
+    <tr><th>Muhula</th><td>{{ receipt.invoice.installment }}</td></tr>
+    <tr><th>Namba ya Ankara</th><td>{{ receipt.invoice.invoice_number }}</td></tr>
+  </table>
+
+  <!-- AMOUNT -->
+  <div class="box-amt">
+    <span>Tumepokea:</span>
+    <span class="big">{{ receipt.amount_paid|floatformat:2|intcomma }} TZS</span>
+  </div>
+
+  <!-- BANK ACCOUNTS -->
+  <ul class="banks">
+    <li><strong>NMB:</strong> 31999900000 — elements& Talents </li>
+    <li><strong>CRDB:</strong> 01507257777700 — elements Primary School</li>
+    <li><strong>M-Pesa Paybill #:</strong> 123456 (Ref : Namba ya Usajili)</li>
+  </ul>
+
+  <!-- BALANCE -->
+  {% with bal=receipt.invoice.balance %}
+    {% if bal > 0 %}
+      <p>Jumla ya deni linalobaki: <span class="badge bal">{{ bal|floatformat:2|intcomma }} TZS</span></p>
+    {% else %}
+      <p>Jumla ya deni linalobaki: <span class="badge paid">IMELIPWA KAMILI</span></p>
+    {% endif %}
+  {% endwith %}
+
+  {% if receipt.comment %}
+    <p style="margin-top:12px"><strong>Maelezo:</strong> {{ receipt.comment }}</p>
+  {% endif %}
+
+  <!-- SIGNATURE -->
+  <div class="sig">
+    <div class="line"></div>
+    Sahihi ya Mhasibu
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    Risiti imetolewa — Elements Lakezone SMS • {{ now|date:"d F Y • H:i" }}
+  </footer>
+
+</section>
+</body>
+</html>

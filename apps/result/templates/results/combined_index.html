@@ -1,0 +1,252 @@
+{# apps/result/templates/results/combined_index.html #}
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Combined Results{% endblock %}
+
+{% block extra_css %}
+  {% include "results/_ui_assets.html" %}
+  <style>
+    :root{
+      --ink:#0f172a;--mut:#64748b;--paper:#ffffff;--soft:#f8fafc;--brd:#e5e7eb;
+      --brand:#2563eb;--accent:#4f46e5;--ok:#16a34a;--warn:#f59e0b;--bad:#ef4444;
+      --xs:.78rem;--sm:.88rem;--md:.96rem;--lg:1.08rem;--xl:1.22rem;
+      --shadow:0 10px 24px rgba(15,23,42,.12);
+    }
+    html.dark{
+      --ink:#e5e7eb;--mut:#94a3b8;--paper:#020617;--soft:#020617;--brd:#1f2937;
+      --shadow:0 10px 24px rgba(15,23,42,.6);
+    }
+    body{color:var(--ink);background:#ffffff;}
+    .container-fluid{max-width:1200px}
+
+    .muted{color:var(--mut);}
+    .chip{
+      display:inline-flex;align-items:center;gap:.4rem;
+      padding:.25rem .6rem;border-radius:999px;
+      border:1px solid rgba(148,163,184,.6);
+      background:rgba(148,163,184,.06);
+      font-size:.72rem;
+    }
+
+    .hero{
+      border-radius:18px;
+      padding:14px 16px;
+      background:linear-gradient(135deg,#0f172a 0%,#1e40af 35%,#22c55e 100%);
+      color:#fff;
+      box-shadow:var(--shadow);
+    }
+    .hero h1{
+      font-size:1.25rem;font-weight:900;margin:0;
+      display:flex;align-items:center;gap:.5rem;
+    }
+    .hero h1 span.dot{
+      width:10px;height:10px;border-radius:999px;
+      background:radial-gradient(circle at 30% 30%,#bbf7d0,#16a34a 60%);
+      box-shadow:0 0 0 4px rgba(22,163,74,.35);
+    }
+    .hero small{font-size:.78rem;opacity:.95}
+
+    .hero-actions{display:flex;flex-wrap:wrap;gap:.4rem;}
+    .btn-soft{
+      display:inline-flex;align-items:center;gap:.35rem;
+      padding:.32rem .7rem;border-radius:999px;
+      border:1px solid rgba(248,250,252,.6);
+      background:rgba(15,23,42,.12);
+      font-size:.78rem;color:#e5e7eb;text-decoration:none;
+      backdrop-filter:blur(8px);
+    }
+    .btn-soft:hover{background:rgba(15,23,42,.26);}
+
+    .cardx{
+      background:var(--paper);
+      border-radius:16px;
+      border:1px solid var(--brd);
+      box-shadow:var(--shadow);
+      margin-top:14px;
+    }
+    .cardx-header{
+      padding:10px 14px;
+      border-bottom:1px solid var(--brd);
+      display:flex;align-items:center;justify-content:space-between;
+      gap:.6rem;flex-wrap:wrap;
+    }
+    .cardx-header h2{
+      margin:0;font-size:.9rem;font-weight:800;
+      display:flex;align-items:center;gap:.35rem;
+    }
+    .cardx-body{padding:12px 14px;}
+
+    .scheme-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+    }
+    @media (max-width:900px){.scheme-grid{grid-template-columns:1fr;}}
+    .scheme{
+      border-radius:14px;
+      border:1px solid var(--brd);
+      background:var(--soft);
+      padding:10px 12px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .scheme-head{
+      display:flex;justify-content:space-between;align-items:flex-start;gap:6px;
+    }
+    .scheme-title{font-weight:800;font-size:.9rem;}
+    .scheme-meta{font-size:.78rem;color:var(--mut);}
+    .scheme-badge{
+      padding:.16rem .5rem;border-radius:999px;
+      background:#dbeafe;font-size:.72rem;font-weight:600;color:#1e3a8a;
+    }
+    .scheme-classes{
+      border-radius:10px;
+      background:rgba(15,23,42,.02);
+      border:1px dashed rgba(148,163,184,.7);
+      padding:6px 8px;
+    }
+    .class-row{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:.4rem;font-size:.78rem;padding:3px 0;
+    }
+    .pill-link{
+      text-decoration:none;
+      padding:.18rem .55rem;
+      border-radius:999px;
+      border:1px solid rgba(37,99,235,.35);
+      font-size:.72rem;
+      display:inline-flex;align-items:center;gap:.25rem;
+    }
+    .pill-link i{font-size:.8rem;}
+    .pill-link:hover{background:#eff6ff;}
+
+    .empty{
+      padding:18px 14px;
+      text-align:center;
+      border-radius:12px;
+      border:1px dashed var(--brd);
+      background:var(--soft);
+      font-size:.86rem;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+  <!-- HERO -->
+  <section class="hero mb-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h1>
+          <span class="dot"></span>
+          Combined Results
+        </h1>
+        <small>
+          {% if session %}Session: <strong>{{ session }}</strong>{% endif %}
+          {% if term %} • Term: <strong>{{ term }}</strong>{% endif %}
+          • Cross‑window averages by scheme &amp; class
+        </small>
+      </div>
+      <div class="hero-actions">
+        <span class="chip">
+          Schemes: <strong>{{ schemes|length|default:0 }}</strong>
+        </span>
+        {% if is_master %}
+          <a href="{% url 'result:combine-list' %}" class="btn-soft">
+            <i class="bi bi-diagram-3"></i> Manage schemes
+          </a>
+          <a href="{% url 'result:combine-create' %}" class="btn-soft">
+            <i class="bi bi-plus-circle"></i> New scheme
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+  <section class="cardx">
+    <div class="cardx-header">
+      <h2>
+        <i class="bi bi-bar-chart-steps"></i>
+        Schemes &amp; classes
+      </h2>
+      <small class="muted">
+        {% if is_master %}
+          You see every class with data for each scheme.
+        {% else %}
+          You see only classes where you have teaching assignments.
+        {% endif %}
+      </small>
+    </div>
+    <div class="cardx-body">
+      {% if groups %}
+        <div class="scheme-grid">
+          {% for g in groups %}
+            <article class="scheme">
+              <div class="scheme-head">
+                <div>
+                  <div class="scheme-title">
+                    {{ g.scheme_name }}
+                  </div>
+                  <div class="scheme-meta">
+                    Target exam: <strong>{{ g.target_exam_type }}</strong>
+                  </div>
+                </div>
+                <span class="scheme-badge">
+                  {{ g.class_rows|length }} class{{ g.class_rows|length|pluralize }}
+                </span>
+              </div>
+
+              <div class="scheme-classes">
+                {% if g.class_rows %}
+                  {% for row in g.class_rows %}
+                    <div class="class-row">
+                      <span>
+                        {{ row.class_name }}
+                        {% if row.count %}
+                          <span class="muted">· {{ row.count|intcomma }} entries</span>
+                        {% else %}
+                          <span class="muted">· no data yet</span>
+                        {% endif %}
+                      </span>
+
+                      {# ALWAYS-working link to combined class results #}
+                      <a href="{% url 'result:combine-class' g.scheme_id row.class_id %}" class="pill-link">
+                        <i class="bi bi-columns-gap"></i>
+                        View combined
+                      </a>
+                    </div>
+                  {% endfor %}
+                {% else %}
+                  <div class="class-row muted">
+                    No classes with data yet.
+                  </div>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">
+          <div class="mb-1"><strong>No active cross‑window schemes yet.</strong></div>
+          {% if is_master %}
+            <div class="mb-2">
+              Create a scheme that combines multiple exam windows (e.g. tests + midterm + final)
+              into one result.
+            </div>
+            <a href="{% url 'result:combine-create' %}" class="pill-link">
+              <i class="bi bi-plus-circle"></i>
+              Create first scheme
+            </a>
+          {% else %}
+            Ask the Academic Master to set up combined schemes for this session.
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

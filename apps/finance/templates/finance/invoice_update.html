@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+{% load widget_tweaks humanize %}
+
+{% block title %}Update Invoice {{ object.invoice_number }}{% endblock %}
+
+{% block content %}
+<style>
+:root{
+  --bg:#f7f8fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--bdr:#e5e7eb;--ring:rgba(99,102,241,.16);
+  --indigo:#4f46e5;--violet:#7c3aed;--amber:#f59e0b;--rose:#ef4444;--emerald:#10b981;--slate:#475569;
+  --shadow:0 12px 36px rgba(2,8,23,.08);--radius:22px;
+}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+
+/* Frame */
+.wrap{padding:16px} @media(min-width:860px){.wrap{padding:24px}}
+.card{max-width:1100px;margin:0 auto;background:var(--card);border:1px solid var(--bdr);
+      border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-h{
+  display:flex;align-items:center;gap:.7rem;padding:16px 18px;color:#fff;
+  background:linear-gradient(135deg,var(--indigo),var(--violet))
+}
+.card-h h2{margin:0;font:800 1.1rem/1 Inter}
+.card-b{padding:18px}
+
+/* Inputs */
+.label{font-weight:800;font-size:.86rem;color:var(--slate);margin:0 0 .35rem}
+.form-control,.form-select{width:100%;background:#fff;border:1px solid var(--bdr);border-radius:999px;
+  padding:.7rem 1rem;font-size:.95rem;outline:none;transition:.2s}
+.form-control:focus,.form-select:focus{box-shadow:0 0 0 4px var(--ring);border-color:var(--indigo)}
+textarea.form-control{border-radius:16px}
+.is-invalid{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(239,68,68,.12)!important}
+.hint{font-size:.8rem;color:var(--muted);margin-top:.35rem}
+.err{color:var(--rose);font-size:.8rem;margin-top:.35rem}
+
+/* Layout */
+.grid{display:grid;gap:1rem}
+.grid-2{grid-template-columns:1fr} @media(min-width:860px){.grid-2{grid-template-columns:repeat(2,1fr)}}
+.col-2{grid-column:1/-1}
+
+/* Summary & actions */
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.7rem;margin:.9rem 0}
+.tile{border:1px solid var(--bdr);border-radius:16px;padding:12px 14px;background:#fff}
+.tile small{display:block;color:var(--muted);font-weight:700}
+.tile b{font-size:1.15rem}
+.tile .ok{color:var(--emerald)} .tile .warn{color:var(--amber)} .tile .err{color:var(--rose)}
+
+.btn{border:none;border-radius:999px;padding:.75rem 1.05rem;font-weight:800;cursor:pointer}
+.btn-indigo{background:var(--indigo);color:#fff}.btn-slate{background:#475569;color:#fff}
+.btn-rose{background:var(--rose);color:#fff}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end;margin-top:1rem}
+
+/* Tables (formsets + preview) */
+.block{border:1px solid var(--bdr);border-radius:18px;padding:12px;margin-top:1rem;background:#fff}
+.block h3{margin:.2rem 0 .7rem;font:800 .98rem/1 Inter;color:#0f172a}
+.tbl{width:100%;border-collapse:separate;border-spacing:0}
+.tbl th,.tbl td{padding:.55rem .7rem;border-bottom:1px solid #eef2f7;white-space:nowrap;text-align:left}
+.tbl thead th{background:#f1f5f9}
+.tbl .num{text-align:right}
+
+.badge{display:inline-block;padding:.22rem .6rem;border-radius:999px;font-weight:800;font-size:.78rem}
+.badge.blue{background:#eef2ff;color:#1e1b4b}
+.badge.green{background:#dcfce7;color:#065f46}
+.badge.yellow{background:#fef9c3;color:#854d0e}
+.badge.red{background:#ffe4e6;color:#9f1239}
+
+/* Error summary */
+.errsum{border:1px solid #fecaca;background:#fef2f2;color:#9f1239;border-radius:14px;padding:12px;margin-bottom:12px}
+.errsum h4{margin:.1rem 0 .5rem;font-size:.98rem}
+.errsum ul{margin:.2rem 0 0 1rem}
+
+/* Tiny utilities */
+.pill{display:inline-flex;gap:.35rem;align-items:center;border:1px dashed var(--bdr);border-radius:999px;padding:.25rem .6rem;font:.78rem/1 Inter;color:#64748b}
+.inline{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+#cls-box{max-width:220px}
+.flash{animation:flash 1s}@keyframes flash{0%,100%{background:transparent}40%{background:#fef3c7}}
+</style>
+
+<div class="wrap">
+  <div class="card"
+       data-term-id="{{ academic_term_id|default:'' }}"
+       data-cur-session="{{ current_session_id|default:'' }}"
+       data-cur-installment="{{ current_installment_id|default:'' }}">
+    <div class="card-h">
+      <div style="font-size:1.4rem">🧾</div>
+      <div><h2>Update Invoice <small class="badge blue">#{{ object.invoice_number }}</small></h2></div>
+    </div>
+
+    <div class="card-b">
+      <div class="inline" style="justify-content:space-between;margin-bottom:.6rem">
+        <span class="pill">Student: <b>{{ object.student }}</b></span>
+        <div class="inline">
+          <a class="btn btn-slate" href="{% url 'invoice-detail' object.id %}">← Back to detail</a>
+          <a class="btn btn-indigo" href="{% url 'invoice-print' pk=object.id %}" target="_blank">🖨 Print</a>
+          <a class="btn btn-indigo" href="{% url 'invoice-generate' pk=object.id %}">📄 PDF</a>
+        </div>
+      </div>
+
+      {% if form.errors %}
+      <div class="errsum" role="alert" aria-live="assertive">
+        <h4>There {{ form.errors|length|pluralize:"is,are" }} {{ form.errors|length }} error{{ form.errors|length|pluralize }} on this form</h4>
+        {% if form.non_field_errors %}
+          <ul>{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+        <ul>
+          {% for field in form.visible_fields %}
+            {% if field.errors %}
+              <li><b>{{ field.label }}:</b> {{ field.errors|join:", " }}</li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <form method="post" id="invoiceUpdateForm" novalidate data-invoice-id="{{ object.pk }}">
+        {% csrf_token %}
+
+        <!-- Main fields -->
+        <div class="grid grid-2">
+          <div>
+            <label class="label" for="id_student">👩‍🎓 Student *</label>
+            {{ form.student|add_class:"form-select" }}
+            <div class="hint">If changed, class & registration checks update automatically.</div>
+            <div class="err">{% for e in form.student.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+
+            <div class="inline" style="margin-top:.45rem">
+              <span id="eligible-count" class="pill">Eligible: —</span>
+              <span class="pill">Class:
+                <input id="cls-box" readonly class="form-control" style="padding:.35rem .7rem" />
+              </span>
+              <span class="pill">Term ID: {{ academic_term_id|default:"—" }}</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="label" for="id_class_for">🏫 Class</label>
+            {{ form.class_for|add_class:"form-select" }}
+            <div class="err">{% for e in form.class_for.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+          </div>
+
+          <div>
+            <label class="label" for="id_session">📅 Session *</label>
+            {{ form.session|add_class:"form-select" }}
+            <div class="err">{% for e in form.session.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+          </div>
+
+          <div>
+            <label class="label" for="id_installment">🗓️ Installment *</label>
+            {{ form.installment|add_class:"form-select" }}
+            <div class="err">{% for e in form.installment.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+          </div>
+
+          <div>
+            <label class="label" for="id_school_fees">🏷️ School Fees (Category) *</label>
+            {{ form.school_fees|add_class:"form-select" }}
+            <div id="remaining-hint" class="hint" aria-live="polite"></div>
+            <div class="err">{% for e in form.school_fees.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+          </div>
+
+          <div>
+            <label class="label" for="id_payment_plan">📌 Payment Plan *</label>
+            {{ form.payment_plan|add_class:"form-select" }}
+            <div class="err">{% for e in form.payment_plan.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+          </div>
+
+          {% if form.invoice_amount %}
+          <div>
+            <label class="label" for="id_invoice_amount">💵 Invoice Amount</label>
+            {{ form.invoice_amount|add_class:"form-control" }}
+            <div class="hint">Auto-sum of items applies on save; you can still override if needed.</div>
+            <div class="err">{% for e in form.invoice_amount.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+          </div>
+          {% endif %}
+
+          {% if form.balance_from_previous_install %}
+          <div>
+            <label class="label" for="id_balance_from_previous_install">📉 Previous Balance</label>
+            {{ form.balance_from_previous_install|add_class:"form-control opacity-75" }}
+            <div class="err">{% for e in form.balance_from_previous_install.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+          </div>
+          {% else %}
+          <div>
+            <label class="label">📉 Previous Balance</label>
+            <input id="fake-prevbal" class="form-control opacity-75" type="text" value="" readonly>
+          </div>
+          {% endif %}
+
+          {% if form.student_credit %}
+          <div>
+            <label class="label">💠 Student Credit</label>
+            {{ form.student_credit|add_class:"form-control opacity-75" }}
+          </div>
+          {% endif %}
+
+          <div>
+            <label class="label" for="id_due_date">⏰ Due Date *</label>
+            {{ form.due_date|add_class:"form-control" }}
+            <div class="err">{% for e in form.due_date.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+          </div>
+
+          <div>
+            <label class="label" for="id_status">✅ Status *</label>
+            {{ form.status|add_class:"form-select" }}
+            <div class="err">{% for e in form.status.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+          </div>
+
+          <div class="col-2">
+            <label class="label" for="id_notes">📝 Notes</label>
+            {{ form.notes|add_class:"form-control" }}
+            <div class="err">{% for e in form.notes.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+          </div>
+        </div>
+
+        <!-- Quick single item (optional fields on your form) -->
+        {% if form.item_description or form.item_amount %}
+        <div class="block">
+          <h3>⚡ Quick Fee Line</h3>
+          <div class="grid grid-2">
+            <div>
+              <label class="label">Description</label>
+              {{ form.item_description|add_class:"form-control" }}
+              <div class="err">{% for e in form.item_description.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+            </div>
+            <div>
+              <label class="label">Amount</label>
+              {{ form.item_amount|add_class:"form-control" }}
+              <div class="err">{% for e in form.item_amount.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+            </div>
+          </div>
+          <div class="hint">Use this for quick edits; detailed multi-line items below still apply.</div>
+        </div>
+        {% endif %}
+
+        <!-- Items formset -->
+        {% if items %}
+        <div class="block" id="itemsBlock" data-formset-prefix="{{ items.prefix }}">
+          <h3>🧩 Fee Items</h3>
+          {{ items.management_form }}
+          <table class="tbl" id="itemsTable">
+            <thead><tr><th>#</th><th>Description</th><th class="num">Amount</th><th>Remove</th></tr></thead>
+            <tbody id="itemsTbody">
+              {% for f in items %}
+              {{ f.id }}
+              <tr data-row>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ f.description|add_class:"form-control" }}</td>
+                <td class="num">{{ f.amount|add_class:"form-control" }}</td>
+                <td>
+                  {% if f.DELETE %}
+                    <label class="inline" style="gap:.3rem">{{ f.DELETE }} <span class="hint">Delete</span></label>
+                  {% else %}
+                    <button class="btn btn-rose btn-xs" data-remove-new type="button">Remove</button>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <div class="actions"><button class="btn btn-indigo" id="addItemBtn" type="button">➕ Add item</button></div>
+
+          <!-- empty form template -->
+          <template id="itemsEmpty">
+            {{ items.empty_form.id }}
+            <tr data-row>
+              <td>{{ "__no__" }}</td>
+              <td>{{ items.empty_form.description|add_class:"form-control" }}</td>
+              <td class="num">{{ items.empty_form.amount|add_class:"form-control" }}</td>
+              <td><button class="btn btn-rose btn-xs" data-remove-new type="button">Remove</button></td>
+            </tr>
+          </template>
+        </div>
+        {% endif %}
+
+        <!-- Receipts formset -->
+        {% if receipts %}
+        <div class="block" id="receiptsBlock" data-formset-prefix="{{ receipts.prefix }}">
+          <h3>🧾 Receipts (edit inline)</h3>
+          {{ receipts.management_form }}
+          <table class="tbl" id="receiptsTable">
+            <thead><tr><th>#</th><th class="num">Amount</th><th>Date</th><th>Method</th><th>Ref / Comment</th><th>Remove</th></tr></thead>
+            <tbody id="receiptsTbody">
+              {% for rf in receipts %}
+              {{ rf.id }}
+              <tr data-row>
+                <td>{{ forloop.counter }}</td>
+                <td class="num">{{ rf.amount_paid|add_class:"form-control" }}</td>
+                <td>{{ rf.date_paid|add_class:"form-control" }}</td>
+                <td>{{ rf.payment_method|add_class:"form-select" }}</td>
+                <td>
+                  {{ rf.transaction_reference|add_class:"form-control"|attr:"placeholder:Reference" }}
+                  <div style="height:.4rem"></div>
+                  {{ rf.comment|add_class:"form-control"|attr:"placeholder:Comment" }}
+                </td>
+                <td>
+                  {% if rf.DELETE %}
+                    <label class="inline" style="gap:.3rem">{{ rf.DELETE }} <span class="hint">Delete</span></label>
+                  {% else %}
+                    <button class="btn btn-rose btn-xs" data-remove-new type="button">Remove</button>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <div class="actions"><button class="btn btn-indigo" id="addReceiptBtn" type="button">➕ Add receipt</button></div>
+
+          <!-- empty form template -->
+          <template id="receiptsEmpty">
+            {{ receipts.empty_form.id }}
+            <tr data-row>
+              <td>{{ "__no__" }}</td>
+              <td class="num">{{ receipts.empty_form.amount_paid|add_class:"form-control" }}</td>
+              <td>{{ receipts.empty_form.date_paid|add_class:"form-control" }}</td>
+              <td>{{ receipts.empty_form.payment_method|add_class:"form-select" }}</td>
+              <td>
+                {{ receipts.empty_form.transaction_reference|add_class:"form-control"|attr:"placeholder:Reference" }}
+                <div style="height:.4rem"></div>
+                {{ receipts.empty_form.comment|add_class:"form-control"|attr:"placeholder:Comment" }}
+              </td>
+              <td><button class="btn btn-rose btn-xs" data-remove-new type="button">Remove</button></td>
+            </tr>
+          </template>
+        </div>
+        {% endif %}
+
+        <!-- Live preview -->
+        <div class="block">
+          <h3>👀 Preview</h3>
+          <table class="tbl">
+            <tbody>
+              <tr><th>Student</th><td id="pv_student">—</td><th>Class</th><td id="pv_class">—</td></tr>
+              <tr><th>Session</th><td id="pv_session">—</td><th>Installment</th><td id="pv_inst">—</td></tr>
+              <tr><th>Category</th><td id="pv_fee">—</td><th>Plan</th><td id="pv_plan">—</td></tr>
+              <tr><th>Prev Balance</th><td id="pv_prev">—</td><th>Amount</th><td id="pv_amt">—</td></tr>
+              <tr><th>Total Payable</th><td id="pv_total" class="badge yellow">—</td><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <div class="kpi">
+            <div class="tile"><small>Inline items sum</small><b id="sum_items" class="ok">0</b></div>
+            <div class="tile"><small>Receipts sum</small><b id="sum_receipts">0</b></div>
+            <div class="tile"><small>Status</small><b class="{% if object.is_closed %}ok{% else %}err{% endif %}">{{ object.status|upper }}</b></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-indigo" type="submit">💾 Save changes</button>
+          <a class="btn btn-slate" href="{% url 'invoice-detail' object.id %}">✖️ Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const root = document.querySelector('.card');
+  const termId = root?.dataset?.termId || '';
+  const form = document.getElementById('invoiceUpdateForm');
+  const invoiceId = form?.dataset?.invoiceId || '';
+
+  const student    = document.getElementById('id_student');
+  const sessionSel = document.getElementById('id_session');
+  const instSel    = document.getElementById('id_installment');
+  const feeSel     = document.getElementById('id_school_fees');
+  const planSel    = document.getElementById('id_payment_plan');
+  const amountFld  = document.getElementById('id_invoice_amount');
+  const prevBal    = document.getElementById('id_balance_from_previous_install') || document.getElementById('fake-prevbal');
+  const due        = document.getElementById('id_due_date');
+  const classFor   = document.getElementById('id_class_for');
+
+  const clsBox     = document.getElementById('cls-box');
+  const remainHint = document.getElementById('remaining-hint');
+  const eligible   = document.getElementById('eligible-count');
+
+  // Preview cells
+  const pv = id => document.getElementById(id);
+  const nfmt = v => {
+    const n = Number(String(v).replace(/[, ]+/g,'').trim()||0);
+    return Number.isFinite(n) ? n.toLocaleString() : '—';
+  };
+  const textOpt = sel => sel?.options?.[sel.selectedIndex]?.text || '—';
+
+  // ---- Dynamic helpers (match your views endpoints) ----
+  async function fetchClass(){
+    const sid=student?.value, sess=sessionSel?.value;
+    if(!sid||!sess||!termId){ clsBox.value=''; return; }
+    try{
+      const r=await fetch("{% url 'get-student-class' %}?student_id="+sid+"&session_id="+sess+"&term_id="+termId);
+      const d=await r.json(); clsBox.value=d.class_name||'—'; clsBox.classList.add('flash'); setTimeout(()=>clsBox.classList.remove('flash'),500);
+    }catch{ clsBox.value='⛔'; }
+  }
+  async function fetchPrevBalance(){
+    const sid=student?.value, sess=sessionSel?.value, inst=instSel?.value;
+    if(!sid||!sess||!inst||!prevBal) return;
+    try{
+      const r=await fetch("{% url 'get-student-balance' %}?student_id="+sid+"&session_id="+sess+"&installment_id="+inst);
+      const d=await r.json(); if(typeof d.balance!=='undefined'){ prevBal.value=d.balance; flash(prevBal); }
+    }catch{}
+  }
+  async function refreshEligible(){
+    const sess=sessionSel?.value, inst=instSel?.value;
+    if(!sess||!inst) return;
+    try{
+      const qs=new URLSearchParams({session_id:sess,installment_id:inst,invoice_id:invoiceId});
+      const r=await fetch("{% url 'eligible-students' %}?"+qs.toString());
+      const d=await r.json(); eligible.textContent="Eligible: "+(d?.results?.length||0); flash(eligible);
+    }catch{ eligible.textContent="Eligible: —"; }
+  }
+  async function refreshFeesOptions(){
+    const sess=sessionSel?.value; if(!sess||!feeSel) return;
+    const keep = feeSel.value;
+    try{
+      const r=await fetch("{% url 'school-fees-options' %}?session_id="+sess);
+      const d=await r.json(); const list=d?.results||[];
+      const cur = feeSel.value;
+      feeSel.innerHTML='';
+      const ph=new Option('— Select school fee —','',true,false); ph.disabled=true; feeSel.add(ph);
+      list.forEach(x=>feeSel.add(new Option(x.text,x.id,false,false)));
+      // keep current value if still valid
+      if (list.some(x=> String(x.id)===String(cur))) feeSel.value=cur;
+      else if (list.some(x=> String(x.id)===String(keep))) feeSel.value=keep;
+    }catch{
+      feeSel.innerHTML=''; const ph=new Option('No options','',true,false); ph.disabled=true; feeSel.add(ph);
+    }
+  }
+  async function fetchRemaining(){
+    const sid=student?.value, sess=sessionSel?.value, sfid=feeSel?.value;
+    if(!sid||!sess||!sfid) return;
+    const amt = currentAmount();
+    const qs = new URLSearchParams({student_id:sid, session_id:sess, school_fees_id:sfid, invoice_amount:String(amt)});
+    if (invoiceId) qs.append('invoice_id', invoiceId);
+    try{
+      const r=await fetch("{% url 'get-remaining-balance' %}?"+qs.toString());
+      const d=await r.json();
+      if(typeof d.remaining_balance!=='undefined'){
+        remainHint.textContent = `Remaining annual for this category: ${Number(d.remaining_balance).toLocaleString()} TZS`;
+        flash(remainHint);
+      }
+    }catch{}
+  }
+
+  function flash(el){ if(!el) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+
+  // ---- Formset utilities ----
+  function addRow(blockId, tbodyId, tmplId){
+    const block = document.getElementById(blockId);
+    const prefix = block.dataset.formsetPrefix;
+    const totalInput = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+    const idx = parseInt(totalInput.value,10);
+    const tpl = document.getElementById(tmplId).content.cloneNode(true);
+    // replace __prefix__ in names/ids
+    tpl.querySelectorAll('[name],[id],[for]').forEach(el=>{
+      ['name','id','for'].forEach(attr=>{
+        if(el.hasAttribute(attr)){
+          el.setAttribute(attr, el.getAttribute(attr).replace('__prefix__', idx));
+        }
+      });
+    });
+    // sequence number cell
+    const tr = tpl.querySelector('tr[data-row]');
+    if(tr){ const first = tr.querySelector('td'); if(first) first.textContent = String(idx+1); }
+    document.getElementById(tbodyId).appendChild(tpl);
+    totalInput.value = idx + 1;
+    updatePreview();
+  }
+
+  function bindRemoveNew(){
+    document.querySelectorAll('[data-remove-new]').forEach(btn=>{
+      btn.onclick = (e)=>{ e.preventDefault();
+        const tr = btn.closest('tr');
+        const tbl = tr.closest('tbody');
+        tr.remove();
+        // re-number visible rows (# column cosmetic only)
+        [...tbl.querySelectorAll('tr')].forEach((row,i)=>{ const c=row.querySelector('td'); if(c) c.textContent=String(i+1); });
+        updatePreview();
+      };
+    });
+  }
+
+  // Buttons for adding rows
+  document.getElementById('addItemBtn')?.addEventListener('click', ()=>{ addRow('itemsBlock','itemsTbody','itemsEmpty'); bindRemoveNew(); });
+  document.getElementById('addReceiptBtn')?.addEventListener('click', ()=>{ addRow('receiptsBlock','receiptsTbody','receiptsEmpty'); bindRemoveNew(); });
+
+  // ---- Calculations / preview ----
+  function sumInputs(selector){
+    let s = 0;
+    document.querySelectorAll(selector).forEach(i=>{
+      const v = Number(String(i.value||'').replace(/[, ]+/g,'').trim());
+      if(Number.isFinite(v)) s += v;
+    });
+    return s;
+  }
+  function currentAmount(){
+    if (amountFld && amountFld.value) return Number(String(amountFld.value).replace(/[, ]+/g,''));
+    // Prefer items sum; fall back to quick item_amount if present
+    const itemsSum = sumInputs('#itemsTbody input[name$="-amount"]');
+    const quick = document.getElementById('id_item_amount'); 
+    return itemsSum || Number(String(quick?.value||0).replace(/[, ]+/g,''));
+  }
+  function updatePreview(){
+    const tot = (currentAmount() + Number(String(prevBal?.value||0).replace(/[, ]+/g,''))) || 0;
+    pv('pv_student').textContent = textOpt(student);
+    pv('pv_class').textContent   = classFor ? textOpt(classFor) : (clsBox.value||'—');
+    pv('pv_session').textContent = textOpt(sessionSel);
+    pv('pv_inst').textContent    = textOpt(instSel);
+    pv('pv_fee').textContent     = textOpt(feeSel);
+    pv('pv_plan').textContent    = textOpt(planSel);
+    pv('pv_prev').textContent    = nfmt(prevBal?.value || 0);
+    pv('pv_amt').textContent     = nfmt(currentAmount());
+    pv('pv_total').textContent   = nfmt(tot);
+
+    document.getElementById('sum_items')?.replaceChildren(document.createTextNode(nfmt(sumInputs('#itemsTbody input[name$="-amount"]'))));
+    document.getElementById('sum_receipts')?.replaceChildren(document.createTextNode(nfmt(sumInputs('#receiptsTbody input[name$="-amount_paid"]'))));
+  }
+
+  // ---- Wire events ----
+  student?.addEventListener('change', ()=>{ fetchClass(); fetchPrevBalance(); fetchRemaining(); updatePreview(); });
+  sessionSel?.addEventListener('change', ()=>{ refreshFeesOptions(); refreshEligible(); fetchClass(); fetchPrevBalance(); fetchRemaining(); updatePreview(); });
+  instSel?.addEventListener('change', ()=>{ refreshEligible(); fetchPrevBalance(); updatePreview(); });
+  feeSel?.addEventListener('change', fetchRemaining);
+  planSel?.addEventListener('change', updatePreview);
+  amountFld?.addEventListener('input', ()=>{ fetchRemaining(); updatePreview(); });
+  prevBal?.addEventListener('input', updatePreview);
+  due?.addEventListener('change', updatePreview);
+  document.getElementById('itemsTbody')?.addEventListener('input', e=>{
+    if(e.target.matches('input')){ updatePreview(); fetchRemaining(); }
+  });
+  document.getElementById('receiptsTbody')?.addEventListener('input', e=>{
+    if(e.target.matches('input')) updatePreview();
+  });
+
+  // initial
+  fetchClass(); refreshEligible(); fetchPrevBalance(); refreshFeesOptions(); fetchRemaining(); updatePreview();
+  bindRemoveNew();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,1041 @@
+{% extends "academic/base.html" %}
+{% load static %}
+{% block title %}Academic • Class Teacher Assignments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .acl-shell{
+    --acl-text:#0f172a;
+    --acl-muted:#64748b;
+    --acl-line:#e2e8f0;
+    --acl-soft:#f8fafc;
+    --acl-blue:#1d4ed8;
+    --acl-indigo:#4338ca;
+    --acl-cyan:#0891b2;
+    --acl-green:#15803d;
+    --acl-orange:#c2410c;
+    --acl-red:#b91c1c;
+    --acl-shadow:0 12px 28px rgba(15,23,42,.06);
+    --acl-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--acl-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .acl-shell{
+    --acl-text:#e5e7eb;
+    --acl-muted:#94a3b8;
+    --acl-line:rgba(255,255,255,.10);
+    --acl-soft:#111827;
+    --acl-shadow:0 16px 34px rgba(0,0,0,.28);
+    --acl-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .acl-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    padding:16px 18px;
+    margin-bottom:10px;
+    color:#fff;
+    box-shadow:var(--acl-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+  }
+
+  .acl-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .acl-title{
+    font-size:22px;
+    font-weight:800;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .acl-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .acl-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .acl-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+  }
+
+  .acl-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .acl-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.54rem .92rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+  }
+
+  .acl-btn-soft{
+    background:rgba(255,255,255,.08)!important;
+    border:1px solid rgba(255,255,255,.22)!important;
+    color:#eff6ff!important;
+  }
+
+  .acl-btn-green{
+    background:linear-gradient(135deg,#22c55e,#16a34a)!important;
+    border:none!important;
+    color:#fff!important;
+  }
+
+  .acl-kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .acl-kpi{
+    border:1px solid var(--acl-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--acl-shadow);
+    padding:12px;
+  }
+
+  html[data-theme="dark"] .acl-kpi{
+    background:#0f172a;
+  }
+
+  .acl-kpi-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--acl-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .acl-kpi-value{
+    font-size:20px;
+    font-weight:800;
+    line-height:1.05;
+  }
+
+  .acl-card{
+    border:1px solid var(--acl-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--acl-shadow);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .acl-card{
+    background:#0f172a;
+  }
+
+  .acl-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--acl-line);
+    background:var(--acl-soft);
+  }
+
+  .acl-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+  }
+
+  .acl-card-body{
+    padding:12px;
+  }
+
+  .acl-toolbar{
+    display:grid;
+    grid-template-columns:minmax(0,1.4fr) 220px 220px 220px 220px auto;
+    gap:10px;
+    align-items:end;
+    margin-bottom:12px;
+  }
+
+  .acl-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--acl-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .acl-input,
+  .acl-select{
+    width:100%;
+    min-height:44px;
+    border:1px solid var(--acl-line);
+    border-radius:12px;
+    background:#fff;
+    padding:.62rem .85rem;
+    font-size:13px;
+    font-weight:700;
+    color:var(--acl-text);
+    outline:none;
+  }
+
+  html[data-theme="dark"] .acl-input,
+  html[data-theme="dark"] .acl-select{
+    background:#111827;
+    color:#e5e7eb;
+  }
+
+  .acl-input:focus,
+  .acl-select:focus{
+    border-color:rgba(79,70,229,.45);
+    box-shadow:0 0 0 .22rem rgba(79,70,229,.10);
+  }
+
+  .acl-chip-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    border-radius:999px;
+    padding:.62rem .92rem;
+    border:1px solid var(--acl-line);
+    background:#fff;
+    color:var(--acl-text);
+    font-size:12px;
+    font-weight:800;
+    text-decoration:none;
+    cursor:pointer;
+  }
+
+  html[data-theme="dark"] .acl-chip-btn{
+    background:#111827;
+  }
+
+  .acl-chip-btn.is-on{
+    background:#eef2ff;
+    border-color:#c7d2fe;
+    color:#3730a3;
+  }
+
+  .acl-chip-btn.is-active-link{
+    background:#ecfeff;
+    border-color:#a5f3fc;
+    color:#0f766e;
+  }
+
+  .acl-table-wrap{
+    overflow:auto;
+  }
+
+  .acl-table{
+    width:100%;
+    min-width:1120px;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+
+  .acl-table thead th{
+    text-transform:uppercase;
+    font-size:10px;
+    font-weight:800;
+    padding:10px 8px;
+    border-bottom:1px solid var(--acl-line);
+    background:linear-gradient(90deg,#1d4ed8 0,#22c55e 50%,#06b6d4 100%);
+    color:#fff;
+    white-space:nowrap;
+    text-align:left;
+  }
+
+  .acl-table tbody td{
+    padding:11px 8px;
+    border-bottom:1px solid var(--acl-line);
+    vertical-align:middle;
+  }
+
+  .acl-table tbody tr:hover{
+    background:#f8fbff;
+  }
+
+  html[data-theme="dark"] .acl-table tbody tr:hover{
+    background:#111827;
+  }
+
+  .acl-name{
+    font-weight:800;
+    color:var(--acl-text);
+    text-decoration:none;
+  }
+
+  .acl-subline{
+    font-size:11px;
+    color:var(--acl-muted);
+    margin-top:2px;
+  }
+
+  .acl-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 8px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .acl-badge-blue{ background:#dbeafe; color:#1d4ed8; border-color:#bfdbfe; }
+  .acl-badge-green{ background:#dcfce7; color:#166534; border-color:#bbf7d0; }
+  .acl-badge-orange{ background:#ffedd5; color:#9a3412; border-color:#fdba74; }
+  .acl-badge-red{ background:#fee2e2; color:#b91c1c; border-color:#fecaca; }
+  .acl-badge-gray{ background:#f8fafc; color:#475569; border-color:#e2e8f0; }
+  .acl-badge-cyan{ background:#cffafe; color:#155e75; border-color:#a5f3fc; }
+
+  .acl-actions-mini{
+    display:flex;
+    gap:6px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+  }
+
+  .acl-link{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:6px 10px;
+    border-radius:999px;
+    text-decoration:none;
+    font-weight:800;
+    font-size:11px;
+    border:1px solid var(--acl-line);
+    color:var(--acl-text);
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .acl-link{
+    background:#111827;
+  }
+
+  .acl-cards{
+    display:none;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .acl-item-card{
+    border:1px solid var(--acl-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--acl-shadow);
+    padding:12px;
+  }
+
+  html[data-theme="dark"] .acl-item-card{
+    background:#111827;
+  }
+
+  .acl-item-card h4{
+    margin:0 0 6px;
+    font-size:15px;
+    font-weight:800;
+  }
+
+  .acl-card-meta{
+    display:grid;
+    gap:6px;
+    margin-top:8px;
+  }
+
+  .acl-card-line{
+    font-size:12px;
+    color:var(--acl-muted);
+  }
+
+  .acl-card-line strong{
+    color:var(--acl-text);
+  }
+
+  .acl-card-actions{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+
+  .acl-empty{
+    text-align:center;
+    padding:20px;
+    color:var(--acl-muted);
+    font-weight:700;
+  }
+
+  .acl-footer{
+    display:flex;
+    justify-content:center;
+    padding:12px;
+    border-top:1px solid var(--acl-line);
+    background:var(--acl-soft);
+  }
+
+  .pagination{
+    margin-bottom:0;
+  }
+
+  @media (max-width: 1200px){
+    .acl-toolbar{
+      grid-template-columns:1fr 1fr 1fr;
+    }
+    .acl-cards{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 768px){
+    .acl-kpi-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .acl-toolbar{
+      grid-template-columns:1fr;
+    }
+    .acl-cards{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 560px){
+    .acl-kpi-grid{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 acl-shell">
+
+  <section class="acl-hero">
+    <div class="acl-hero-row">
+      <div>
+        <h1 class="acl-title"><i class="bi bi-person-workspace me-1"></i> CLASS TEACHER ASSIGNMENTS</h1>
+        <p class="acl-sub">Manage, review and monitor class teacher allocation inside academic workspace</p>
+
+        <div class="acl-chip-row">
+          <span class="acl-chip">
+            <i class="bi bi-diagram-3"></i>
+            Total:
+            <strong id="heroTotal">
+              {% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ assignments|length }}{% endif %}
+            </strong>
+          </span>
+          <span class="acl-chip">
+            <i class="bi bi-person-check"></i>
+            Active visible:
+            <strong id="heroActive">0</strong>
+          </span>
+          <span class="acl-chip">
+            <i class="bi bi-building-check"></i>
+            Classes covered:
+            <strong id="heroClasses">0</strong>
+          </span>
+          {% if current_term and current_session %}
+            <span class="acl-chip">
+              <i class="bi bi-journal-check"></i>
+              {{ current_term }} • {{ current_session }}
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="acl-actions">
+        <a href="{% url 'academic:dashboard' %}" class="btn acl-btn acl-btn-soft">
+          <i class="bi bi-house"></i> Dashboard
+        </a>
+
+        {% if reports_url %}
+          <a href="{{ reports_url }}" class="btn acl-btn acl-btn-soft">
+            <i class="bi bi-bar-chart-line"></i> Reports
+          </a>
+        {% endif %}
+
+        {% if add_url %}
+          <a href="{{ add_url }}" class="btn acl-btn acl-btn-green">
+            <i class="bi bi-plus-circle"></i> New Assignment
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="acl-kpi-grid">
+    <div class="acl-kpi">
+      <div class="acl-kpi-label">Visible Assignments</div>
+      <div class="acl-kpi-value" id="kpiVisible">0</div>
+    </div>
+    <div class="acl-kpi">
+      <div class="acl-kpi-label">Active Visible</div>
+      <div class="acl-kpi-value" id="kpiActive">0</div>
+    </div>
+    <div class="acl-kpi">
+      <div class="acl-kpi-label">Inactive Visible</div>
+      <div class="acl-kpi-value" id="kpiInactive">0</div>
+    </div>
+    <div class="acl-kpi">
+      <div class="acl-kpi-label">Distinct Classes Visible</div>
+      <div class="acl-kpi-value" id="kpiClasses">0</div>
+    </div>
+  </div>
+
+  <section class="acl-card">
+    <div class="acl-card-head">
+      <h3><i class="bi bi-table me-1"></i> Assignment Register</h3>
+      <span id="visibleCount">0 visible</span>
+    </div>
+
+    <div class="acl-card-body">
+      <div class="acl-toolbar">
+        <div>
+          <label class="acl-label">Search</label>
+          <input
+            type="text"
+            id="searchInput"
+            class="acl-input"
+            placeholder="Search by teacher, class, session or term"
+            value="{{ q|default:'' }}">
+        </div>
+
+        <div>
+          <label class="acl-label">Class</label>
+          <select id="classFilter" class="acl-select">
+            <option value="">All classes</option>
+            {% for assignment in assignments %}
+              <option value="{{ assignment.student_class|lower }}">{{ assignment.student_class }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="acl-label">Status</label>
+          <select id="statusFilter" class="acl-select">
+            <option value="">All status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="acl-label">Term</label>
+          <select id="termFilter" class="acl-select">
+            <option value="">All terms</option>
+            {% for assignment in assignments %}
+              <option value="{% if assignment.academic_term %}{{ assignment.academic_term|lower }}{% else %}{% if assignment.term %}{{ assignment.term|lower }}{% endif %}{% endif %}">
+                {% if assignment.academic_term %}
+                  {{ assignment.academic_term }}
+                {% else %}
+                  {% if assignment.term %}
+                    {{ assignment.term }}
+                  {% else %}
+                    —
+                  {% endif %}
+                {% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="acl-label">Sort</label>
+          <select id="sortFilter" class="acl-select">
+            <option value="teacher-asc">Teacher A → Z</option>
+            <option value="teacher-desc">Teacher Z → A</option>
+            <option value="class-asc">Class A → Z</option>
+            <option value="class-desc">Class Z → A</option>
+            <option value="term-asc">Term A → Z</option>
+            <option value="term-desc">Term Z → A</option>
+          </select>
+        </div>
+
+        <div class="d-flex gap-2 align-items-end flex-wrap">
+          <a href="{% url 'academic:class-teacher-assign-list' %}"
+             class="acl-chip-btn {% if not request.GET.all %}is-active-link{% endif %}">
+            <i class="bi bi-funnel"></i> Current
+          </a>
+
+          <a href="{% url 'academic:class-teacher-assign-list' %}?all=1"
+             class="acl-chip-btn {% if request.GET.all == '1' %}is-active-link{% endif %}">
+            <i class="bi bi-collection"></i> All
+          </a>
+
+          <button type="button" id="toggleViewBtn" class="acl-chip-btn">
+            <i class="bi bi-grid-3x3-gap"></i> Card View
+          </button>
+
+          <button type="button" id="resetBtn" class="acl-chip-btn">
+            <i class="bi bi-arrow-counterclockwise"></i> Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="acl-table-wrap" id="tableWrap">
+        <table class="acl-table" id="assignmentTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Teacher</th>
+              <th>Class</th>
+              <th>Session</th>
+              <th>Term</th>
+              <th>Status</th>
+              <th>Updated</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="assignmentRows">
+            {% for assignment in assignments %}
+            <tr
+              data-id="{{ assignment.pk }}"
+              data-teacher="{{ assignment.staff|lower }}"
+              data-class="{{ assignment.student_class|lower }}"
+              data-session="{% if assignment.academic_session %}{{ assignment.academic_session|lower }}{% else %}{% if assignment.session %}{{ assignment.session|lower }}{% endif %}{% endif %}"
+              data-term="{% if assignment.academic_term %}{{ assignment.academic_term|lower }}{% else %}{% if assignment.term %}{{ assignment.term|lower }}{% endif %}{% endif %}"
+              data-status="{% if assignment.is_active %}active{% else %}{% if assignment.active %}active{% else %}inactive{% endif %}{% endif %}"
+              data-updated="{% if assignment.updated %}{{ assignment.updated|date:'Y-m-d H:i:s' }}{% else %}{% if assignment.created %}{{ assignment.created|date:'Y-m-d H:i:s' }}{% endif %}{% endif %}"
+              data-haystack="{{ assignment.staff|lower }} {{ assignment.student_class|lower }} {% if assignment.academic_session %}{{ assignment.academic_session|lower }}{% else %}{% if assignment.session %}{{ assignment.session|lower }}{% endif %}{% endif %} {% if assignment.academic_term %}{{ assignment.academic_term|lower }}{% else %}{% if assignment.term %}{{ assignment.term|lower }}{% endif %}{% endif %}"
+            >
+              <td>
+                <strong>
+                  {% if page_obj %}
+                    {{ page_obj.start_index|add:forloop.counter0 }}
+                  {% else %}
+                    {{ forloop.counter }}
+                  {% endif %}
+                </strong>
+              </td>
+
+              <td>
+                <div class="acl-name">{{ assignment.staff }}</div>
+                <div class="acl-subline">
+                  {% if assignment.staff.job_title %}{{ assignment.staff.job_title }}{% else %}Teaching Staff{% endif %}
+                </div>
+              </td>
+
+              <td>
+                <span class="acl-badge acl-badge-gray">{{ assignment.student_class }}</span>
+              </td>
+
+              <td>
+                {% if assignment.academic_session %}
+                  <span class="acl-badge acl-badge-blue">{{ assignment.academic_session }}</span>
+                {% else %}
+                  {% if assignment.session %}
+                    <span class="acl-badge acl-badge-blue">{{ assignment.session }}</span>
+                  {% else %}
+                    <span class="acl-badge acl-badge-gray">—</span>
+                  {% endif %}
+                {% endif %}
+              </td>
+
+              <td>
+                {% if assignment.academic_term %}
+                  <span class="acl-badge acl-badge-cyan">{{ assignment.academic_term }}</span>
+                {% else %}
+                  {% if assignment.term %}
+                    <span class="acl-badge acl-badge-cyan">{{ assignment.term }}</span>
+                  {% else %}
+                    <span class="acl-badge acl-badge-gray">—</span>
+                  {% endif %}
+                {% endif %}
+              </td>
+
+              <td>
+                {% if assignment.is_active %}
+                  <span class="acl-badge acl-badge-green"><i class="bi bi-check-circle-fill"></i> Active</span>
+                {% else %}
+                  {% if assignment.active %}
+                    <span class="acl-badge acl-badge-green"><i class="bi bi-check-circle-fill"></i> Active</span>
+                  {% else %}
+                    <span class="acl-badge acl-badge-red"><i class="bi bi-x-circle"></i> Inactive</span>
+                  {% endif %}
+                {% endif %}
+              </td>
+
+              <td>
+                <div class="acl-subline">
+                  {% if assignment.updated %}
+                    {{ assignment.updated|date:"d M Y • H:i" }}
+                  {% else %}
+                    {% if assignment.created %}
+                      {{ assignment.created|date:"d M Y • H:i" }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </td>
+
+              <td>
+                <div class="acl-actions-mini">
+                  <a href="{% url 'academic:class-teacher-assign-edit' assignment.pk %}" class="acl-link">
+                    <i class="bi bi-pencil"></i> Edit
+                  </a>
+                  <a href="{% url 'academic:class-teacher-assign-delete' assignment.pk %}" class="acl-link">
+                    <i class="bi bi-trash"></i> Delete
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8" class="acl-empty">No class teacher assignments found.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="acl-cards" id="cardContainer">
+        {% for assignment in assignments %}
+        <div class="acl-item-card"
+             data-id="{{ assignment.pk }}"
+             data-teacher="{{ assignment.staff|lower }}"
+             data-class="{{ assignment.student_class|lower }}"
+             data-session="{% if assignment.academic_session %}{{ assignment.academic_session|lower }}{% else %}{% if assignment.session %}{{ assignment.session|lower }}{% endif %}{% endif %}"
+             data-term="{% if assignment.academic_term %}{{ assignment.academic_term|lower }}{% else %}{% if assignment.term %}{{ assignment.term|lower }}{% endif %}{% endif %}"
+             data-status="{% if assignment.is_active %}active{% else %}{% if assignment.active %}active{% else %}inactive{% endif %}{% endif %}"
+             data-updated="{% if assignment.updated %}{{ assignment.updated|date:'Y-m-d H:i:s' }}{% else %}{% if assignment.created %}{{ assignment.created|date:'Y-m-d H:i:s' }}{% endif %}{% endif %}"
+             data-haystack="{{ assignment.staff|lower }} {{ assignment.student_class|lower }} {% if assignment.academic_session %}{{ assignment.academic_session|lower }}{% else %}{% if assignment.session %}{{ assignment.session|lower }}{% endif %}{% endif %} {% if assignment.academic_term %}{{ assignment.academic_term|lower }}{% else %}{% if assignment.term %}{{ assignment.term|lower }}{% endif %}{% endif %}">
+          <h4>{{ assignment.staff }}</h4>
+
+          <div class="acl-card-meta">
+            <div class="acl-card-line"><strong>Class:</strong> {{ assignment.student_class }}</div>
+            <div class="acl-card-line">
+              <strong>Session:</strong>
+              {% if assignment.academic_session %}
+                {{ assignment.academic_session }}
+              {% else %}
+                {% if assignment.session %}
+                  {{ assignment.session }}
+                {% else %}
+                  —
+                {% endif %}
+              {% endif %}
+            </div>
+            <div class="acl-card-line">
+              <strong>Term:</strong>
+              {% if assignment.academic_term %}
+                {{ assignment.academic_term }}
+              {% else %}
+                {% if assignment.term %}
+                  {{ assignment.term }}
+                {% else %}
+                  —
+                {% endif %}
+              {% endif %}
+            </div>
+            <div class="acl-card-line">
+              <strong>Updated:</strong>
+              {% if assignment.updated %}
+                {{ assignment.updated|date:"d M Y • H:i" }}
+              {% else %}
+                {% if assignment.created %}
+                  {{ assignment.created|date:"d M Y • H:i" }}
+                {% else %}
+                  —
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            <span class="acl-badge acl-badge-gray">{{ assignment.student_class }}</span>
+
+            {% if assignment.is_active %}
+              <span class="acl-badge acl-badge-green"><i class="bi bi-check-circle-fill"></i> Active</span>
+            {% else %}
+              {% if assignment.active %}
+                <span class="acl-badge acl-badge-green"><i class="bi bi-check-circle-fill"></i> Active</span>
+              {% else %}
+                <span class="acl-badge acl-badge-red"><i class="bi bi-x-circle"></i> Inactive</span>
+              {% endif %}
+            {% endif %}
+
+            {% if assignment.academic_term %}
+              <span class="acl-badge acl-badge-cyan">{{ assignment.academic_term }}</span>
+            {% else %}
+              {% if assignment.term %}
+                <span class="acl-badge acl-badge-cyan">{{ assignment.term }}</span>
+              {% endif %}
+            {% endif %}
+          </div>
+
+          <div class="acl-card-actions">
+            <a href="{% url 'academic:class-teacher-assign-edit' assignment.pk %}" class="acl-link">
+              <i class="bi bi-pencil"></i> Edit
+            </a>
+            <a href="{% url 'academic:class-teacher-assign-delete' assignment.pk %}" class="acl-link">
+              <i class="bi bi-trash"></i> Delete
+            </a>
+          </div>
+        </div>
+        {% empty %}
+          <div class="acl-empty">No class teacher assignments found.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if is_paginated %}
+      <div class="acl-footer">
+        <nav aria-label="Assignments pagination">
+          <ul class="pagination">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.all %}&all={{ request.GET.all }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}">
+                  Previous
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            {% endif %}
+
+            <li class="page-item active">
+              <span class="page-link">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+            </li>
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.all %}&all={{ request.GET.all }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}">
+                  Next
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Next</span></li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const searchInput = document.getElementById('searchInput');
+  const classFilter = document.getElementById('classFilter');
+  const statusFilter = document.getElementById('statusFilter');
+  const termFilter = document.getElementById('termFilter');
+  const sortFilter = document.getElementById('sortFilter');
+  const toggleViewBtn = document.getElementById('toggleViewBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  const tableWrap = document.getElementById('tableWrap');
+  const tableBody = document.getElementById('assignmentRows');
+  const cardContainer = document.getElementById('cardContainer');
+
+  const visibleCount = document.getElementById('visibleCount');
+  const kpiVisible = document.getElementById('kpiVisible');
+  const kpiActive = document.getElementById('kpiActive');
+  const kpiInactive = document.getElementById('kpiInactive');
+  const kpiClasses = document.getElementById('kpiClasses');
+  const heroActive = document.getElementById('heroActive');
+  const heroClasses = document.getElementById('heroClasses');
+
+  let isCardView = false;
+
+  function uniqueSelectOptions(selectEl){
+    if (!selectEl) return;
+    const seen = new Set();
+    const options = Array.from(selectEl.querySelectorAll('option'));
+    options.forEach((opt, index) => {
+      if (index === 0) return;
+      const val = (opt.value || '').trim().toLowerCase();
+      if (!val) {
+        opt.remove();
+        return;
+      }
+      if (seen.has(val)) {
+        opt.remove();
+      } else {
+        seen.add(val);
+      }
+    });
+  }
+
+  function getTableRows(){
+    return Array.from(tableBody.querySelectorAll('tr[data-id]'));
+  }
+
+  function getCards(){
+    return Array.from(cardContainer.querySelectorAll('.acl-item-card[data-id]'));
+  }
+
+  function matches(el){
+    const q = (searchInput.value || '').trim().toLowerCase();
+    const cls = (classFilter.value || '').trim().toLowerCase();
+    const status = (statusFilter.value || '').trim().toLowerCase();
+    const term = (termFilter.value || '').trim().toLowerCase();
+
+    const okQ = !q || (el.dataset.haystack || '').includes(q);
+    const okC = !cls || (el.dataset.class || '') === cls;
+    const okS = !status || (el.dataset.status || '') === status;
+    const okT = !term || (el.dataset.term || '') === term;
+
+    return okQ && okC && okS && okT;
+  }
+
+  function sortElements(elements){
+    const mode = sortFilter.value || 'teacher-asc';
+
+    const getVal = (el, key) => (el.dataset[key] || '').toLowerCase();
+
+    elements.sort((a, b) => {
+      switch(mode){
+        case 'teacher-desc':
+          return getVal(b, 'teacher').localeCompare(getVal(a, 'teacher'));
+        case 'class-asc':
+          return getVal(a, 'class').localeCompare(getVal(b, 'class'));
+        case 'class-desc':
+          return getVal(b, 'class').localeCompare(getVal(a, 'class'));
+        case 'term-asc':
+          return getVal(a, 'term').localeCompare(getVal(b, 'term'));
+        case 'term-desc':
+          return getVal(b, 'term').localeCompare(getVal(a, 'term'));
+        case 'teacher-asc':
+        default:
+          return getVal(a, 'teacher').localeCompare(getVal(b, 'teacher'));
+      }
+    });
+
+    return elements;
+  }
+
+  function updateKPIsFromVisible(){
+    const tableRows = getTableRows().filter(r => r.style.display !== 'none');
+    let active = 0;
+    let inactive = 0;
+    const classes = new Set();
+
+    tableRows.forEach(row => {
+      if ((row.dataset.status || '') === 'active') active++;
+      if ((row.dataset.status || '') === 'inactive') inactive++;
+      if ((row.dataset.class || '').trim()) classes.add((row.dataset.class || '').trim());
+    });
+
+    const total = tableRows.length;
+    visibleCount.textContent = total + ' visible';
+    kpiVisible.textContent = total;
+    kpiActive.textContent = active;
+    kpiInactive.textContent = inactive;
+    kpiClasses.textContent = classes.size;
+    heroActive.textContent = active;
+    heroClasses.textContent = classes.size;
+  }
+
+  function applyFilters(){
+    const rows = getTableRows();
+    const cards = getCards();
+
+    rows.forEach(row => {
+      row.style.display = matches(row) ? '' : 'none';
+    });
+
+    cards.forEach(card => {
+      card.style.display = matches(card) ? '' : 'none';
+    });
+
+    sortAndRepaint();
+    updateKPIsFromVisible();
+  }
+
+  function sortAndRepaint(){
+    const sortedRows = sortElements(getTableRows());
+    sortedRows.forEach(row => tableBody.appendChild(row));
+
+    const sortedCards = sortElements(getCards());
+    sortedCards.forEach(card => cardContainer.appendChild(card));
+  }
+
+  function toggleView(){
+    isCardView = !isCardView;
+
+    if (isCardView){
+      tableWrap.style.display = 'none';
+      cardContainer.style.display = 'grid';
+      toggleViewBtn.classList.add('is-on');
+      toggleViewBtn.innerHTML = '<i class="bi bi-table"></i> Table View';
+    } else {
+      tableWrap.style.display = 'block';
+      cardContainer.style.display = 'none';
+      toggleViewBtn.classList.remove('is-on');
+      toggleViewBtn.innerHTML = '<i class="bi bi-grid-3x3-gap"></i> Card View';
+    }
+  }
+
+  function resetAll(){
+    searchInput.value = '';
+    classFilter.value = '';
+    statusFilter.value = '';
+    termFilter.value = '';
+    sortFilter.value = 'teacher-asc';
+    applyFilters();
+  }
+
+  function debounce(fn, wait){
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), wait);
+    };
+  }
+
+  uniqueSelectOptions(classFilter);
+  uniqueSelectOptions(termFilter);
+
+  const debouncedApply = debounce(applyFilters, 150);
+
+  searchInput?.addEventListener('input', debouncedApply);
+  classFilter?.addEventListener('change', applyFilters);
+  statusFilter?.addEventListener('change', applyFilters);
+  termFilter?.addEventListener('change', applyFilters);
+  sortFilter?.addEventListener('change', applyFilters);
+  toggleViewBtn?.addEventListener('click', toggleView);
+  resetBtn?.addEventListener('click', resetAll);
+
+  tableWrap.style.display = 'block';
+  cardContainer.style.display = 'none';
+  sortAndRepaint();
+  applyFilters();
+})();
+</script>
+{% endblock %}

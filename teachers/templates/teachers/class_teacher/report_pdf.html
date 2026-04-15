@@ -1,0 +1,608 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <title>Taarifa ya Maendeleo ya Mwanafunzi</title>
+  <style>
+    @page{
+      size:A4 portrait;
+      margin:8mm;
+    }
+
+    :root{
+      --accent:#1d4ed8;
+      --accent-dark:#1e3a8a;
+      --text:#0f172a;
+      --muted:#475569;
+      --line:#cbd5e1;
+      --soft:#f8fafc;
+      --soft-2:#f1f5f9;
+      --white:#ffffff;
+    }
+
+    body.bw{
+      --accent:#111111;
+      --accent-dark:#000000;
+      --text:#000000;
+      --muted:#374151;
+      --line:#a8a8a8;
+      --soft:#ffffff;
+      --soft-2:#f3f4f6;
+      --white:#ffffff;
+    }
+
+    *{
+      box-sizing:border-box;
+    }
+
+    html, body{
+      margin:0;
+      padding:0;
+      background:#fff;
+      color:var(--text);
+      font-family:"Times New Roman", serif;
+      font-size:10.5px;
+      line-height:1.22;
+    }
+
+    .page{
+      page-break-after:always;
+      page-break-inside:avoid;
+      min-height:279mm;
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:6mm;
+      background:#fff;
+    }
+
+    .page:last-child{
+      page-break-after:auto;
+    }
+
+    /* Header */
+    .header-wrap{
+      border:1px solid var(--line);
+      border-top:4px solid var(--accent);
+      border-radius:8px;
+      padding:6px 8px 0;
+      margin-bottom:6px;
+      background:var(--white);
+    }
+
+    .header-main{
+      display:grid;
+      grid-template-columns:58px 1fr 54px;
+      gap:10px;
+      align-items:start;
+    }
+
+    .logo-box,
+    .photo-box{
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+    }
+
+    .logo{
+      width:48px;
+      height:48px;
+      object-fit:contain;
+    }
+
+    .photo,
+    .photo-empty{
+      width:46px;
+      height:46px;
+      border:1px solid var(--line);
+      border-radius:6px;
+      object-fit:cover;
+      background:#fff;
+    }
+
+    .photo-empty{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      font-size:7px;
+      color:var(--muted);
+      padding:2px;
+    }
+
+    .school-box{
+      text-align:center;
+    }
+
+    .school-name{
+      margin:0;
+      font-size:14px;
+      line-height:1.1;
+      font-weight:700;
+      text-transform:uppercase;
+      color:var(--accent-dark);
+    }
+
+    .school-report-title{
+      margin:2px 0 0;
+      font-size:9.2px;
+      font-weight:700;
+      text-transform:uppercase;
+      color:var(--text);
+      letter-spacing:.2px;
+    }
+
+    .issued-at{
+      margin-top:3px;
+      font-size:7.4px;
+      color:var(--muted);
+    }
+
+    .contact-grid{
+      display:grid;
+      grid-template-columns:1.2fr .9fr 1fr;
+      gap:0;
+      margin-top:6px;
+      border-top:1px solid var(--line);
+    }
+
+    .contact-item{
+      padding:5px 6px;
+      border-right:1px solid var(--line);
+      min-height:30px;
+    }
+
+    .contact-item:last-child{
+      border-right:none;
+    }
+
+    .contact-label{
+      display:block;
+      font-size:7px;
+      text-transform:uppercase;
+      font-weight:700;
+      color:var(--accent);
+      margin-bottom:1px;
+    }
+
+    .contact-value{
+      font-size:8.6px;
+      line-height:1.18;
+      color:var(--text);
+    }
+
+    /* Student summary */
+    .student-card{
+      border:1px solid var(--line);
+      border-radius:8px;
+      background:var(--soft);
+      padding:6px 8px;
+      margin-bottom:6px;
+    }
+
+    .student-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:4px 14px;
+    }
+
+    .student-item{
+      font-size:10.2px;
+      line-height:1.22;
+    }
+
+    .label{
+      font-weight:700;
+      color:var(--text);
+    }
+
+    .position-line{
+      margin-top:5px;
+      padding-top:4px;
+      border-top:1px dashed var(--line);
+      font-size:9.8px;
+      line-height:1.25;
+    }
+
+    .position-line strong{
+      color:var(--accent-dark);
+      font-size:11.2px;
+      font-weight:700;
+    }
+
+    /* Section */
+    .section{
+      margin-bottom:6px;
+    }
+
+    .section-title{
+      margin:0 0 4px;
+      padding-bottom:2px;
+      border-bottom:1px solid var(--line);
+      font-size:10.4px;
+      font-weight:700;
+      color:var(--accent);
+      text-transform:uppercase;
+      letter-spacing:.2px;
+    }
+
+    /* Table */
+    table{
+      width:100%;
+      border-collapse:collapse;
+    }
+
+    th, td{
+      border:1px solid var(--line);
+      padding:4px 5px;
+      vertical-align:top;
+    }
+
+    th{
+      background:var(--soft-2);
+      color:var(--text);
+      font-size:7.7px;
+      text-transform:uppercase;
+      font-weight:700;
+      text-align:center;
+      line-height:1.08;
+    }
+
+    td{
+      font-size:9.1px;
+      line-height:1.17;
+    }
+
+    .center{
+      text-align:center;
+    }
+
+    .right{
+      text-align:right;
+    }
+
+    .bold{
+      font-weight:700;
+    }
+
+    .muted{
+      color:var(--muted);
+    }
+
+    .small{
+      font-size:8px;
+    }
+
+    .subject-table td:nth-child(1),
+    .subject-table td:nth-child(3),
+    .subject-table td:nth-child(4){
+      text-align:center;
+      white-space:nowrap;
+    }
+
+    .behaviour-table td:nth-child(2),
+    .behaviour-table td:nth-child(3){
+      text-align:center;
+      white-space:nowrap;
+    }
+
+    .summary-row td{
+      background:var(--soft);
+      font-weight:700;
+    }
+
+    /* Split content */
+    .split{
+      display:grid;
+      grid-template-columns:1.06fr .94fr;
+      gap:8px;
+      align-items:start;
+    }
+
+    .box{
+      border:1px solid var(--line);
+      border-radius:7px;
+      background:#fff;
+      padding:6px 7px;
+      min-height:52px;
+      font-size:8.9px;
+      line-height:1.2;
+      overflow:hidden;
+    }
+
+    .note-box{
+      border:1px solid var(--line);
+      border-radius:7px;
+      background:var(--soft);
+      padding:6px 7px;
+      font-size:8.5px;
+      line-height:1.2;
+    }
+
+    .legend{
+      margin-top:4px;
+      font-size:7.8px;
+      color:var(--muted);
+      font-style:italic;
+    }
+
+    .remarks-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin-top:6px;
+    }
+
+    .footer-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin-top:6px;
+    }
+
+    .signatures{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+      margin-top:10px;
+    }
+
+    .signature{
+      padding-top:16px;
+      border-bottom:1px solid var(--text);
+      position:relative;
+      min-height:22px;
+    }
+
+    .signature-label{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:-10px;
+      width:74%;
+      margin:0 auto;
+      text-align:center;
+      background:#fff;
+      font-size:7.8px;
+      font-weight:700;
+    }
+
+    .footer{
+      margin-top:11px;
+      padding-top:4px;
+      border-top:1px solid var(--line);
+      text-align:center;
+      font-size:7.3px;
+      color:var(--muted);
+    }
+  </style>
+</head>
+<body class="{% if print_mode == 'bw' %}bw{% endif %}">
+  {% for item in entries %}
+  <div class="page">
+
+    <div class="header-wrap">
+      <div class="header-main">
+        <div class="logo-box">
+          {% if school_logo %}
+            <img src="{{ school_logo }}" class="logo" alt="Logo ya shule">
+          {% endif %}
+        </div>
+
+        <div class="school-box">
+          <h1 class="school-name">{{ school_title }}</h1>
+          <div class="school-report-title">Taarifa ya Maendeleo ya Mwanafunzi Kitaaluma na Tabia</div>
+          <div class="issued-at">
+            Imetolewa tarehe {{ generated_at|date:"d/m/Y" }} saa {{ generated_at|date:"H:i" }}
+          </div>
+        </div>
+
+        <div class="photo-box">
+          {% if item.photo_data_uri %}
+            <img src="{{ item.photo_data_uri }}" class="photo" alt="Picha ya mwanafunzi">
+          {% else %}
+            <div class="photo-empty">Hakuna Picha</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-item">
+          <span class="contact-label">SLP Box</span>
+          <div class="contact-value">{{ school_address_box|default:"P.O. Box 849, Kahama, Shinyanga" }}</div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">WhatsApp</span>
+          <div class="contact-value">{{ school_whatsapp|default:"+255 754 890 020" }}</div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Simu ya kawaida</span>
+          <div class="contact-value">{{ school_phone|default:"0766456872 / 0782456872" }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="student-card">
+      <div class="student-grid">
+        <div class="student-item">
+          <span class="label">Jina la mwanafunzi:</span> {{ item.student_name }}
+        </div>
+        <div class="student-item">
+          <span class="label">Namba ya usajili:</span> {{ item.registration_number }}
+        </div>
+        <div class="student-item">
+          <span class="label">Darasa:</span> {{ student_class.name }}
+        </div>
+
+        <div class="student-item">
+          <span class="label">Muhula:</span> {{ current_term }}
+        </div>
+        <div class="student-item">
+          <span class="label">Mwaka wa masomo:</span> {{ current_session }}
+        </div>
+        <div class="student-item">
+          <span class="label">Nafasi:</span>
+          {% if item.position_value and item.position_value != "—" %}
+            <strong>{{ item.position_value }}</strong>
+          {% else %}
+            —
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="position-line">
+        {% if item.position_value and item.position_value != "—" and item.class_total_students %}
+          Amekuwa wa <strong>{{ item.position_value }}</strong>
+          kati ya wanafunzi <strong>{{ item.class_total_students }}</strong>
+          katika darasa la <strong>{{ student_class.name }}</strong>.
+        {% else %}
+          Nafasi ya mwanafunzi haijapatikana kwa sasa.
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Matokeo ya Kitaaluma</div>
+      <table class="subject-table">
+        <thead>
+          <tr>
+            <th style="width:7%;">Na.</th>
+            <th style="width:36%;">Somo</th>
+            <th style="width:15%;">Alama</th>
+            <th style="width:13%;">Daraja</th>
+            <th style="width:29%;">Maoni</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in item.subject_rows %}
+          <tr>
+            <td>{{ row.no }}</td>
+            <td>{{ row.subject_name }}</td>
+            <td>{{ row.score }}</td>
+            <td><strong>{{ row.letter }}</strong></td>
+            <td>{{ row.remark }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="center muted">Hakuna taarifa ya matokeo iliyopatikana.</td>
+          </tr>
+          {% endfor %}
+
+          <tr class="summary-row">
+            <td colspan="2">Jumla ya alama</td>
+            <td colspan="3">{{ item.total_score|default:"—" }}</td>
+          </tr>
+          <tr class="summary-row">
+            <td colspan="2">Wastani wa jumla</td>
+            <td colspan="3">{{ item.overall_average|default:"—" }}</td>
+          </tr>
+          <tr class="summary-row">
+            <td colspan="2">Daraja la jumla</td>
+            <td colspan="3">{{ item.overall_grade|default:"—" }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Mwenendo wa Mwanafunzi</div>
+
+      <div class="split">
+        <div>
+          <table class="behaviour-table">
+            <thead>
+              <tr>
+                <th style="width:58%;">Eneo</th>
+                <th style="width:14%;">Herufi</th>
+                <th style="width:28%;">Maana</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in item.behaviour_rows %}
+              <tr>
+                <td>{{ row.label }}</td>
+                <td><strong>{{ row.letter }}</strong></td>
+                <td>{{ row.meaning }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="3" class="center muted">Hakuna tathmini ya mwenendo iliyopatikana.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+
+          <div class="legend">
+            Ufafanuzi wa herufi:
+            A = Bora sana, B = Bora, C = Wastani, D = Dhaifu, F = Mbaya sana.
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title" style="margin-top:0;">Afya / Maelezo ya Ziada</div>
+          <div class="box">
+            {{ item.health_note|default:"Hakuna maelezo ya ziada."|linebreaksbr }}
+          </div>
+
+          <div class="section-title" style="margin-top:6px;">Taarifa za Shule</div>
+          <div class="note-box">
+            Shule itafungwa tarehe <strong>{{ term_dates.closing_date|date:"d/m/Y"|default:"—" }}</strong>,
+            itafunguliwa tena tarehe <strong>{{ term_dates.reopening_date|date:"d/m/Y"|default:"—" }}</strong>,
+            na muhula unaofuata utaanza tarehe <strong>{{ term_dates.next_term_begins|date:"d/m/Y"|default:"—" }}</strong>.
+            {% if term_dates.note %}
+              <br><span class="small">{{ term_dates.note }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="remarks-grid">
+      <div>
+        <div class="section-title">Maoni ya Mwalimu wa Darasa</div>
+        <div class="box">
+          {{ item.class_teacher_remark|default:"Hakuna maoni."|linebreaksbr }}
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Ushauri kwa Mzazi / Mlezi</div>
+        <div class="box">
+          {{ item.parent_guidance|default:"Hakuna ushauri."|linebreaksbr }}
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div>
+        <div class="section-title">Lengo la Muhula Ujao</div>
+        <div class="box">
+          {{ item.next_term_target|default:"Hakuna lengo lililowekwa."|linebreaksbr }}
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Hitimisho</div>
+        <div class="box">
+          Tunaomba mzazi au mlezi aendelee kufuatilia maendeleo ya mwanafunzi nyumbani na kushirikiana na shule kwa ukuaji wa kitaaluma na kitabia.
+        </div>
+      </div>
+    </div>
+
+    <div class="signatures">
+      <div class="signature">
+        <div class="signature-label">Sahihi ya Mwalimu wa Darasa</div>
+      </div>
+      <div class="signature">
+        <div class="signature-label">Sahihi / Muhuri wa Shule</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      {{ school_title }} • {{ student_class.name }} • {{ current_session }} • {{ current_term }}
+    </div>
+
+  </div>
+  {% endfor %}
+</body>
+</html>

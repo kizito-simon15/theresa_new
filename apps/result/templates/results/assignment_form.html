@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}Results • Assignment{% endblock %}
+{% block content %}
+{% include 'results/_ui_assets.html' %}
+
+<div class="ui">
+  <!-- Titlebar -->
+  <div class="header">
+    <div class="lh">
+      <span class="chip-icon brand"><i class="bi bi-person-workspace"></i></span>
+      <div>
+        <h1 class="gradient-title">Assign Subjects</h1>
+        <div class="kicker">Pick staff → class → one or more subjects</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-body">
+    {% if form.non_field_errors %}
+      <div class="r-alert r-alert--danger r-mb">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form id="assignForm" method="post" novalidate>
+      {% csrf_token %}
+
+      <!-- row: staff + class -->
+      <div class="form-row" style="row-gap:12px">
+        <label style="min-width:260px">
+          <div>Staff</div>
+          {{ form.staff }}
+          {% if form.staff.errors %}<div class="field-error">{{ form.staff.errors|join:", " }}</div>{% endif %}
+        </label>
+
+        <label style="min-width:220px">
+          <div>Student class</div>
+          {{ form.student_class }}
+          {% if form.student_class.errors %}<div class="field-error">{{ form.student_class.errors|join:", " }}</div>{% endif %}
+        </label>
+      </div>
+
+      <!-- row: subjects -->
+      <label style="display:block;margin-top:10px">
+        <div>Subjects (tick one or more)</div>
+        <div class="check-grid">
+          {{ form.subjects }}
+        </div>
+        {% if form.subjects.errors %}<div class="field-error">{{ form.subjects.errors|join:", " }}</div>{% endif %}
+
+        <div class="chip-actions" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn ghost" id="selAll">
+            <i class="bi bi-check2-square"></i><span>Select all</span>
+          </button>
+          <button type="button" class="btn ghost" id="clrAll">
+            <i class="bi bi-x-square"></i><span>Clear</span>
+          </button>
+          <button type="button" class="btn ghost" id="invAll">
+            <i class="bi bi-arrow-repeat"></i><span>Invert</span>
+          </button>
+        </div>
+      </label>
+
+      <!-- row: role + active -->
+      <div class="form-row" style="row-gap:12px;margin-top:8px">
+        <label style="min-width:260px">
+          <div>Role</div>
+          {{ form.role }}
+          {% if form.role.errors %}<div class="field-error">{{ form.role.errors|join:", " }}</div>{% endif %}
+        </label>
+
+        <label style="min-width:220px">
+          <div>Active</div>
+          {{ form.active }}
+          {% if form.active.errors %}<div class="field-error">{{ form.active.errors|join:", " }}</div>{% endif %}
+        </label>
+      </div>
+
+      <!-- row: scope (optional) -->
+      <div class="form-row" style="row-gap:12px;margin-top:8px">
+        <label style="min-width:220px">
+          <div>Session</div>
+          {{ form.session }}
+          {% if form.session.errors %}<div class="field-error">{{ form.session.errors|join:", " }}</div>{% endif %}
+        </label>
+        <label style="min-width:220px">
+          <div>Term</div>
+          {{ form.term }}
+          {% if form.term.errors %}<div class="field-error">{{ form.term.errors|join:", " }}</div>{% endif %}
+        </label>
+      </div>
+
+      <!-- row: dates -->
+      <div class="form-row" style="row-gap:12px;margin-top:8px">
+        <label style="min-width:220px">
+          <div>Valid from</div>
+          {{ form.valid_from }}
+          {% if form.valid_from.errors %}<div class="field-error">{{ form.valid_from.errors|join:", " }}</div>{% endif %}
+        </label>
+        <label style="min-width:220px">
+          <div>Valid to</div>
+          {{ form.valid_to }}
+          {% if form.valid_to.errors %}<div class="field-error">{{ form.valid_to.errors|join:", " }}</div>{% endif %}
+        </label>
+      </div>
+
+      <!-- note -->
+      <label style="display:block;margin-top:8px">
+        <div>Note</div>
+        {{ form.note }}
+        {% if form.note.errors %}<div class="field-error">{{ form.note.errors|join:", " }}</div>{% endif %}
+      </label>
+
+      <div class="chips" style="margin-top:10px">
+        <span class="chip"><i class="bi bi-shield-check"></i> Only assigned/active validity will be used</span>
+        <span class="chip"><i class="bi bi-info-circle"></i> You can add multiple subjects at once</span>
+      </div>
+
+      <div class="action-row">
+        <button type="submit" class="btn brand">
+          <i class="bi bi-save2"></i><span>Save</span>
+        </button>
+        <a href="{% url 'result:assign-list' %}" class="btn ghost">
+          <i class="bi bi-x-circle"></i><span>Cancel</span>
+        </a>
+      </div>
+    </form>
+  </div></div>
+</div>
+
+<style>
+.field-error{color:#b91c1c;font-size:12px;margin-top:4px}
+
+/* CheckboxSelectMultiple -> grid of nice items (same feel as your reference) */
+.check-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:8px;
+  border:1px solid var(--brd);border-radius:12px;padding:8px;background:#fff;
+  max-height:260px;overflow:auto
+}
+.check-grid ul{list-style:none;margin:0;padding:0;display:contents}
+.check-grid li{display:contents}
+.check-grid label{
+  display:flex;align-items:center;gap:8px;
+  border:1px solid #e5e7eb;border-radius:10px;padding:8px;background:#f8fafc;
+  transition:.15s ease
+}
+.check-grid label:hover{transform:translateY(-1px)}
+.check-grid input[type="checkbox"]{transform:scale(1.1)}
+
+@media (max-width:900px){.check-grid{grid-template-columns:repeat(2,minmax(140px,1fr))}}
+@media (max-width:560px){.check-grid{grid-template-columns:1fr}}
+</style>
+
+<script>
+(function(){
+  // Select/Clear/Invert all subjects
+  const wrap = document.querySelector('.check-grid');
+  const selAll = document.getElementById('selAll');
+  const clrAll = document.getElementById('clrAll');
+  const invAll = document.getElementById('invAll');
+
+  function boxes(){
+    // Django renders inputs as name="subjects"
+    return wrap ? wrap.querySelectorAll('input[type="checkbox"][name="subjects"]') : [];
+  }
+  selAll?.addEventListener('click', ()=> boxes().forEach(b=>{ b.checked = true; b.dispatchEvent(new Event('change',{bubbles:true})) }))
+  clrAll?.addEventListener('click', ()=> boxes().forEach(b=>{ b.checked = false; b.dispatchEvent(new Event('change',{bubbles:true})) }))
+  invAll?.addEventListener('click', ()=> boxes().forEach(b=>{ b.checked = !b.checked; b.dispatchEvent(new Event('change',{bubbles:true})) }))
+
+  // Optional: auto-reload to pre-filter subjects when class changes (if your view supports it)
+  const clsSel = document.getElementById('id_student_class');
+  clsSel?.addEventListener('change', ()=>{
+    const params = new URLSearchParams(location.search);
+    if (clsSel.value) params.set('student_class', clsSel.value);
+    location.assign(`${location.pathname}?${params.toString()}`);
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "academic/base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}Bulk Assignments{% endblock %}
+
+{% block extra_css %}
+<style>
+.rowline{border:1px solid var(--brd);border-radius:12px;padding:.6rem .6rem;background:#fff}
+.rowline + .rowline{margin-top:.5rem}
+.controls{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+  <section class="hero mb-2 d-flex justify-content-between align-items-center">
+    <h2 class="title"><span class="dot"></span> Bulk Teaching Assignments</h2>
+    <a class="ios-btn" href="{% url 'academic:assign-list' %}"><i class="bi bi-arrow-left"></i> Back</a>
+  </section>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ formset.management_form }}
+    <div class="cardx">
+      <div class="body">
+        <div id="rows">
+          {% for f in formset %}
+            <div class="rowline">
+              <div class="row g-2">
+                <div class="col-md-3">{{ f.staff|add_class:"form-select" }}</div>
+                <div class="col-md-3">{{ f.user|add_class:"form-select" }}</div>
+                <div class="col-md-3">{{ f.student_class|add_class:"form-select" }}</div>
+                <div class="col-md-3">{{ f.role|add_class:"form-select" }}</div>
+                <div class="col-md-3">{{ f.session|add_class:"form-select" }}</div>
+                <div class="col-md-3">{{ f.term|add_class:"form-select" }}</div>
+                <div class="col-md-3 d-flex align-items-center gap-2">{{ f.active }} <label class="small mb-0">Active</label></div>
+                <div class="col-md-3">{{ f.note|add_class:"form-control" }}</div>
+                <div class="col-md-3">{{ f.valid_from|add_class:"form-control" }}</div>
+                <div class="col-md-3">{{ f.valid_to|add_class:"form-control" }}</div>
+                <div class="col-md-6">
+                  <div class="controls d-flex justify-content-between">
+                    <div class="fw-bold small">Subjects</div>
+                    <label class="small">{{ f.DELETE }} delete row</label>
+                  </div>
+                  <div class="box-select grid-2">
+                    {% for cb in f.subjects %}<label class="me-1">{{ cb.tag }} {{ cb.choice_label }}</label>{% endfor %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <a class="ios-btn mt-2" href="#" id="addRow"><i class="bi bi-plus"></i> Add row</a>
+      </div>
+
+      <div class="sticky-actions">
+        <span class="muted small">Each row creates multiple records (one per subject).</span>
+        <div class="d-flex gap-1">
+          <a class="ios-btn" href="{% url 'academic:assign-list' %}"><i class="bi bi-x-circle"></i> Cancel</a>
+          <button class="ios-btn" type="submit"><i class="bi bi-save2"></i> Save</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+(function(){
+  const rows = document.getElementById('rows');
+  const total = document.getElementById('{{ formset.prefix }}-TOTAL_FORMS') || document.getElementById('id_form-TOTAL_FORMS');
+  // naive “add row” by duplicating last row’s HTML and replacing indices
+  document.getElementById('addRow').addEventListener('click', (e)=>{
+    e.preventDefault();
+    const cnt = parseInt(total.value,10);
+    const div = rows.lastElementChild?.cloneNode(true);
+    if(!div) return;
+    div.querySelectorAll('[name]').forEach(el=>{
+      el.name = el.name.replace(/-\d+-/g, `-${cnt}-`);
+      if(el.type==='checkbox' || el.type==='radio'){ el.checked=false; }
+      else if(el.tagName==='SELECT'){ el.selectedIndex=0; }
+      else { el.value=''; }
+      const id = el.id; if(id) el.id = id.replace(/-\d+-/g, `-${cnt}-`);
+    });
+    rows.appendChild(div);
+    total.value = cnt+1;
+  });
+})();
+</script>
+{% endblock %}

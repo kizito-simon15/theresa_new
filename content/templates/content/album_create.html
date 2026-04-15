@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if is_edit %}Edit Album{% else %}New Album{% endif %}{% endblock %}
+{% block page_title %}{% if is_edit %}Edit Album{% else %}Create Album{% endif %}{% endblock %}
+{% block page_subtitle %}Draft • Scheduled • Published — album visibility control.{% endblock %}
+
+{% block page_actions %}
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-outline" href="{% url 'content:staff_album_list' %}"><i class="bi bi-images me-1"></i> Gallery</a>
+    <a class="btn btn-outline" href="{% url 'content:staff_photo_upload' %}"><i class="bi bi-cloud-arrow-up me-1"></i> Upload</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="app-card p-3">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Album Name</label>
+            {{ form.name }}
+            {% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="row g-2">
+            <div class="col-md-4">
+              <label class="form-label fw-bold">Status</label>
+              {{ form.status }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold">Publish at</label>
+              {{ form.publish_at }}
+              {% for e in form.publish_at.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+              <div class="form-check mt-4 pt-1">
+                {{ form.is_public }}
+                <label class="form-check-label fw-bold">Visible to Public</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-2 mt-1">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Category</label>
+              {{ form.category }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">New Category (optional)</label>
+              {{ form.new_category }}
+              <div class="text-muted small">{{ form.new_category.help_text }}</div>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label class="form-label fw-bold">Description</label>
+            {{ form.description }}
+          </div>
+
+          <div class="row g-2 mt-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Cover</label>
+              {{ form.cover }}
+            </div>
+            <div class="col-md-3">
+              <div class="form-check mt-4 pt-1">
+                {{ form.featured }}
+                <label class="form-check-label fw-bold">Featured</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-check mt-4 pt-1">
+                {{ form.is_graduations }}
+                <label class="form-check-label fw-bold">Graduations</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4 flex-wrap">
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-save me-1"></i> Save Album
+            </button>
+            {% if is_edit %}
+              <a class="btn btn-outline-danger" href="{% url 'content:staff_album_delete' object.slug %}">
+                <i class="bi bi-trash me-1"></i> Delete
+              </a>
+            {% endif %}
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="app-card p-3">
+        <div class="fw-bold mb-2">Rules</div>
+        <ul class="text-muted small mb-0">
+          <li>Public visitors see only: <strong>Published</strong> + time reached.</li>
+          <li>Draft & Scheduled are previewable when logged in.</li>
+          <li>Use “Visible to Public” to hide without deleting.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

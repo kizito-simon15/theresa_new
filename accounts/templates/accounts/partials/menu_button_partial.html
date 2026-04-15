@@ -1,0 +1,74 @@
+<div class="vs-menu-wrap" data-vs-menu>
+  <button
+    type="button"
+    class="vs-menu-btn"
+    aria-haspopup="true"
+    aria-expanded="false"
+    aria-controls="vs-menu-{{ request.resolver_match.url_name|default:'generic' }}"
+    title="More actions"
+  >⋮</button>
+
+  <div
+    class="vs-menu"
+    id="vs-menu-{{ request.resolver_match.url_name|default:'generic' }}"
+    role="menu"
+  >
+    <a role="menuitem" href="{% url 'result:results-index' %}">📋 Results index</a>
+    <a role="menuitem" href="{% url 'result:home' %}">🏠 Results home</a>
+    <button role="menuitem" type="button" data-vs-print>🖨️ Print this page</button>
+  </div>
+</div>
+
+<style>
+  .vs-menu-wrap{position:relative;display:inline-block}
+  .vs-menu-btn{
+    border:none;border-radius:10px;padding:.45rem .6rem;cursor:pointer;
+    background:#f3f4f6;box-shadow:0 1px 2px rgba(0,0,0,.08);font-size:18px;line-height:1
+  }
+  .vs-menu-btn:hover{background:#e5e7eb}
+  .vs-menu{
+    position:absolute;right:0;top:calc(100% + 6px);min-width:200px;
+    background:#fff;border:1px solid #e5e7eb;border-radius:10px;
+    box-shadow:0 8px 20px rgba(0,0,0,.12);padding:6px;display:none;z-index:60
+  }
+  .vs-menu a,.vs-menu button{
+    display:block;width:100%;text-align:left;background:none;border:none;
+    padding:.55rem .6rem;border-radius:8px;font-size:14px;color:#111827;text-decoration:none;cursor:pointer
+  }
+  .vs-menu a:hover,.vs-menu button:hover{background:#f3f4f6}
+  .vs-menu-wrap.vs-open .vs-menu{display:block}
+</style>
+
+<script>
+  (function () {
+    if (window.__vsMenuPartialInit) return;
+    window.__vsMenuPartialInit = true;
+
+    document.addEventListener('click', function (e) {
+      const isBtn = e.target.closest('.vs-menu-btn');
+      const wrap = e.target.closest('[data-vs-menu]');
+
+      // Close others
+      document.querySelectorAll('[data-vs-menu].vs-open').forEach(el => {
+        if (!wrap || el !== wrap) {
+          el.classList.remove('vs-open');
+          const b = el.querySelector('.vs-menu-btn');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Toggle current
+      if (isBtn && wrap) {
+        const open = !wrap.classList.contains('vs-open');
+        wrap.classList.toggle('vs-open', open);
+        isBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        return;
+      }
+
+      // Print
+      if (wrap && e.target.matches('[data-vs-print]')) {
+        window.print();
+      }
+    });
+  })();
+</script>

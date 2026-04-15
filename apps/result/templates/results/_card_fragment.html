@@ -1,0 +1,133 @@
+{# templates/results/_card_fragment.html #}
+<section class="card">
+  <style>
+    /* Scoped to fragment to avoid leaking */
+    .card {background:#fff;border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;box-shadow:0 12px 36px rgba(2,6,23,.06);margin:0 auto;}
+    .card-head{display:grid;grid-template-columns:80px 1fr 80px;align-items:center;padding:1.1rem 1.3rem;background:linear-gradient(90deg,#0ea5e9 0%, #22c55e 100%);color:white;}
+    .logo{width:64px;height:64px;object-fit:contain;border-radius:10px;background:rgba(255,255,255,.2)}
+    .school{text-align:center}.school h1{font-size:1.05rem;margin:0;font-weight:800}.sub{opacity:.95;font-size:.85rem}
+    .body{padding:1.2rem 1.3rem}
+    .id-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem 1rem;margin-bottom:1rem}
+    .tag{font-size:.78rem;color:#6b7280}.val{font-weight:700;color:#0b1220}
+    .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:1rem 0 1.25rem}
+    .k{background:#f1f5f9;border:1px solid #e5e7eb;border-radius:14px;padding:.85rem}.k .v{font-weight:800;font-size:1.15rem}
+    .table{width:100%;border-collapse:separate;border-spacing:0;border-radius:14px;border:1px solid #e5e7eb;background:white}
+    .table th{background:#f8fafc;color:#334155;font-size:.8rem;letter-spacing:.04em;text-align:left;padding:.7rem .8rem}
+    .table td{padding:.75rem .8rem;border-top:1px solid #f1f5f9}
+    .pill{display:inline-block;border-radius:999px;padding:.15rem .55rem;font-weight:700;font-size:.8rem}
+    .pill.A{background:#e0f2fe;color:#0369a1}.pill.B{background:#ecfccb;color:#3f6212}.pill.C{background:#fff7ed;color:#9a3412}.pill.D,.pill.F{background:#fee2e2;color:#991b1b}
+    .two-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.1rem}
+    .panel{background:white;border:1px solid #e5e7eb;border-radius:14px;padding:1rem}
+    .traits{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden}
+    .traits th,.traits td{padding:.55rem .65rem;border-top:1px solid #f1f5f9}
+    .muted{color:#6b7280}
+    .foot{display:flex;justify-content:space-between;gap:1rem;margin-top:1.25rem}
+    .sig{display:grid;gap:.3rem;justify-items:center;padding-top:1.1rem}
+    .sig .line{width:220px;border-top:1px solid #cbd5e1;height:0}
+  </style>
+
+  <header class="card-head">
+    <div>{% with logo=attachments.logo|first %}{% if logo.url %}<img class="logo" src="{{ logo.url }}" alt="logo">{% endif %}{% endwith %}</div>
+    <div class="school">
+      <h1>{{ school_title|default:"SCHOOL" }}</h1>
+      {% if header_lines %}<div class="sub">{% for line in header_lines %}{{ line }}{% if not forloop.last %} • {% endif %}{% endfor %}</div>{% endif %}
+    </div>
+    <div style="text-align:right">{% with stamp=attachments.stamp|first %}{% if stamp.url %}<img class="logo" src="{{ stamp.url }}" alt="stamp">{% endif %}{% endwith %}</div>
+  </header>
+
+  <div class="body">
+    <div class="id-grid">
+      <div><div class="tag">Student</div><div class="val">{{ student }}</div></div>
+      <div><div class="tag">Class</div><div class="val">{{ student_class }}</div></div>
+      <div><div class="tag">Exam</div><div class="val">{{ window.exam_type.name }}</div></div>
+      <div><div class="tag">Session / Term</div><div class="val">{{ window.session }} / {{ window.term }}</div></div>
+    </div>
+
+    <div class="kpi">
+      <div class="k"><div class="tag">Position</div><div class="v">#{{ position }}</div></div>
+      <div class="k"><div class="tag">Overall Average</div><div class="v">{{ overall_average|floatformat:1 }}</div></div>
+      <div class="k"><div class="tag">Final Grade</div><div class="v"><span class="pill {{ final_letter }}">{{ final_letter }}</span></div></div>
+      <div class="k"><div class="tag">Total Points</div><div class="v">{{ total_points|floatformat:2 }}</div></div>
+    </div>
+
+    <table class="table">
+      <thead><tr><th style="width:50%">Subject</th><th>Total</th><th>Grade</th><th>Points</th></tr></thead>
+      <tbody>
+        {% for row in subjects %}
+          <tr>
+            <td>{{ row.subject.name }}</td>
+            <td><strong>{{ row.total|floatformat:1 }}</strong></td>
+            <td><span class="pill {{ row.letter }}">{{ row.letter }}</span></td>
+            <td>{{ row.points|floatformat:2 }}</td>
+          </tr>
+        {% empty %}<tr><td colspan="4" class="muted">No subjects found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+
+    <div class="two-cols">
+      <section class="panel">
+        <h4>Conduct</h4>
+        <table class="traits">
+          <thead><tr><th>Attribute</th><th>Grade</th><th>Remark</th></tr></thead>
+          <tbody>
+            {% for t in traits %}
+              <tr><td>{{ t.attribute.name }}</td><td><span class="pill {{ t.grade }}">{{ t.grade }}</span></td><td class="muted">{{ t.remark }}</td></tr>
+            {% empty %}<tr><td colspan="3" class="muted">No conduct items.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </section>
+      <section class="panel">
+        <h4>Comments & Important Dates</h4>
+        <div class="muted">Class Teacher</div><p>{{ report.class_teacher_comment|default:"—" }}</p>
+        <div class="muted">Head Teacher</div><p>{{ report.head_teacher_comment|default:"—" }}</p>
+        <div class="muted">Promotion</div>
+        <p>{% if report.promoted_to %}Promoted to <strong>{{ report.promoted_to }}</strong>{% else %}—{% endif %}</p>
+        <div class="muted">Next Term Begins</div><p>{% if report.next_term_begins %}{{ report.next_term_begins|date:"M d, Y" }}{% else %}—{% endif %}</p>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:1rem">
+      <h4>Fees & Payments</h4>
+      <div class="two-cols">
+        <div>
+          <div class="muted" style="font-weight:700;margin-bottom:.3rem">Current Arrears</div>
+          <table class="traits"><tbody>
+            {% for ln in payment.lines.CURRENT %}
+              <tr><td>{{ ln.label }}</td><td style="text-align:right"><strong>{{ ln.amount|floatformat:2 }}</strong></td></tr>
+            {% empty %}<tr><td class="muted">None</td><td></td></tr>{% endfor %}
+          </tbody></table>
+        </div>
+        <div>
+          <div class="muted" style="font-weight:700;margin-bottom:.3rem">Next Term</div>
+          <table class="traits"><tbody>
+            {% for ln in payment.lines.NEXT_TERM %}
+              <tr><td>{{ ln.label }}</td><td style="text-align:right"><strong>{{ ln.amount|floatformat:2 }}</strong></td></tr>
+            {% empty %}<tr><td class="muted">None</td><td></td></tr>{% endfor %}
+          </tbody></table>
+        </div>
+      </div>
+      {% if payment.account_name or payment.account_no or payment.mobile_money %}
+        <div class="muted" style="margin-top:.75rem">
+          Pay to: <strong>{{ payment.account_name }}</strong> · {{ payment.bank_name }} {{ payment.bank_branch }} ·
+          A/C {{ payment.account_no }} {% if payment.mobile_money %} · M-Pesa {{ payment.mobile_money }}{% endif %}
+        </div>
+      {% endif %}
+      {% if payment.notes %}<div class="muted" style="margin-top:.25rem">{{ payment.notes }}</div>{% endif %}
+    </section>
+
+    <footer class="foot">
+      <div class="sig">
+        {% with att=attachments.qr|first %}{% if att.url %}<img src="{{ att.url }}" alt="QR" style="width:84px;height:84px;object-fit:contain;opacity:.9">{% endif %}{% endwith %}
+        <div class="muted" style="font-size:.8rem">Verified</div>
+      </div>
+      <div class="sig">
+        <div class="line"></div>
+        <div class="muted" style="font-size:.85rem">{% if report.class_teacher %}{{ report.class_teacher }}{% else %}Class Teacher{% endif %}</div>
+      </div>
+      <div class="sig">
+        <div class="line"></div>
+        <div class="muted" style="font-size:.85rem">Head Teacher</div>
+      </div>
+    </footer>
+  </div>
+</section>

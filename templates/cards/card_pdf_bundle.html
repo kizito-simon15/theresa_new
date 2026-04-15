@@ -1,0 +1,663 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <title>
+    Result cards • {{ batch.student_class }} • {{ batch.session }} – {{ batch.term }}
+  </title>
+
+  <style>
+    :root{
+      --rc-blue: #12356d;
+      --rc-blue-soft: #e4edf7;
+      --rc-border: #cbd5e0;
+      --rc-bg: #ffffff;
+      --rc-muted: #4a5568;
+      --rc-heading: #111827;
+      --rc-highlight: #0f766e;
+      --rc-accent: #c05621;
+    }
+
+    @page{
+      size: A4 portrait;
+      margin: 8mm;
+    }
+
+    *{
+      box-sizing:border-box;
+    }
+
+    body{
+      margin:0;
+      padding:0;
+      font-family:"Times New Roman", serif;
+      color:var(--rc-heading);
+      background:#ffffff;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+      font-size:10pt;
+    }
+
+    .rc-sheet{
+      width:100%;
+      max-width:210mm;
+      margin:0 auto;
+      padding:0;
+    }
+
+    .rc-page-break{
+      page-break-after:always;
+    }
+
+    .rc-card{
+      width:100%;
+      background:var(--rc-bg);
+      border:1px solid var(--rc-border);
+      border-radius:4px;
+      padding:6mm 6mm 7mm;
+    }
+
+    /* ─── Header band (logo + title + photo) ──────── */
+    .rc-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:6mm;
+      border-bottom:1px solid var(--rc-border);
+      padding-bottom:3mm;
+      margin-bottom:3mm;
+    }
+    .rc-header-left{
+      flex:0 0 22mm;
+      display:flex;
+      justify-content:flex-start;
+    }
+    .rc-logo{
+      width:22mm;
+      height:22mm;
+      object-fit:contain;
+    }
+    .rc-header-center{
+      flex:1;
+      text-align:center;
+    }
+    .rc-school-name{
+      font-size:11pt;
+      font-weight:700;
+      text-transform:uppercase;
+      color:var(--rc-blue);
+    }
+    .rc-report-title{
+      font-size:9pt;
+      font-weight:600;
+      text-transform:uppercase;
+      color:var(--rc-muted);
+      margin-top:1mm;
+    }
+    .rc-contact{
+      font-size:8pt;
+      color:var(--rc-muted);
+      margin-top:1mm;
+    }
+    .rc-contact span.rc-highlight{
+      color:var(--rc-accent);
+      font-weight:700;
+    }
+    .rc-header-right{
+      flex:0 0 18mm;
+      display:flex;
+      justify-content:flex-end;
+    }
+    .rc-photo-frame{
+      width:18mm;
+      height:22mm;
+      border:1px solid var(--rc-border);
+      border-radius:2mm;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:7pt;
+      color:var(--rc-muted);
+      text-align:center;
+      padding:2mm;
+    }
+
+    /* ─── Student strip ───────────────────────────── */
+    .rc-student-strip{
+      background:var(--rc-blue-soft);
+      border-radius:2mm;
+      border:1px solid var(--rc-border);
+      padding:2mm 3mm;
+      font-size:8pt;
+      margin-bottom:3mm;
+    }
+    .rc-student-strip-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:3mm;
+      justify-content:space-between;
+    }
+    .rc-strip-item{
+      white-space:nowrap;
+      margin-right:3mm;
+    }
+    .rc-strip-label{
+      font-weight:600;
+      text-transform:uppercase;
+      color:var(--rc-muted);
+      font-size:7pt;
+    }
+    .rc-strip-value{
+      font-weight:600;
+      color:var(--rc-heading);
+      font-size:8pt;
+    }
+
+    /* ─── Section title band ──────────────────────── */
+    .rc-section-title{
+      background:#edf2f7;
+      border-top:1px solid var(--rc-border);
+      border-bottom:1px solid var(--rc-border);
+      padding:1.5mm 3mm;
+      font-size:8pt;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--rc-blue);
+      margin-top:1mm;
+    }
+
+    /* ─── Term info row ───────────────────────────── */
+    .rc-term-row{
+      display:flex;
+      flex-wrap:wrap;
+      border:1px solid var(--rc-border);
+      border-top:none;
+      margin-bottom:3mm;
+    }
+    .rc-term-item{
+      flex:1 1 25%;
+      border-right:1px solid var(--rc-border);
+      padding:2mm 3mm;
+      font-size:7.5pt;
+    }
+    .rc-term-item:last-child{
+      border-right:none;
+    }
+    .rc-term-label{
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--rc-muted);
+      font-size:7pt;
+    }
+    .rc-term-value{
+      font-weight:600;
+      margin-top:.5mm;
+    }
+
+    /* ─── Academic table ──────────────────────────── */
+    .rc-table-wrap{
+      border:1px solid var(--rc-border);
+      border-top:none;
+      margin-bottom:2mm;
+    }
+    .rc-table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:7.2pt;
+    }
+    .rc-table thead th{
+      background:#e1e8f5;
+      color:var(--rc-heading);
+      padding:1.5mm 2mm;
+      border-bottom:1px solid var(--rc-border);
+      text-align:center;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+    }
+    .rc-table tbody td{
+      padding:1.2mm 2mm;
+      border-top:1px solid var(--rc-border);
+      text-align:center;
+    }
+    .rc-table tbody tr:nth-child(even){
+      background:#f7fafc;
+    }
+    .rc-table td.rc-subject{
+      text-align:left;
+    }
+    .rc-grade-pill{
+      display:inline-block;
+      min-width:9mm;
+      padding:.3mm 2mm;
+      border-radius:9999px;
+      border:1px solid var(--rc-border);
+      font-weight:600;
+    }
+
+    /* ─── Summary strip ───────────────────────────── */
+    .rc-summary{
+      border:1px solid var(--rc-border);
+      border-top:none;
+      padding:2mm 3mm;
+      font-size:7.5pt;
+      text-align:center;
+      background:#f7fafc;
+      margin-bottom:3mm;
+    }
+    .rc-summary span.highlight{
+      color:var(--rc-highlight);
+      font-weight:700;
+    }
+    .rc-summary span.position{
+      color:var(--rc-accent);
+      font-weight:700;
+    }
+    .rc-summary span.overall-grade{
+      color:#1d4ed8;
+      font-weight:700;
+    }
+
+    /* ─── Behaviour & comments ───────────────────── */
+    .rc-behaviour-block{
+      margin-top:2mm;
+      border:1px solid var(--rc-border);
+    }
+    .rc-beh-table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:7.2pt;
+    }
+    .rc-beh-table thead th{
+      background:#e1e8f5;
+      padding:1.5mm 2mm;
+      text-align:center;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+      border-bottom:1px solid var(--rc-border);
+    }
+    .rc-beh-table tbody td{
+      padding:1.2mm 2mm;
+      border-top:1px solid var(--rc-border);
+      text-align:center;
+    }
+    .rc-beh-table tbody tr:nth-child(even){
+      background:#f8fafc;
+    }
+    .rc-beh-table td.rc-aspect{
+      text-align:left;
+    }
+    .rc-beh-key{
+      font-size:7pt;
+      text-align:center;
+      margin:2mm 0 1mm;
+      color:var(--rc-muted);
+      font-style:italic;
+    }
+    .rc-dates-line{
+      font-size:7pt;
+      text-align:center;
+      margin:1mm 0 2mm;
+    }
+    .rc-dates-line span{
+      color:var(--rc-accent);
+      font-weight:600;
+    }
+
+    .rc-comments{
+      display:flex;
+      flex-wrap:wrap;
+      gap:2mm;
+      margin-top:3mm;
+    }
+    .rc-comment-card{
+      flex:1 1 32%;
+      border:1px solid var(--rc-border);
+      background:#f8fafc;
+      border-radius:1mm;
+      padding:2mm 2.5mm;
+    }
+    .rc-comment-title{
+      font-size:8pt;
+      font-weight:600;
+      color:var(--rc-blue);
+      margin:0 0 1mm;
+      text-transform:uppercase;
+    }
+    .rc-comment-body{
+      font-size:7.2pt;
+      min-height:16mm;
+      white-space:pre-line;
+    }
+    .rc-comment-body.empty{
+      color:#a0aec0;
+    }
+
+    .rc-parent-lines{
+      margin-top:1mm;
+    }
+    .rc-parent-line{
+      border-bottom:1px solid var(--rc-border);
+      margin:2mm 0;
+    }
+
+    /* ─── Signatures ─────────────────────────────── */
+    .rc-sign-row{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      margin-top:4mm;
+      font-size:7.5pt;
+    }
+    .rc-sign-item{
+      flex:1 1 30%;
+      text-align:center;
+      padding:1mm;
+    }
+    .rc-sign-line{
+      border-bottom:1px solid var(--rc-heading);
+      width:40mm;
+      margin:3mm auto 0;
+    }
+
+    .rc-footer{
+      margin-top:3mm;
+      font-size:7pt;
+      text-align:center;
+      color:var(--rc-muted);
+    }
+  </style>
+</head>
+<body>
+
+{% for entry in card_entries %}
+  <div class="rc-sheet">
+    <div class="rc-card">
+
+      <!-- Header (logo + school info) -->
+      <div class="rc-header">
+        <div class="rc-header-left">
+          <img src="{% static 'img/lake.png' %}" alt="Nembo ya shule" class="rc-logo">
+        </div>
+        <div class="rc-header-center">
+          <div class="rc-school-name">ELEMENTS LAKEZONE PRE &amp; PRIMARY SCHOOL</div>
+          <div class="rc-report-title">TAARIFA YA MAENDELEO YA MASOMO NA TABIA</div>
+          <div class="rc-contact">
+            Anwani: SLP 16, Katoro, Geita, Tanzania •
+            Barua pepe: elementlakeszoneschools@gmail.com •
+            Simu: <span class="rc-highlight">+255758009356</span>
+          </div>
+        </div>
+        <div class="rc-header-right">
+          <div class="rc-photo-frame">
+            Picha ya mwanafunzi
+          </div>
+        </div>
+      </div>
+
+      <!-- Student strip -->
+      <div class="rc-student-strip">
+        <div class="rc-student-strip-row">
+          <div class="rc-strip-item">
+            <span class="rc-strip-label">Darasa:</span>
+            <span class="rc-strip-value">{{ batch.student_class }}</span>
+          </div>
+          <div class="rc-strip-item">
+            <span class="rc-strip-label">Muhula:</span>
+            <span class="rc-strip-value">{{ batch.term }}</span>
+          </div>
+          <div class="rc-strip-item">
+            <span class="rc-strip-label">Mwaka:</span>
+            <span class="rc-strip-value">{{ batch.session }}</span>
+          </div>
+          <div class="rc-strip-item">
+            <span class="rc-strip-label">Mtihani:</span>
+            <span class="rc-strip-value">{{ batch.exam_type }}</span>
+          </div>
+        </div>
+        <div class="rc-student-strip-row" style="margin-top:1.5mm;">
+          <div class="rc-strip-item" style="flex:1;">
+            <span class="rc-strip-label">Jina la mwanafunzi:</span>
+            <span class="rc-strip-value">
+              {{ entry.student.full_name|default:entry.student }}
+            </span>
+          </div>
+          <div class="rc-strip-item">
+            <span class="rc-strip-label">Namba ya usajili:</span>
+            <span class="rc-strip-value">
+              {{ entry.student.registration_number|default:"—" }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Term information -->
+      <div class="rc-section-title">Taarifa za muda wa masomo</div>
+      <div class="rc-term-row">
+        <div class="rc-term-item">
+          <div class="rc-term-label">Tarehe ya kufunga</div>
+          <div class="rc-term-value">
+            {% if entry.term_dates and entry.term_dates.closing_date %}
+              {{ entry.term_dates.closing_date|date:"d M Y" }}
+            {% else %}
+              {{ entry.student_info.date_of_closing|date:"d M Y"|default:"—" }}
+            {% endif %}
+          </div>
+        </div>
+        <div class="rc-term-item">
+          <div class="rc-term-label">Tarehe ya kufungua</div>
+          <div class="rc-term-value">
+            {% if entry.term_dates and entry.term_dates.reopening_date %}
+              {{ entry.term_dates.reopening_date|date:"d M Y" }}
+            {% else %}
+              {{ entry.student_info.date_of_opening|date:"d M Y"|default:"—" }}
+            {% endif %}
+          </div>
+        </div>
+        <div class="rc-term-item">
+          <div class="rc-term-label">Muhula ujayo waanza</div>
+          <div class="rc-term-value">
+            {% if entry.term_dates and entry.term_dates.next_term_begins %}
+              {{ entry.term_dates.next_term_begins|date:"d M Y" }}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+        </div>
+        <div class="rc-term-item">
+          <div class="rc-term-label">Kadi imechapishwa</div>
+          <div class="rc-term-value">
+            {% if entry.card.printed and entry.card.printed_at %}
+              {{ entry.card.printed_at|date:"d M Y" }}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Academic performance -->
+      <div class="rc-section-title">Maendeleo ya masomo</div>
+      <div class="rc-table-wrap">
+        <table class="rc-table">
+          <thead>
+            <tr>
+              <th>Somo</th>
+              <th>Mitihani / 50</th>
+              <th>Daraja</th>
+              <th>Alama (Pointi)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in entry.subject_rows %}
+              <tr>
+                <td class="rc-subject">{{ row.subject.name }}</td>
+                <td>
+                  {% if row.total is not None %}
+                    {{ row.total }}
+                  {% else %}—{% endif %}
+                </td>
+                <td>
+                  {% if row.letter %}
+                    <span class="rc-grade-pill">{{ row.letter }}</span>
+                  {% else %}—{% endif %}
+                </td>
+                <td>
+                  {% if row.points is not None %}
+                    {{ row.points }}
+                  {% else %}—{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4">Hakuna matokeo ya masomo yaliyohifadhiwa.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Summary -->
+      <div class="rc-summary">
+        JUMLA YA ALAMA:
+        <span class="highlight">
+          {% if entry.total_marks_sum %}
+            {{ entry.total_marks_sum }}
+          {% elif entry.card.total_scores %}
+            {{ entry.card.total_scores }}
+          {% elif entry.card.total_points %}
+            {{ entry.card.total_points }}
+          {% else %}
+            —
+          {% endif %}
+        </span>
+        {% if entry.overall_total_marks %}
+          KATI YA <span class="highlight">{{ entry.overall_total_marks }}</span>
+        {% endif %}
+        |
+        WASTANI:
+        <span class="highlight">
+          {% if entry.card.overall_average %}
+            {{ entry.card.overall_average }} / 50
+          {% else %}
+            —
+          {% endif %}
+        </span>
+        |
+        DARAJA LA MWISHO:
+        <span class="overall-grade">
+          {% if entry.card.final_letter %}
+            {{ entry.card.final_letter }}
+          {% else %}
+            —
+          {% endif %}
+        </span>
+        |
+        NAFASI DARASANI:
+        <span class="position">
+          {% if entry.card.position_in_class %}
+            #{{ entry.card.position_in_class }}
+          {% else %}
+            —
+          {% endif %}
+        </span>
+      </div>
+
+      <!-- Behaviour -->
+      <div class="rc-section-title">Tabia na mwenendo wa mwanafunzi</div>
+      <div class="rc-behaviour-block">
+        <table class="rc-beh-table">
+          <thead>
+            <tr>
+              <th>Kipengele</th>
+              <th>Daraja / Kiwango</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="rc-aspect">Nidhamu</td>
+              <td>{{ entry.student_info.discipline|default:"—" }}</td>
+            </tr>
+            <tr>
+              <td class="rc-aspect">Michezo / Spot za shule</td>
+              <td>{{ entry.student_info.sports|default:"—" }}</td>
+            </tr>
+            <tr>
+              <td class="rc-aspect">Utunzaji wa mali ya shule</td>
+              <td>{{ entry.student_info.care_of_property|default:"—" }}</td>
+            </tr>
+            <tr>
+              <td class="rc-aspect">Ushirikiano na kufanya kazi na wenzake</td>
+              <td>{{ entry.student_info.collaborations|default:"—" }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="rc-beh-key">
+          UFAFANUZI WA DARAJA: A – BORA SANA | B – BORA | C – WASTANI | D – DHAIFU | F – MBAYA SANA
+        </div>
+        <div class="rc-dates-line">
+          Shule imefungwa:
+          <span>{{ entry.student_info.date_of_closing|date:"d/m/Y"|default:"—" }}</span>
+          &nbsp; | &nbsp;
+          Itafunguliwa:
+          <span>{{ entry.student_info.date_of_opening|date:"d/m/Y"|default:"—" }}</span>
+        </div>
+      </div>
+
+      <!-- Comments -->
+      <div class="rc-comments">
+        <div class="rc-comment-card">
+          <div class="rc-comment-title">Maoni ya Mwalimu wa Darasa</div>
+          <div class="rc-comment-body {% if not entry.student_info.teacher_comments %}empty{% endif %}">
+            {{ entry.student_info.teacher_comments|default:"Hakuna maoni yaliyowekwa." }}
+          </div>
+        </div>
+        <div class="rc-comment-card">
+          <div class="rc-comment-title">Maoni ya Mkuu wa Shule</div>
+          <div class="rc-comment-body {% if not entry.student_info.head_comments %}empty{% endif %}">
+            {{ entry.student_info.head_comments|default:"Hakuna maoni yaliyowekwa." }}
+          </div>
+        </div>
+        <div class="rc-comment-card">
+          <div class="rc-comment-title">Maoni ya Mzazi / Mlezi</div>
+          <div class="rc-comment-body rc-parent-lines empty">
+            <div class="rc-parent-line"></div>
+            <div class="rc-parent-line"></div>
+            <div class="rc-parent-line"></div>
+            <div class="rc-parent-line"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signatures -->
+      <div class="rc-sign-row">
+        <div class="rc-sign-item">
+          SAHIHI YA MWALIMU WA DARASA
+          <div class="rc-sign-line"></div>
+        </div>
+        <div class="rc-sign-item">
+          SAHIHI YA MKUU WA SHULE
+          <div class="rc-sign-line"></div>
+        </div>
+        <div class="rc-sign-item">
+          SAHIHI YA MZAZI / MLEZI
+          <div class="rc-sign-line"></div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="rc-footer">
+        Kadi hii ya matokeo imetengenezwa kwa mfumo wa Elements Lakezone Schools.
+      </div>
+
+    </div> <!-- /rc-card -->
+  </div> <!-- /rc-sheet -->
+
+  {% if not forloop.last %}
+    <div class="rc-page-break"></div>
+  {% endif %}
+{% endfor %}
+
+</body>
+</html>

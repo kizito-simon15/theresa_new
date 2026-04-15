@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Current Context{% endblock %}
+{% block extra_css %}{% include "corecode/_styles.html" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+  <section class="hero mb-3">
+    <div class="d-flex align-items-center justify-content-between">
+      <div>
+        <h2 class="t-title">Current Session / Term / Exam / Installment</h2>
+        <div class="t-sub">Pick the active records used across the system.</div>
+      </div>
+      <a href="javascript:history.back()" class="pill-btn pill-soft">← Back</a>
+    </div>
+  </section>
+
+  <div class="cardx">
+    <div class="head"><div class="ttl">Select current</div></div>
+    <div class="body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="fw-bold">Session</label>
+            {{ form.current_session }}
+            <div class="form-help">{{ form.current_session.help_text|safe }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="fw-bold">Term</label>
+            {{ form.current_term }}
+            <div class="form-help">{{ form.current_term.help_text|safe }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="fw-bold">Exam</label>
+            {{ form.current_exam }}
+            <div class="form-help">{{ form.current_exam.help_text|safe }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="fw-bold">Installment</label>
+            {{ form.current_install }}
+            <div class="form-help">{{ form.current_install.help_text|safe }}</div>
+          </div>
+        </div>
+
+        <div class="mt-3 d-flex gap-2">
+          <button class="pill-btn pill-primary" type="submit">✅ Set Current</button>
+          <a class="pill-btn pill-outline" href="javascript:history.back()">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

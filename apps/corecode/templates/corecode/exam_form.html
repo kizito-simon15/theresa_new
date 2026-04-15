@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}{{ title }}{% endblock title %}
+
+{% block content %}
+<style>
+    body { background: linear-gradient(135deg, #edf2fc, #e0f7fa); }
+    .form-container { background:#ffffffcc; backdrop-filter:blur(10px); border-radius:20px; padding:30px; box-shadow:0 8px 20px rgba(0,0,0,0.08); max-width:600px; margin:50px auto; animation:fadeIn .6s ease-in-out; }
+    @keyframes fadeIn { 0%{opacity:0;transform:scale(.95)}100%{opacity:1;transform:scale(1)} }
+    .form-container h2 { font-size:1.8rem; font-weight:700; color:#333; text-align:center; margin-bottom:30px; display:flex; align-items:center; justify-content:center; gap:.5rem; }
+    .form-container h2 .emoji { font-size:2rem; }
+    .form-label { font-weight:600; color:#444; }
+    .form-control { border-radius:50px; transition:border-color .3s ease; }
+    .form-control:focus { border-color:#478ed1; box-shadow:0 0 5px rgba(71,142,209,.3); }
+    .input-group-text { border-radius:50px 0 0 50px; border:none; background:#eaf7ff; font-size:1.1rem; display:flex; align-items:center; justify-content:center; color:#478ed1; }
+    .invalid-feedback { font-size:.85rem; }
+    .btn-primary { background-color:#478ed1; border-color:#478ed1; border-radius:50px; font-weight:600; font-size:1rem; transition:transform .3s ease; }
+    .btn-primary:hover { background-color:#3569a5; border-color:#3569a5; transform:scale(1.03); }
+    .text-muted { font-size:.85rem; color:#6c757d; }
+
+    .current-section { margin:30px 0; text-align:center; }
+    .current-section label { font-weight:700; color:#333; margin-bottom:1rem; font-size:1.1rem; display:block; }
+    .custom-checkbox-container { display:flex; justify-content:center; align-items:center; }
+    .custom-checkbox-container input[type="checkbox"] { width:30px; height:30px; border-radius:5px; cursor:pointer; accent-color:#478ed1; transform:scale(1.3); vertical-align:middle; }
+
+    @media (max-width:575.98px){ .form-container{margin:30px auto;padding:20px} .form-container h2{font-size:1.5rem} }
+</style>
+
+<div class="container">
+  <div class="form-container">
+    <h2><span class="emoji">✏️</span> {{ title }}</h2>
+    <form method="POST" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.name != 'current' %}
+        <div class="mb-3">
+          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-pencil-alt"></i></span>
+            {{ field|add_class:"form-control"|add_error_class:"is-invalid" }}
+          </div>
+          {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }} 😊</small>{% endif %}
+          {% if field.errors %}<div class="invalid-feedback">{{ field.errors|join:", " }}</div>{% endif %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      {% if form.current %}
+      <div class="current-section">
+        <label for="{{ form.current.id_for_label }}">{{ form.current.label }}</label>
+        <div class="custom-checkbox-container">
+          {{ form.current|add_error_class:"is-invalid" }}
+        </div>
+        {% if form.current.help_text %}<small class="form-text text-muted">{{ form.current.help_text }} 😊</small>{% endif %}
+        {% if form.current.errors %}<div class="invalid-feedback" style="display:block;">{{ form.current.errors|join:", " }}</div>{% endif %}
+      </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save"></i> Save</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

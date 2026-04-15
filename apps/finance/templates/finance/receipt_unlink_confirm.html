@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Unlink Receipt{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+.finru{
+  --indigo:#4f46e5;
+  --cyan:#06b6d4;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+  --slate:#64748b;
+  --text:#0f172a;
+
+  --page-bg:
+      radial-gradient(1200px 650px at 5% -10%, rgba(239,68,68,.09), transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, rgba(245,158,11,.08), transparent 60%),
+      #f6f7fb;
+
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+
+  background:var(--page-bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--text);
+  font:13px/1.42 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.finru *, .finru *::before, .finru *::after{box-sizing:border-box}
+.finru a{color:inherit;text-decoration:none}
+.finru .muted{color:var(--slate)}
+
+.finru .shell{
+  max-width:980px;
+  margin:0 auto;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+.finru .topbar{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.finru .brand{display:flex;gap:10px;align-items:flex-start}
+.finru .mark{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg, rgba(239,68,68,.95), rgba(245,158,11,.95));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;
+  box-shadow:0 16px 35px rgba(239,68,68,.20);
+}
+.finru .headline h2{
+  margin:0;font-size:16px;font-weight:900;letter-spacing:-.2px;
+}
+.finru .headline .sub{
+  margin-top:3px;color:var(--slate);font-size:11.5px;font-weight:700;
+}
+.finru .headline .meta{
+  display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;
+}
+.finru .mini-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--card-soft);color:#334155;
+  padding:5px 10px;border-radius:999px;font-size:10.5px;font-weight:900;
+}
+.finru .mini-chip.primary{
+  border-color:rgba(239,68,68,.20);
+  background:rgba(239,68,68,.08);
+  color:#b91c1c;
+}
+
+.finru .actions{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+}
+.finru .btnx{
+  border:none;border-radius:999px;padding:8px 11px;
+  font:900 11px Inter,sans-serif;
+  display:inline-flex;align-items:center;gap:6px;
+  cursor:pointer;border:1px solid transparent;
+  transition:transform .12s ease, filter .12s ease;
+  user-select:none;white-space:nowrap;
+}
+.finru .btnx:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.finru .btnx-danger{
+  background:linear-gradient(120deg, rgba(239,68,68,.96), rgba(245,158,11,.96));
+  color:#fff;
+}
+.finru .btnx-soft{
+  background:var(--card-soft);color:var(--text);border-color:var(--line);
+}
+
+.finru .chips{
+  display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;
+}
+.finru .chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 11px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card-soft);color:#334155;font-size:11px;font-weight:900;
+}
+.finru .chip .dot{width:8px;height:8px;border-radius:999px;background:#cbd5e1}
+.finru .chip.warn{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.18);color:#92400e}
+.finru .chip.warn .dot{background:var(--amber)}
+.finru .chip.bad{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.18);color:#991b1b}
+.finru .chip.bad .dot{background:var(--rose)}
+
+.finru .grid{
+  margin-top:12px;
+  display:grid;
+  gap:12px;
+}
+@media(min-width:900px){
+  .finru .grid{grid-template-columns:1fr 1fr}
+}
+
+.finru .card{
+  border:1px solid var(--line);
+  background:var(--card);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(15,23,42,.05);
+}
+.finru .card-h{
+  padding:12px 13px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.finru .card-h h3{
+  margin:0;font-size:13px;font-weight:900;
+}
+.finru .card-h .mini{
+  color:var(--slate);font-size:11px;font-weight:800;
+}
+.finru .card-b{padding:13px}
+
+.finru .kv{
+  border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 11px;
+}
+.finru .kv + .kv{margin-top:10px}
+.finru .kv small{
+  display:block;color:var(--slate);font-size:10px;font-weight:900;
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;
+}
+.finru .kv .v{
+  font-size:13px;font-weight:900;color:var(--text);
+}
+.finru .note-box{
+  margin-top:10px;
+  border:1px dashed rgba(239,68,68,.25);
+  background:rgba(254,242,242,.9);
+  border-radius:14px;padding:11px;color:#7f1d1d;font-size:12px;line-height:1.45;font-weight:700;
+}
+
+.finru .confirm{
+  border:1px solid rgba(239,68,68,.16);
+  background:linear-gradient(180deg,#fff,#fff7f7);
+  border-radius:18px;
+  padding:14px;
+}
+.finru .confirm h4{
+  margin:0 0 8px;
+  font-size:14px;
+  font-weight:900;
+  color:#991b1b;
+}
+.finru .confirm p{
+  margin:0 0 12px;
+  color:#334155;
+  font-weight:700;
+}
+.finru .list{
+  margin:0;
+  padding-left:18px;
+  color:#475569;
+  font-size:12px;
+  font-weight:700;
+}
+.finru .list li + li{margin-top:4px}
+
+.finru .footer{
+  margin-top:12px;
+}
+.finru .footer-bar{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.92);
+  border-radius:18px;
+  box-shadow:0 14px 34px rgba(15,23,42,.08);
+  padding:10px;
+  display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;
+}
+@media(max-width:540px){
+  .finru .footer-bar .btnx{flex:1 1 180px;justify-content:center}
+}
+
+@media(max-width:760px){
+  .finru{padding:10px}
+  .finru .shell{padding:10px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="finru">
+  <div class="shell">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">⨂</div>
+        <div class="headline">
+          <h2>🧾 Unlink Receipt</h2>
+          <div class="sub">Detach this receipt from its current invoice.</div>
+          <div class="meta">
+            <span class="mini-chip primary">DESTRUCTIVE ACTION</span>
+            <span class="mini-chip">Receipt {{ receipt.receipt_number|default:receipt.pk }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btnx btnx-soft" href="{% if receipt.invoice_id %}{% url 'invoice-detail' receipt.invoice_id %}{% else %}{% url 'invoice-list' %}{% endif %}">← Back</a>
+      </div>
+    </div>
+
+    <div class="chips">
+      <span class="chip warn"><span class="dot"></span> UNLINK ONLY IF ATTACHED WRONG</span>
+      {% if receipt.payment_method == "CREDIT" %}
+        <span class="chip bad"><span class="dot"></span> CREDIT RECEIPTS CANNOT BE UNLINKED</span>
+      {% endif %}
+    </div>
+
+    <div class="grid">
+
+      <section class="card">
+        <div class="card-h">
+          <h3>📌 Receipt Snapshot</h3>
+          <div class="mini">Current linked record</div>
+        </div>
+        <div class="card-b">
+          <div class="kv">
+            <small>Receipt number</small>
+            <div class="v">{{ receipt.receipt_number|default:receipt.pk }}</div>
+          </div>
+
+          <div class="kv">
+            <small>Invoice</small>
+            <div class="v">
+              {% if receipt.invoice %}
+                {{ receipt.invoice.invoice_number }}
+              {% else %}
+                —
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="kv">
+            <small>Amount</small>
+            <div class="v">{{ receipt.amount_paid|intcomma }} TZS</div>
+          </div>
+
+          <div class="kv">
+            <small>Date paid</small>
+            <div class="v">{{ receipt.date_paid|date:"d M Y"|default:"—" }}</div>
+          </div>
+
+          <div class="kv">
+            <small>Payment method</small>
+            <div class="v">{{ receipt.get_payment_method_display }}</div>
+          </div>
+
+          <div class="kv">
+            <small>Reference</small>
+            <div class="v">{{ receipt.transaction_reference|default:"—" }}</div>
+          </div>
+
+          {% if receipt.comment %}
+            <div class="kv">
+              <small>Comment</small>
+              <div class="v">{{ receipt.comment }}</div>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h">
+          <h3>⚠️ Confirmation</h3>
+          <div class="mini">Read before continuing</div>
+        </div>
+        <div class="card-b">
+          <div class="confirm">
+            <h4>Unlink this receipt from invoice?</h4>
+            <p>This action removes the invoice link from the receipt record.</p>
+
+            <ul class="list">
+              <li>The receipt will no longer appear under the invoice.</li>
+              <li>Invoice totals and previous-balance summaries may change after unlink.</li>
+              <li>Use this only when the receipt was attached to the wrong invoice.</li>
+              {% if receipt.payment_method == "CREDIT" %}
+                <li><strong>CREDIT receipts are protected and should not be unlinked.</strong></li>
+              {% endif %}
+            </ul>
+
+            {% if receipt.payment_method == "CREDIT" %}
+              <div class="note-box">
+                This receipt uses <strong>CREDIT</strong> payment method. According to your view logic, CREDIT receipts should not be unlinked.
+              </div>
+            {% else %}
+              <div class="note-box">
+                Any overpayment-generated advance records linked to this receipt may be removed before unlink completes.
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="footer">
+            <form method="post">
+              {% csrf_token %}
+              <div class="footer-bar">
+                <a class="btnx btnx-soft" href="{% if receipt.invoice_id %}{% url 'invoice-detail' receipt.invoice_id %}{% else %}{% url 'invoice-list' %}{% endif %}">← Cancel</a>
+
+                {% if receipt.payment_method == "CREDIT" %}
+                  <button class="btnx btnx-soft" type="button" disabled>🚫 Unlink Not Allowed</button>
+                {% else %}
+                  <button class="btnx btnx-danger" type="submit">⨂ Yes, Unlink Receipt</button>
+                {% endif %}
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

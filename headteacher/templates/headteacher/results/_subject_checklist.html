@@ -1,0 +1,19 @@
+{% if subjects_with_counts %}
+<ul class="list-unstyled m-0 p-0">
+  {% for subj, rejected_count in subjects_with_counts %}
+  <li>
+    <label class="subj-chip" title="{{ subj.name }}">
+      <input type="checkbox" name="subjects" value="{{ subj.id }}">
+      <span>{{ subj.name }}</span>
+      {% if rejected_count %}
+        <span class="scount" title="{{ rejected_count }} rejected entries">{{ rejected_count }}</span>
+      {% endif %}
+    </label>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+  <div class="chip" role="status">
+    No subjects found for your assignments in this class &amp; window.
+  </div>
+{% endif %}

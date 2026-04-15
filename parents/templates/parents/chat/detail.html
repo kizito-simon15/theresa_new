@@ -1,0 +1,624 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}{{ mobile_title|default:"Chats" }}{% endblock %}
+{% block page_kicker %}Realtime chats{% endblock %}
+{% block page_title %}Chat detail{% endblock %}
+{% block page_subtitle %}Mazungumzo ya room moja moja{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pp-page-head{display:none}
+
+  .rd-wrap{
+    display:grid;
+    gap:1rem;
+  }
+
+  .rd-hero,
+  .rd-room,
+  .rd-side,
+  .rd-compose,
+  .rd-empty{
+    background:var(--pp-surface, #fff);
+    border:1px solid var(--pp-line);
+    box-shadow:var(--pp-shadow-sm);
+  }
+
+  .rd-hero{
+    border-radius:28px;
+    padding:1rem;
+    display:grid;
+    gap:.9rem;
+    background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.95));
+  }
+
+  html[data-theme="midnight"] .rd-hero,
+  html[data-theme="midnight"] .rd-room,
+  html[data-theme="midnight"] .rd-side,
+  html[data-theme="midnight"] .rd-compose,
+  html[data-theme="midnight"] .rd-empty{
+    background:linear-gradient(180deg, rgba(12,24,36,.96), rgba(12,24,36,.92));
+  }
+
+  .rd-hero-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .rd-hero-main{
+    display:flex;
+    align-items:flex-start;
+    gap:.9rem;
+    min-width:0;
+  }
+
+  .rd-icon{
+    width:58px;
+    height:58px;
+    border-radius:20px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1.08rem;
+    flex:0 0 auto;
+    background:linear-gradient(135deg,#16a34a,#10b981);
+    box-shadow:0 18px 30px rgba(34,197,94,.18);
+  }
+
+  .rd-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    min-height:30px;
+    padding:0 .76rem;
+    border-radius:999px;
+    background:rgba(34,197,94,.08);
+    border:1px solid rgba(34,197,94,.16);
+    color:#15803d;
+    font-size:.64rem;
+    font-weight:850;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+  }
+
+  html[data-theme="midnight"] .rd-kicker{
+    color:#86efac;
+    background:rgba(34,197,94,.14);
+    border-color:rgba(34,197,94,.24);
+  }
+
+  .rd-title{
+    margin:.6rem 0 0;
+    font-size:clamp(1.35rem,2vw,2rem);
+    line-height:.96;
+    font-weight:930;
+    letter-spacing:-.05em;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .rd-subtitle{
+    margin:.42rem 0 0;
+    max-width:70ch;
+    font-size:.81rem;
+    line-height:1.72;
+    font-weight:620;
+    color:var(--pp-muted);
+  }
+
+  .rd-actions{
+    display:flex;
+    align-items:center;
+    gap:.55rem;
+    flex-wrap:wrap;
+  }
+
+  .rd-btn{
+    min-height:40px;
+    padding:0 .96rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.5rem;
+    text-decoration:none;
+    font-size:.73rem;
+    font-weight:820;
+    transition:.18s ease;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.98);
+    color:var(--pp-text);
+  }
+
+  html[data-theme="midnight"] .rd-btn{background:rgba(16,31,44,.88)}
+  .rd-btn.primary{
+    color:#fff;
+    border-color:transparent;
+    background:linear-gradient(135deg,#16a34a,#10b981);
+    box-shadow:0 14px 24px rgba(34,197,94,.2);
+  }
+
+  .rd-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1.6fr) minmax(290px,.9fr);
+    gap:1rem;
+    align-items:start;
+  }
+
+  .rd-room{
+    border-radius:28px;
+    padding:1rem;
+    display:grid;
+    gap:1rem;
+  }
+
+  .rd-thread{
+    display:grid;
+    gap:.85rem;
+  }
+
+  .rd-bubble{
+    max-width:min(80%, 760px);
+    padding:.9rem 1rem;
+    border-radius:24px;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.94);
+    box-shadow:var(--pp-shadow-sm);
+  }
+
+  html[data-theme="midnight"] .rd-bubble{
+    background:rgba(16,31,44,.88);
+  }
+
+  .rd-bubble.out{
+    margin-left:auto;
+    background:linear-gradient(135deg, rgba(34,197,94,.14), rgba(16,185,129,.12));
+    border-color:rgba(34,197,94,.2);
+  }
+
+  .rd-bubble.in{
+    margin-right:auto;
+  }
+
+  .rd-bubble-top{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    flex-wrap:wrap;
+    margin-bottom:.4rem;
+  }
+
+  .rd-name{
+    font-size:.68rem;
+    font-weight:860;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--pp-muted);
+  }
+
+  .rd-role{
+    min-height:22px;
+    padding:0 .5rem;
+    border-radius:999px;
+    font-size:.58rem;
+    font-weight:820;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.92);
+    color:var(--pp-text);
+    display:inline-flex;
+    align-items:center;
+  }
+
+  html[data-theme="midnight"] .rd-role{
+    background:rgba(16,31,44,.84);
+  }
+
+  .rd-body{
+    font-size:.82rem;
+    line-height:1.8;
+    font-weight:630;
+    color:var(--pp-text);
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .rd-attachments{
+    display:grid;
+    gap:.55rem;
+    margin-top:.7rem;
+  }
+
+  .rd-attach{
+    display:flex;
+    align-items:center;
+    gap:.7rem;
+    padding:.72rem;
+    border-radius:18px;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.9);
+  }
+
+  html[data-theme="midnight"] .rd-attach{
+    background:rgba(16,31,44,.8);
+  }
+
+  .rd-attach-icon{
+    width:38px;
+    height:38px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    background:rgba(34,197,94,.12);
+    color:#16a34a;
+  }
+
+  .rd-attach-copy{
+    min-width:0;
+    flex:1 1 auto;
+  }
+
+  .rd-attach-name{
+    font-size:.72rem;
+    font-weight:780;
+    color:var(--pp-text);
+    line-height:1.4;
+    word-break:break-word;
+  }
+
+  .rd-attach-link{
+    min-height:34px;
+    padding:0 .82rem;
+    border-radius:999px;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.95);
+    color:var(--pp-text);
+    font-size:.66rem;
+    font-weight:820;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+  }
+
+  html[data-theme="midnight"] .rd-attach-link{
+    background:rgba(16,31,44,.84);
+  }
+
+  .rd-foot{
+    margin-top:.55rem;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.7rem;
+    flex-wrap:wrap;
+  }
+
+  .rd-time{
+    font-size:.64rem;
+    line-height:1.5;
+    font-weight:740;
+    color:var(--pp-muted);
+  }
+
+  .rd-compose{
+    border-radius:26px;
+    padding:1rem;
+    display:grid;
+    gap:.8rem;
+  }
+
+  .rd-section-title{
+    margin:0;
+    font-size:.84rem;
+    line-height:1;
+    font-weight:860;
+    letter-spacing:-.02em;
+    color:var(--pp-text);
+  }
+
+  .rd-field{
+    display:grid;
+    gap:.38rem;
+  }
+
+  .rd-field label{
+    font-size:.66rem;
+    font-weight:820;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+    color:var(--pp-muted);
+  }
+
+  .rd-field textarea,
+  .rd-field input,
+  .rd-field select{
+    width:100%;
+    border:1px solid var(--pp-line-strong);
+    border-radius:18px;
+    background:rgba(255,255,255,.96);
+    color:var(--pp-text);
+    min-height:50px;
+    padding:.85rem .95rem;
+    outline:none;
+  }
+
+  html[data-theme="midnight"] .rd-field textarea,
+  html[data-theme="midnight"] .rd-field input,
+  html[data-theme="midnight"] .rd-field select{
+    background:rgba(16,31,44,.88);
+  }
+
+  .rd-field textarea{min-height:120px;resize:vertical}
+
+  .rd-side{
+    border-radius:24px;
+    padding:1rem;
+    display:grid;
+    gap:.8rem;
+  }
+
+  .rd-row{
+    display:grid;
+    gap:.2rem;
+    padding:.78rem .84rem;
+    border-radius:18px;
+    background:rgba(255,255,255,.92);
+    border:1px solid var(--pp-line);
+  }
+
+  html[data-theme="midnight"] .rd-row{
+    background:rgba(16,31,44,.82);
+  }
+
+  .rd-row small{
+    font-size:.6rem;
+    line-height:1.4;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .rd-row strong,
+  .rd-row span{
+    font-size:.75rem;
+    line-height:1.62;
+    font-weight:720;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .rd-empty{
+    border-radius:24px;
+    padding:1.5rem 1rem;
+    text-align:center;
+  }
+
+  .rd-empty-icon{
+    width:70px;
+    height:70px;
+    margin:0 auto 1rem;
+    border-radius:24px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1.35rem;
+    background:linear-gradient(135deg,#16a34a,#10b981);
+    box-shadow:0 18px 30px rgba(34,197,94,.18);
+  }
+
+  .rd-empty h3{
+    margin:0;
+    font-size:1.15rem;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:-.04em;
+    color:var(--pp-text);
+  }
+
+  .rd-empty p{
+    margin:.72rem 0 0;
+    font-size:.8rem;
+    line-height:1.75;
+    font-weight:620;
+    color:var(--pp-muted);
+  }
+
+  .rd-errors{
+    margin:0;
+    padding-left:1rem;
+    color:#b91c1c;
+    font-size:.75rem;
+    line-height:1.7;
+    font-weight:700;
+  }
+
+  @media (max-width: 980px){
+    .rd-layout{grid-template-columns:1fr}
+  }
+
+  @media (max-width: 560px){
+    .rd-hero,.rd-room,.rd-side,.rd-compose,.rd-empty{border-radius:22px}
+    .rd-hero,.rd-room,.rd-side,.rd-compose{padding:.88rem}
+    .rd-actions{width:100%}
+    .rd-actions .rd-btn{flex:1 1 auto}
+    .rd-bubble{max-width:100%}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rd-wrap">
+  <section class="rd-hero">
+    <div class="rd-hero-top">
+      <div class="rd-hero-main">
+        <div class="rd-icon"><i class="fa-solid fa-comments"></i></div>
+        <div>
+          <div class="rd-kicker"><i class="fa-solid fa-wave-square"></i><span>{{ room.get_room_type_display|default:"Chat room" }}</span></div>
+          <h1 class="rd-title">{{ mobile_title|default:"Conversation" }}</h1>
+          <p class="rd-subtitle">{{ mobile_subtitle|default:"Mazungumzo ya room" }}</p>
+        </div>
+      </div>
+
+      <div class="rd-actions">
+        {% if back_url %}
+          <a href="{{ back_url }}" class="rd-btn"><i class="fa-solid fa-arrow-left"></i><span>Back</span></a>
+        {% endif %}
+        {% if mark_read_url %}
+          <form method="post" action="{{ mark_read_url }}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="rd-btn primary"><i class="fa-solid fa-check-double"></i><span>Mark read</span></button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="rd-layout">
+    <section class="rd-room">
+      <h2 class="rd-section-title">Conversation</h2>
+
+      <div class="rd-thread">
+        {% for item in messages_qs %}
+          <article class="rd-bubble {% if item.sender_user_id == request.user.id or item.sender_parent_id == parent.id %}out{% else %}in{% endif %}">
+            <div class="rd-bubble-top">
+              <span class="rd-name">
+                {% if item.sender_parent_id == parent.id or item.sender_user_id == request.user.id %}
+                  You
+                {% elif item.sender_staff %}
+                  {{ item.sender_staff }}
+                {% elif item.sender_parent %}
+                  {{ item.sender_parent }}
+                {% elif item.sender_user %}
+                  {{ item.sender_user }}
+                {% else %}
+                  System
+                {% endif %}
+              </span>
+              <span class="rd-role">{{ item.sender_role|default:"message" }}</span>
+            </div>
+
+            <div class="rd-body">{{ item.body|default:"" }}</div>
+
+            {% with attachments=item.attachments.all %}
+              {% if attachments %}
+                <div class="rd-attachments">
+                  {% for attachment in attachments %}
+                    <div class="rd-attach">
+                      <div class="rd-attach-icon">
+                        {% if attachment.kind == 'image' %}
+                          <i class="fa-regular fa-image"></i>
+                        {% elif attachment.kind == 'pdf' %}
+                          <i class="fa-regular fa-file-pdf"></i>
+                        {% elif attachment.kind == 'audio' or attachment.kind == 'voice_note' %}
+                          <i class="fa-solid fa-wave-square"></i>
+                        {% else %}
+                          <i class="fa-solid fa-paperclip"></i>
+                        {% endif %}
+                      </div>
+                      <div class="rd-attach-copy">
+                        <div class="rd-attach-name">{{ attachment.original_name|default:attachment.file.name|default:"Attachment" }}</div>
+                      </div>
+                      {% if attachment.file %}
+                        <a href="{{ attachment.file.url }}" target="_blank" rel="noopener" class="rd-attach-link">Open</a>
+                      {% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <div class="rd-foot">
+              <span class="rd-time">{{ item.created_at|date:"d M Y • H:i" }}</span>
+              {% if item.reply_to %}
+                <span class="rd-time">Replying to #{{ item.reply_to.id }}</span>
+              {% endif %}
+            </div>
+          </article>
+        {% empty %}
+          <div class="rd-empty">
+            <div class="rd-empty-icon"><i class="fa-solid fa-comments"></i></div>
+            <h3>No messages yet</h3>
+            <p>Bado hakuna ujumbe kwenye room hii. Tuma ujumbe wa kwanza hapa chini.</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="rd-compose">
+        <h3 class="rd-section-title">Send message</h3>
+
+        <form method="post" action="{{ send_url }}" enctype="multipart/form-data" class="d-grid gap-3">
+          {% csrf_token %}
+
+          {% if send_form.non_field_errors %}
+            <ul class="rd-errors">
+              {% for error in send_form.non_field_errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          {% for hidden in send_form.hidden_fields %}
+            {{ hidden }}
+          {% endfor %}
+
+          {% for field in send_form.visible_fields %}
+            <div class="rd-field">
+              <label for="{{ field.id_for_label }}">{{ field.label|default:field.name }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <ul class="rd-errors">
+                  {% for error in field.errors %}
+                    <li>{{ error }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endfor %}
+
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="rd-btn primary"><i class="fa-solid fa-paper-plane"></i><span>Send</span></button>
+            {% if back_url %}
+              <a href="{{ back_url }}" class="rd-btn"><i class="fa-solid fa-arrow-left"></i><span>Cancel</span></a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="rd-side">
+      <h3 class="rd-section-title">Room summary</h3>
+
+      <div class="rd-row">
+        <small>Title</small>
+        <strong>{{ mobile_title|default:room }}</strong>
+      </div>
+
+      <div class="rd-row">
+        <small>Type</small>
+        <span>{{ room.get_room_type_display|default:room.room_type|default:"Chat" }}</span>
+      </div>
+
+      <div class="rd-row">
+        <small>Participant role</small>
+        <span>{{ participant.role|default:"parent" }}</span>
+      </div>
+
+      <div class="rd-row">
+        <small>Student</small>
+        <span>{{ student|default:"General room" }}</span>
+      </div>
+
+      <div class="rd-row">
+        <small>Messages</small>
+        <span>{{ messages_qs|length }}</span>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

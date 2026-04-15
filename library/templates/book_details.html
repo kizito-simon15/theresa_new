@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Library • Book Details{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+  <div class="hdr-grad d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2>📘 {{ book.book_name }}</h2>
+    <a href="{% url 'view_available_books' %}" class="btn btn-ghost btn-pill">Back</a>
+  </div>
+
+  <div class="card mt-3">
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <span class="faded">Quantity</span><br><strong>{{ book.quantity }}</strong>
+      </div>
+      <div class="col-sm-6">
+        <span class="faded">Category</span><br><strong>{{ book.category }}</strong>
+      </div>
+      <div class="col-sm-6">
+        <span class="faded">Date bought</span><br><strong>{{ book.date_buyed }}</strong>
+      </div>
+      <div class="col-sm-6">
+        <span class="faded">Last updated</span><br><strong>{{ book.date_updated }}</strong>
+      </div>
+      <div class="col-sm-6">
+        <span class="faded">Class</span><br><strong>{{ book.student_class.name }}</strong>
+      </div>
+      {% if book.description %}
+      <div class="col-12">
+        <span class="faded">Description</span><br>{{ book.description }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

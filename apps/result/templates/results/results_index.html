@@ -1,0 +1,1074 @@
+{% extends "academic/base.html" %}
+{% load humanize %}
+
+{% block title %}Results Index{% endblock %}
+
+{% block extra_css %}
+<style>
+  .arx-shell{
+    --arx-text:#0f172a;
+    --arx-muted:#64748b;
+    --arx-line:#e2e8f0;
+    --arx-soft:#f8fafc;
+    --arx-soft-blue:#eef2ff;
+    --arx-soft-green:#ecfdf5;
+    --arx-soft-orange:#fff7ed;
+    --arx-soft-red:#fef2f2;
+    --arx-blue:#1d4ed8;
+    --arx-indigo:#4338ca;
+    --arx-cyan:#0891b2;
+    --arx-green:#15803d;
+    --arx-orange:#c2410c;
+    --arx-red:#b91c1c;
+    --arx-shadow:0 12px 28px rgba(15,23,42,.06);
+    color:var(--arx-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .arx-shell{
+    --arx-text:#e5e7eb;
+    --arx-muted:#94a3b8;
+    --arx-line:rgba(255,255,255,.10);
+    --arx-soft:#111827;
+    --arx-soft-blue:#172036;
+    --arx-soft-green:#0f1f17;
+    --arx-soft-orange:#26180f;
+    --arx-soft-red:#261313;
+    --arx-shadow:0 16px 34px rgba(0,0,0,.28);
+  }
+
+  .arx-btn{
+    border-radius:999px !important;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .arx-topbar{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:10px;
+    border:1px solid #c7d2fe;
+    background:#eef2ff;
+    box-shadow:var(--arx-shadow);
+    border-radius:12px;
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .arx-topbar{
+    background:#172036;
+    border-color:rgba(199,210,254,.20);
+  }
+
+  .arx-topbar td{
+    padding:14px 16px;
+    vertical-align:top;
+  }
+
+  .arx-brand-title{
+    font-size:20px;
+    font-weight:800;
+    color:var(--arx-indigo);
+    margin:0 0 2px 0;
+    line-height:1.1;
+  }
+
+  .arx-brand-sub{
+    font-size:11px;
+    color:var(--arx-muted);
+    margin:0;
+  }
+
+  .arx-tag{
+    display:inline-flex;
+    align-items:center;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:800;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+    margin-bottom:6px;
+  }
+
+  .arx-top-value{
+    font-size:22px;
+    font-weight:800;
+    color:var(--arx-text);
+    line-height:1.1;
+  }
+
+  .arx-top-note{
+    font-size:10px;
+    color:var(--arx-muted);
+    margin-top:3px;
+  }
+
+  .right{ text-align:right; }
+
+  .arx-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:8px;
+  }
+
+  .arx-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:800;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+  }
+
+  html[data-theme="dark"] .arx-chip,
+  html[data-theme="dark"] .arx-tag{
+    color:#c7d2fe;
+    background:rgba(224,231,255,.08);
+    border-color:rgba(199,210,254,.20);
+  }
+
+  .arx-meta-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .arx-meta-box{
+    border:1px solid var(--arx-line);
+    background:var(--arx-soft);
+    padding:10px 12px;
+    border-radius:12px;
+    min-height:72px;
+    box-shadow:var(--arx-shadow);
+  }
+
+  .arx-meta-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--arx-muted);
+    text-transform:uppercase;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .arx-meta-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--arx-text);
+    line-height:1.15;
+  }
+
+  .arx-card{
+    border:1px solid var(--arx-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--arx-shadow);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .arx-card{
+    background:#0f172a;
+  }
+
+  .arx-card + .arx-card{ margin-top:10px; }
+
+  .arx-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:11px 14px;
+    border-bottom:1px solid var(--arx-line);
+    background:var(--arx-soft);
+  }
+
+  .arx-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--arx-text);
+  }
+
+  .arx-card-head span{
+    font-size:10px;
+    color:var(--arx-muted);
+    font-weight:700;
+  }
+
+  .arx-card-body{
+    padding:12px;
+  }
+
+  .arx-filter-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) auto auto;
+    gap:10px;
+    align-items:end;
+  }
+
+  .arx-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--arx-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .arx-input-wrap{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid var(--arx-line);
+    background:#fff;
+    border-radius:12px;
+    min-height:42px;
+    padding:0 12px;
+  }
+
+  html[data-theme="dark"] .arx-input-wrap{
+    background:#111827;
+  }
+
+  .arx-input-wrap input{
+    border:none !important;
+    outline:none !important;
+    box-shadow:none !important;
+    background:transparent !important;
+    color:var(--arx-text) !important;
+    width:100%;
+    min-height:40px;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .arx-view-switch{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  .arx-view-btn{
+    min-height:42px;
+    border-radius:999px !important;
+    font-weight:800;
+    padding:.5rem .9rem !important;
+  }
+
+  .arx-view-btn.active{
+    background:#1d4ed8 !important;
+    color:#fff !important;
+    border-color:#1d4ed8 !important;
+  }
+
+  .arx-groups{
+    display:grid;
+    gap:10px;
+  }
+
+  .arx-group-card{
+    border:1px solid var(--arx-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--arx-shadow);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .arx-group-card{
+    background:#0f172a;
+  }
+
+  .arx-group-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:11px 14px;
+    background:var(--arx-soft);
+    border-bottom:1px solid var(--arx-line);
+  }
+
+  .arx-group-title{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+  }
+
+  .arx-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .arx-pill-blue{
+    background:#e0e7ff;
+    color:#3730a3;
+    border-color:#c7d2fe;
+  }
+
+  .arx-pill-green{
+    background:#dcfce7;
+    color:#166534;
+    border-color:#bbf7d0;
+  }
+
+  .arx-pill-orange{
+    background:#ffedd5;
+    color:#9a3412;
+    border-color:#fdba74;
+  }
+
+  .arx-classes-grid{
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .arx-class-card{
+    grid-column:span 3;
+    border:1px solid var(--arx-line);
+    border-radius:14px;
+    background:#fff;
+    text-decoration:none;
+    color:var(--arx-text);
+    box-shadow:var(--arx-shadow);
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    position:relative;
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .arx-class-card{
+    background:#111827;
+  }
+
+  .arx-class-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 28px rgba(15,23,42,.10);
+    border-color:#c7d2fe;
+    color:var(--arx-text);
+  }
+
+  .arx-class-top{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .arx-class-icon{
+    width:38px;
+    height:38px;
+    border-radius:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:#eef2ff;
+    color:#1e40af;
+    flex:0 0 auto;
+  }
+
+  .arx-class-name{
+    font-size:13px;
+    font-weight:800;
+    line-height:1.2;
+    color:var(--arx-text);
+  }
+
+  .arx-class-sub{
+    font-size:11px;
+    color:var(--arx-muted);
+    line-height:1.4;
+  }
+
+  .arx-class-stat{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    align-items:flex-end;
+  }
+
+  .arx-class-avg{
+    font-size:18px;
+    font-weight:800;
+    color:var(--arx-blue);
+    line-height:1;
+  }
+
+  .arx-live-dot{
+    position:absolute;
+    top:10px;
+    right:10px;
+    width:10px;
+    height:10px;
+    border-radius:999px;
+    background:radial-gradient(circle at 35% 35%, #86efac, #16a34a 65%);
+    box-shadow:0 0 0 5px rgba(34,197,94,.16);
+  }
+
+  .arx-table-wrap{
+    overflow:auto;
+  }
+
+  .arx-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0 8px;
+  }
+
+  .arx-table thead th{
+    background:#eff6ff;
+    color:#1e3a8a;
+    font-size:10px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.35px;
+    border-bottom:1px solid #dbeafe;
+    padding:10px 8px;
+    white-space:nowrap;
+  }
+
+  html[data-theme="dark"] .arx-table thead th{
+    background:#172036;
+    color:#c7d2fe;
+    border-bottom:1px solid rgba(199,210,254,.15);
+  }
+
+  .arx-table tbody td{
+    border-top:1px solid var(--arx-line);
+    border-bottom:1px solid var(--arx-line);
+    padding:10px 8px;
+    font-size:12px;
+    vertical-align:middle;
+    color:var(--arx-text);
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .arx-table tbody td{
+    background:#0f172a;
+  }
+
+  .arx-table tbody td:first-child{
+    border-left:1px solid var(--arx-line);
+    border-top-left-radius:10px;
+    border-bottom-left-radius:10px;
+  }
+
+  .arx-table tbody td:last-child{
+    border-right:1px solid var(--arx-line);
+    border-top-right-radius:10px;
+    border-bottom-right-radius:10px;
+  }
+
+  .arx-table .num{
+    text-align:right;
+    white-space:nowrap;
+  }
+
+  .arx-table .center{
+    text-align:center;
+  }
+
+  .arx-row-live{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  .arx-row-live-dot{
+    width:9px;
+    height:9px;
+    border-radius:999px;
+    background:#16a34a;
+    box-shadow:0 0 0 4px rgba(34,197,94,.15);
+  }
+
+  .arx-mini-btn{
+    border-radius:999px !important;
+    font-size:11px !important;
+    padding:.35rem .7rem !important;
+    font-weight:800 !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.35rem;
+  }
+
+  .arx-pending-grid{
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .arx-pending-card{
+    grid-column:span 4;
+    border:1px solid var(--arx-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--arx-shadow);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .arx-pending-card{
+    background:#0f172a;
+  }
+
+  .arx-pending-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:10px 12px;
+    border-bottom:1px solid var(--arx-line);
+    background:var(--arx-soft);
+  }
+
+  .arx-pending-title{
+    font-size:13px;
+    font-weight:800;
+    color:var(--arx-text);
+  }
+
+  .arx-pending-body{
+    padding:12px;
+  }
+
+  .arx-badge-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:10px;
+  }
+
+  .arx-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid transparent;
+  }
+
+  .arx-badge-blue{
+    background:#dbeafe;
+    color:#1d4ed8;
+    border-color:#bfdbfe;
+  }
+
+  .arx-badge-green{
+    background:#dcfce7;
+    color:#15803d;
+    border-color:#bbf7d0;
+  }
+
+  .arx-badge-red{
+    background:#fee2e2;
+    color:#b91c1c;
+    border-color:#fecaca;
+  }
+
+  .arx-empty{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:2rem 1rem;
+  }
+
+  .arx-empty-icon{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#e0e7ff,#c7d2fe);
+    color:#4338ca;
+    font-size:1.25rem;
+    margin-bottom:.7rem;
+  }
+
+  .arx-empty h5{
+    margin:0 0 .2rem;
+    font-size:14px;
+    font-weight:800;
+    color:var(--arx-text);
+  }
+
+  .arx-empty p{
+    margin:0;
+    font-size:11px;
+    line-height:1.5;
+    color:var(--arx-muted);
+  }
+
+  @media (max-width: 1200px){
+    .arx-meta-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .arx-class-card{ grid-column:span 4; }
+    .arx-pending-card{ grid-column:span 6; }
+  }
+
+  @media (max-width: 768px){
+    .arx-topbar,
+    .arx-topbar tr,
+    .arx-topbar td{
+      display:block;
+      width:100% !important;
+      text-align:left !important;
+    }
+
+    .arx-filter-grid{
+      grid-template-columns:1fr;
+    }
+
+    .arx-class-card,
+    .arx-pending-card{
+      grid-column:span 12;
+    }
+  }
+
+  @media (max-width: 576px){
+    .arx-meta-grid{ grid-template-columns:1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="arx-shell">
+
+  <table class="arx-topbar">
+    <tr>
+      <td style="width:62%;">
+        <div class="arx-brand-title">RESULTS INDEX</div>
+        <p class="arx-brand-sub">
+          Browse published results by window, exam type and class. Current window groups appear first.
+        </p>
+
+        <div class="arx-chip-row">
+          {% if exam_window %}
+            <span class="arx-chip">
+              <i class="bi bi-calendar2-week"></i>
+              Current: {{ exam_window.name }}
+            </span>
+          {% else %}
+            <span class="arx-chip">
+              <i class="bi bi-exclamation-triangle"></i>
+              No current window
+            </span>
+          {% endif %}
+
+          <span class="arx-chip">
+            <i class="bi bi-collection"></i>
+            {{ groups|length|intcomma }} window group{{ groups|length|pluralize }}
+          </span>
+
+          {% if approved_in_window %}
+          <span class="arx-chip">
+            <i class="bi bi-check2-circle"></i>
+            {{ approved_in_window|intcomma }} approved in current
+          </span>
+          {% endif %}
+        </div>
+      </td>
+      <td class="right" style="width:38%;">
+        <div class="arx-tag">Results Index</div>
+        <div class="arx-top-value">
+          {{ groups|length|intcomma }}
+        </div>
+        <div class="arx-top-note">published window group{{ groups|length|pluralize }}</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="arx-meta-grid">
+    <div class="arx-meta-box">
+      <div class="arx-meta-label">Published Groups</div>
+      <div class="arx-meta-value">{{ groups|length|intcomma }}</div>
+    </div>
+    <div class="arx-meta-box">
+      <div class="arx-meta-label">Pending Classes</div>
+      <div class="arx-meta-value">{{ pending_classes|length|default:0|intcomma }}</div>
+    </div>
+    <div class="arx-meta-box">
+      <div class="arx-meta-label">Approved In Current</div>
+      <div class="arx-meta-value">{{ approved_in_window|default:0|intcomma }}</div>
+    </div>
+    <div class="arx-meta-box">
+      <div class="arx-meta-label">Current Window</div>
+      <div class="arx-meta-value">
+        {% if exam_window %}{{ exam_window.name }}{% else %}Not set{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="arx-card">
+    <div class="arx-card-head">
+      <h3>Quick Actions</h3>
+      <span>Moderation & publishing</span>
+    </div>
+    <div class="arx-card-body d-flex flex-wrap gap-2">
+      <a href="{% url 'academic:dashboard' %}" class="btn btn-outline arx-btn">
+        <i class="bi bi-house"></i> Dashboard
+      </a>
+
+      <a href="{{ moderation_queue_url|default:'#' }}" class="btn btn-outline arx-btn">
+        <i class="bi bi-clipboard-check"></i> Moderation Queue
+      </a>
+
+      <a href="{{ moderation_rejected_url|default:'#' }}" class="btn btn-outline arx-btn">
+        <i class="bi bi-x-octagon"></i> Rejected
+      </a>
+
+      {% if can_publish and publish_post_url %}
+      <form method="post" action="{{ publish_post_url }}" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="publish">
+        <button type="submit" class="btn btn-primary arx-btn">
+          <i class="bi bi-upload"></i> Publish {{ approved_in_window|default:0|intcomma }}
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="arx-card">
+    <div class="arx-card-head">
+      <h3>Search & View</h3>
+      <span>Filter classes, windows and exam types</span>
+    </div>
+    <div class="arx-card-body">
+      <div class="arx-filter-grid">
+        <div>
+          <label class="arx-label">Search</label>
+          <div class="arx-input-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" id="arxSearch" placeholder="Search class / window / exam type...">
+          </div>
+        </div>
+
+        <div>
+          <label class="arx-label">Matched Classes</label>
+          <div class="arx-input-wrap">
+            <i class="bi bi-hash"></i>
+            <input type="text" id="arxCount" value="0 classes" readonly>
+          </div>
+        </div>
+
+        <div>
+          <label class="arx-label">View</label>
+          <div class="arx-view-switch">
+            <button type="button" class="btn btn-outline arx-view-btn active" id="btnCardView">
+              <i class="bi bi-grid-3x3-gap"></i> Cards
+            </button>
+            <button type="button" class="btn btn-outline arx-view-btn" id="btnTableView">
+              <i class="bi bi-table"></i> Table
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="arxCardsView" class="arx-groups">
+    {% if groups %}
+      {% for gid, g in groups.items %}
+        <div class="arx-group-card arx-group"
+             data-window="{{ g.window_name|lower }}"
+             data-exam="{{ g.exam_type|lower }}"
+             data-current="{% if exam_window and g.window_id == exam_window.id %}1{% else %}0{% endif %}">
+          <div class="arx-group-head">
+            <div class="arx-group-title">
+              <span class="arx-pill arx-pill-blue">
+                <i class="bi bi-tag"></i> {{ g.exam_type }}
+              </span>
+
+              <span class="arx-pill {% if exam_window and g.window_id == exam_window.id %}arx-pill-green{% else %}arx-pill-orange{% endif %}">
+                {% if exam_window and g.window_id == exam_window.id %}
+                  <i class="bi bi-broadcast"></i> Current • {{ g.window_name }}
+                {% else %}
+                  <i class="bi bi-window"></i> {{ g.window_name }}
+                {% endif %}
+              </span>
+            </div>
+
+            <span>{{ g.classes|length }} class{{ g.classes|length|pluralize }}</span>
+          </div>
+
+          <div class="arx-card-body">
+            <div class="arx-classes-grid">
+              {% for r in g.classes %}
+                <a href="{{ r.view_url }}"
+                   class="arx-class-card arx-class"
+                   data-class="{{ r.class_name|lower }}"
+                   data-window="{{ g.window_name|lower }}"
+                   data-exam="{{ g.exam_type|lower }}"
+                   data-current="{% if exam_window and g.window_id == exam_window.id %}1{% else %}0{% endif %}">
+                  {% if exam_window and g.window_id == exam_window.id %}
+                    <span class="arx-live-dot"></span>
+                  {% endif %}
+
+                  <div class="arx-class-top">
+                    <span class="arx-class-icon">
+                      <i class="bi bi-collection"></i>
+                    </span>
+                    <div class="flex-grow-1">
+                      <div class="arx-class-name">{{ r.class_name }}</div>
+                      <div class="arx-class-sub">{{ g.window_name }}</div>
+                    </div>
+                  </div>
+
+                  <div class="arx-class-stat">
+                    <div class="arx-class-sub">
+                      <i class="bi bi-people"></i>
+                      {{ r.count|intcomma }} student{{ r.count|pluralize }}
+                    </div>
+                    <div class="text-end">
+                      <div class="arx-class-avg">{{ r.avg|floatformat:1 }}</div>
+                      <div class="arx-class-sub">average</div>
+                    </div>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="arx-card">
+        <div class="arx-empty">
+          <div class="arx-empty-icon"><i class="bi bi-card-checklist"></i></div>
+          <h5>No published results</h5>
+          <p>Nothing has been published yet for browsing in the results index.</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div id="arxTableView" class="arx-card" style="display:none;">
+    <div class="arx-card-head">
+      <h3>Flat Table View</h3>
+      <span>All classes in one table</span>
+    </div>
+    <div class="arx-card-body">
+      <div class="arx-table-wrap">
+        <table class="arx-table" id="arxFlatTable">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Exam Type</th>
+              <th>Window</th>
+              <th class="num">Students</th>
+              <th class="num">Average</th>
+              <th class="center">State</th>
+              <th class="center">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gid, g in groups.items %}
+              {% for r in g.classes %}
+                <tr class="arx-table-row"
+                    data-class="{{ r.class_name|lower }}"
+                    data-window="{{ g.window_name|lower }}"
+                    data-exam="{{ g.exam_type|lower }}"
+                    data-current="{% if exam_window and g.window_id == exam_window.id %}1{% else %}0{% endif %}">
+                  <td><strong>{{ r.class_name }}</strong></td>
+                  <td>{{ g.exam_type }}</td>
+                  <td>{{ g.window_name }}</td>
+                  <td class="num">{{ r.count|intcomma }}</td>
+                  <td class="num"><strong>{{ r.avg|floatformat:1 }}</strong></td>
+                  <td class="center">
+                    {% if exam_window and g.window_id == exam_window.id %}
+                      <span class="arx-row-live">
+                        <span class="arx-row-live-dot"></span>
+                        Current
+                      </span>
+                    {% else %}
+                      <span class="text-muted">Published</span>
+                    {% endif %}
+                  </td>
+                  <td class="center">
+                    <a href="{{ r.view_url }}" class="btn btn-outline arx-mini-btn">
+                      <i class="bi bi-eye"></i> View
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {% if pending_classes %}
+    <div class="arx-card">
+      <div class="arx-card-head">
+        <h3>Pending In Current Window</h3>
+        <span>Class approvals waiting in current cycle</span>
+      </div>
+      <div class="arx-card-body">
+        <div class="arx-pending-grid">
+          {% for s in pending_classes %}
+            <div class="arx-pending-card">
+              <div class="arx-pending-head">
+                <div class="arx-pending-title">
+                  <i class="bi bi-collection"></i> {{ s.class_name }}
+                </div>
+                <span class="arx-pill arx-pill-green">
+                  <i class="bi bi-broadcast"></i> Current
+                </span>
+              </div>
+              <div class="arx-pending-body">
+                <div class="arx-badge-row">
+                  <span class="arx-badge arx-badge-blue">
+                    <i class="bi bi-upload"></i> {{ s.submitted|intcomma }} submitted
+                  </span>
+                  <span class="arx-badge arx-badge-green">
+                    <i class="bi bi-check2-circle"></i> {{ s.approved|intcomma }} approved
+                  </span>
+                  {% if s.rejected %}
+                    <span class="arx-badge arx-badge-red">
+                      <i class="bi bi-x-octagon"></i> {{ s.rejected|intcomma }} rejected
+                    </span>
+                  {% endif %}
+                </div>
+
+                <form method="post" action="{{ s.approve_url }}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary arx-btn">
+                    <i class="bi bi-check2-square"></i> Approve All Submitted
+                  </button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const searchInput = document.getElementById("arxSearch");
+  const countInput = document.getElementById("arxCount");
+  const cardsView = document.getElementById("arxCardsView");
+  const tableView = document.getElementById("arxTableView");
+  const btnCardView = document.getElementById("btnCardView");
+  const btnTableView = document.getElementById("btnTableView");
+
+  function sortCardGroupsCurrentFirst() {
+    if (!cardsView) return;
+    const groups = Array.from(cardsView.querySelectorAll(".arx-group"));
+    groups.sort((a, b) => {
+      return (b.dataset.current === "1") - (a.dataset.current === "1");
+    });
+    groups.forEach(el => cardsView.appendChild(el));
+  }
+
+  function sortTableRowsCurrentFirst() {
+    const tbody = document.querySelector("#arxFlatTable tbody");
+    if (!tbody) return;
+
+    const rows = Array.from(tbody.querySelectorAll(".arx-table-row"));
+    rows.sort((a, b) => {
+      const currentCmp = (b.dataset.current === "1") - (a.dataset.current === "1");
+      if (currentCmp !== 0) return currentCmp;
+      return (a.dataset.class || "").localeCompare(b.dataset.class || "");
+    });
+    rows.forEach(row => tbody.appendChild(row));
+  }
+
+  function setView(viewName) {
+    const cards = viewName === "cards";
+    if (cardsView) cardsView.style.display = cards ? "" : "none";
+    if (tableView) tableView.style.display = cards ? "none" : "";
+
+    btnCardView.classList.toggle("active", cards);
+    btnTableView.classList.toggle("active", !cards);
+  }
+
+  function applySearch() {
+    const term = (searchInput?.value || "").trim().toLowerCase();
+    let visibleClasses = 0;
+
+    document.querySelectorAll(".arx-group").forEach(group => {
+      const classCards = Array.from(group.querySelectorAll(".arx-class"));
+      let anyVisible = false;
+
+      classCards.forEach(card => {
+        const text = [
+          card.dataset.class || "",
+          card.dataset.window || "",
+          card.dataset.exam || ""
+        ].join(" ");
+
+        const ok = !term || text.includes(term);
+        card.style.display = ok ? "" : "none";
+
+        if (ok) {
+          anyVisible = true;
+          visibleClasses += 1;
+        }
+      });
+
+      group.style.display = anyVisible ? "" : "none";
+    });
+
+    document.querySelectorAll(".arx-table-row").forEach(row => {
+      const text = [
+        row.dataset.class || "",
+        row.dataset.window || "",
+        row.dataset.exam || ""
+      ].join(" ");
+
+      const ok = !term || text.includes(term);
+      row.style.display = ok ? "" : "none";
+    });
+
+    if (countInput) {
+      countInput.value = visibleClasses + " class" + (visibleClasses === 1 ? "" : "es");
+    }
+  }
+
+  btnCardView?.addEventListener("click", function () {
+    setView("cards");
+  });
+
+  btnTableView?.addEventListener("click", function () {
+    setView("table");
+  });
+
+  searchInput?.addEventListener("input", applySearch);
+
+  sortCardGroupsCurrentFirst();
+  sortTableRowsCurrentFirst();
+  setView("cards");
+  applySearch();
+})();
+</script>
+{% endblock %}

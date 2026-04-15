@@ -1,0 +1,1189 @@
+{% extends "academic/base.html" %}
+{% load static %}
+{% block title %}{{ student_class.name|title }} • Combined Results{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .cbr-shell{
+    --cbr-text:var(--ac-text, #0f172a);
+    --cbr-muted:var(--ac-muted, #64748b);
+    --cbr-line:var(--ac-line, rgba(15,23,42,.10));
+    --cbr-card:var(--ac-surface, #ffffff);
+    --cbr-card-2:var(--ac-surface-2, #ffffff);
+    --cbr-soft:rgba(99,102,241,.08);
+    --cbr-soft-2:rgba(14,165,233,.08);
+    --cbr-soft-3:rgba(34,197,94,.08);
+    --cbr-shadow:0 18px 40px rgba(15,23,42,.08);
+    --cbr-shadow-lg:0 28px 70px rgba(2,6,23,.16);
+    --cbr-radius:22px;
+    color:var(--cbr-text);
+  }
+
+  .cbr-shell .text-muted{ color:var(--cbr-muted)!important; }
+
+  .cbr-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:26px;
+    padding:20px 22px;
+    color:#fff;
+    border:1px solid rgba(255,255,255,.08);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.22), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(14,165,233,.22), transparent 30%),
+      linear-gradient(135deg,#0b1220 0%, #1d4ed8 52%, #6366f1 100%);
+    box-shadow:var(--cbr-shadow-lg);
+    margin-bottom:14px;
+  }
+
+  .cbr-hero::after{
+    content:"";
+    position:absolute;
+    width:220px;
+    height:220px;
+    right:-70px;
+    top:-90px;
+    border-radius:999px;
+    background:radial-gradient(circle, rgba(255,255,255,.20), transparent 68%);
+    pointer-events:none;
+  }
+
+  .cbr-hero-row{
+    position:relative;
+    z-index:1;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+
+  .cbr-hero-title{
+    margin:0 0 4px;
+    font-size:clamp(1.35rem, 1vw + 1rem, 2rem);
+    line-height:1.08;
+    font-weight:900;
+    letter-spacing:-.03em;
+  }
+
+  .cbr-hero-sub{
+    margin:0;
+    color:rgba(255,255,255,.82);
+    font-size:.92rem;
+  }
+
+  .cbr-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:12px;
+  }
+
+  .cbr-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.42rem;
+    padding:.42rem .78rem;
+    border-radius:999px;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.16);
+    color:#f8fafc;
+    font-size:.76rem;
+    font-weight:800;
+    backdrop-filter:blur(10px);
+  }
+
+  .cbr-hero-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  .cbr-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.5rem;
+    border-radius:999px;
+    padding:.72rem 1rem;
+    font-weight:800;
+    text-decoration:none;
+    border:1px solid transparent;
+    transition:.18s ease;
+    box-shadow:none;
+  }
+
+  .cbr-btn:hover{
+    transform:translateY(-1px);
+    color:inherit;
+  }
+
+  .cbr-btn-soft{
+    color:#fff;
+    border-color:rgba(255,255,255,.18);
+    background:rgba(255,255,255,.10);
+  }
+
+  .cbr-btn-soft:hover{
+    color:#fff;
+    background:rgba(255,255,255,.16);
+  }
+
+  .cbr-btn-brand{
+    color:#fff;
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    border:none;
+    box-shadow:0 14px 28px rgba(34,197,94,.22);
+  }
+
+  .cbr-btn-brand:hover{ color:#fff; }
+
+  .cbr-btn-ghost{
+    color:var(--cbr-text);
+    background:var(--cbr-card);
+    border:1px solid var(--cbr-line);
+  }
+
+  .cbr-stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+    margin-bottom:14px;
+  }
+
+  .cbr-stat{
+    background:var(--cbr-card);
+    border:1px solid var(--cbr-line);
+    border-radius:22px;
+    padding:14px;
+    box-shadow:var(--cbr-shadow);
+    min-height:104px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .cbr-stat-icon{
+    width:44px;
+    height:44px;
+    flex:0 0 auto;
+    display:grid;
+    place-items:center;
+    border-radius:16px;
+    background:linear-gradient(135deg, rgba(79,70,229,.16), rgba(14,165,233,.14));
+    color:#2563eb;
+    font-size:1.05rem;
+  }
+
+  .cbr-stat-label{
+    font-size:.72rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-weight:800;
+    color:var(--cbr-muted);
+    margin-bottom:4px;
+  }
+
+  .cbr-stat-value{
+    font-size:1.38rem;
+    line-height:1;
+    font-weight:900;
+    color:var(--cbr-text);
+  }
+
+  .cbr-stat-sub{
+    margin-top:4px;
+    color:var(--cbr-muted);
+    font-size:.8rem;
+    font-weight:700;
+  }
+
+  .cbr-card{
+    background:var(--cbr-card);
+    border:1px solid var(--cbr-line);
+    border-radius:24px;
+    box-shadow:var(--cbr-shadow);
+    overflow:hidden;
+  }
+
+  .cbr-card + .cbr-card{ margin-top:14px; }
+
+  .cbr-card-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+    padding:14px 16px;
+    border-bottom:1px solid var(--cbr-line);
+    background:linear-gradient(180deg, rgba(99,102,241,.08), transparent);
+  }
+
+  .cbr-card-head h3{
+    margin:0;
+    font-size:1rem;
+    font-weight:900;
+    letter-spacing:-.01em;
+  }
+
+  .cbr-card-head .sub{
+    margin-top:3px;
+    font-size:.82rem;
+    color:var(--cbr-muted);
+    font-weight:600;
+  }
+
+  .cbr-card-body{ padding:14px; }
+
+  .cbr-toolbar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 190px 190px auto;
+    gap:10px;
+    align-items:end;
+    margin-bottom:12px;
+  }
+
+  .cbr-field label{
+    display:block;
+    font-size:.72rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-weight:800;
+    color:var(--cbr-muted);
+    margin-bottom:6px;
+  }
+
+  .cbr-input-wrap{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    min-height:46px;
+    border-radius:16px;
+    border:1px solid var(--cbr-line);
+    background:var(--cbr-card-2);
+    padding:0 .9rem;
+  }
+
+  .cbr-input-wrap i{
+    color:var(--cbr-muted);
+    flex:0 0 auto;
+  }
+
+  .cbr-input,
+  .cbr-select{
+    width:100%;
+    min-height:46px;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--cbr-text);
+    font-size:.92rem;
+    font-weight:700;
+  }
+
+  .cbr-select{
+    border:1px solid var(--cbr-line);
+    border-radius:16px;
+    background:var(--cbr-card-2);
+    padding:.72rem .9rem;
+  }
+
+  .cbr-density{
+    display:flex;
+    align-items:center;
+    gap:.55rem;
+    justify-content:flex-end;
+    min-height:46px;
+  }
+
+  .cbr-density .form-check-input{
+    width:2.4rem;
+    height:1.2rem;
+    cursor:pointer;
+  }
+
+  .cbr-tools{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .cbr-mini{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    padding:.52rem .8rem;
+    border-radius:999px;
+    font-size:.82rem;
+    font-weight:800;
+    color:var(--cbr-text);
+    border:1px solid var(--cbr-line);
+    background:var(--cbr-card-2);
+  }
+
+  .cbr-sheet{
+    position:relative;
+    overflow:auto;
+    border-radius:20px;
+    border:1px solid var(--cbr-line);
+    background:var(--cbr-card-2);
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .cbr-table{
+    width:max(100%, 1320px);
+    border-collapse:separate;
+    border-spacing:0;
+    font-size:.86rem;
+    color:var(--cbr-text);
+  }
+
+  .cbr-table th,
+  .cbr-table td{
+    padding:9px 8px;
+    border-right:1px solid var(--cbr-line);
+    border-bottom:1px solid var(--cbr-line);
+    vertical-align:middle;
+  }
+
+  .cbr-table th:last-child,
+  .cbr-table td:last-child{
+    border-right:none;
+  }
+
+  .cbr-table thead th{
+    position:sticky;
+    top:0;
+    z-index:6;
+    background:var(--cbr-card);
+    color:var(--cbr-text);
+  }
+
+  .cbr-table thead tr:first-child th{
+    background:
+      linear-gradient(90deg, rgba(29,78,216,.16), rgba(34,197,94,.12), rgba(14,165,233,.14));
+    font-size:.73rem;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    font-weight:900;
+    white-space:nowrap;
+  }
+
+  .cbr-subj-head{
+    text-align:center;
+    color:#1d4ed8 !important;
+    background:
+      linear-gradient(90deg, rgba(29,78,216,.18), rgba(96,165,250,.12)) !important;
+  }
+
+  .cbr-table thead tr:last-child th{
+    background:var(--cbr-card-2);
+    font-size:.68rem;
+    text-transform:uppercase;
+    letter-spacing:.07em;
+    color:var(--cbr-muted);
+    font-weight:800;
+  }
+
+  .cbr-table tbody tr:nth-child(odd) td{
+    background:rgba(255,255,255,.02);
+  }
+
+  .cbr-table tbody tr:hover td{
+    background:rgba(99,102,241,.08);
+  }
+
+  .cbr-table tfoot th,
+  .cbr-table tfoot td{
+    background:linear-gradient(180deg, rgba(99,102,241,.08), transparent);
+    font-weight:900;
+  }
+
+  .cbr-first-col{
+    position:sticky;
+    left:0;
+    z-index:7;
+    background:inherit !important;
+  }
+
+  .cbr-name-col{
+    position:sticky;
+    left:56px;
+    z-index:7;
+    background:inherit !important;
+    min-width:230px;
+    max-width:230px;
+  }
+
+  .cbr-group-split{
+    border-left:2px solid rgba(99,102,241,.24)!important;
+  }
+
+  .cbr-name{
+    font-weight:800;
+    line-height:1.25;
+  }
+
+  .cbr-score{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .cbr-cell-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:34px;
+    padding:.2rem .48rem;
+    border-radius:999px;
+    font-weight:800;
+    font-size:.76rem;
+    border:1px solid var(--cbr-line);
+    background:var(--cbr-card);
+  }
+
+  .cbr-cell-pill.abs{
+    background:rgba(239,68,68,.10);
+    border-color:rgba(239,68,68,.22);
+    color:#dc2626;
+  }
+
+  .cbr-cell-pill.exc{
+    background:rgba(245,158,11,.10);
+    border-color:rgba(245,158,11,.22);
+    color:#d97706;
+  }
+
+  .cbr-cell-pill.miss{
+    background:rgba(148,163,184,.10);
+    border-color:rgba(148,163,184,.20);
+    color:var(--cbr-muted);
+  }
+
+  .cbr-subj-total{
+    font-weight:900;
+    color:#2563eb;
+  }
+
+  .cbr-subj-total.grade-a{
+    color:#16a34a;
+  }
+
+  .cbr-tot{
+    font-weight:900;
+    color:var(--cbr-text);
+  }
+
+  .cbr-grade{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:36px;
+    padding:.28rem .62rem;
+    border-radius:999px;
+    font-size:.76rem;
+    font-weight:900;
+    border:1px solid transparent;
+  }
+
+  .cbr-grade-a{
+    background:#dcfce7;
+    border-color:#bbf7d0;
+    color:#166534;
+  }
+
+  .cbr-grade-b{
+    background:#dbeafe;
+    border-color:#bfdbfe;
+    color:#1d4ed8;
+  }
+
+  .cbr-grade-c{
+    background:#fef3c7;
+    border-color:#fde68a;
+    color:#a16207;
+  }
+
+  .cbr-grade-d,
+  .cbr-grade-e{
+    background:#fee2e2;
+    border-color:#fecaca;
+    color:#b91c1c;
+  }
+
+  .cbr-status{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:.28rem .62rem;
+    border-radius:999px;
+    font-size:.76rem;
+    font-weight:800;
+    border:1px solid transparent;
+  }
+
+  .cbr-status.good{
+    background:#dcfce7;
+    border-color:#bbf7d0;
+    color:#166534;
+  }
+
+  .cbr-status.mid{
+    background:#ffedd5;
+    border-color:#fdba74;
+    color:#9a3412;
+  }
+
+  .cbr-status.bad{
+    background:#fee2e2;
+    border-color:#fecaca;
+    color:#b91c1c;
+  }
+
+  .cbr-status.dim{
+    background:rgba(148,163,184,.10);
+    border-color:rgba(148,163,184,.20);
+    color:var(--cbr-muted);
+  }
+
+  .cbr-sex{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:26px;
+    height:24px;
+    border-radius:999px;
+    font-size:.74rem;
+    font-weight:900;
+    border:1px solid var(--cbr-line);
+  }
+
+  .cbr-sex-M{
+    background:#dbeafe;
+    color:#1d4ed8;
+    border-color:#bfdbfe;
+  }
+
+  .cbr-sex-F{
+    background:#fce7f3;
+    color:#be185d;
+    border-color:#fbcfe8;
+  }
+
+  .cbr-chart-grid{
+    display:grid;
+    grid-template-columns:1fr 1.35fr;
+    gap:14px;
+    margin-top:14px;
+  }
+
+  .cbr-chart-card{
+    background:var(--cbr-card);
+    border:1px solid var(--cbr-line);
+    border-radius:24px;
+    box-shadow:var(--cbr-shadow);
+    overflow:hidden;
+  }
+
+  .cbr-chart-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:14px 16px;
+    border-bottom:1px solid var(--cbr-line);
+    background:linear-gradient(180deg, rgba(14,165,233,.08), transparent);
+  }
+
+  .cbr-chart-head h4{
+    margin:0;
+    font-size:.98rem;
+    font-weight:900;
+  }
+
+  .cbr-chart-head small{
+    color:var(--cbr-muted);
+    font-weight:700;
+  }
+
+  .cbr-chart-body{
+    padding:14px;
+  }
+
+  .cbr-chart-box{
+    height:280px;
+  }
+
+  .compact .cbr-table th,
+  .compact .cbr-table td{
+    padding:6px 6px;
+  }
+
+  .cbr-sheet.stuck .cbr-table thead th{
+    box-shadow:0 8px 12px -10px rgba(2,6,23,.25);
+  }
+
+  @media (max-width:1200px){
+    .cbr-stats{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .cbr-chart-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width:992px){
+    .cbr-toolbar{
+      grid-template-columns:1fr 1fr;
+    }
+  }
+
+  @media (max-width:640px){
+    .cbr-stats{
+      grid-template-columns:1fr;
+    }
+
+    .cbr-toolbar{
+      grid-template-columns:1fr;
+    }
+
+    .cbr-name-col{
+      min-width:170px;
+      max-width:170px;
+    }
+  }
+
+  @media print{
+    @page{size:A4 landscape; margin:10mm}
+    body{-webkit-print-color-adjust:exact; print-color-adjust:exact; background:#fff!important}
+    .cbr-hero-actions,
+    .cbr-toolbar,
+    .cbr-chart-grid,
+    #btnCsv,
+    #btnPrint{
+      display:none!important;
+    }
+    .cbr-card,
+    .cbr-chart-card,
+    .cbr-hero,
+    .cbr-stat{
+      box-shadow:none!important;
+      border-color:#cbd5e1!important;
+    }
+    .cbr-sheet{
+      overflow:visible!important;
+      border:none!important;
+    }
+    .cbr-table{
+      width:100%!important;
+      font-size:11px!important;
+    }
+    .cbr-table thead th,
+    .cbr-first-col,
+    .cbr-name-col{
+      position:static!important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2 cbr-shell">
+
+  <section class="cbr-hero">
+    <div class="cbr-hero-row">
+      <div>
+        <h1 class="cbr-hero-title">
+          <i class="bi bi-diagram-3 me-1"></i>
+          {{ student_class.name|title }} Combined Results
+        </h1>
+        <p class="cbr-hero-sub">
+          Scheme: <strong>{{ scheme.name }}</strong>
+          {% if scheme.target_exam_type %}
+            • Target exam: <strong>{{ scheme.target_exam_type }}</strong>
+          {% endif %}
+        </p>
+
+        <div class="cbr-chip-row">
+          <span class="cbr-chip"><i class="bi bi-people"></i> {{ students_count }} students</span>
+          <span class="cbr-chip"><i class="bi bi-journal-bookmark"></i> {{ subjects_count }} subjects</span>
+          <span class="cbr-chip"><i class="bi bi-sliders"></i> {{ components_count }} components</span>
+          <span class="cbr-chip"><i class="bi bi-graph-up-arrow"></i> Avg {{ class_avg|floatformat:1 }}</span>
+          <span class="cbr-chip"><i class="bi bi-check2-circle"></i> Pass {{ pass_rate|floatformat:1 }}%</span>
+        </div>
+      </div>
+
+      <div class="cbr-hero-actions">
+        <a class="cbr-btn cbr-btn-soft" href="{% url 'academic:combine-list' %}">
+          <i class="bi bi-diagram-3"></i> Schemes
+        </a>
+        <a class="cbr-btn cbr-btn-soft" href="{% url 'academic:combined-index' %}">
+          <i class="bi bi-grid-3x3-gap"></i> Combined index
+        </a>
+        <button class="cbr-btn cbr-btn-soft" id="btnPrint" type="button">
+          <i class="bi bi-printer"></i> Print
+        </button>
+        <button class="cbr-btn cbr-btn-brand" id="btnCsv" type="button">
+          <i class="bi bi-filetype-csv"></i> Export CSV
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="cbr-stats">
+    <div class="cbr-stat">
+      <div class="cbr-stat-icon"><i class="bi bi-speedometer2"></i></div>
+      <div>
+        <div class="cbr-stat-label">Class average</div>
+        <div class="cbr-stat-value">{{ class_avg|floatformat:1 }}</div>
+        <div class="cbr-stat-sub">Overall combined performance</div>
+      </div>
+    </div>
+
+    <div class="cbr-stat">
+      <div class="cbr-stat-icon"><i class="bi bi-check2-square"></i></div>
+      <div>
+        <div class="cbr-stat-label">Pass rate</div>
+        <div class="cbr-stat-value">{{ pass_rate|floatformat:1 }}%</div>
+        <div class="cbr-stat-sub">Students scoring 50 and above</div>
+      </div>
+    </div>
+
+    <div class="cbr-stat">
+      <div class="cbr-stat-icon"><i class="bi bi-people-fill"></i></div>
+      <div>
+        <div class="cbr-stat-label">Students / Subjects</div>
+        <div class="cbr-stat-value">{{ students_count }} • {{ subjects_count }}</div>
+        <div class="cbr-stat-sub">Class size and subject coverage</div>
+      </div>
+    </div>
+
+    <div class="cbr-stat">
+      <div class="cbr-stat-icon"><i class="bi bi-sigma"></i></div>
+      <div>
+        <div class="cbr-stat-label">Class total</div>
+        <div class="cbr-stat-value">{{ class_total|floatformat:1 }}</div>
+        <div class="cbr-stat-sub">{{ components_count }} weighted parts used</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cbr-card" id="card">
+    <div class="cbr-card-head">
+      <div>
+        <h3><i class="bi bi-table me-1"></i> Combined Class Broadsheet</h3>
+        <div class="sub">Search, filter, sort and export the combined broadsheet</div>
+      </div>
+      <div class="cbr-tools">
+        <span class="cbr-mini"><i class="bi bi-person-lines-fill"></i> {{ rows|length }} records</span>
+        <span class="cbr-mini"><i class="bi bi-award"></i> Ranked by average</span>
+      </div>
+    </div>
+
+    <div class="cbr-card-body">
+      <div class="cbr-toolbar" role="group" aria-label="Broadsheet tools">
+        <div class="cbr-field">
+          <label for="q">Search student</label>
+          <div class="cbr-input-wrap">
+            <i class="bi bi-search"></i>
+            <input class="cbr-input" id="q" placeholder="Search by surname, firstname or middle name" aria-label="Search students by name">
+          </div>
+        </div>
+
+        <div class="cbr-field">
+          <label for="sort">Sort rows</label>
+          <select class="cbr-select" id="sort" aria-label="Sort rows">
+            <option value="pos">Position</option>
+            <option value="avg">Average</option>
+            <option value="total">Total</option>
+            <option value="name">Name</option>
+          </select>
+        </div>
+
+        <div class="cbr-field">
+          <label for="gradeFilter">Filter by grade</label>
+          <select class="cbr-select" id="gradeFilter" aria-label="Filter by letter grade">
+            <option value="">Any grade</option>
+            <option value="A">Grade A</option>
+            <option value="B">Grade B</option>
+            <option value="C">Grade C</option>
+            <option value="D">Grade D</option>
+            <option value="E">Grade E</option>
+          </select>
+        </div>
+
+        <div class="cbr-density">
+          <label class="fw-bold small text-muted mb-0" for="dens">Compact mode</label>
+          <input id="dens" class="form-check-input" type="checkbox">
+        </div>
+      </div>
+
+      <div class="cbr-sheet" id="sheetWrap">
+        <table class="cbr-table" id="sheet">
+          <colgroup>
+            <col style="width:56px">
+            <col style="width:240px">
+            <col style="width:70px">
+            {% for s in subjects %}
+              {% for c in components %}<col style="width:70px">{% endfor %}
+              <col style="width:92px">
+            {% endfor %}
+            <col style="width:100px">
+            <col style="width:80px">
+            <col style="width:86px">
+            <col style="width:68px">
+            <col style="width:110px">
+          </colgroup>
+
+          <thead>
+            <tr>
+              <th class="cbr-first-col" rowspan="2">SN</th>
+              <th class="cbr-name-col" rowspan="2">Student</th>
+              <th rowspan="2">Sex</th>
+
+              {% for s in subjects %}
+                <th class="cbr-subj-head" colspan="{{ per_subject_cols }}">{{ s.name }}</th>
+              {% endfor %}
+
+              <th class="cbr-group-split text-end" rowspan="2">Total</th>
+              <th class="text-end" rowspan="2">Avg</th>
+              <th rowspan="2">Grade</th>
+              <th class="text-end" rowspan="2">Pos</th>
+              <th rowspan="2">Status</th>
+            </tr>
+
+            <tr>
+              {% for s in subjects %}
+                {% for c in components %}
+                  <th class="text-end" title="{{ c.source_exam_type.name }}{% if c.resolved_window %} • {{ c.resolved_window.name }}{% endif %}">
+                    {{ c.label|default:c.source_exam_type.name }}
+                  </th>
+                {% endfor %}
+                <th class="text-end">TOT</th>
+              {% endfor %}
+            </tr>
+          </thead>
+
+          <tbody id="tbody">
+            {% for row in rows %}
+            <tr
+              data-name="{{ row.student.surname }} {{ row.student.firstname }} {{ row.student.middle_name|default:'' }}"
+              data-total="{{ row.total_all|floatformat:1 }}"
+              data-avg="{{ row.avg|floatformat:1 }}"
+              data-pos="{{ row.position }}"
+              data-grade="{{ row.grade_letter|default:'' }}"
+            >
+              <td class="cbr-first-col text-center">{{ forloop.counter }}</td>
+
+              <td class="cbr-name-col">
+                <div class="cbr-name">
+                  {{ row.student.surname }} {{ row.student.firstname }}{% if row.student.middle_name %} {{ row.student.middle_name }}{% endif %}
+                </div>
+              </td>
+
+              <td class="text-center">
+                {% if row.sex %}
+                  {% with ch=row.sex|slice:":1"|upper %}<span class="cbr-sex cbr-sex-{{ ch }}">{{ ch }}</span>{% endwith %}
+                {% elif row.student.sex %}
+                  {% with ch=row.student.sex|slice:":1"|upper %}<span class="cbr-sex cbr-sex-{{ ch }}">{{ ch }}</span>{% endwith %}
+                {% elif row.student.gender %}
+                  {% with ch=row.student.gender|slice:":1"|upper %}<span class="cbr-sex cbr-sex-{{ ch }}">{{ ch }}</span>{% endwith %}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+
+              {% for sj in row.subjects %}
+                {% for cell in sj.cells %}
+                  <td class="cbr-score" title="{{ cell.label }}{% if cell.absent %} • ABSENT{% endif %}{% if cell.excused %} • EXCUSED{% endif %}{% if cell.missing %} • MISSING{% endif %}">
+                    {% if cell.absent %}
+                      <span class="cbr-cell-pill abs">AB</span>
+                    {% elif cell.excused %}
+                      <span class="cbr-cell-pill exc">EX</span>
+                    {% elif cell.missing %}
+                      <span class="cbr-cell-pill miss">—</span>
+                    {% elif cell.show == 0 and not cell.entered %}
+                      <span class="cbr-cell-pill miss">—</span>
+                    {% else %}
+                      {{ cell.show|floatformat:0 }}
+                    {% endif %}
+                  </td>
+                {% endfor %}
+                <td class="cbr-score cbr-subj-total">
+                  {% if sj.total is None %}
+                    <span class="text-muted">&mdash;</span>
+                  {% else %}
+                    {{ sj.total|floatformat:1 }}
+                  {% endif %}
+                </td>
+              {% endfor %}
+
+              <td class="cbr-score cbr-tot cbr-group-split">{{ row.total_all|floatformat:1 }}</td>
+              <td class="cbr-score">{{ row.avg|floatformat:1 }}</td>
+
+              <td class="text-center">
+                <span class="cbr-grade cbr-grade-{{ row.grade_letter|default:'x'|lower }}">
+                  {{ row.grade_letter|default:"-" }}
+                </span>
+              </td>
+
+              <td class="cbr-score">{{ row.position }}</td>
+
+              <td>
+                {% if row.grade_letter == "A" %}
+                  <span class="cbr-status good">Very good</span>
+                {% elif row.grade_letter == "B" %}
+                  <span class="cbr-status good">Good</span>
+                {% elif row.grade_letter == "C" %}
+                  <span class="cbr-status mid">Average</span>
+                {% elif row.grade_letter %}
+                  <span class="cbr-status bad">Fail</span>
+                {% else %}
+                  <span class="cbr-status dim">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+              <tr>
+                <td colspan="{{ empty_colspan }}" class="text-center py-4 text-muted">No students found.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+
+          <tfoot>
+            <tr>
+              <th class="cbr-first-col text-end" colspan="3">Totals</th>
+              {% for total in subject_totals %}
+                {% for c in components %}<th></th>{% endfor %}
+                <th class="text-end">{{ total|default:0|floatformat:1 }}</th>
+              {% endfor %}
+              <th class="text-end cbr-group-split">{{ class_total|floatformat:1 }}</th>
+              <th class="text-end">{{ class_avg|floatformat:1 }}</th>
+              <th></th>
+              <th></th>
+              <th>Status</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="cbr-chart-grid">
+    <div class="cbr-chart-card">
+      <div class="cbr-chart-head">
+        <div>
+          <h4><i class="bi bi-pie-chart me-1"></i> Grade distribution</h4>
+          <small>A–E class share</small>
+        </div>
+      </div>
+      <div class="cbr-chart-body">
+        <div class="cbr-chart-box">
+          <canvas id="gradeChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="cbr-chart-card">
+      <div class="cbr-chart-head">
+        <div>
+          <h4><i class="bi bi-bar-chart-line me-1"></i> Subject averages</h4>
+          <small>Top 6 best-performing subjects</small>
+        </div>
+      </div>
+      <div class="cbr-chart-body">
+        <div class="cbr-chart-box">
+          <canvas id="subjAvgChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{{ summary.subj_avgs|json_script:"subj-avgs" }}
+{{ summary.grade_hist|json_script:"grade-hist" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function(){
+  const wrap = document.getElementById('sheetWrap');
+  const toggle = () => wrap?.classList.toggle('stuck', (wrap.scrollTop || 0) > 0);
+  wrap?.addEventListener('scroll', toggle);
+  toggle();
+})();
+
+document.getElementById('btnPrint')?.addEventListener('click', () => window.print());
+
+const dens = document.getElementById('dens');
+if (localStorage.getItem('combined.compact') === '1') {
+  document.querySelector('.cbr-shell')?.classList.add('compact');
+  if (dens) dens.checked = true;
+}
+dens?.addEventListener('change', e => {
+  document.querySelector('.cbr-shell')?.classList.toggle('compact', e.target.checked);
+  localStorage.setItem('combined.compact', e.target.checked ? '1' : '0');
+});
+
+document.getElementById('btnCsv')?.addEventListener('click', () => {
+  const table = document.getElementById('sheet');
+  const rows = [...table.querySelectorAll('tr')].filter(r => r.style.display !== 'none');
+  const csv = rows.map(tr =>
+    [...tr.children].map(td => `"${(td.innerText || '').replaceAll('"','""').trim()}"`).join(',')
+  ).join('\n');
+
+  const blob = new Blob(["\ufeff" + csv], { type:'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '{{ student_class.name|slugify }}_{{ scheme.name|slugify }}.csv';
+  document.body.appendChild(a);
+  a.click();
+  URL.revokeObjectURL(a.href);
+  a.remove();
+});
+
+document.querySelectorAll('.cbr-table tbody tr .cbr-subj-total').forEach(td => {
+  const v = parseFloat((td.textContent || '').replace(/[^0-9.]/g, '')) || 0;
+  if (v >= 81) td.classList.add('grade-a');
+});
+
+(function(){
+  const q = document.getElementById('q');
+  const sort = document.getElementById('sort');
+  const gf = document.getElementById('gradeFilter');
+  const tbody = document.getElementById('tbody');
+
+  function apply(){
+    const term = (q?.value || '').toLowerCase().trim();
+    const g = (gf?.value || '').toUpperCase();
+    const rows = [...tbody.querySelectorAll('tr[data-name]')];
+
+    rows.forEach(r => {
+      const okName = (r.dataset.name || '').toLowerCase().includes(term);
+      const okGrade = !g || (r.dataset.grade || '') === g;
+      r.style.display = (okName && okGrade) ? '' : 'none';
+    });
+
+    const visible = rows.filter(r => r.style.display !== 'none');
+
+    const cmpMap = {
+      pos:   (a,b) => Number(a.dataset.pos) - Number(b.dataset.pos),
+      total: (a,b) => Number(b.dataset.total) - Number(a.dataset.total),
+      avg:   (a,b) => Number(b.dataset.avg) - Number(a.dataset.avg),
+      name:  (a,b) => (a.dataset.name || '').localeCompare(b.dataset.name || '')
+    };
+
+    const cmp = cmpMap[sort?.value || 'pos'] || cmpMap.pos;
+    visible.sort(cmp).forEach(r => tbody.appendChild(r));
+  }
+
+  q?.addEventListener('input', apply);
+  sort?.addEventListener('change', apply);
+  gf?.addEventListener('change', apply);
+  apply();
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+  const av = JSON.parse(document.getElementById('subj-avgs')?.textContent || '[]');
+  const gh = JSON.parse(document.getElementById('grade-hist')?.textContent || '{}');
+
+  const top6 = av.slice().sort((a,b) => b.value - a.value).slice(0,6);
+
+  const textColor = getComputedStyle(document.documentElement).getPropertyValue('--ac-text').trim() || '#334155';
+  const gridColor = 'rgba(148,163,184,.20)';
+
+  const c1 = document.getElementById('subjAvgChart');
+  if (c1 && window.Chart && top6.length) {
+    new Chart(c1, {
+      type:'bar',
+      data:{
+        labels:top6.map(x => x.label),
+        datasets:[{
+          label:'Average',
+          data:top6.map(x => x.value),
+          borderRadius:8,
+          barThickness:24,
+          backgroundColor:[
+            'rgba(37,99,235,.75)',
+            'rgba(79,70,229,.75)',
+            'rgba(14,165,233,.75)',
+            'rgba(34,197,94,.75)',
+            'rgba(249,115,22,.75)',
+            'rgba(168,85,247,.75)'
+          ]
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{
+          legend:{ display:false }
+        },
+        scales:{
+          x:{
+            ticks:{ color:textColor, font:{ weight:'700' } },
+            grid:{ display:false }
+          },
+          y:{
+            beginAtZero:true,
+            max:100,
+            ticks:{ color:textColor },
+            grid:{ color:gridColor }
+          }
+        }
+      }
+    });
+  }
+
+  const c2 = document.getElementById('gradeChart');
+  if (c2 && window.Chart) {
+    const order = ['A','B','C','D','E'];
+    new Chart(c2, {
+      type:'doughnut',
+      data:{
+        labels:order,
+        datasets:[{
+          data:order.map(k => gh[k] || 0),
+          borderWidth:1,
+          backgroundColor:[
+            'rgba(34,197,94,.82)',
+            'rgba(37,99,235,.82)',
+            'rgba(245,158,11,.82)',
+            'rgba(239,68,68,.82)',
+            'rgba(127,29,29,.82)'
+          ],
+          borderColor:[
+            'rgba(34,197,94,1)',
+            'rgba(37,99,235,1)',
+            'rgba(245,158,11,1)',
+            'rgba(239,68,68,1)',
+            'rgba(127,29,29,1)'
+          ]
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        cutout:'66%',
+        plugins:{
+          legend:{
+            position:'bottom',
+            labels:{
+              color:textColor,
+              usePointStyle:true,
+              pointStyle:'circle',
+              padding:16,
+              font:{ weight:'700' }
+            }
+          }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

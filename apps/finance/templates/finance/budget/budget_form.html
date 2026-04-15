@@ -1,0 +1,438 @@
+{% extends "finance/partials/modern_form.html" %}
+{% load static %}
+
+{% block title %}Budget Envelope{% endblock %}
+{% block heading %}Budget Envelope{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+  :root{
+    --budget-accent: #6d28d9;
+    --budget-accent-2: #8b5cf6;
+    --budget-accent-3: #a78bfa;
+    --budget-soft: #f5f3ff;
+    --budget-soft-2: #faf7ff;
+    --budget-line: rgba(109, 40, 217, .12);
+    --budget-glow: 0 16px 40px rgba(109, 40, 217, .14);
+  }
+
+  /* ---------- injected live header ---------- */
+  .budget-live-hero{
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--budget-line);
+    border-radius: 28px;
+    padding: 1.15rem 1.15rem 1rem;
+    margin-bottom: 1.1rem;
+    background:
+      radial-gradient(circle at top right, rgba(139,92,246,.18), transparent 32%),
+      radial-gradient(circle at bottom left, rgba(109,40,217,.10), transparent 26%),
+      linear-gradient(135deg, #ffffff 0%, #fcfbff 48%, #f7f3ff 100%);
+    box-shadow: var(--budget-glow);
+  }
+
+  .budget-live-hero::after{
+    content:"";
+    position:absolute;
+    inset:auto -40px -40px auto;
+    width:140px;
+    height:140px;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(139,92,246,.14), transparent 65%);
+    pointer-events:none;
+  }
+
+  .budget-hero-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    margin-bottom:1rem;
+  }
+
+  .budget-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    padding:.45rem .75rem;
+    border-radius:999px;
+    background: rgba(109, 40, 217, .08);
+    color: var(--budget-accent);
+    font-size:.82rem;
+    font-weight:800;
+    border:1px solid rgba(109, 40, 217, .10);
+    letter-spacing:.02em;
+  }
+
+  .budget-hero-title{
+    margin:.1rem 0 0;
+    font-size:1.35rem;
+    font-weight:900;
+    letter-spacing:-.03em;
+    color:#221433;
+    line-height:1.1;
+  }
+
+  .budget-hero-sub{
+    margin:.35rem 0 0;
+    color:#6f6290;
+    font-size:.95rem;
+    line-height:1.55;
+    max-width:70ch;
+  }
+
+  .budget-summary-grid{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap:12px;
+  }
+
+  .budget-summary-card{
+    grid-column: span 3;
+    border:1px solid rgba(109,40,217,.10);
+    border-radius:20px;
+    background: rgba(255,255,255,.75);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .05);
+    padding:.95rem 1rem;
+    min-height:96px;
+  }
+
+  @media (max-width: 991.98px){
+    .budget-summary-card{grid-column: span 6;}
+  }
+  @media (max-width: 575.98px){
+    .budget-summary-card{grid-column: span 12;}
+  }
+
+  .budget-summary-label{
+    font-size:.78rem;
+    text-transform:uppercase;
+    letter-spacing:.09em;
+    color:#7c6aa8;
+    font-weight:800;
+    margin-bottom:.45rem;
+  }
+
+  .budget-summary-value{
+    font-size:1rem;
+    font-weight:850;
+    color:#25183a;
+    line-height:1.35;
+    word-break:break-word;
+  }
+
+  .budget-summary-value.money{
+    font-size:1.25rem;
+    letter-spacing:-.02em;
+  }
+
+  .budget-note{
+    margin-top:.9rem;
+    color:#6f6290;
+    font-size:.88rem;
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  /* ---------- form beautification ---------- */
+  form{
+    position: relative;
+  }
+
+  form label{
+    font-weight:800 !important;
+    color:#27183a;
+    margin-bottom:.45rem !important;
+    letter-spacing:-.01em;
+  }
+
+  form small,
+  form .form-text,
+  form .helptext{
+    color:#7a6d97 !important;
+    font-size:.84rem;
+  }
+
+  form input[type="text"],
+  form input[type="number"],
+  form input[type="date"],
+  form input[type="datetime-local"],
+  form input[type="month"],
+  form input[type="email"],
+  form textarea,
+  form select,
+  form .form-control,
+  form .form-select{
+    border-radius:18px !important;
+    border:1px solid rgba(109,40,217,.14) !important;
+    background:
+      linear-gradient(180deg, #ffffff 0%, #fcfbff 100%) !important;
+    min-height:52px;
+    padding:.82rem 1rem;
+    color:#221433;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.85) inset,
+      0 8px 18px rgba(15,23,42,.03);
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+
+  form textarea{
+    min-height:120px;
+    resize:vertical;
+  }
+
+  form input:focus,
+  form textarea:focus,
+  form select:focus,
+  form .form-control:focus,
+  form .form-select:focus{
+    border-color: rgba(109,40,217,.34) !important;
+    box-shadow:
+      0 0 0 .25rem rgba(109,40,217,.10),
+      0 14px 28px rgba(109,40,217,.10) !important;
+    transform: translateY(-1px);
+  }
+
+  /* prettier native select arrow */
+  form select,
+  form .form-select{
+    background-image:
+      linear-gradient(45deg, transparent 50%, #7c3aed 50%),
+      linear-gradient(135deg, #7c3aed 50%, transparent 50%) !important;
+    background-position:
+      calc(100% - 18px) calc(1.1em + 2px),
+      calc(100% - 13px) calc(1.1em + 2px) !important;
+    background-size:5px 5px, 5px 5px !important;
+    background-repeat:no-repeat !important;
+    padding-right:2.8rem !important;
+  }
+
+  form select:focus,
+  form .form-select:focus{
+    background-image:
+      linear-gradient(45deg, transparent 50%, #6366f1 50%),
+      linear-gradient(135deg, #6366f1 50%, transparent 50%) !important;
+  }
+
+  /* generic cards/wrappers used by many partials */
+  form .card,
+  form .app-card,
+  form .surface-card,
+  form .panel,
+  form .form-card,
+  form .bg-white.rounded,
+  form .rounded-4{
+    border-radius:24px !important;
+    border:1px solid rgba(109,40,217,.10) !important;
+    box-shadow: 0 14px 34px rgba(15,23,42,.05) !important;
+    overflow:hidden;
+  }
+
+  form .card-header,
+  form .app-card .card-header,
+  form .panel-heading{
+    background:
+      linear-gradient(180deg, rgba(109,40,217,.05), rgba(109,40,217,.02)) !important;
+    border-bottom:1px solid rgba(109,40,217,.08) !important;
+  }
+
+  /* checkbox/radio polish */
+  form input[type="checkbox"],
+  form input[type="radio"],
+  form .form-check-input{
+    width:1.1rem;
+    height:1.1rem;
+    border-color: rgba(109,40,217,.22);
+    box-shadow:none;
+  }
+
+  form .form-check-input:checked{
+    background-color: var(--budget-accent);
+    border-color: var(--budget-accent);
+  }
+
+  /* buttons */
+  form .btn-primary,
+  form button[type="submit"]{
+    border:none !important;
+    border-radius:18px !important;
+    padding:.82rem 1.1rem !important;
+    font-weight:800 !important;
+    letter-spacing:-.01em;
+    background:
+      linear-gradient(135deg, var(--budget-accent) 0%, var(--budget-accent-2) 100%) !important;
+    box-shadow: 0 14px 28px rgba(109,40,217,.22);
+  }
+
+  form .btn-primary:hover,
+  form button[type="submit"]:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 18px 34px rgba(109,40,217,.26);
+  }
+
+  form .btn-outline-secondary,
+  form .btn-light,
+  form .btn-outline{
+    border-radius:16px !important;
+  }
+
+  /* errors */
+  .errorlist,
+  .invalid-feedback,
+  .text-danger{
+    font-size:.86rem;
+    font-weight:700;
+  }
+
+  /* subtle section spacing */
+  form .row > [class*="col-"],
+  form .grid > *{
+    margin-bottom:.15rem;
+  }
+
+  @media (max-width: 575.98px){
+    .budget-live-hero{
+      border-radius:22px;
+      padding:1rem;
+    }
+
+    .budget-hero-title{
+      font-size:1.15rem;
+    }
+
+    form input[type="text"],
+    form input[type="number"],
+    form input[type="date"],
+    form input[type="datetime-local"],
+    form input[type="month"],
+    form input[type="email"],
+    form textarea,
+    form select,
+    form .form-control,
+    form .form-select{
+      min-height:48px;
+      border-radius:16px !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.querySelector("form");
+    if (!form) return;
+
+    function findField(candidates) {
+      for (const name of candidates) {
+        const field = form.querySelector(`[name="${name}"]`);
+        if (field) return field;
+      }
+      return null;
+    }
+
+    const nameField = findField(["name", "title", "budget_name"]);
+    const categoryField = findField(["category", "budget_category"]);
+    const sessionField = findField(["session", "academic_session", "year", "period"]);
+    const amountField = findField(["allocated_amount", "amount", "budget_amount", "allocated"]);
+
+    const hero = document.createElement("section");
+    hero.className = "budget-live-hero";
+    hero.innerHTML = `
+      <div class="budget-hero-top">
+        <div>
+          <span class="budget-badge">Budget Planning</span>
+          <h3 class="budget-hero-title">Create a clean, trackable budget envelope</h3>
+          <p class="budget-hero-sub">
+            This panel updates live while you fill the form so you can confirm the budget name,
+            category, session and allocated amount before saving.
+          </p>
+        </div>
+      </div>
+
+      <div class="budget-summary-grid">
+        <div class="budget-summary-card">
+          <div class="budget-summary-label">Budget Name</div>
+          <div class="budget-summary-value" id="budgetPreviewName">Not set yet</div>
+        </div>
+        <div class="budget-summary-card">
+          <div class="budget-summary-label">Category</div>
+          <div class="budget-summary-value" id="budgetPreviewCategory">Choose a category</div>
+        </div>
+        <div class="budget-summary-card">
+          <div class="budget-summary-label">Session</div>
+          <div class="budget-summary-value" id="budgetPreviewSession">Select session</div>
+        </div>
+        <div class="budget-summary-card">
+          <div class="budget-summary-label">Allocated Amount</div>
+          <div class="budget-summary-value money" id="budgetPreviewAmount">0.00</div>
+        </div>
+      </div>
+
+      <div class="budget-note">
+        <span>💡</span>
+        <span>Tip: keep budget names specific and easy to audit later.</span>
+      </div>
+    `;
+
+    const anchor = Array.from(form.children).find(
+      (el) => !(el.matches && el.matches('input[type="hidden"]'))
+    );
+
+    if (anchor) {
+      form.insertBefore(hero, anchor);
+    } else {
+      form.appendChild(hero);
+    }
+
+    const previewName = document.getElementById("budgetPreviewName");
+    const previewCategory = document.getElementById("budgetPreviewCategory");
+    const previewSession = document.getElementById("budgetPreviewSession");
+    const previewAmount = document.getElementById("budgetPreviewAmount");
+
+    function selectedText(el) {
+      if (!el) return "";
+      if (el.tagName === "SELECT") {
+        return el.selectedOptions && el.selectedOptions[0]
+          ? el.selectedOptions[0].text.trim()
+          : "";
+      }
+      return (el.value || "").trim();
+    }
+
+    function formatAmount(value) {
+      const cleaned = String(value || "").replace(/,/g, "").trim();
+      const num = Number(cleaned);
+      if (Number.isNaN(num)) return "0.00";
+      return new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(num);
+    }
+
+    function updatePreview() {
+      const nameVal = selectedText(nameField);
+      const categoryVal = selectedText(categoryField);
+      const sessionVal = selectedText(sessionField);
+      const amountVal = amountField ? amountField.value : "";
+
+      previewName.textContent = nameVal || "Not set yet";
+      previewCategory.textContent = categoryVal || "Choose a category";
+      previewSession.textContent = sessionVal || "Select session";
+      previewAmount.textContent = formatAmount(amountVal);
+    }
+
+    [nameField, categoryField, sessionField, amountField].forEach((field) => {
+      if (!field) return;
+      field.addEventListener("input", updatePreview);
+      field.addEventListener("change", updatePreview);
+    });
+
+    updatePreview();
+  });
+</script>
+{% endblock %}

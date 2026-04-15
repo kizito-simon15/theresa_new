@@ -1,0 +1,556 @@
+{# templates/staffs/teacher_list.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{# ─────────────────────────────  PAGE  SCRIPT  ───────────────────────────── #}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  /* ── handles & prefs ─────────────────────────────────────────────── */
+  const searchInput   = document.getElementById('searchInput');
+  const table         = document.getElementById('staffTable');
+  if (!table) return;
+  const rows          = table.querySelectorAll('tbody tr');
+  const sortBtns      = {
+    name : document.getElementById('sortNameBtn'),
+    sex  : document.getElementById('sortSexBtn'),
+    job  : document.getElementById('sortJobBtn'),
+    cat  : document.getElementById('sortCatBtn'),
+  };
+  const toggleBtn     = document.getElementById('viewToggleBtn');
+
+  /* ── local-storage powered flags ─────────────────────────────────── */
+  const pref = key => (localStorage.getItem(key) ?? 'true') === 'true';
+  let state  = {
+    nameAsc : pref('teacher_nameAsc'),
+    sexAsc  : pref('teacher_sexAsc'),
+    jobAsc  : pref('teacher_jobAsc'),
+    catAsc  : pref('teacher_catAsc'),
+    table   : pref('teacher_tableView'),
+  };
+
+  /* ── helpers ─────────────────────────────────────────────────────── */
+  const debounce = (fn, d=250) => { let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),d); }; };
+  const setBtnTxt = (btn, txt, asc) => { if (btn) btn.textContent = `${txt} ${asc ? '▲' : '▼'}`; };
+
+  /* ── search filter ───────────────────────────────────────────────── */
+  const filter = () => {
+    if (!searchInput) return;
+    const q = searchInput.value.toLowerCase();
+    rows.forEach(r => {
+      r.style.display = r.dataset.name.toLowerCase().includes(q) ? '' : 'none';
+    });
+  };
+  if (searchInput) searchInput.addEventListener('input', debounce(filter));
+
+  /* ── generic column sorter ───────────────────────────────────────── */
+  const sortBy = (attr, asc) => {
+    const tbody = table.tBodies[0];
+    [...rows]
+      .filter(r => r.style.display !== 'none')
+      .sort((a,b) => asc
+            ? a.dataset[attr].localeCompare(b.dataset[attr])
+            : b.dataset[attr].localeCompare(a.dataset[attr]))
+      .forEach(r => tbody.appendChild(r));
+  };
+
+  /* ── individual sort buttons ─────────────────────────────────────── */
+  const bindSort = (key, attr, label) => {
+    if (!sortBtns[key]) return;
+    setBtnTxt(sortBtns[key], label, state[`${key}Asc`]);
+    sortBtns[key].onclick = () => {
+      sortBy(attr, state[`${key}Asc`]);
+      state[`${key}Asc`] = !state[`${key}Asc`];
+      localStorage.setItem(`teacher_${key}Asc`, state[`${key}Asc`]);
+      setBtnTxt(sortBtns[key], label, state[`${key}Asc`]);
+    };
+  };
+  bindSort('name','name','Name');
+  bindSort('sex','sex','Sex');
+  bindSort('job','job','Job title');
+  bindSort('cat','cat','Category');
+
+  /* ── view toggle (table ⇄ card) ──────────────────────────────────── */
+  const tableWrap  = document.querySelector('.table-responsive');
+  const cardWrap   = document.querySelector('.card-container');
+  if (!toggleBtn || !tableWrap || !cardWrap) return;
+
+  const updateView = () => {
+    if (state.table) {
+      tableWrap.style.display = 'block'; cardWrap.style.display = 'none';
+      toggleBtn.textContent   = 'Switch to Card view';
+    } else {
+      tableWrap.style.display = 'none';  cardWrap.style.display = 'grid';
+      toggleBtn.textContent   = 'Switch to Table view';
+    }
+  };
+  toggleBtn.onclick = () => {
+    state.table = !state.table;
+    localStorage.setItem('teacher_tableView', state.table);
+    updateView();
+  };
+  updateView();        // initial call
+  filter();            // apply initial filter
+});
+</script>
+{% endblock %}
+
+{# ─────────────────────────────  PAGE  STYLES  ───────────────────────────── #}
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --primary: #16a34a; /* Green */
+    --secondary: #d97706; /* Amber */
+    --sidebar-bg: #2e1065; /* Deep purple */
+    --sidebar-hover: #a78bfa; /* Light purple */
+    --sidebar-active: #6d28d9; /* Active purple */
+    --success: #16a34a;
+    --danger: #dc2626;
+    --info: #0284c7;
+}
+
+body {
+    background: #f1f5f9;
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.title-section {
+    background: linear-gradient(145deg, var(--primary), var(--secondary));
+    color: #fff;
+    border-radius: 0 0 15px 15px;
+    text-align: center;
+    animation: slideInDown 0.5s ease;
+    padding: 1rem;
+}
+
+.title-section h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: clamp(1.5rem, 5vw, 1.8rem);
+    font-weight: 700;
+    margin: 0;
+}
+
+.title-section p {
+    font-size: clamp(0.85rem, 4vw, 0.95rem);
+    opacity: 0.9;
+    margin: 0.5rem 0 0;
+}
+
+.kpi-section {
+    background: #fff;
+    padding: 1rem 1.5rem 1.25rem;
+}
+
+.kpi-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.75rem;
+}
+
+.kpi-item {
+    background: #fff;
+    border-radius: 12px;
+    padding: 0.75rem;
+    text-align: center;
+    font-weight: 600;
+    color: #333;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease;
+}
+
+.kpi-item:hover {
+    transform: translateY(-3px);
+}
+
+.kpi-item h3 {
+    font-size: clamp(0.8rem, 3vw, 0.9rem);
+    margin-bottom: 0.5rem;
+    color: var(--secondary);
+}
+
+.kpi-item span {
+    font-size: clamp(1.1rem, 4vw, 1.3rem);
+    color: var(--primary);
+}
+
+/* primary CTA */
+.btn-primary-add {
+    border-radius: 25px;
+    font-weight: 600;
+    background: var(--primary);
+    border: none;
+    color: #fff;
+    font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+    padding: 0.75rem 1.5rem;
+    transition: background 0.2s ease, transform 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* secondary CTA – class teacher list */
+.btn-secondary-link {
+    border-radius: 25px;
+    font-weight: 600;
+    background: var(--info);
+    border: none;
+    color: #fff;
+    font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+    padding: 0.75rem 1.5rem;
+    transition: background 0.2s ease, transform 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 0.5rem;
+}
+
+.btn-primary-add:hover,
+.btn-secondary-link:hover {
+    transform: translateY(-2px);
+    filter: brightness(0.95);
+}
+
+.controls-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0 1rem;
+}
+
+.search-input {
+    border-radius: 25px;
+    border: 1px solid #d1d5db;
+    padding: 0.5rem 1rem;
+    font-size: clamp(0.8rem, 3vw, 0.9rem);
+    width: clamp(150px, 40vw, 220px);
+    transition: border-color 0.2s ease;
+}
+
+.search-input:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+.sort-btn,
+.filter-btn,
+.view-toggle-btn {
+    border-radius: 25px;
+    background: #facc15;
+    color: #333;
+    font-weight: 600;
+    border: none;
+    padding: 0.5rem 1rem;
+    font-size: clamp(0.8rem, 3vw, 0.9rem);
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.sort-btn:hover,
+.filter-btn:hover,
+.view-toggle-btn:hover {
+    background: #eab308;
+}
+
+.table-responsive {
+    overflow-x: auto;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+    min-width: 600px; /* Ensure table is scrollable on mobile */
+}
+
+thead {
+    background: var(--sidebar-bg);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+thead th {
+    padding: 0.75rem 1rem;
+    font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border: none;
+}
+
+tbody tr {
+    transition: background 0.2s ease;
+    cursor: pointer;
+}
+
+tbody tr:nth-child(even) {
+    background: #f9fafb;
+}
+
+tbody tr:hover {
+    background: #e0f2fe;
+}
+
+td {
+    padding: 0.75rem 1rem;
+    font-size: clamp(0.8rem, 3vw, 0.9rem);
+    color: #333;
+    white-space: nowrap;
+    border: none;
+}
+
+.status-active {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.status-inactive {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.btn-sm {
+    font-size: clamp(0.7rem, 2.5vw, 0.8rem);
+    padding: 0.4rem 0.8rem;
+    border-radius: 15px;
+    font-weight: 600;
+    border: none;
+    color: #fff;
+    margin-right: 0.5rem;
+    transition: transform 0.2s ease;
+}
+
+.btn-sm:hover {
+    transform: translateY(-2px);
+}
+
+.btn-info-view {
+    background: var(--info);
+}
+
+.btn-success-edit {
+    background: var(--success);
+}
+
+.btn-danger-delete {
+    background: var(--danger);
+}
+
+.no-data {
+    text-align: center;
+    color: #6b7280;
+    padding: 1.5rem;
+    font-size: clamp(0.9rem, 3.5vw, 1rem);
+}
+
+.card-container {
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.card-item {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease;
+}
+
+.card-item:hover {
+    transform: translateY(-3px);
+}
+
+.card-item h3 {
+    font-size: clamp(1rem, 4vw, 1.2rem);
+    margin: 0 0 0.5rem;
+    color: var(--primary);
+}
+
+.card-item p {
+    font-size: clamp(0.8rem, 3vw, 0.9rem);
+    margin: 0.25rem 0;
+    color: #333;
+}
+
+.card-item .card-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .kpi-metrics {
+        grid-template-columns: 1fr;
+    }
+    .controls-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .search-input {
+        width: 100%;
+    }
+    .btn-primary-add,
+    .btn-secondary-link {
+        width: 100%;
+        justify-content: center;
+        margin-left: 0;
+        margin-top: 0.4rem;
+    }
+    .sort-btn, .filter-btn, .view-toggle-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .title-section h2 {
+        font-size: 1.4rem;
+    }
+    .title-section p {
+        font-size: 0.8rem;
+    }
+    .table-responsive {
+        overflow-x: auto;
+    }
+    .card-container {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{# ─────────────────────────────  PAGE  BODY  ───────────────────────────── #}
+{% block content %}
+{% with teacher_list|default:staff_list as teacher_list %}
+<div class="title-section">
+  <h2>🧑‍🏫 Teacher Directory</h2>
+  <p>Teaching staff of Victory School & quick access to class-teacher assignments.</p>
+</div>
+
+<section class="kpi-section">
+  <div class="kpi-metrics">
+    <div class="kpi-item"><h3>👨 Male Teachers</h3><span>{{ total_male }}</span></div>
+    <div class="kpi-item"><h3>👩 Female Teachers</h3><span>{{ total_female }}</span></div>
+    <div class="kpi-item"><h3>👥 Total Teachers</h3><span>{{ overall_total }}</span></div>
+  </div>
+  <div class="text-center" style="margin-top:0.5rem;">
+    <a href="{% url 'staff-create' %}" class="btn btn-primary-add">➕ Add new teacher</a>
+    {# ⇩⇩ NEW: link to the Class Teacher List page ⇩⇩ #}
+    <a href="{% url 'class-teacher-list' %}" class="btn btn-secondary-link">
+      📚 Class teacher list
+    </a>
+  </div>
+</section>
+
+<div class="controls-container">
+  <input id="searchInput" class="search-input" type="text" placeholder="Search by name…">
+
+  <form method="get" class="d-inline">
+    <select name="category" class="filter-btn form-select" onchange="this.form.submit()">
+      <option value="">All categories</option>
+      {% for value,label in categories %}
+        <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </form>
+
+  <button id="sortNameBtn" class="sort-btn">Name ▲</button>
+  <button id="sortSexBtn"  class="sort-btn">Sex ▲</button>
+  <button id="sortJobBtn"  class="sort-btn">Job title ▲</button>
+  <button id="sortCatBtn"  class="sort-btn">Category ▲</button>
+  <button id="viewToggleBtn" class="view-toggle-btn">Switch to Card view</button>
+</div>
+
+{# ───── TABLE VIEW ───── #}
+<div class="table-responsive">
+  <table id="staffTable">
+    <thead>
+      <tr>
+        <th>🔢 ID</th><th>🙎 Name</th><th>👫 Sex</th>
+        <th>💼 Job title</th><th>🏫 Category</th>
+        <th>📱 Mobile</th><th>🔅 Status</th><th>⚙️ Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for s in teacher_list %}
+      <tr data-name="{{ s.firstname }} {{ s.middle_name }} {{ s.surname|default_if_none:'' }}"
+          data-sex="{{ s.gender|first }}"
+          data-job="{{ s.job_title|default:'none'|lower }}"
+          data-cat="{{ s.get_staff_category_display|lower }}">
+        <td>{{ s.staff_id }}</td>
+        <td>{{ s.firstname }} {{ s.middle_name }} {{ s.surname }}</td>
+        <td>{{ s.gender|capfirst|first }}</td>
+        <td>{{ s.job_title|default:"—" }}</td>
+        <td>{{ s.get_staff_category_display }}</td>
+        <td>{{ s.mobile_number|default:"—" }}</td>
+        <td>
+          <span class="status-{{ s.current_status }}">{{ s.current_status|capfirst }}</span>
+        </td>
+        <td>
+          <a href="{% url 'staff-detail' s.pk %}" class="btn-sm btn-info-view" title="View">👁️</a>
+          <a href="{% url 'staff-update' s.pk %}" class="btn-sm btn-success-edit" title="Edit">✏️</a>
+          <a href="{% url 'staff-delete' s.pk %}" class="btn-sm btn-danger-delete" title="Delete">🗑️</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8" class="no-data">No teachers found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{# ───── CARD VIEW ───── #}
+<div class="card-container">
+  {% for s in teacher_list %}
+  <div class="card-item">
+    <h3>{{ s.firstname }} {{ s.middle_name }} {{ s.surname }}</h3>
+    <p><strong>ID:</strong> {{ s.staff_id }}</p>
+    <p><strong>Sex:</strong> {{ s.gender|capfirst|first }}</p>
+    <p><strong>Job:</strong> {{ s.job_title|default:"—" }}</p>
+    <p><strong>Category:</strong> {{ s.get_staff_category_display }}</p>
+    <p><strong>Mobile:</strong> {{ s.mobile_number|default:"—" }}</p>
+    <p><strong>Status:</strong>
+      <span class="status-{{ s.current_status }}">{{ s.current_status|capfirst }}</span>
+    </p>
+    <div class="card-actions">
+      <a href="{% url 'staff-detail' s.pk %}" class="btn-sm btn-info-view" title="View">👁️</a>
+      <a href="{% url 'staff-update' s.pk %}" class="btn-sm btn-success-edit" title="Edit">✏️</a>
+      <a href="{% url 'staff-delete' s.pk %}" class="btn-sm btn-danger-delete" title="Delete">🗑️</a>
+    </div>
+  </div>
+  {% empty %}
+    <div class="no-data">No teachers found.</div>
+  {% endfor %}
+</div>
+{% endwith %}
+{% endblock %}

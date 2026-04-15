@@ -1,0 +1,719 @@
+{# templates/expenditures/sheet_list.html #}
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Expense Sheets{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --brand:#4f46e5;      /* main purple */
+  --brand-soft:#eef2ff;
+  --accent:#10b981;     /* green */
+  --accent-soft:#ecfdf5;
+  --danger:#ef4444;
+  --warn:#f59e0b;
+  --ink:#0f172a;
+  --mut:#64748b;
+  --paper:#f3f4ff;
+  --card:#ffffff;
+  --radius-lg:22px;
+  --radius-md:14px;
+  --shadow-lg:0 22px 45px rgba(15,23,42,.16);
+  --shadow-md:0 10px 26px rgba(15,23,42,.10);
+  --fs-xs:.75rem;
+  --fs-sm:.8rem;
+}
+
+/* background just for this page */
+body{
+  background:radial-gradient(circle at top, #e0e7ff 0, #f9fafb 55%, #eef2ff 100%);
+}
+
+/* main wrapper – full width of content area */
+.page-shell{
+  width:100%;
+  max-width:none;
+  margin:1rem 0 2rem;
+  padding:0 1.75rem 2.5rem;
+  box-sizing:border-box;
+}
+
+/* main card */
+.card{
+  background:var(--card);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+}
+
+/* header */
+.card-header{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:.75rem 1rem;
+  padding:1.1rem 1.6rem .95rem;
+  background:linear-gradient(115deg,#020617 0,#111827 32%,#4f46e5 82%);
+  color:#e5e7ff;
+}
+.card-header-main{
+  display:flex;
+  flex-direction:column;
+  gap:.25rem;
+}
+.card-header h1{
+  margin:0;
+  font-size:1.18rem;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  font-weight:800;
+}
+.sub-title{
+  font-size:.78rem;
+  color:#c7d2fe;
+}
+
+.chip-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.35rem .5rem;
+  margin-top:.2rem;
+}
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.3rem;
+  padding:.16rem .55rem;
+  border-radius:999px;
+  font-size:var(--fs-xs);
+  font-weight:600;
+  background:rgba(15,23,42,.45);
+  color:#e5e7ff;
+}
+.chip span.chip-label{opacity:.7;}
+.chip strong{font-weight:800;}
+
+.chip-session{
+  background:rgba(16,185,129,.12);
+  color:#bbf7d0;
+  border:1px solid rgba(16,185,129,.4);
+}
+
+.card-header-actions{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:.4rem;
+}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.35rem;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  font-size:.8rem;
+  font-weight:700;
+  padding:.45rem 1.05rem;
+  text-decoration:none;
+  transition:transform .1s,box-shadow .1s,filter .1s;
+  white-space:nowrap;
+}
+.btn:focus{outline:none;box-shadow:0 0 0 2px rgba(96,165,250,.55);}
+.btn:hover{filter:brightness(.96);transform:translateY(-1px);}
+.btn-new{
+  background:var(--accent);
+  color:#ecfdf5;
+  box-shadow:0 12px 30px rgba(16,185,129,.35);
+}
+.btn-ghost{
+  background:rgba(15,23,42,.18);
+  color:#e5e7ff;
+}
+.btn-xs{
+  padding:.25rem .6rem;
+  font-size:.72rem;
+}
+
+.summary-note{
+  font-size:.7rem;
+  opacity:.78;
+}
+
+/* body */
+.card-body{
+  padding:1.1rem 1.6rem 1.4rem;
+}
+
+/* filters */
+.filters-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.9rem 1rem;
+  align-items:flex-end;
+  margin-bottom:1rem;
+}
+.field{
+  min-width:170px;
+}
+.field-grow{
+  flex:1 1 260px;
+}
+.field-label{
+  font-size:.74rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--mut);
+  margin-bottom:.25rem;
+}
+.input,.select{
+  width:100%;
+  padding:.5rem .7rem;
+  border-radius:var(--radius-md);
+  border:1px solid #cbd5e1;
+  background:#ffffff;
+  font-size:var(--fs-sm);
+  min-width:0;
+}
+.input:focus,.select:focus{
+  outline:none;
+  border-color:var(--brand);
+  box-shadow:0 0 0 2px rgba(79,70,229,.16);
+}
+
+/* small buttons inside filters strip */
+.btn-filter{
+  background:var(--brand);
+  color:#eef2ff;
+}
+.btn-reset{
+  background:#e2e8f0;
+  color:#0f172a;
+}
+
+/* ordering text / total purchased line */
+.meta-strip{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  margin:.1rem 0 .4rem;
+  font-size:.78rem;
+  color:var(--mut);
+}
+.meta-strip strong{color:#0f172a;font-weight:700;}
+.meta-pill{
+  padding:.1rem .55rem;
+  border-radius:999px;
+  background:#eff6ff;
+  color:#1d4ed8;
+  font-size:.75rem;
+}
+
+/* table */
+.table-wrap{
+  overflow-x:auto;
+  margin-top:.5rem;
+}
+.table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:.8rem;
+  min-width:880px;
+}
+.table th,.table td{
+  padding:.6rem .65rem;
+  border-bottom:1px solid #e2e8f0;
+  white-space:nowrap;
+}
+.table thead{
+  background:#f8fafc;
+}
+.table thead th{
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:#6b7280;
+}
+.table tbody tr:nth-child(odd){background:#fdfdfd;}
+.table tbody tr:hover{background:#eef2ff;}
+
+.text-muted{color:var(--mut);font-size:.76rem;}
+.text-right{text-align:right;}
+.text-center{text-align:center;}
+
+/* status pills */
+.status-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+  padding:.18rem .55rem;
+  border-radius:999px;
+  font-size:.72rem;
+  font-weight:600;
+}
+.status-draft{
+  background:#f9fafb;
+  color:#374151;
+  border:1px dashed #9ca3af;
+}
+.status-submitted{
+  background:#eff6ff;
+  color:#1d4ed8;
+}
+.status-approved{
+  background:#ecfdf5;
+  color:#15803d;
+}
+.status-rejected{
+  background:#fef2f2;
+  color:#b91c1c;
+}
+.status-purchased{
+  background:var(--accent-soft);
+  color:#15803d;
+  border:1px solid rgba(22,163,74,.45);
+}
+.status-icon{
+  width:14px;
+  height:14px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.status-icon-check{
+  background:#22c55e;
+  box-shadow:0 0 0 2px #bbf7d0;
+}
+.status-icon-check svg{
+  width:9px;
+  height:9px;
+  fill:none;
+  stroke:#ecfdf5;
+  stroke-width:2;
+}
+
+/* row actions */
+.row-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.25rem;
+  justify-content:flex-end;
+}
+.row-actions form{margin:0;}
+.btn-soft{
+  background:#eef2ff;
+  color:#4f46e5;
+}
+.btn-outline{
+  background:#ffffff;
+  color:#4b5563;
+  border:1px solid #e5e7eb;
+}
+.btn-danger{
+  background:#fee2e2;
+  color:#b91c1c;
+}
+
+/* pagination */
+.pagination{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:1.2rem;
+  font-size:.78rem;
+  color:var(--mut);
+}
+.pagination ul{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.22rem;
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+.pagination a,
+.pagination span.page-current{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:28px;
+  padding:.16rem .45rem;
+  border-radius:999px;
+  text-decoration:none;
+  font-size:.78rem;
+}
+.pagination a{
+  background:#e5e7eb;
+  color:#4b5563;
+}
+.pagination a:hover{
+  background:#cbd5e1;
+}
+.pagination span.page-current{
+  background:var(--brand);
+  color:#eef2ff;
+}
+
+/* responsive */
+@media (max-width:1024px){
+  .page-shell{padding:0 1rem 2.5rem;}
+}
+@media (max-width:720px){
+  .filters-row{
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .field,
+  .field-grow{
+    width:100%;
+    min-width:0;
+  }
+  .card-header-actions{
+    align-items:flex-start;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-main">
+        <h1>Expense Sheets</h1>
+        <p class="sub-title">Requests &amp; purchases for the current academic session.</p>
+        <div class="chip-row">
+          <span class="chip"><span class="chip-label">Total</span> <strong>{{ page_obj.paginator.count|default:0 }}</strong></span>
+          {% if status_counts %}
+            <span class="chip"><span class="chip-label">Draft</span> <strong>{{ status_counts.DRAFT|default:0 }}</strong></span>
+            <span class="chip"><span class="chip-label">Submitted</span> <strong>{{ status_counts.SUBMITTED|default:0 }}</strong></span>
+            <span class="chip"><span class="chip-label">Approved</span> <strong>{{ status_counts.APPROVED|default:0 }}</strong></span>
+          {% endif %}
+          <span class="chip chip-session">
+            <span class="chip-label">Session</span>
+            <strong>
+              {% if session_label %}
+                {{ session_label }}
+              {% elif current_session %}
+                {{ current_session }}
+              {% else %}
+                —
+              {% endif %}
+            </strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="card-header-actions">
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="btn btn-ghost" onclick="window.history.back()">
+            ← Back
+          </button>
+          <a href="{% url 'sheet_create' %}" class="btn btn-new">
+            ＋ New sheet
+          </a>
+        </div>
+        <span class="summary-note">
+          Use search &amp; filters to quickly find sheets by budget line, status or creator.
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body">
+
+      {# ------------------ FILTERS ------------------ #}
+      <form method="get" class="filters-row" id="filtersForm">
+        <div class="field field-grow">
+          <div class="field-label">Search</div>
+          <input type="text"
+                 name="q"
+                 class="input"
+                 placeholder="Search by notes, line item, creator…"
+                 value="{{ request.GET.q }}">
+        </div>
+
+        <div class="field">
+          <div class="field-label">Budget</div>
+          <select name="budget" class="select" data-autosubmit="1">
+            <option value="">All budgets</option>
+            {% for b in budgets %}
+              <option value="{{ b.id }}"
+                {% if current_budget_id|stringformat:"s" == b.id|stringformat:"s" %}selected{% endif %}>
+                {{ b.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Status</div>
+          {% with cur=current_status|stringformat:"s" %}
+          <select name="status" class="select" data-autosubmit="1">
+            <option value="">Any status</option>
+            <option value="10" {% if cur == "10" %}selected{% endif %}>Draft</option>
+            <option value="20" {% if cur == "20" %}selected{% endif %}>Submitted</option>
+            <option value="30" {% if cur == "30" %}selected{% endif %}>Approved</option>
+            <option value="40" {% if cur == "40" %}selected{% endif %}>Rejected</option>
+            <option value="50" {% if cur == "50" %}selected{% endif %}>Purchased</option>
+          </select>
+          {% endwith %}
+        </div>
+
+        <div class="field">
+          <div class="field-label">Sort by</div>
+          {% with cur_order=request.GET.ordering|default:ordering|default:"newest" %}
+          <select name="ordering" class="select" data-autosubmit="1">
+            <option value="newest"      {% if cur_order == "newest" %}selected{% endif %}>Newest first</option>
+            <option value="oldest"      {% if cur_order == "oldest" %}selected{% endif %}>Oldest first</option>
+            <option value="amount_desc" {% if cur_order == "amount_desc" %}selected{% endif %}>Highest total first</option>
+            <option value="amount_asc"  {% if cur_order == "amount_asc" %}selected{% endif %}>Lowest total first</option>
+            <option value="lines_desc"  {% if cur_order == "lines_desc" %}selected{% endif %}>Most lines first</option>
+            <option value="lines_asc"   {% if cur_order == "lines_asc" %}selected{% endif %}>Fewest lines first</option>
+          </select>
+          {% endwith %}
+        </div>
+
+        <div class="field">
+          <div class="field-label">Per page</div>
+          {% with per_val=request.GET.per|default:per|default:"40" %}
+          <select name="per" class="select" data-autosubmit="1">
+            <option value="20"  {% if per_val|stringformat:"s" == "20" %}selected{% endif %}>20</option>
+            <option value="40"  {% if per_val|stringformat:"s" == "40" %}selected{% endif %}>40</option>
+            <option value="80"  {% if per_val|stringformat:"s" == "80" %}selected{% endif %}>80</option>
+            <option value="120" {% if per_val|stringformat:"s" == "120" %}selected{% endif %}>120</option>
+          </select>
+          {% endwith %}
+        </div>
+
+        <div class="field">
+          <div class="field-label">&nbsp;</div>
+          <button type="submit" class="btn btn-filter">Apply filters</button>
+        </div>
+
+        <div class="field">
+          <div class="field-label">&nbsp;</div>
+          <a href="{% url 'sheet_list' %}" class="btn btn-reset">Reset</a>
+        </div>
+      </form>
+
+      <div class="meta-strip">
+        <div>
+          Ordering:
+          {% if ordering == "lines_desc" %}
+            <strong>Most lines first</strong>
+          {% elif ordering == "lines_asc" %}
+            <strong>Fewest lines first</strong>
+          {% elif ordering == "amount_desc" %}
+            <strong>Highest total first</strong>
+          {% elif ordering == "amount_asc" %}
+            <strong>Lowest total first</strong>
+          {% elif ordering == "oldest" %}
+            <strong>Oldest first</strong>
+          {% else %}
+            <strong>Newest first</strong>
+          {% endif %}
+        </div>
+        <div>
+          {% if purchased_total %}
+            <span class="meta-pill">
+              Total purchased (current filters):
+              {{ purchased_total|floatformat:0|intcomma }} TZS
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      {# ------------------ TABLE ------------------ #}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Created</th>
+              <th>Budget</th>
+              <th>Budget line</th>
+              <th class="text-center">Lines</th>
+              <th class="text-right">Total cost</th>
+              <th>Status</th>
+              <th>Created by</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if rows %}
+              {% for sheet in rows %}
+                <tr>
+                  <td>{{ sheet.id }}</td>
+                  <td>{{ sheet.created|date:"d M Y" }}</td>
+                  <td>
+                    {% if sheet.budget %}
+                      {{ sheet.budget.name }}
+                    {% else %}
+                      <span class="text-muted">—</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ sheet.budget_line.name }}</td>
+                  <td class="text-center">
+                    {{ sheet.lines_count|default:sheet.line_count }}
+                  </td>
+                  <td class="text-right">
+                    {{ sheet.total_cost|floatformat:0|intcomma }} TZS
+                  </td>
+                  <td>
+                    {% with st=sheet.status %}
+                      {% if st == 10 %}
+                        <span class="status-pill status-draft">Draft</span>
+                      {% elif st == 20 %}
+                        <span class="status-pill status-submitted">Submitted</span>
+                      {% elif st == 30 %}
+                        <span class="status-pill status-approved">Approved</span>
+                      {% elif st == 40 %}
+                        <span class="status-pill status-rejected">Rejected</span>
+                      {% elif st == 50 %}
+                        <span class="status-pill status-purchased">
+                          <span class="status-icon status-icon-check">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M4 8.5 6.8 11 12 5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </span>
+                          Purchased
+                        </span>
+                      {% else %}
+                        <span class="status-pill">{{ sheet.get_status_display }}</span>
+                      {% endif %}
+                    {% endwith %}
+                  </td>
+                  <td>
+                    {% if sheet.created_by %}
+                      {{ sheet.created_by.get_full_name|default:sheet.created_by.username }}
+                    {% else %}
+                      <span class="text-muted">—</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-right">
+                    <div class="row-actions">
+                      <a href="{% url 'sheet_detail' sheet.pk %}"
+                         class="btn btn-xs btn-soft">Open</a>
+
+                      {% if sheet.status == 10 %}
+                        <a href="{% url 'sheet_update' sheet.pk %}"
+                           class="btn btn-xs btn-outline">Edit</a>
+                        <form method="post" action="{% url 'sheet_submit' sheet.pk %}">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-xs btn-filter">Submit</button>
+                        </form>
+
+                      {% elif sheet.status == 20 %}
+                        {% if perms.expenditures.can_approve_expense_sheet %}
+                          <form method="post" action="{% url 'sheet_approve' sheet.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-xs btn-filter">Approve</button>
+                          </form>
+                          <form method="post" action="{% url 'sheet_reject' sheet.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-xs btn-danger">Reject</button>
+                          </form>
+                        {% endif %}
+
+                      {% elif sheet.status == 30 %}
+                        {% if perms.expenditures.can_mark_expense_purchased %}
+                          <form method="post" action="{% url 'sheet_mark_purchased' sheet.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-xs btn-filter">Mark purchased</button>
+                          </form>
+                        {% endif %}
+                      {% endif %}
+
+                      <a href="{% url 'sheet_pdf' sheet.pk %}"
+                         class="btn btn-xs btn-outline">PDF</a>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="9" class="text-center text-muted">
+                  No expense sheets found for the current filters.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      {# ------------------ PAGINATION ------------------ #}
+      {% if is_paginated %}
+        <div class="pagination">
+          <div>
+            Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+            of {{ page_obj.paginator.count }} sheets
+          </div>
+          <ul>
+            {% if page_obj.has_previous %}
+              <li>
+                <a href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page=1">&laquo;</a>
+              </li>
+              <li>
+                <a href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">&lsaquo;</a>
+              </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+              {% if num == page_obj.number %}
+                <li><span class="page-current">{{ num }}</span></li>
+              {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+                <li>
+                  <a href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page={{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <li>
+                <a href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">&rsaquo;</a>
+              </li>
+              <li>
+                <a href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.paginator.num_pages }}">&raquo;</a>
+              </li>
+            {% endif %}
+          </ul>
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.getElementById("filtersForm");
+  if (!form) return;
+
+  // autosubmit for selects with data-autosubmit
+  form.querySelectorAll("select[data-autosubmit='1']").forEach(function (el) {
+    el.addEventListener("change", function () {
+      form.submit();
+    });
+  });
+
+  // allow Enter on search to submit nicely
+  const searchInput = form.querySelector("input[name='q']");
+  if (searchInput) {
+    searchInput.addEventListener("keydown", function (evt) {
+      if (evt.key === "Enter") {
+        evt.preventDefault();
+        form.submit();
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

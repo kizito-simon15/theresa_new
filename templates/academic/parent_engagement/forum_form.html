@@ -1,0 +1,948 @@
+{% extends "academic/base.html" %}
+
+{% block title %}
+  {% if forum %}Hariri Forum{% else %}Tengeneza Forum{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .af-forum-page{
+    display:grid;
+    gap:24px;
+    width:100%;
+  }
+
+  .af-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:28px 28px 26px;
+    background:
+      radial-gradient(circle at top right, rgba(59,130,246,.18), transparent 28%),
+      radial-gradient(circle at bottom left, rgba(99,102,241,.10), transparent 22%),
+      linear-gradient(135deg, #ffffff 0%, #f7fbff 46%, #f2f7ff 100%);
+    border:1px solid rgba(59,130,246,.10);
+    box-shadow:0 18px 45px rgba(15,23,42,.06);
+  }
+
+  .af-hero::after{
+    content:"";
+    position:absolute;
+    right:-40px;
+    bottom:-40px;
+    width:180px;
+    height:180px;
+    border-radius:999px;
+    background:linear-gradient(135deg, rgba(37,99,235,.10), rgba(79,70,229,.07));
+    filter:blur(8px);
+    pointer-events:none;
+  }
+
+  .af-hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .af-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:34px;
+    padding:0 14px;
+    border-radius:999px;
+    background:#eef4ff;
+    color:#2563eb;
+    border:1px solid rgba(37,99,235,.10);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .af-title{
+    margin:14px 0 0;
+    font-size:34px;
+    line-height:1.03;
+    letter-spacing:-.04em;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .af-subtitle{
+    margin:10px 0 0;
+    max-width:72ch;
+    color:#475569;
+    font-size:14px;
+    line-height:1.8;
+    font-weight:500;
+  }
+
+  .af-top-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .af-btn{
+    min-height:44px;
+    padding:0 16px;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    transition:.18s ease;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+
+  .af-btn:hover{
+    transform:translateY(-1px);
+  }
+
+  .af-btn-soft{
+    background:#fff;
+    color:#0f172a;
+    border-color:#e2e8f0;
+    box-shadow:0 8px 22px rgba(15,23,42,.04);
+  }
+
+  .af-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    box-shadow:0 14px 28px rgba(37,99,235,.18);
+  }
+
+  .af-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);
+    gap:22px;
+    align-items:start;
+  }
+
+  .af-card{
+    border-radius:28px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    box-shadow:0 16px 38px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+
+  .af-card-head{
+    padding:22px 22px 0;
+  }
+
+  .af-card-title{
+    margin:0;
+    font-size:19px;
+    line-height:1.12;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:-.02em;
+  }
+
+  .af-card-sub{
+    margin:7px 0 0;
+    color:#64748b;
+    font-size:12px;
+    line-height:1.7;
+    font-weight:600;
+  }
+
+  .af-card-body{
+    padding:22px;
+  }
+
+  .af-form{
+    display:grid;
+    gap:18px;
+  }
+
+  .af-grid{
+    display:grid;
+    gap:16px;
+  }
+
+  .af-grid-2{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .af-grid-3{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+
+  .af-field{
+    display:grid;
+    gap:8px;
+  }
+
+  .af-label-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+  }
+
+  .af-label{
+    font-size:12px;
+    line-height:1.2;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:.01em;
+  }
+
+  .af-required{
+    color:#dc2626;
+    margin-left:2px;
+  }
+
+  .af-help{
+    font-size:11px;
+    line-height:1.6;
+    color:#64748b;
+    font-weight:600;
+  }
+
+  .af-counter{
+    font-size:11px;
+    font-weight:800;
+    color:#64748b;
+  }
+
+  .af-input-wrap input,
+  .af-input-wrap select,
+  .af-input-wrap textarea{
+    width:100%;
+    border:1px solid #dbe4f0;
+    border-radius:18px;
+    background:#fff;
+    color:#0f172a;
+    padding:14px 15px;
+    outline:none;
+    font-size:14px;
+    font-weight:600;
+    line-height:1.5;
+    transition:border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    box-shadow:0 4px 16px rgba(15,23,42,.02);
+  }
+
+  .af-input-wrap textarea{
+    min-height:150px;
+    resize:vertical;
+  }
+
+  .af-input-wrap input:focus,
+  .af-input-wrap select:focus,
+  .af-input-wrap textarea:focus{
+    border-color:#93c5fd;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+    transform:translateY(-1px);
+  }
+
+  .af-input-wrap.has-error input,
+  .af-input-wrap.has-error select,
+  .af-input-wrap.has-error textarea{
+    border-color:#fca5a5;
+    box-shadow:0 0 0 4px rgba(239,68,68,.08);
+  }
+
+  .af-error{
+    font-size:11px;
+    line-height:1.55;
+    color:#b91c1c;
+    font-weight:700;
+  }
+
+  .af-non-field{
+    padding:14px 16px;
+    border-radius:18px;
+    background:#fff1f2;
+    border:1px solid #fecdd3;
+    color:#be123c;
+    font-size:12px;
+    line-height:1.65;
+    font-weight:700;
+  }
+
+  .af-check-grid{
+    display:grid;
+    gap:12px;
+  }
+
+  .af-check{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:16px;
+    border:1px solid #dbe4f0;
+    border-radius:18px;
+    background:linear-gradient(180deg,#ffffff,#f8fbff);
+  }
+
+  .af-check input{
+    width:18px;
+    height:18px;
+    margin-top:2px;
+    flex:0 0 auto;
+    accent-color:#2563eb;
+  }
+
+  .af-check-title{
+    font-size:13px;
+    font-weight:800;
+    color:#0f172a;
+    line-height:1.3;
+  }
+
+  .af-check-sub{
+    margin-top:4px;
+    font-size:11px;
+    line-height:1.7;
+    color:#64748b;
+    font-weight:600;
+  }
+
+  .af-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+    padding-top:4px;
+  }
+
+  .af-actions-left,
+  .af-actions-right{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .af-side{
+    display:grid;
+    gap:22px;
+  }
+
+  .af-preview{
+    position:sticky;
+    top:18px;
+  }
+
+  .af-preview-card{
+    border-radius:28px;
+    border:1px solid #dbe4f0;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.08), transparent 24%),
+      linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    box-shadow:0 18px 42px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+
+  .af-preview-head{
+    padding:20px 20px 0;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .af-preview-avatar{
+    width:48px;
+    height:48px;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    color:#fff;
+    font-size:18px;
+    font-weight:900;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    box-shadow:0 12px 24px rgba(37,99,235,.16);
+  }
+
+  .af-preview-title{
+    font-size:15px;
+    line-height:1.3;
+    font-weight:900;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  .af-preview-meta{
+    margin-top:4px;
+    font-size:11px;
+    line-height:1.6;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .af-preview-body{
+    padding:18px 20px 20px;
+    display:grid;
+    gap:14px;
+  }
+
+  .af-preview-text{
+    font-size:13px;
+    line-height:1.85;
+    color:#334155;
+    font-weight:600;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .af-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .af-badge{
+    min-height:30px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#fff;
+    border:1px solid #dbe4f0;
+    color:#334155;
+    font-size:11px;
+    font-weight:800;
+  }
+
+  .af-badge.is-muted{
+    opacity:.68;
+  }
+
+  .af-badge.is-active{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .af-badge.is-inactive{
+    color:#92400e;
+    background:#fef3c7;
+    border-color:#fde68a;
+  }
+
+  .af-mini{
+    border:1px dashed #dbe4f0;
+    border-radius:20px;
+    padding:15px;
+    background:#fff;
+  }
+
+  .af-mini-title{
+    font-size:12px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .af-mini-sub{
+    margin-top:6px;
+    font-size:11px;
+    line-height:1.7;
+    color:#64748b;
+    font-weight:600;
+  }
+
+  @media (max-width: 1200px){
+    .af-layout{
+      grid-template-columns:1fr;
+    }
+
+    .af-preview{
+      position:static;
+    }
+  }
+
+  @media (max-width: 768px){
+    .af-hero{
+      padding:20px;
+      border-radius:22px;
+    }
+
+    .af-title{
+      font-size:26px;
+    }
+
+    .af-card,
+    .af-preview-card{
+      border-radius:22px;
+    }
+
+    .af-card-head,
+    .af-card-body,
+    .af-preview-head,
+    .af-preview-body{
+      padding-left:16px;
+      padding-right:16px;
+    }
+
+    .af-grid-2,
+    .af-grid-3{
+      grid-template-columns:1fr;
+    }
+
+    .af-actions-left,
+    .af-actions-right{
+      width:100%;
+    }
+
+    .af-actions-left .af-btn,
+    .af-actions-right .af-btn{
+      flex:1 1 auto;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="af-forum-page">
+
+  <section class="af-hero">
+    <div class="af-hero-top">
+      <div>
+        <div class="af-kicker">
+          <i class="bi bi-people-fill"></i>
+          <span>Parent Engagement</span>
+        </div>
+
+        <h1 class="af-title">
+          {% if forum %}Hariri forum{% else %}Tengeneza forum mpya{% endif %}
+        </h1>
+
+        <p class="af-subtitle">
+          Sanidi forum ambayo wazazi wataitumia kwa mijadala, maoni, maswali na ushirikiano wa karibu na shule.
+        </p>
+      </div>
+
+      <div class="af-top-actions">
+        <a href="{{ back_url }}" class="af-btn af-btn-soft">
+          <i class="bi bi-arrow-left"></i>
+          <span>Rudi</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="af-layout">
+
+    <section class="af-card">
+      <div class="af-card-head">
+        <h2 class="af-card-title">Taarifa za forum</h2>
+        <p class="af-card-sub">Jaza taarifa kuu za forum vizuri kabla ya kusave.</p>
+      </div>
+
+      <div class="af-card-body">
+        <form method="post" novalidate class="af-form" id="afForumForm">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="af-non-field">
+              {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="af-grid af-grid-2">
+            <div class="af-field">
+              <div class="af-label-row">
+                <label for="{{ form.title.id_for_label }}" class="af-label">
+                  Forum Title<span class="af-required">*</span>
+                </label>
+                <span class="af-counter"><span id="afTitleCount">0</span></span>
+              </div>
+              <div class="af-input-wrap {% if form.title.errors %}has-error{% endif %}">
+                {{ form.title }}
+              </div>
+              <div class="af-help">Jina la forum litakaloonekana kwa wazazi.</div>
+              {% for error in form.title.errors %}
+                <div class="af-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="af-field">
+              <label for="{{ form.forum_type.id_for_label }}" class="af-label">Forum Type</label>
+              <div class="af-input-wrap {% if form.forum_type.errors %}has-error{% endif %}">
+                {{ form.forum_type }}
+              </div>
+              {% for error in form.forum_type.errors %}
+                <div class="af-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="af-field">
+            <div class="af-label-row">
+              <label for="{{ form.description.id_for_label }}" class="af-label">Description</label>
+              <span class="af-counter"><span id="afDescCount">0</span></span>
+            </div>
+            <div class="af-input-wrap {% if form.description.errors %}has-error{% endif %}">
+              {{ form.description }}
+            </div>
+            <div class="af-help">Eleza kusudi la forum na aina ya mijadala inayotarajiwa.</div>
+            {% for error in form.description.errors %}
+              <div class="af-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="af-grid af-grid-3">
+            <div class="af-field">
+              <label for="{{ form.student_class.id_for_label }}" class="af-label">Student Class</label>
+              <div class="af-input-wrap {% if form.student_class.errors %}has-error{% endif %}">
+                {{ form.student_class }}
+              </div>
+              {% for error in form.student_class.errors %}
+                <div class="af-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="af-field">
+              <label for="{{ form.subject.id_for_label }}" class="af-label">Subject</label>
+              <div class="af-input-wrap {% if form.subject.errors %}has-error{% endif %}">
+                {{ form.subject }}
+              </div>
+              {% for error in form.subject.errors %}
+                <div class="af-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="af-field">
+              <label for="{{ form.student.id_for_label }}" class="af-label">Student</label>
+              <div class="af-input-wrap {% if form.student.errors %}has-error{% endif %}">
+                {{ form.student }}
+              </div>
+              {% for error in form.student.errors %}
+                <div class="af-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="af-grid af-grid-3">
+            <div class="af-field">
+              <label for="{{ form.session.id_for_label }}" class="af-label">Session</label>
+              <div class="af-input-wrap {% if form.session.errors %}has-error{% endif %}">
+                {{ form.session }}
+              </div>
+              {% for error in form.session.errors %}
+                <div class="af-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="af-field">
+              <label for="{{ form.term.id_for_label }}" class="af-label">Term</label>
+              <div class="af-input-wrap {% if form.term.errors %}has-error{% endif %}">
+                {{ form.term }}
+              </div>
+              {% for error in form.term.errors %}
+                <div class="af-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="af-field">
+              <label for="{{ form.exam_window.id_for_label }}" class="af-label">Exam Window</label>
+              <div class="af-input-wrap {% if form.exam_window.errors %}has-error{% endif %}">
+                {{ form.exam_window }}
+              </div>
+              {% for error in form.exam_window.errors %}
+                <div class="af-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="af-field">
+            <label for="{{ form.moderated_by.id_for_label }}" class="af-label">Moderator</label>
+            <div class="af-input-wrap {% if form.moderated_by.errors %}has-error{% endif %}">
+              {{ form.moderated_by }}
+            </div>
+            {% for error in form.moderated_by.errors %}
+              <div class="af-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="af-check-grid">
+            <label class="af-check">
+              {{ form.allow_parent_topics }}
+              <div>
+                <div class="af-check-title">Allow parent topics</div>
+                <div class="af-check-sub">Wazazi waruhusiwe kuanzisha topics ndani ya forum hii.</div>
+              </div>
+            </label>
+            {% for error in form.allow_parent_topics.errors %}
+              <div class="af-error">{{ error }}</div>
+            {% endfor %}
+
+            <label class="af-check">
+              {{ form.allow_parent_replies }}
+              <div>
+                <div class="af-check-title">Allow parent replies</div>
+                <div class="af-check-sub">Wazazi waruhusiwe kujibu kwenye discussions.</div>
+              </div>
+            </label>
+            {% for error in form.allow_parent_replies.errors %}
+              <div class="af-error">{{ error }}</div>
+            {% endfor %}
+
+            <label class="af-check">
+              {{ form.allow_teacher_reply }}
+              <div>
+                <div class="af-check-title">Allow teacher replies</div>
+                <div class="af-check-sub">Walimu au academic waruhusiwe kushiriki replies.</div>
+              </div>
+            </label>
+            {% for error in form.allow_teacher_reply.errors %}
+              <div class="af-error">{{ error }}</div>
+            {% endfor %}
+
+            <label class="af-check">
+              {{ form.is_active }}
+              <div>
+                <div class="af-check-title">Active forum</div>
+                <div class="af-check-sub">Forum itaonekana na kutumika mara moja ikiwa active.</div>
+              </div>
+            </label>
+            {% for error in form.is_active.errors %}
+              <div class="af-error">{{ error }}</div>
+            {% endfor %}
+
+            <label class="af-check">
+              {{ form.is_archived }}
+              <div>
+                <div class="af-check-title">Archived</div>
+                <div class="af-check-sub">Tumia hii kama forum imehifadhiwa lakini haijafutwa.</div>
+              </div>
+            </label>
+            {% for error in form.is_archived.errors %}
+              <div class="af-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="af-actions">
+            <div class="af-actions-left">
+              <a href="{{ back_url }}" class="af-btn af-btn-soft">
+                <i class="bi bi-arrow-left"></i>
+                <span>Cancel</span>
+              </a>
+            </div>
+
+            <div class="af-actions-right">
+              <button type="button" class="af-btn af-btn-soft" id="afResetPreviewBtn">
+                <i class="bi bi-arrow-clockwise"></i>
+                <span>Reset preview</span>
+              </button>
+
+              <button type="submit" class="af-btn af-btn-primary">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>{% if forum %}Save changes{% else %}Create forum{% endif %}</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="af-side af-preview">
+      <section class="af-preview-card">
+        <div class="af-preview-head">
+          <div class="af-preview-avatar">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div>
+            <div class="af-preview-title" id="afPreviewTitle">
+              {% if form.title.value %}
+                {{ form.title.value }}
+              {% elif forum and forum.title %}
+                {{ forum.title }}
+              {% else %}
+                Forum preview itaonekana hapa
+              {% endif %}
+            </div>
+            <div class="af-preview-meta" id="afPreviewMeta">
+              Hii ni preview ya jinsi forum itakavyoonekana kabla ya kusave.
+            </div>
+          </div>
+        </div>
+
+        <div class="af-preview-body">
+          <div class="af-badges">
+            <span class="af-badge is-muted" id="afClassBadge">
+              <i class="bi bi-mortarboard"></i>
+              <span>No class selected</span>
+            </span>
+
+            <span class="af-badge is-muted" id="afSubjectBadge">
+              <i class="bi bi-journal-text"></i>
+              <span>No subject selected</span>
+            </span>
+
+            <span class="af-badge is-muted" id="afForumTypeBadge">
+              <i class="bi bi-diagram-3"></i>
+              <span>No type selected</span>
+            </span>
+
+            <span class="af-badge {% if form.is_active.value or forum.is_active %}is-active{% else %}is-inactive{% endif %}" id="afStatusBadge">
+              <i class="bi bi-broadcast"></i>
+              <span>{% if form.is_active.value or forum.is_active %}Active{% else %}Inactive{% endif %}</span>
+            </span>
+          </div>
+
+          <div class="af-preview-text" id="afPreviewDescription">
+            {% if form.description.value %}
+              {{ form.description.value }}
+            {% elif forum and forum.description %}
+              {{ forum.description }}
+            {% else %}
+              Weka maelezo ya forum hapa ili preview ionyeshe kusudi lake na matumizi yake.
+            {% endif %}
+          </div>
+
+          <div class="af-mini">
+            <div class="af-mini-title">Quick guidance</div>
+            <div class="af-mini-sub" id="afDynamicHint">
+              Forum nzuri huwa na title wazi, forum type, context ya darasa au somo, na moderator anayejulikana.
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    function byId(id) {
+      return id ? document.getElementById(id) : null;
+    }
+
+    const titleInput = byId("{{ form.title.id_for_label }}");
+    const descInput = byId("{{ form.description.id_for_label }}");
+    const forumTypeInput = byId("{{ form.forum_type.id_for_label }}");
+    const classInput = byId("{{ form.student_class.id_for_label }}");
+    const subjectInput = byId("{{ form.subject.id_for_label }}");
+    const moderatorInput = byId("{{ form.moderated_by.id_for_label }}");
+    const statusInput = byId("{{ form.is_active.id_for_label }}");
+
+    const previewTitle = byId("afPreviewTitle");
+    const previewMeta = byId("afPreviewMeta");
+    const previewDescription = byId("afPreviewDescription");
+    const classBadge = byId("afClassBadge");
+    const subjectBadge = byId("afSubjectBadge");
+    const forumTypeBadge = byId("afForumTypeBadge");
+    const statusBadge = byId("afStatusBadge");
+    const dynamicHint = byId("afDynamicHint");
+    const titleCount = byId("afTitleCount");
+    const descCount = byId("afDescCount");
+    const resetBtn = byId("afResetPreviewBtn");
+
+    function getSelectedText(selectEl) {
+      if (!selectEl || selectEl.tagName !== "SELECT") return "";
+      const option = selectEl.options[selectEl.selectedIndex];
+      const text = option ? option.text.trim() : "";
+      if (!text || text === "---------") return "";
+      return text;
+    }
+
+    function setBadge(badgeEl, value, emptyText) {
+      if (!badgeEl) return;
+      const span = badgeEl.querySelector("span");
+      if (!span) return;
+      const hasValue = !!value;
+      span.textContent = hasValue ? value : emptyText;
+      badgeEl.classList.toggle("is-muted", !hasValue);
+    }
+
+    function updateCounters() {
+      if (titleInput && titleCount) titleCount.textContent = (titleInput.value || "").trim().length;
+      if (descInput && descCount) descCount.textContent = (descInput.value || "").trim().length;
+    }
+
+    function updatePreview() {
+      const titleValue = titleInput ? (titleInput.value || "").trim() : "";
+      const descValue = descInput ? (descInput.value || "").trim() : "";
+      const forumTypeValue = getSelectedText(forumTypeInput);
+      const classValue = getSelectedText(classInput);
+      const subjectValue = getSelectedText(subjectInput);
+      const moderatorValue = getSelectedText(moderatorInput);
+      const isActive = !!(statusInput && statusInput.checked);
+
+      if (previewTitle) {
+        previewTitle.textContent = titleValue || "Forum preview itaonekana hapa";
+      }
+
+      if (previewDescription) {
+        previewDescription.textContent = descValue || "Weka maelezo ya forum hapa ili preview ionyeshe kusudi lake na matumizi yake.";
+      }
+
+      setBadge(classBadge, classValue, "No class selected");
+      setBadge(subjectBadge, subjectValue, "No subject selected");
+      setBadge(forumTypeBadge, forumTypeValue, "No type selected");
+
+      if (statusBadge) {
+        const span = statusBadge.querySelector("span");
+        if (span) span.textContent = isActive ? "Active" : "Inactive";
+        statusBadge.classList.toggle("is-active", isActive);
+        statusBadge.classList.toggle("is-inactive", !isActive);
+      }
+
+      if (previewMeta) {
+        const parts = [];
+        if (forumTypeValue) parts.push(forumTypeValue);
+        if (classValue) parts.push(classValue);
+        if (subjectValue) parts.push(subjectValue);
+        if (moderatorValue) parts.push("Moderator: " + moderatorValue);
+        previewMeta.textContent = parts.length
+          ? parts.join(" • ")
+          : "Hii ni preview ya jinsi forum itakavyoonekana kabla ya kusave.";
+      }
+
+      if (dynamicHint) {
+        if (!titleValue) {
+          dynamicHint.textContent = "Anza kwa kuweka title ya forum inayoeleweka.";
+        } else if (!forumTypeValue) {
+          dynamicHint.textContent = "Chagua forum type ili mfumo ujue context ya forum hii.";
+        } else if (!classValue && !subjectValue) {
+          dynamicHint.textContent = "Ni vizuri forum iwe na class au subject context pale inapohitajika.";
+        } else if (!moderatorValue) {
+          dynamicHint.textContent = "Chagua moderator ili forum isimamiwe vizuri.";
+        } else {
+          dynamicHint.textContent = "Muonekano uko vizuri. Unaweza sasa kusave forum hii.";
+        }
+      }
+
+      updateCounters();
+    }
+
+    [titleInput, descInput, forumTypeInput, classInput, subjectInput, moderatorInput, statusInput].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", updatePreview);
+      el.addEventListener("change", updatePreview);
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        if (titleInput) titleInput.value = "";
+        if (descInput) descInput.value = "";
+        if (forumTypeInput) forumTypeInput.selectedIndex = 0;
+        if (classInput) classInput.selectedIndex = 0;
+        if (subjectInput) subjectInput.selectedIndex = 0;
+        if (moderatorInput) moderatorInput.selectedIndex = 0;
+        if (statusInput) statusInput.checked = true;
+        updatePreview();
+      });
+    }
+
+    updatePreview();
+  })();
+</script>
+{% endblock %}

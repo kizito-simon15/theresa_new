@@ -1,0 +1,144 @@
+{# templates/results/confirm_delete.html #}
+{% extends "base.html" %}
+{% block extra_css %}{% include "results/_ui_assets.html" %}{% endblock %}
+{% load static %}
+
+{% block title %}Confirm Delete{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  {# Fallback URLs for the Cancel button #}
+  {% url 'result:window-list'    as window_list_url %}
+  {% url 'result:weighting-list' as weighting_list_url %}
+  {% url 'result:combine-list'   as combine_list_url %}
+  {% url 'result:assign-list'    as assign_list_url %}
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-danger">
+        <div class="card-header bg-danger text-white">
+          <h5 class="mb-0">
+            {# Header: pick type without using _meta #}
+            {% if object.status %}
+              Delete Exam Window
+            {% elif object.target_exam_type %}
+              Delete Cross-window Scheme
+            {% elif object.role %}
+              Delete Teaching Assignment
+            {% elif object.exam_type and object.components %}
+              Delete Weighting Scheme
+            {% else %}
+              Confirm Deletion
+            {% endif %}
+          </h5>
+        </div>
+
+        <div class="card-body">
+          <p class="lead mb-3">Are you sure you want to permanently delete this item?</p>
+
+          {# Item-specific details ------------------------------------------------ #}
+          <dl class="row small mb-3">
+            {# ExamWindow: has .status, .session, .term, .exam_type #}
+            {% if object.status %}
+              <dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ object.name }}</dd>
+              <dt class="col-sm-3">Session</dt><dd class="col-sm-9">{{ object.session }}</dd>
+              <dt class="col-sm-3">Term</dt><dd class="col-sm-9">{{ object.term }}</dd>
+              <dt class="col-sm-3">Exam Type</dt><dd class="col-sm-9">{{ object.exam_type }}</dd>
+              <dt class="col-sm-3">Status</dt>
+              <dd class="col-sm-9"><span class="badge text-bg-secondary">{{ object.get_status_display|default:object.status }}</span></dd>
+
+              <div class="alert alert-info mt-3 mb-0">
+                This will also delete <strong>{{ object.mark_entries.count }}</strong> mark entries and
+                <strong>{{ object.aggregates.count }}</strong> result aggregates related to this window.
+              </div>
+
+            {# CrossWindowScheme: has .target_exam_type #}
+            {% elif object.target_exam_type %}
+              <dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ object.name }}</dd>
+              <dt class="col-sm-3">Target Exam</dt><dd class="col-sm-9">{{ object.target_exam_type }}</dd>
+              <dt class="col-sm-3">Class Scope</dt><dd class="col-sm-9">{{ object.student_class|default:"All" }}</dd>
+              <dt class="col-sm-3">Components</dt><dd class="col-sm-9">{{ object.components.count }}</dd>
+
+              <div class="alert alert-warning mt-3 mb-0">
+                Deleting this scheme will remove its weighted components. Published results aren’t changed retrospectively.
+              </div>
+
+            {# TeachingAssignment: has .role, .student_class, .subject #}
+            {% elif object.role %}
+              <dt class="col-sm-3">Staff</dt><dd class="col-sm-9">{{ object.staff }}</dd>
+              <dt class="col-sm-3">User</dt><dd class="col-sm-9">{{ object.user|default:"—" }}</dd>
+              <dt class="col-sm-3">Class</dt><dd class="col-sm-9">{{ object.student_class }}</dd>
+              <dt class="col-sm-3">Subject</dt><dd class="col-sm-9">{{ object.subject }}</dd>
+              <dt class="col-sm-3">Role</dt><dd class="col-sm-9">{{ object.get_role_display|default:object.role|default:"—" }}</dd>
+              <dt class="col-sm-3">Session/Term</dt>
+              <dd class="col-sm-9">
+                {{ object.session|default:"All" }} / {{ object.term|default:"All" }}
+              </dd>
+              <dt class="col-sm-3">Active</dt>
+              <dd class="col-sm-9">
+                {% if object.active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}
+              </dd>
+              {% if object.valid_from or object.valid_to %}
+                <dt class="col-sm-3">Validity</dt>
+                <dd class="col-sm-9">
+                  {{ object.valid_from|date:"Y-m-d"|default:"—" }} → {{ object.valid_to|date:"Y-m-d"|default:"—" }}
+                </dd>
+              {% endif %}
+
+              <div class="alert alert-warning mt-3 mb-0">
+                This only removes the assignment mapping. The staff record and user account remain intact.
+              </div>
+
+            {# WeightingScheme: has .exam_type and .components but no .status/.role/.target_exam_type #}
+            {% elif object.exam_type and object.components %}
+              <dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ object.name }}</dd>
+              <dt class="col-sm-3">Exam Type</dt><dd class="col-sm-9">{{ object.exam_type }}</dd>
+              <dt class="col-sm-3">Class Scope</dt><dd class="col-sm-9">{{ object.student_class|default:"All" }}</dd>
+              <dt class="col-sm-3">Components</dt><dd class="col-sm-9">{{ object.components.count }}</dd>
+              <dt class="col-sm-3">Used by Windows</dt><dd class="col-sm-9">{{ object.exam_windows.count }}</dd>
+
+              <div class="alert alert-warning mt-3 mb-0">
+                Deleting this scheme will remove its components. Any exam window referencing it will
+                continue to work, but its weighting will become unset.
+              </div>
+
+            {% else %}
+              <dt class="col-sm-3">Object</dt><dd class="col-sm-9">{{ object }}</dd>
+            {% endif %}
+          </dl>
+
+          <div class="alert alert-danger d-flex align-items-center gap-2 mt-3" role="alert">
+            <span class="fw-bold">Warning:</span> This action cannot be undone.
+          </div>
+
+          <form method="post" class="mt-3">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+              {# Cancel: prefer referrer; else route per detected type #}
+              <a class="btn btn-outline-secondary"
+                 href="
+                   {% if request.META.HTTP_REFERER %}{{ request.META.HTTP_REFERER }}
+                   {% elif object.status %}{{ window_list_url }}
+                   {% elif object.target_exam_type %}{{ combine_list_url }}
+                   {% elif object.role %}{{ assign_list_url }}
+                   {% elif object.exam_type and object.components %}{{ weighting_list_url }}
+                   {% else %}/{% endif %}
+                 ">
+                Cancel
+              </a>
+
+              <button type="submit" class="btn btn-danger">
+                {% if object.role %}Delete Assignment{% else %}Delete{% endif %}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card-footer text-muted small">
+          <span class="me-2">Object:</span> <code>{{ object }}</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

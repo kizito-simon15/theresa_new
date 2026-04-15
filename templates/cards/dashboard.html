@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Result Cards • Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --rc-primary:#1e3a8a;
+  --rc-accent:#d97706;
+  --rc-success:#16a34a;
+  --rc-warning:#eab308;
+}
+
+/* ===== HERO (same width as content, no extra side padding) ===== */
+.title-section {
+  background: linear-gradient(135deg, var(--rc-primary), var(--rc-accent));
+  color: #fff;
+  border-radius: 0 0 18px 18px;
+  text-align: center;
+  padding: 1.1rem 0 1rem;   /* vertical only */
+  box-shadow: 0 12px 30px rgba(15,23,42,.25);
+}
+.title-section h2{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  font-size:clamp(1.6rem,4.5vw,1.9rem);
+  font-weight:700;
+  margin:0;
+}
+.title-section p{
+  font-size:clamp(.86rem,3.5vw,.96rem);
+  opacity:.93;
+  margin:.4rem 0 0;
+}
+
+/* ===== KPI STRIP (no horizontal padding – just vertical) ===== */
+.kpi-section{
+  background:#f9fafb;
+  padding:1rem 0 1.1rem;   /* vertical only */
+}
+.kpi-metrics{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:.9rem;
+  margin-bottom:.9rem;
+}
+.kpi-card{
+  background:#ffffff;
+  border-radius:15px;
+  padding:.85rem 1rem;
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  box-shadow:0 6px 18px rgba(15,23,42,.12);
+  border:1px solid #e5e7eb;
+}
+.kpi-icon{
+  width:40px;
+  height:40px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.3rem;
+  background:#eff6ff;
+}
+.kpi-body{ flex:1; min-width:0; }
+.kpi-label{
+  font-size:.8rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:#6b7280;
+}
+.kpi-value{
+  font-size:1.45rem;
+  font-weight:800;
+  color:#0f172a;
+  line-height:1.2;
+}
+.kpi-sub{
+  font-size:.78rem;
+  color:#9ca3af;
+}
+
+/* same pill buttons as student list */
+.btn-primary-add,
+.btn-register-term{
+  border-radius:25px;
+  font-weight:600;
+  background:var(--rc-primary);
+  border:none;
+  color:#fff;
+  font-size:.9rem;
+  padding:.7rem 1.7rem;
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  margin:.25rem .35rem;
+  transition:background .18s, transform .18s, box-shadow .18s;
+  box-shadow:0 10px 25px rgba(37,99,235,.35);
+}
+.btn-register-term{ background:#0f766e; }
+.btn-primary-add:hover,
+.btn-register-term:hover{
+  transform:translateY(-2px);
+  box-shadow:0 14px 30px rgba(15,23,42,.3);
+  filter:brightness(1.05);
+}
+
+/* ===== BATCH STATUS CHIPS (no horizontal padding) ===== */
+.status-wrap{
+  padding:0 0 1rem;   /* vertical only */
+}
+.status-title{
+  font-size:.82rem;
+  font-weight:700;
+  color:#6b7280;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  margin-bottom:.35rem;
+}
+.status-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+}
+.status-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.25rem .7rem;
+  border-radius:999px;
+  font-size:.78rem;
+  font-weight:600;
+  background:#e0f2fe;
+  color:#0f172a;
+  border:1px solid #bae6fd;
+}
+
+/* ===== LOWER LAYOUT – flush with edges ===== */
+.rc-layout{
+  padding:0 0 1.5rem;  /* vertical only */
+}
+.rc-card{
+  background:#ffffff;
+  border-radius:18px;
+  box-shadow:0 8px 22px rgba(15,23,42,.1);
+  border:1px solid #e5e7eb;
+  overflow:hidden;
+  height:100%;
+}
+.rc-card-header{
+  padding:.8rem 1rem;
+  border-bottom:1px solid #e5e7eb;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:.75rem;
+}
+.rc-card-title{
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  color:#9ca3af;
+  font-weight:700;
+}
+.rc-card-sub{
+  font-size:.8rem;
+  color:#6b7280;
+}
+.rc-card-body{
+  padding:.75rem 0;
+}
+
+/* table inside Recent Batches */
+.rc-table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:.85rem;
+}
+.rc-table thead{
+  background:#f1f5f9;
+}
+.rc-table thead th{
+  padding:.65rem 1rem;
+  border:none;
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:#64748b;
+  white-space:nowrap;
+}
+.rc-table tbody tr:nth-child(even){ background:#f9fafb; }
+.rc-table tbody tr:hover{ background:#e0f2fe; }
+.rc-table tbody td{
+  padding:.65rem 1rem;
+  border:none;
+  vertical-align:middle;
+}
+.badge-soft{
+  border-radius:999px;
+  padding:.16rem .6rem;
+  font-size:.72rem;
+  font-weight:600;
+}
+
+/* recent cards list */
+.rc-recent-list{
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+.rc-recent-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.75rem;
+  padding:.65rem 1rem;
+  border-bottom:1px solid #e5e7eb;
+  font-size:.84rem;
+}
+.rc-recent-item:last-child{border-bottom:none;}
+.rc-recent-main{ max-width:70%; }
+.rc-recent-name a{
+  font-weight:600;
+  color:#1d4ed8;
+  text-decoration:none;
+}
+.rc-recent-name a:hover{ text-decoration:underline; }
+.rc-recent-meta{
+  font-size:.78rem;
+  color:#6b7280;
+}
+.rc-recent-right{text-align:right;}
+.rc-pill{
+  border-radius:999px;
+  padding:.16rem .65rem;
+  font-size:.72rem;
+  font-weight:600;
+}
+.rc-pill-printed{
+  background:#dcfce7;
+  color:#15803d;
+}
+.rc-pill-pending{
+  background:#fef9c3;
+  color:#92400e;
+}
+
+@media(max-width:768px){
+  .kpi-metrics{ grid-template-columns:1fr 1fr; }
+}
+@media(max-width:576px){
+  .kpi-metrics{ grid-template-columns:1fr; }
+  .rc-card-header{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+}
+</style>
+{% endblock extra_css %}
+
+{% block content %}
+
+<div class="title-section">
+  <h2>📊 Result Cards Dashboard</h2>
+  <p>Quick overview for cards, batches and printing status across the school.</p>
+</div>
+
+<div class="kpi-section">
+  <div class="kpi-metrics">
+    <div class="kpi-card">
+      <div class="kpi-icon">📄</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Total Cards</div>
+        <div class="kpi-value">{{ stats.cards_total|default:0 }}</div>
+        <div class="kpi-sub">Across all sessions, terms &amp; classes</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🖨️</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Printed</div>
+        <div class="kpi-value text-success">{{ stats.cards_printed|default:0 }}</div>
+        <div class="kpi-sub text-success">
+          {{ stats.cards_printed_pct|default:0 }}% printed
+        </div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">⏳</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Pending Print</div>
+        <div class="kpi-value text-warning">{{ stats.cards_unprinted|default:0 }}</div>
+        <div class="kpi-sub">Cards not yet marked as printed</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🗂️</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Batches</div>
+        <div class="kpi-value text-primary">{{ stats.batches_total|default:0 }}</div>
+        <div class="kpi-sub">Configured result card batches</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center">
+    <a href="{% url 'result:card-batch-create' %}" class="btn-primary-add">
+      <span>✨</span> New Batch
+    </a>
+    <a href="{% url 'result:card-template-list' %}" class="btn-register-term">
+      <span>🎨</span> Card Templates
+    </a>
+  </div>
+</div>
+
+<div class="status-wrap">
+  <div class="status-title">Batch status</div>
+  <div class="status-chips">
+    {% for row in status_counts %}
+      <span class="status-chip">
+        <span>{{ row.status|default:"Unknown"|title }}</span>
+        <span>• {{ row.count }}</span>
+      </span>
+    {% empty %}
+      <span class="text-muted small">No batches yet.</span>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="rc-layout">
+  <div class="row g-3">
+    <!-- Recent batches -->
+    <div class="col-lg-7">
+      <div class="rc-card">
+        <div class="rc-card-header">
+          <div>
+            <div class="rc-card-title">Recent batches</div>
+            <div class="rc-card-sub">Last 5 batches created or updated</div>
+          </div>
+          <a href="{% url 'result:card-batch-list' %}"
+             class="btn btn-sm btn-outline-primary rounded-pill">
+            View all
+          </a>
+        </div>
+        <div class="rc-card-body">
+          <div class="table-responsive">
+            <table class="rc-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Context</th>
+                  <th class="text-center">Cards</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+              {% for b in recent_batches %}
+                <tr>
+                  <td class="fw-semibold">
+                    <a href="{% url 'result:card-batch-detail' b.pk %}"
+                       class="text-decoration-none text-primary">
+                      {{ b.title }}
+                    </a>
+                  </td>
+                  <td class="small text-muted">
+                    {{ b.session }} • {{ b.term }} • {{ b.student_class }}<br>
+                    <span class="text-info">{{ b.exam_type }}</span>
+                  </td>
+                  <td class="text-center small">
+                    {{ b.cards.count }}
+                  </td>
+                  <td class="small">
+                    <span class="badge-soft bg-slate-100 text-uppercase">
+                      {{ b.status }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <a href="{% url 'result:card-batch-detail' b.pk %}"
+                       class="btn btn-xs btn-outline-primary rounded-pill">
+                      Open
+                    </a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-4">
+                    No batches yet.
+                    <a href="{% url 'result:card-batch-create' %}">Create the first batch</a>.
+                  </td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent cards -->
+    <div class="col-lg-5">
+      <div class="rc-card h-100 d-flex flex-column">
+        <div class="rc-card-header">
+          <div>
+            <div class="rc-card-title">Recent cards</div>
+            <div class="rc-card-sub">Last 5 generated cards</div>
+          </div>
+        </div>
+        <div class="rc-card-body flex-grow-1">
+          {% if recent_cards %}
+            <ul class="rc-recent-list">
+              {% for c in recent_cards %}
+                <li class="rc-recent-item">
+                  <div class="rc-recent-main">
+                    <div class="rc-recent-name">
+                      <a href="{% url 'result:card-detail' c.pk %}">
+                        {{ c.student }}
+                      </a>
+                    </div>
+                    <div class="rc-recent-meta">
+                      {{ c.batch.student_class }} • {{ c.batch.session }} / {{ c.batch.term }} • {{ c.batch.exam_type }}
+                    </div>
+                  </div>
+                  <div class="rc-recent-right">
+                    {% if c.printed %}
+                      <div class="rc-pill rc-pill-printed">
+                        <i class="bi bi-printer me-1"></i>Printed
+                      </div>
+                    {% else %}
+                      <div class="rc-pill rc-pill-pending">
+                        Pending
+                      </div>
+                    {% endif %}
+                    {% if c.position_in_class %}
+                      <div class="mt-1 small text-muted">
+                        Position #{{ c.position_in_class }}
+                      </div>
+                    {% endif %}
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div class="px-3 py-3 text-muted small">
+              No cards generated yet.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

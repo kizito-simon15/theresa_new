@@ -1,0 +1,944 @@
+{% extends "academic/base.html" %}
+{% load humanize %}
+
+{% block title %}Exam Window • {{ object.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .awd-shell{
+    --awd-text:#0f172a;
+    --awd-muted:#64748b;
+    --awd-line:#e2e8f0;
+    --awd-soft:#f8fafc;
+    --awd-soft-blue:#eef2ff;
+    --awd-soft-sky:#f8fbff;
+    --awd-blue:#1d4ed8;
+    --awd-indigo:#312e81;
+    --awd-green:#15803d;
+    --awd-red:#b91c1c;
+    --awd-orange:#c2410c;
+    --awd-cyan:#0369a1;
+    --awd-shadow:0 12px 28px rgba(15,23,42,.06);
+    color:var(--awd-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .awd-shell{
+    --awd-text:#e5e7eb;
+    --awd-muted:#94a3b8;
+    --awd-line:rgba(255,255,255,.10);
+    --awd-soft:#111827;
+    --awd-soft-blue:#172036;
+    --awd-soft-sky:#121b2c;
+    --awd-indigo:#c7d2fe;
+    --awd-shadow:0 16px 34px rgba(0,0,0,.28);
+  }
+
+  .awd-btn{
+    border-radius:999px !important;
+    font-weight:800;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .awd-topbar{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:10px;
+    border:1px solid #c7d2fe;
+    background:#eef2ff;
+    box-shadow:var(--awd-shadow);
+    border-radius:14px;
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .awd-topbar{
+    background:#172036;
+    border-color:rgba(199,210,254,.20);
+  }
+
+  .awd-topbar td{
+    padding:16px 18px;
+    vertical-align:top;
+  }
+
+  .awd-brand-title{
+    font-size:22px;
+    font-weight:800;
+    color:var(--awd-indigo);
+    margin:0 0 3px 0;
+    line-height:1.1;
+    letter-spacing:.2px;
+  }
+
+  .awd-brand-sub{
+    font-size:11px;
+    color:var(--awd-muted);
+    margin:0;
+    line-height:1.6;
+  }
+
+  .awd-tag{
+    display:inline-flex;
+    align-items:center;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:800;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+    margin-bottom:6px;
+  }
+
+  .awd-top-value{
+    font-size:24px;
+    font-weight:800;
+    color:var(--awd-text);
+    line-height:1.1;
+  }
+
+  .awd-top-note{
+    font-size:10px;
+    color:var(--awd-muted);
+    margin-top:3px;
+  }
+
+  .right{ text-align:right; }
+
+  .awd-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:9px;
+  }
+
+  .awd-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:800;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+  }
+
+  html[data-theme="dark"] .awd-chip,
+  html[data-theme="dark"] .awd-tag{
+    color:#c7d2fe;
+    background:rgba(224,231,255,.08);
+    border-color:rgba(199,210,254,.20);
+  }
+
+  .awd-status-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:800;
+    border:1px solid var(--awd-line);
+    background:#fff;
+  }
+
+  .awd-status-open{
+    background:#dcfce7;
+    color:#15803d;
+    border-color:#bbf7d0;
+  }
+
+  .awd-status-locked{
+    background:#ffedd5;
+    color:#c2410c;
+    border-color:#fdba74;
+  }
+
+  .awd-status-closed{
+    background:#e2e8f0;
+    color:#475569;
+    border-color:#cbd5e1;
+  }
+
+  .awd-status-published{
+    background:#dbeafe;
+    color:#1d4ed8;
+    border-color:#bfdbfe;
+  }
+
+  .awd-status-draft{
+    background:#f8fafc;
+    color:#475569;
+    border-color:#e2e8f0;
+  }
+
+  .awd-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.55fr) 360px;
+    gap:12px;
+  }
+
+  .awd-main,
+  .awd-side{
+    min-width:0;
+  }
+
+  .awd-card{
+    border:1px solid var(--awd-line);
+    border-radius:16px;
+    background:#fff;
+    box-shadow:var(--awd-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .awd-card{
+    background:#0f172a;
+  }
+
+  .awd-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:12px 14px;
+    border-bottom:1px solid var(--awd-line);
+    background:var(--awd-soft);
+  }
+
+  .awd-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--awd-text);
+  }
+
+  .awd-card-head span{
+    font-size:10px;
+    color:var(--awd-muted);
+    font-weight:700;
+  }
+
+  .awd-card-body{
+    padding:12px;
+  }
+
+  .awd-meta-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .awd-meta-box{
+    border:1px solid #dbeafe;
+    background:#f8fbff;
+    padding:10px 12px;
+    border-radius:12px;
+    min-height:74px;
+    box-shadow:var(--awd-shadow);
+  }
+
+  html[data-theme="dark"] .awd-meta-box{
+    background:#121b2c;
+    border-color:rgba(191,219,254,.18);
+  }
+
+  .awd-meta-label{
+    font-size:10px;
+    color:var(--awd-muted);
+    text-transform:uppercase;
+    font-weight:800;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .awd-meta-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--awd-text);
+    line-height:1.25;
+  }
+
+  .awd-meta-sub{
+    font-size:10px;
+    color:var(--awd-muted);
+    font-weight:700;
+    margin-top:3px;
+  }
+
+  .awd-green{ color:var(--awd-green); }
+  .awd-red{ color:var(--awd-red); }
+  .awd-orange{ color:var(--awd-orange); }
+  .awd-blue{ color:var(--awd-blue); }
+  .awd-cyan{ color:var(--awd-cyan); }
+
+  .awd-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .awd-info-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .awd-info-box{
+    border:1px solid var(--awd-line);
+    background:var(--awd-soft);
+    border-radius:12px;
+    padding:10px 12px;
+  }
+
+  .awd-info-box .k{
+    font-size:10px;
+    text-transform:uppercase;
+    font-weight:800;
+    color:var(--awd-muted);
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .awd-info-box .v{
+    font-size:13px;
+    font-weight:800;
+    color:var(--awd-text);
+    line-height:1.4;
+  }
+
+  .awd-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 9px;
+    font-size:10px;
+    font-weight:800;
+    border-radius:999px;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .awd-badge-ok{
+    background:#dcfce7;
+    color:#15803d;
+    border-color:#bbf7d0;
+  }
+
+  .awd-badge-info{
+    background:#dbeafe;
+    color:#1d4ed8;
+    border-color:#bfdbfe;
+  }
+
+  .awd-badge-warn{
+    background:#ffedd5;
+    color:#c2410c;
+    border-color:#fdba74;
+  }
+
+  .awd-badge-danger{
+    background:#fee2e2;
+    color:#b91c1c;
+    border-color:#fecaca;
+  }
+
+  .awd-badge-soft{
+    background:#f8fafc;
+    color:#475569;
+    border-color:#e2e8f0;
+  }
+
+  .awd-note-box{
+    border:1px dashed #cbd5e1;
+    background:var(--awd-soft);
+    border-radius:10px;
+    padding:10px;
+    min-height:72px;
+    font-size:11px;
+    color:var(--awd-muted);
+    line-height:1.6;
+    font-weight:700;
+  }
+
+  .awd-mini-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .awd-mini-item{
+    border:1px solid var(--awd-line);
+    background:var(--awd-soft);
+    border-radius:12px;
+    padding:10px 12px;
+  }
+
+  .awd-mini-title{
+    font-size:12px;
+    font-weight:800;
+    color:var(--awd-text);
+    margin-bottom:4px;
+  }
+
+  .awd-mini-sub{
+    font-size:10px;
+    color:var(--awd-muted);
+    font-weight:700;
+    line-height:1.5;
+  }
+
+  .awd-table-wrap{
+    overflow:auto;
+  }
+
+  .awd-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+    min-width:820px;
+  }
+
+  .awd-table thead th{
+    background:#eff6ff;
+    color:#1e3a8a;
+    font-size:10px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.35px;
+    border-bottom:1px solid #dbeafe;
+    padding:10px 8px;
+    white-space:nowrap;
+    text-align:left;
+  }
+
+  html[data-theme="dark"] .awd-table thead th{
+    background:#172036;
+    color:#c7d2fe;
+    border-bottom:1px solid rgba(199,210,254,.15);
+  }
+
+  .awd-table td{
+    border-bottom:1px solid var(--awd-line);
+    padding:10px 8px;
+    font-size:12px;
+    vertical-align:middle;
+    color:var(--awd-text);
+  }
+
+  .awd-table tbody tr:nth-child(even) td{
+    background:rgba(148,163,184,.03);
+  }
+
+  .awd-progress{
+    height:9px;
+    border-radius:999px;
+    background:#e2e8f0;
+    overflow:hidden;
+    min-width:80px;
+  }
+
+  .awd-progress > span{
+    display:block;
+    height:100%;
+    border-radius:999px;
+    background:linear-gradient(90deg,#2563eb,#06b6d4);
+  }
+
+  .awd-cell-stat{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .awd-center{text-align:center;}
+  .awd-right{text-align:right;}
+
+  .awd-empty{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:2rem 1rem;
+  }
+
+  .awd-empty-icon{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#e0e7ff,#c7d2fe);
+    color:#4338ca;
+    font-size:1.25rem;
+    margin-bottom:.7rem;
+  }
+
+  .awd-empty h5{
+    margin:0 0 .2rem;
+    font-size:14px;
+    font-weight:800;
+    color:var(--awd-text);
+  }
+
+  .awd-empty p{
+    margin:0;
+    font-size:11px;
+    line-height:1.5;
+    color:var(--awd-muted);
+  }
+
+  .awd-divider{
+    height:1px;
+    background:var(--awd-line);
+    margin:10px 0;
+  }
+
+  .awd-weight-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+
+  @media (max-width: 1200px){
+    .awd-grid{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width: 768px){
+    .awd-topbar,
+    .awd-topbar tr,
+    .awd-topbar td{
+      display:block;
+      width:100% !important;
+      text-align:left !important;
+    }
+
+    .awd-meta-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .awd-info-grid{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width: 576px){
+    .awd-meta-grid{ grid-template-columns:1fr; }
+    .awd-actions{ flex-direction:column; }
+    .awd-actions .btn{ width:100%; justify-content:center; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="awd-shell">
+
+  <table class="awd-topbar">
+    <tr>
+      <td style="width:62%;">
+        <div class="awd-brand-title">EXAM WINDOW DETAIL</div>
+        <p class="awd-brand-sub">
+          Full overview of scope, lifecycle, moderation posture, and class-subject entry coverage for this exam window.
+        </p>
+
+        <div class="awd-chip-row">
+          <span class="awd-chip"><i class="bi bi-calendar-event"></i> {{ object.session }}</span>
+          <span class="awd-chip"><i class="bi bi-calendar3"></i> {{ object.term }}</span>
+          <span class="awd-chip"><i class="bi bi-ui-checks-grid"></i> {{ object.exam_type }}</span>
+
+          {% if object.status == "open" %}
+            <span class="awd-status-pill awd-status-open">Open</span>
+          {% elif object.status == "locked" %}
+            <span class="awd-status-pill awd-status-locked">Locked</span>
+          {% elif object.status == "closed" %}
+            <span class="awd-status-pill awd-status-closed">Closed</span>
+          {% elif object.status == "published" %}
+            <span class="awd-status-pill awd-status-published">Published</span>
+          {% else %}
+            <span class="awd-status-pill awd-status-draft">Draft</span>
+          {% endif %}
+        </div>
+      </td>
+      <td class="right" style="width:38%;">
+        <div class="awd-tag">Window Detail</div>
+        <div class="awd-top-value">{{ object.name }}</div>
+        <div class="awd-top-note">
+          Created {{ object.created_at|date:"d M Y, H:i" }}
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="awd-meta-grid">
+    <div class="awd-meta-box">
+      <div class="awd-meta-label">Draft Entries</div>
+      <div class="awd-meta-value">{{ status_counts.draft|default:0|intcomma }}</div>
+      <div class="awd-meta-sub">Not yet submitted</div>
+    </div>
+    <div class="awd-meta-box">
+      <div class="awd-meta-label">Submitted</div>
+      <div class="awd-meta-value awd-orange">{{ status_counts.submitted|default:0|intcomma }}</div>
+      <div class="awd-meta-sub">Awaiting moderation</div>
+    </div>
+    <div class="awd-meta-box">
+      <div class="awd-meta-label">Approved</div>
+      <div class="awd-meta-value awd-green">{{ status_counts.approved|default:0|intcomma }}</div>
+      <div class="awd-meta-sub">Ready for release</div>
+    </div>
+    <div class="awd-meta-box">
+      <div class="awd-meta-label">Rejected</div>
+      <div class="awd-meta-value awd-red">{{ status_counts.rejected|default:0|intcomma }}</div>
+      <div class="awd-meta-sub">Need correction</div>
+    </div>
+  </div>
+
+  <div class="awd-grid">
+
+    <div class="awd-main">
+
+      <div class="awd-card">
+        <div class="awd-card-head">
+          <h3>Window Actions</h3>
+          <span>Manage this window</span>
+        </div>
+        <div class="awd-card-body">
+          <div class="awd-actions">
+            <a href="{% url 'academic:window-list' %}" class="btn btn-outline awd-btn">
+              <i class="bi bi-arrow-left"></i> Back to list
+            </a>
+
+            <a href="{% url 'academic:window-edit' object.pk %}" class="btn btn-primary awd-btn">
+              <i class="bi bi-pencil-square"></i> Edit window
+            </a>
+
+            {% if can_manage %}
+            <a href="{% url 'academic:window-status' object.pk %}" class="btn btn-outline-primary awd-btn">
+              <i class="bi bi-sliders2"></i> Change status
+            </a>
+            {% endif %}
+
+            <a href="{% url 'academic:results-index' %}" class="btn btn-outline awd-btn">
+              <i class="bi bi-bar-chart-line"></i> Results index
+            </a>
+
+            {% if can_manage and object.status != "published" %}
+            <a href="{% url 'academic:window-delete' object.pk %}" class="btn btn-outline-danger awd-btn">
+              <i class="bi bi-trash"></i> Delete
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="awd-card">
+        <div class="awd-card-head">
+          <h3>Window Information</h3>
+          <span>Structure & timing</span>
+        </div>
+        <div class="awd-card-body">
+          <div class="awd-info-grid">
+            <div class="awd-info-box">
+              <div class="k">Window Name</div>
+              <div class="v">{{ object.name }}</div>
+            </div>
+
+            <div class="awd-info-box">
+              <div class="k">Status</div>
+              <div class="v">
+                {% if object.get_status_display %}
+                  {{ object.get_status_display }}
+                {% else %}
+                  {{ object.status|title }}
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="awd-info-box">
+              <div class="k">Session</div>
+              <div class="v">{{ object.session }}</div>
+            </div>
+
+            <div class="awd-info-box">
+              <div class="k">Term</div>
+              <div class="v">{{ object.term }}</div>
+            </div>
+
+            <div class="awd-info-box">
+              <div class="k">Exam Type</div>
+              <div class="v">{{ object.exam_type }}</div>
+            </div>
+
+            <div class="awd-info-box">
+              <div class="k">Weighting Scheme</div>
+              <div class="v">
+                {% if object.weighting %}
+                  {{ object.weighting.name }}
+                {% else %}
+                  —
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="awd-info-box">
+              <div class="k">Open From</div>
+              <div class="v">
+                {% if object.open_from %}
+                  {{ object.open_from|date:"d M Y, H:i" }}
+                {% else %}
+                  —
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="awd-info-box">
+              <div class="k">Open To</div>
+              <div class="v">
+                {% if object.open_to %}
+                  {{ object.open_to|date:"d M Y, H:i" }}
+                {% else %}
+                  —
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="awd-info-box">
+              <div class="k">Selected Classes</div>
+              <div class="v">
+                {% if object.classes.exists %}
+                  {{ object.classes.count|intcomma }}
+                {% else %}
+                  All classes
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="awd-info-box">
+              <div class="k">Selected Subjects</div>
+              <div class="v">
+                {% if object.subjects.exists %}
+                  {{ object.subjects.count|intcomma }}
+                {% else %}
+                  All subjects
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          {% if object.weighting and object.weighting.components.exists %}
+          <div class="awd-divider"></div>
+          <div class="awd-mini-title mb-2">Weighting Components</div>
+          <div class="awd-weight-list">
+            {% for comp in object.weighting.components.all %}
+              <span class="awd-badge awd-badge-info">
+                {{ comp.code|default:comp.label }} • {{ comp.weight_pct }}%
+              </span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="awd-card">
+        <div class="awd-card-head">
+          <h3>Coverage Matrix</h3>
+          <span>Class-subject entry progress</span>
+        </div>
+        <div class="awd-card-body">
+          {% if grid %}
+            <div class="awd-table-wrap">
+              <table class="awd-table">
+                <thead>
+                  <tr>
+                    <th style="min-width:170px;">Class</th>
+                    <th style="min-width:180px;">Subject</th>
+                    <th class="awd-center" style="width:90px;">Covered</th>
+                    <th class="awd-right" style="width:100px;">Entered</th>
+                    <th class="awd-right" style="width:100px;">Expected</th>
+                    <th style="min-width:170px;">Progress</th>
+                    <th class="awd-center" style="width:100px;">State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in grid %}
+                    {% for cell in row.cells %}
+                      <tr>
+                        {% if forloop.first %}
+                          <td rowspan="{{ row.cells|length }}">
+                            <strong>{{ row.class }}</strong>
+                            <div class="awd-meta-sub mt-1">
+                              {{ row.cells|length|intcomma }} subject{{ row.cells|length|pluralize }}
+                            </div>
+                          </td>
+                        {% endif %}
+
+                        <td>{{ cell.subject }}</td>
+
+                        <td class="awd-center">
+                          {% if cell.covered %}
+                            <span class="awd-badge awd-badge-ok">Yes</span>
+                          {% else %}
+                            <span class="awd-badge awd-badge-soft">No</span>
+                          {% endif %}
+                        </td>
+
+                        <td class="awd-right">{{ cell.entered|default:0|intcomma }}</td>
+                        <td class="awd-right">{{ cell.expected|default:0|intcomma }}</td>
+
+                        <td>
+                          <div class="awd-cell-stat">
+                            {% with exp=cell.expected|default:0 ent=cell.entered|default:0 %}
+                              {% if exp and exp > 0 %}
+                                <div class="awd-progress">
+                                  <span style="width:{% widthratio ent exp 100 %}%"></span>
+                                </div>
+                                <small class="awd-meta-sub">{% widthratio ent exp 100 %}%</small>
+                              {% else %}
+                                <div class="awd-progress"><span style="width:0%"></span></div>
+                                <small class="awd-meta-sub">0%</small>
+                              {% endif %}
+                            {% endwith %}
+                          </div>
+                        </td>
+
+                        <td class="awd-center">
+                          {% if not cell.covered %}
+                            <span class="awd-badge awd-badge-soft">Out</span>
+                          {% elif cell.expected == 0 %}
+                            <span class="awd-badge awd-badge-soft">Empty</span>
+                          {% elif cell.entered >= cell.expected %}
+                            <span class="awd-badge awd-badge-ok">Done</span>
+                          {% elif cell.entered > 0 %}
+                            <span class="awd-badge awd-badge-warn">Partial</span>
+                          {% else %}
+                            <span class="awd-badge awd-badge-danger">Pending</span>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="awd-empty">
+              <div class="awd-empty-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+              <h5>No coverage data</h5>
+              <p>Hakuna matrix ya class-subject iliyopatikana kwa window hii.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+    <div class="awd-side">
+
+      <div class="awd-card">
+        <div class="awd-card-head">
+          <h3>Lifecycle Notes</h3>
+          <span>Guide</span>
+        </div>
+        <div class="awd-card-body">
+          <div class="awd-note-box">
+            <strong>Draft</strong> ni hatua ya maandalizi.<br>
+            <strong>Open</strong> huruhusu mark entry.<br>
+            <strong>Closed</strong> hufunga mark entry.<br>
+            <strong>Locked</strong> hulinda records kwa moderation ya mwisho.<br>
+            <strong>Published</strong> huonyesha matokeo rasmi.
+          </div>
+        </div>
+      </div>
+
+      <div class="awd-card">
+        <div class="awd-card-head">
+          <h3>Scope Summary</h3>
+          <span>Coverage</span>
+        </div>
+        <div class="awd-card-body">
+          <div class="awd-mini-list">
+            <div class="awd-mini-item">
+              <div class="awd-mini-title">Classes</div>
+              <div class="awd-mini-sub">
+                {% if object.classes.exists %}
+                  {{ object.classes.count|intcomma }} class{{ object.classes.count|pluralize }} selected.
+                {% else %}
+                  Window covers all classes.
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="awd-mini-item">
+              <div class="awd-mini-title">Subjects</div>
+              <div class="awd-mini-sub">
+                {% if object.subjects.exists %}
+                  {{ object.subjects.count|intcomma }} subject{{ object.subjects.count|pluralize }} selected.
+                {% else %}
+                  Window covers all subjects.
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="awd-mini-item">
+              <div class="awd-mini-title">Control</div>
+              <div class="awd-mini-sub">
+                {% if can_manage %}
+                  You can edit, change status, and manage lifecycle of this window.
+                {% else %}
+                  You have read-only access for this window view.
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="awd-card">
+        <div class="awd-card-head">
+          <h3>Moderation Snapshot</h3>
+          <span>Current posture</span>
+        </div>
+        <div class="awd-card-body">
+          <div class="awd-mini-list">
+            <div class="awd-mini-item">
+              <div class="awd-mini-title">Submitted Queue</div>
+              <div class="awd-mini-sub">
+                {{ status_counts.submitted|default:0|intcomma }} row{{ status_counts.submitted|default:0|pluralize }} waiting for moderation.
+              </div>
+            </div>
+
+            <div class="awd-mini-item">
+              <div class="awd-mini-title">Approved</div>
+              <div class="awd-mini-sub">
+                {{ status_counts.approved|default:0|intcomma }} row{{ status_counts.approved|default:0|pluralize }} already approved.
+              </div>
+            </div>
+
+            <div class="awd-mini-item">
+              <div class="awd-mini-title">Rejected</div>
+              <div class="awd-mini-sub">
+                {{ status_counts.rejected|default:0|intcomma }} row{{ status_counts.rejected|default:0|pluralize }} need correction or re-entry.
+              </div>
+            </div>
+          </div>
+
+          {% if can_manage %}
+          <div class="awd-divider"></div>
+          <div class="awd-actions">
+            <a href="{% url 'academic:moderation-queue' %}" class="btn btn-outline-primary awd-btn">
+              <i class="bi bi-clipboard-check"></i> Moderation Queue
+            </a>
+            <a href="{% url 'academic:moderation-rejected' %}" class="btn btn-outline-danger awd-btn">
+              <i class="bi bi-x-octagon"></i> Rejected
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}

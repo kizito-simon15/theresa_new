@@ -1,0 +1,309 @@
+{# expenditures/templates/expenditures/processingbatch_form.html #}
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}
+  {% if form.instance.pk %}Edit Processing Batch{% else %}Add Processing Batch{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo:#4f46e5;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --bg:#f5f7ff;
+    --card:#ffffff;
+    --line:#e2e8f0;
+    --soft:#eef2ff;
+    --ok:#16a34a;
+    --danger:#dc2626;
+    --radius:18px;
+  }
+  body{background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+  .wrap{max-width:1200px;margin:0 auto;padding:18px}
+  .shell{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 28px rgba(2,6,23,.10);overflow:hidden}
+  .topbar{
+    background:linear-gradient(90deg, rgba(79,70,229,.95), rgba(99,102,241,.92));
+    color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap
+  }
+  .title{display:flex;align-items:center;gap:10px}
+  .title h1{font-size:1.15rem;margin:0;font-weight:800}
+  .sub{font-size:.82rem;opacity:.9;margin-top:2px}
+  .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{
+    border:0;border-radius:999px;padding:.52rem 1rem;font-weight:800;font-size:.82rem;
+    display:inline-flex;align-items:center;gap:.45rem;text-decoration:none;cursor:pointer
+  }
+  .btn-soft{background:rgba(255,255,255,.18);color:#fff}
+  .btn-save{background:#10b981;color:#06261b}
+  .btn-cancel{background:#111827;color:#fff}
+  .body{padding:16px}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:14px}
+  .sec-title{font-weight:900;margin:0 0 10px 0}
+  .hint{color:var(--muted);font-size:.85rem;margin-top:6px}
+  .search{
+    width:100%;border:1px solid var(--line);border-radius:999px;padding:.55rem .85rem;
+    outline:none;background:#fff
+  }
+  /* radios as cards */
+  .radio-wrap{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+  .radio-wrap ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+  .radio-wrap li{margin:0;padding:0}
+  .radio-wrap label{
+    display:block;border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 12px;
+    cursor:pointer;transition:.15s; background:#fff
+  }
+  .radio-wrap input[type="radio"]{margin-right:10px;transform:translateY(1px)}
+  .radio-wrap label:hover{background:#f8fafc}
+  .radio-wrap input[type="radio"]:checked + label,
+  .radio-wrap label:has(input[type="radio"]:checked){
+    border-color:rgba(79,70,229,.55);box-shadow:0 0 0 4px rgba(79,70,229,.10)
+  }
+  .chip{
+    display:inline-flex;gap:6px;align-items:center;background:var(--soft);color:var(--indigo);
+    padding:.25rem .6rem;border-radius:999px;font-weight:800;font-size:.78rem
+  }
+  .chip-ok{background:#dcfce7;color:#14532d}
+  .err{color:var(--danger);font-size:.82rem;margin-top:6px}
+  .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media(max-width:680px){.form-grid{grid-template-columns:1fr}}
+  .fg{display:flex;flex-direction:column;gap:6px}
+  .lbl{font-weight:800;font-size:.85rem}
+  .ctl, select, textarea{
+    width:100%;border:1px solid var(--line);border-radius:14px;padding:.55rem .75rem;
+    outline:none;background:#fff
+  }
+  .ctl:focus, select:focus, textarea:focus{border-color:rgba(79,70,229,.7);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+  .rowline{border-top:1px dashed var(--line);margin:12px 0}
+  .footer-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const nextUrl = "{{ request.GET.next|default:'' }}";
+
+    // ------- Show/hide bag weight fields -------
+    const inUnit = document.getElementById("id_input_unit");
+    const outUnit = document.getElementById("id_output_unit");
+    const inBWBox = document.querySelector("[data-bw='in']");
+    const outBWBox = document.querySelector("[data-bw='out']");
+
+    function toggleBW(){
+      if(inUnit && inBWBox){
+        inBWBox.style.display = (inUnit.value === "BAG") ? "" : "none";
+      }
+      if(outUnit && outBWBox){
+        outBWBox.style.display = (outUnit.value === "BAG") ? "" : "none";
+      }
+    }
+    toggleBW();
+    if(inUnit) inUnit.addEventListener("change", toggleBW);
+    if(outUnit) outUnit.addEventListener("change", toggleBW);
+
+    // ------- Purchase search filter -------
+    const search = document.getElementById("purchaseSearch");
+    const radios = Array.from(document.querySelectorAll("input[name='source_purchase']"));
+    const items = radios.map(r => r.closest("li") || r.closest("label") || r.parentElement);
+
+    function filterList(){
+      const q = (search?.value || "").toLowerCase().trim();
+      items.forEach(el => {
+        const txt = (el?.innerText || "").toLowerCase();
+        el.style.display = (!q || txt.includes(q)) ? "" : "none";
+      });
+    }
+    if(search) search.addEventListener("input", filterList);
+
+    // ------- Available chip + max hint -------
+    const chip = document.getElementById("availChip");
+    const inAmt = document.getElementById("id_input_amount");
+
+    function refreshAvailable(){
+      const r = document.querySelector("input[name='source_purchase']:checked");
+      if(!r){
+        if(chip) chip.innerHTML = "Available: —";
+        if(inAmt) inAmt.removeAttribute("max");
+        return;
+      }
+      const kg = r.getAttribute("data-available-kg") || "";
+      const bags = r.getAttribute("data-available-bags") || "";
+      const bw = r.getAttribute("data-bag-weight") || "";
+
+      let extra = "";
+      if(bags) extra = ` • ${bags} bags`;
+      else if(kg && bw){
+        const k = parseFloat(kg), b = parseFloat(bw);
+        if(k>0 && b>0) extra = ` • ${(k/b).toFixed(3)} bags`;
+      }
+
+      if(chip) chip.innerHTML = `Available: <b>${kg || "—"}</b> kg${extra}`;
+      if(inAmt && kg){
+        inAmt.setAttribute("max", kg);
+        inAmt.setAttribute("placeholder", `max ${kg} kg`);
+      }
+    }
+    radios.forEach(r => r.addEventListener("change", refreshAvailable));
+    refreshAvailable();
+
+    // ------- Back button -------
+    const backBtn = document.getElementById("backBtn");
+    if(backBtn){
+      backBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if(nextUrl){ window.location.href = nextUrl; }
+        else{ history.back(); }
+      });
+    }
+  });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="shell">
+
+    <div class="topbar">
+      <div class="title">
+        <div style="font-size:1.1rem">➕</div>
+        <div>
+          <h1>{% if form.instance.pk %}Edit Processing Batch{% else %}Add Processing Batch{% endif %}</h1>
+          <div class="sub">Only processable purchases are shown here.</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="#" id="backBtn" class="btn btn-soft">← Back</a>
+        <button form="batchForm" type="submit" class="btn btn-save">💾 Save</button>
+      </div>
+    </div>
+
+    <div class="body">
+      <form id="batchForm" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+
+        {% if form.non_field_errors %}
+          <div class="err">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="grid">
+          <!-- LEFT: raw purchase -->
+          <div class="card">
+            <h3 class="sec-title">1) Chagua Raw Purchase</h3>
+
+            <input id="purchaseSearch" class="search" type="text" placeholder="Search purchase by product name or date...">
+
+            <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <span id="availChip" class="chip">Available: —</span>
+              <span class="chip chip-ok">✅ processable</span>
+            </div>
+
+            <div class="radio-wrap">
+              {{ form.source_purchase }}
+              {% if form.source_purchase.errors %}<div class="err">{{ form.source_purchase.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="hint">
+              Tip: ukichagua purchase, “Available” itaonyesha kiasi kilichobaki (kg / makadirio ya bags).
+            </div>
+          </div>
+
+          <!-- RIGHT: details -->
+          <div class="card">
+            <h3 class="sec-title">2) Batch Details</h3>
+
+            <div class="fg">
+              <div class="lbl">Processed product</div>
+              {{ form.processed_product }}
+              {% if form.processed_product.errors %}<div class="err">{{ form.processed_product.errors.0 }}</div>{% endif %}
+              <div class="hint">Baada ya kuchagua raw purchase, hapa utachagua bidhaa inayozalishwa.</div>
+            </div>
+
+            <div class="rowline"></div>
+
+            <div class="form-grid">
+              <!-- INPUT -->
+              <div class="fg">
+                <div class="lbl">Input unit</div>
+                {{ form.input_unit }}
+                {% if form.input_unit.errors %}<div class="err">{{ form.input_unit.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="fg">
+                <div class="lbl">Input amount</div>
+                {{ form.input_amount }}
+                {% if form.input_amount.errors %}<div class="err">{{ form.input_amount.errors.0 }}</div>{% endif %}
+                <div class="hint">Kiasi cha raw unachoingiza (kg au bags).</div>
+              </div>
+
+              <div class="fg" data-bw="in">
+                <div class="lbl">Input bag weight (kg per bag)</div>
+                {{ form.input_bag_weight_kg }}
+                {% if form.input_bag_weight_kg.errors %}<div class="err">{{ form.input_bag_weight_kg.errors.0 }}</div>{% endif %}
+                <div class="hint">Inahitajika ukichagua unit = BAG.</div>
+              </div>
+
+              <!-- OUTPUT -->
+              <div class="fg">
+                <div class="lbl">Output unit</div>
+                {{ form.output_unit }}
+                {% if form.output_unit.errors %}<div class="err">{{ form.output_unit.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="fg">
+                <div class="lbl">Output amount</div>
+                {{ form.output_amount }}
+                {% if form.output_amount.errors %}<div class="err">{{ form.output_amount.errors.0 }}</div>{% endif %}
+                <div class="hint">Kiasi cha bidhaa iliyotoka (kg au bags).</div>
+              </div>
+
+              <div class="fg" data-bw="out">
+                <div class="lbl">Output bag weight (kg per bag)</div>
+                {{ form.output_bag_weight_kg }}
+                {% if form.output_bag_weight_kg.errors %}<div class="err">{{ form.output_bag_weight_kg.errors.0 }}</div>{% endif %}
+                <div class="hint">Inahitajika ukichagua unit = BAG.</div>
+              </div>
+            </div>
+
+            <div class="rowline"></div>
+
+            <div class="form-grid">
+              <div class="fg">
+                <div class="lbl">Gharama ya usindikaji (TZS)</div>
+                {{ form.processing_fee }}
+                {% if form.processing_fee.errors %}<div class="err">{{ form.processing_fee.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="fg">
+                <div class="lbl">Date</div>
+                {{ form.date }}
+                {% if form.date.errors %}<div class="err">{{ form.date.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+
+            <div class="fg" style="margin-top:12px">
+              <div class="lbl">Notes</div>
+              {{ form.notes }}
+              {% if form.notes.errors %}<div class="err">{{ form.notes.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="footer-actions">
+              <a href="#" id="backBtn2" class="btn btn-cancel" onclick="event.preventDefault(); document.getElementById('backBtn').click();">✖ Cancel</a>
+              <button type="submit" class="btn btn-save">💾 Save Batch</button>
+            </div>
+
+          </div>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

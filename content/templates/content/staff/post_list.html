@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Content Posts{% endblock %}
+{% block page_title %}Post Management{% endblock %}
+{% block page_subtitle %}Search, filter, preview, publish and clean up content with less friction.{% endblock %}
+{% block page_actions %}
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-primary" href="{% url 'content:staff_post_create' %}"><i class="bi bi-plus-lg me-1"></i> New Post</a>
+    <a class="btn btn-outline" href="{% url 'content:staff_dashboard' %}"><i class="bi bi-grid-1x2 me-1"></i> Dashboard</a>
+  </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .content-filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:12px}
+  @media (max-width: 991.98px){.content-filters{grid-template-columns:1fr 1fr}}
+  @media (max-width: 575.98px){.content-filters{grid-template-columns:1fr}}
+  .mini-stat{border-radius:18px;border:1px solid var(--border);padding:12px 14px;background:var(--surface-2)}
+  .mini-stat .n{font-size:1.2rem;font-weight:900;letter-spacing:-.02em}
+  .table thead th{white-space:nowrap}
+  .post-title{font-weight:800;letter-spacing:-.02em}
+  .bulk-bar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="mini-stat"><div class="text-muted small">Showing</div><div class="n">{{ page_obj.paginator.count }}</div><div class="text-muted small">matching posts</div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="text-muted small">Published</div><div class="n">{{ filters.status|default:'All' }}</div><div class="text-muted small">status filter</div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="text-muted small">Kinds</div><div class="n">{{ kind_choices|length }}</div><div class="text-muted small">supported types</div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="text-muted small">Categories</div><div class="n">{{ categories|length }}</div><div class="text-muted small">available categories</div></div></div>
+</div>
+
+<div class="app-card mb-3">
+  <div class="card-hd">
+    <div>
+      <div class="fw-bold">Filters</div>
+      <div class="text-muted small">Find drafts, scheduled posts or specific categories quickly.</div>
+    </div>
+  </div>
+  <div class="card-bd">
+    <form method="get" class="content-filters">
+      <input class="form-control" type="text" name="q" value="{{ filters.q }}" placeholder="Search title, summary or body">
+      <select class="form-select" name="status">
+        <option value="">All status</option>
+        {% for value,label in status_choices %}
+          <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select class="form-select" name="kind">
+        <option value="">All kinds</option>
+        {% for value,label in kind_choices %}
+          <option value="{{ value }}" {% if filters.kind == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select class="form-select" name="category">
+        <option value="">All categories</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}" {% if filters.category == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i> Apply</button>
+        <a class="btn btn-outline" href="{% url 'content:staff_post_list' %}">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="app-card">
+  <div class="card-hd bulk-bar">
+    <div>
+      <div class="fw-bold">Posts</div>
+      <div class="text-muted small">Bulk delete, preview and quick publish tools are available below.</div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <button class="btn btn-outline" id="bulkDeleteBtn" type="button"><i class="bi bi-trash me-1"></i> Delete selected</button>
+      <a class="btn btn-outline" href="{% url 'content:post_list' %}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i> Public blog</a>
+    </div>
+  </div>
+  <div class="card-bd">
+    <div class="table-wrap">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th style="width:1%"><input id="selectAllPosts" class="form-check-input" type="checkbox"></th>
+            <th>Title</th>
+            <th>Kind</th>
+            <th>Status</th>
+            <th>Category</th>
+            <th>Publish at</th>
+            <th>Files</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for post in object_list %}
+            <tr data-post-id="{{ post.id }}">
+              <td><input class="form-check-input post-checkbox" type="checkbox" value="{{ post.id }}"></td>
+              <td>
+                <div class="post-title">{{ post.title }}</div>
+                <div class="text-muted small">
+                  {% if post.author %}<i class="bi bi-person-circle me-1"></i>{{ post.author }}{% endif %}
+                  {% if post.summary %}<span class="ms-2">• {{ post.summary|truncatechars:70 }}</span>{% endif %}
+                </div>
+              </td>
+              <td><span class="badge-soft info">{{ post.get_kind_display }}</span></td>
+              <td>
+                {% if post.status == 'PUB' %}
+                  <span class="badge-soft ok">Published</span>
+                {% elif post.status == 'SCHED' %}
+                  <span class="badge-soft warn">Scheduled</span>
+                {% else %}
+                  <span class="badge-soft">Draft</span>
+                {% endif %}
+              </td>
+              <td>{{ post.category|default:'—' }}</td>
+              <td class="text-nowrap">{{ post.publish_at|date:'d M Y • H:i' }}</td>
+              <td><span class="badge-soft">{{ post.attachment_count }}</span></td>
+              <td class="text-end text-nowrap">
+                <button class="btn btn-outline btn-sm js-pin" type="button" title="Toggle pin"><i class="bi bi-pin-angle{% if post.pinned %}-fill{% endif %}"></i></button>
+                <div class="dropdown d-inline-block">
+                  <button class="btn btn-outline btn-sm" type="button" data-bs-toggle="dropdown"><i class="bi bi-sliders"></i></button>
+                  <div class="dropdown-menu dropdown-menu-end">
+                    <button class="dropdown-item js-status" data-status="DRAFT" type="button">Draft</button>
+                    <button class="dropdown-item js-status" data-status="SCHED" type="button">Schedule</button>
+                    <button class="dropdown-item js-status" data-status="PUB" type="button">Publish now</button>
+                  </div>
+                </div>
+                <a class="btn btn-outline btn-sm" href="{% url 'content:staff_post_preview' post.slug %}" target="_blank" rel="noopener"><i class="bi bi-eye"></i></a>
+                <a class="btn btn-outline btn-sm" href="{% url 'content:staff_post_update' post.slug %}"><i class="bi bi-pencil"></i></a>
+                <a class="btn btn-outline-danger btn-sm" href="{% url 'content:staff_post_delete' post.slug %}"><i class="bi bi-trash"></i></a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8">
+                <div class="app-surface p-4 text-center">
+                  <div class="mb-2" style="font-size:32px;">📝</div>
+                  <div class="fw-bold">No posts found</div>
+                  <div class="text-muted small">Try adjusting your filters or create a new post.</div>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "content/partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  function getCookie(name){
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+  const csrftoken = getCookie('csrftoken');
+  const selectAll = document.getElementById('selectAllPosts');
+  const checkboxes = Array.from(document.querySelectorAll('.post-checkbox'));
+  selectAll?.addEventListener('change', ()=>{ checkboxes.forEach(cb => cb.checked = selectAll.checked); });
+
+  document.getElementById('bulkDeleteBtn')?.addEventListener('click', async ()=>{
+    const ids = checkboxes.filter(cb => cb.checked).map(cb => cb.value);
+    if (!ids.length){ alert('Select at least one post first.'); return; }
+    if (!confirm(`Delete ${ids.length} selected posts?`)) return;
+    const res = await fetch("{% url 'content:staff_posts_bulk_delete' %}", {
+      method:'POST',
+      headers:{'X-CSRFToken': csrftoken, 'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({ids: ids.join(',')})
+    });
+    if(res.ok) location.reload();
+  });
+
+  document.querySelectorAll('tr[data-post-id]').forEach(row => {
+    const id = row.dataset.postId;
+    row.querySelector('.js-pin')?.addEventListener('click', async ()=>{
+      const url = "{% url 'content:staff_post_toggle_pin' 0 %}".replace('/0/', `/${id}/`);
+      const res = await fetch(url, {method:'POST', headers:{'X-CSRFToken': csrftoken}});
+      if(res.ok) location.reload();
+    });
+    row.querySelectorAll('.js-status').forEach(btn => {
+      btn.addEventListener('click', async ()=>{
+        const url = "{% url 'content:staff_post_set_status' 0 %}".replace('/0/', `/${id}/`);
+        const res = await fetch(url, {
+          method:'POST',
+          headers:{'X-CSRFToken': csrftoken, 'Content-Type':'application/x-www-form-urlencoded'},
+          body:new URLSearchParams({status: btn.dataset.status})
+        });
+        if(res.ok) location.reload();
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}

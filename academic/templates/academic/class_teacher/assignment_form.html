@@ -1,0 +1,360 @@
+{% extends "academic/base.html" %}
+
+{% block title %}{{ title|default:"Class Teacher Assignment" }}{% endblock %}
+
+{% block content %}
+<style>
+  .cta-page {
+    --cta-primary: #4f46e5;
+    --cta-primary-soft: rgba(79, 70, 229, 0.10);
+    --cta-info-soft: rgba(14, 165, 233, 0.10);
+    --cta-success-soft: rgba(22, 163, 74, 0.12);
+    --cta-warning-soft: rgba(245, 158, 11, 0.12);
+    --cta-danger-soft: rgba(220, 38, 38, 0.10);
+    --cta-dark: #0f172a;
+    --cta-muted: #64748b;
+    --cta-border: #dbe3ef;
+    --cta-surface: #ffffff;
+    --cta-soft: #f8fafc;
+  }
+
+  .cta-hero {
+    background:
+      radial-gradient(circle at top right, rgba(79,70,229,.14), transparent 30%),
+      radial-gradient(circle at left, rgba(14,165,233,.10), transparent 28%),
+      linear-gradient(135deg, #ffffff, #f8fbff);
+    border: 1px solid var(--cta-border);
+    border-radius: 24px;
+    padding: 1.4rem 1.5rem;
+    box-shadow: 0 18px 40px rgba(15,23,42,.08);
+    margin-bottom: 1.25rem;
+  }
+
+  .cta-title {
+    margin: 0 0 .25rem;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--cta-dark);
+  }
+
+  .cta-subtitle {
+    margin: 0;
+    color: var(--cta-muted);
+    font-size: 1.02rem;
+  }
+
+  .cta-card {
+    background: var(--cta-surface);
+    border: 1px solid var(--cta-border);
+    border-radius: 24px;
+    box-shadow: 0 18px 40px rgba(15,23,42,.08);
+    overflow: hidden;
+  }
+
+  .cta-card-head {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid #eef2f7;
+    background: linear-gradient(135deg, #ffffff, #fbfcff);
+  }
+
+  .cta-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--cta-dark);
+  }
+
+  .cta-card-sub {
+    margin: .2rem 0 0;
+    color: var(--cta-muted);
+    font-size: .88rem;
+  }
+
+  .cta-body {
+    padding: 1.2rem;
+  }
+
+  .cta-field {
+    border: 1px solid var(--cta-border);
+    border-radius: 18px;
+    background: #fbfcfe;
+    padding: 1rem;
+    height: 100%;
+  }
+
+  .cta-label {
+    display: block;
+    font-size: .95rem;
+    font-weight: 800;
+    color: var(--cta-dark);
+    margin-bottom: .55rem;
+  }
+
+  .cta-help {
+    display: block;
+    margin-top: .45rem;
+    color: var(--cta-muted);
+    font-size: .79rem;
+  }
+
+  .cta-error {
+    margin-top: .45rem;
+    color: #b91c1c;
+    font-size: .82rem;
+    font-weight: 700;
+  }
+
+  .cta-nonfield {
+    margin-bottom: 1rem;
+    padding: .9rem 1rem;
+    border-radius: 16px;
+    background: rgba(220, 38, 38, 0.08);
+    border: 1px solid rgba(220, 38, 38, 0.12);
+    color: #991b1b;
+    font-weight: 700;
+  }
+
+  .cta-field select,
+  .cta-field input[type="text"],
+  .cta-field input[type="number"],
+  .cta-field input[type="date"] {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid #cfd8e3;
+    border-radius: 12px;
+    padding: .68rem .85rem;
+    background: #fff;
+    color: #0f172a;
+  }
+
+  .cta-switch-card {
+    border: 1px dashed #c9d5e5;
+    border-radius: 18px;
+    background: #fff;
+    padding: 1rem 1.1rem;
+  }
+
+  .cta-switch-row {
+    display: flex;
+    align-items: flex-start;
+    gap: .85rem;
+  }
+
+  .cta-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    border: 2px solid #94a3b8;
+    border-radius: 6px;
+    background: #fff;
+    margin-top: .1rem;
+    cursor: pointer;
+    position: relative;
+    transition: all .2s ease;
+  }
+
+  .cta-checkbox:checked {
+    background: var(--cta-primary);
+    border-color: var(--cta-primary);
+  }
+
+  .cta-checkbox:checked::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .cta-switch-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--cta-dark);
+    margin-bottom: .2rem;
+  }
+
+  .cta-switch-text {
+    margin: 0;
+    color: var(--cta-muted);
+    font-size: .88rem;
+  }
+
+  .cta-tip {
+    margin-top: .8rem;
+    background: var(--cta-warning-soft);
+    color: #92400e;
+    border-radius: 14px;
+    padding: .8rem .95rem;
+    font-size: .84rem;
+    font-weight: 700;
+  }
+
+  .cta-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .75rem;
+    flex-wrap: wrap;
+    padding: 1rem 1.2rem;
+    border-top: 1px solid #eef2f7;
+    background: #fff;
+  }
+</style>
+
+<div class="container-fluid py-4 cta-page">
+  <div class="cta-hero">
+    <h1 class="cta-title">
+      <i class="bi bi-person-workspace me-2"></i>
+      {{ title|default:"Class Teacher Assignment" }}
+    </h1>
+    <p class="cta-subtitle">
+      Assign a teaching staff member to a class for a specific academic session and term.
+    </p>
+  </div>
+
+  <div class="cta-card">
+    <div class="cta-card-head">
+      <h5 class="cta-card-title">Assignment Details</h5>
+      <p class="cta-card-sub">
+        Fill the form below and choose whether this assignment should be active now.
+      </p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for hidden in form.hidden_fields %}
+        {{ hidden }}
+      {% endfor %}
+
+      <div class="cta-body">
+        {% if form.non_field_errors %}
+          <div class="cta-nonfield">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="cta-field">
+              <label class="cta-label" for="{{ form.student_class.id_for_label }}">
+                {{ form.student_class.label }}
+              </label>
+              {{ form.student_class }}
+              {% if form.student_class.help_text %}
+                <span class="cta-help">{{ form.student_class.help_text }}</span>
+              {% endif %}
+              {% if form.student_class.errors %}
+                <div class="cta-error">{{ form.student_class.errors }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="cta-field">
+              <label class="cta-label" for="{{ form.staff.id_for_label }}">
+                {{ form.staff.label }}
+              </label>
+              {{ form.staff }}
+              {% if form.staff.help_text %}
+                <span class="cta-help">{{ form.staff.help_text }}</span>
+              {% endif %}
+              {% if form.staff.errors %}
+                <div class="cta-error">{{ form.staff.errors }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="cta-field">
+              <label class="cta-label" for="{{ form.academic_session.id_for_label }}">
+                {{ form.academic_session.label }}
+              </label>
+              {{ form.academic_session }}
+              {% if form.academic_session.help_text %}
+                <span class="cta-help">{{ form.academic_session.help_text }}</span>
+              {% endif %}
+              {% if form.academic_session.errors %}
+                <div class="cta-error">{{ form.academic_session.errors }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="cta-field">
+              <label class="cta-label" for="{{ form.academic_term.id_for_label }}">
+                {{ form.academic_term.label }}
+              </label>
+              {{ form.academic_term }}
+              {% if form.academic_term.help_text %}
+                <span class="cta-help">{{ form.academic_term.help_text }}</span>
+              {% endif %}
+              {% if form.academic_term.errors %}
+                <div class="cta-error">{{ form.academic_term.errors }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="cta-field">
+              <div class="cta-switch-card">
+                <div class="cta-switch-row">
+                  <input
+                    type="checkbox"
+                    name="is_active"
+                    id="id_is_active"
+                    class="cta-checkbox"
+                    {% if form.is_bound %}
+                      {% if form.is_active.value %}checked{% endif %}
+                    {% else %}
+                      {% if object %}
+                        {% if object.is_active %}checked{% endif %}
+                      {% else %}
+                        checked
+                      {% endif %}
+                    {% endif %}
+                  >
+
+                  <div>
+                    <label for="id_is_active" class="cta-switch-title">
+                      Active assignment
+                    </label>
+                    <p class="cta-switch-text">
+                      Tick this box to make this the live class teacher assignment for the selected class, session, and term.
+                    </p>
+                  </div>
+                </div>
+
+                {% if form.is_active.help_text %}
+                  <div class="cta-tip">
+                    <i class="bi bi-info-circle me-1"></i>
+                    {{ form.is_active.help_text }}
+                  </div>
+                {% endif %}
+
+                {% if form.is_active.errors %}
+                  <div class="cta-error">{{ form.is_active.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-actions">
+        <a href="{{ cancel_url|default:'#' }}" class="btn btn-outline-secondary rounded-pill px-4">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-primary rounded-pill px-4">
+          <i class="bi bi-check2-circle me-1"></i>
+          {% if object %}Update Assignment{% else %}Save Assignment{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

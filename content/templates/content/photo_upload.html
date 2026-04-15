@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Upload Photo{% endblock %}
+{% block page_title %}Upload Photo{% endblock %}
+{% block page_subtitle %}Upload to an existing album, or create a new album quickly.{% endblock %}
+
+{% block page_actions %}
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-outline" href="{% url 'content:staff_album_list' %}"><i class="bi bi-images me-1"></i> Gallery</a>
+    <a class="btn btn-outline" href="{% url 'content:staff_album_create' %}"><i class="bi bi-folder-plus me-1"></i> New Album</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="app-card p-3">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Album (optional)</label>
+            {{ form.album }}
+            <div class="text-muted small">{{ form.album.help_text }}</div>
+          </div>
+
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">New Album (optional)</label>
+              {{ form.new_album }}
+              <div class="text-muted small">If you type a new album name, it will be created in Draft mode.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">New Category for new album (optional)</label>
+              {{ form.new_category }}
+            </div>
+          </div>
+
+          <div class="row g-2 mt-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Image</label>
+              {{ form.image }}
+              {% for e in form.image.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Caption (optional)</label>
+              {{ form.caption }}
+            </div>
+          </div>
+
+          <div class="row g-2 mt-2">
+            <div class="col-md-6">
+              <div class="form-check mt-2">
+                {{ form.featured }} <label class="form-check-label fw-bold">Featured</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-check mt-2">
+                {{ form.is_public }} <label class="form-check-label fw-bold">Visible to Public</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-cloud-arrow-up me-1"></i> Upload
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="app-card p-3">
+        <div class="fw-bold mb-2">Note</div>
+        <div class="text-muted small">
+          Photos appear publicly only if:
+          <ul class="mb-0">
+            <li>Photo is public</li>
+            <li>Album is public</li>
+            <li>Album is published and publish time reached</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

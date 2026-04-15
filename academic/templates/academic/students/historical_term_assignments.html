@@ -1,0 +1,58 @@
+{% extends "academic/base.html" %}
+{% block title %}Historical Terms • {{ student.firstname }} {{ student.surname }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4" style="max-width:1000px">
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h3 class="fw-bold mb-1">Historical Term Assignments</h3>
+          <div class="text-muted">{{ student.firstname }} {{ student.middle_name }} {{ student.surname }}</div>
+        </div>
+        <a href="{% url 'academic:student-detail' student.pk %}" class="btn btn-outline-secondary rounded-pill">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+      </div>
+
+      <form method="get" class="row g-2 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Session</label>
+          <select name="session_id" class="form-select">
+            <option value="">All sessions</option>
+            {% for s in academic_sessions %}
+              <option value="{{ s.id }}" {% if selected_session and selected_session.id == s.id %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6 d-flex align-items-end">
+          <button class="btn btn-primary rounded-pill px-4" type="submit">Filter</button>
+        </div>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Session</th>
+              <th>Term</th>
+              <th>Assigned Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in term_assignments %}
+            <tr>
+              <td>{{ row.academic_session }}</td>
+              <td>{{ row.academic_term }}</td>
+              <td>{{ row.assigned_date }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-muted">No term history found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Library • Success{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">{% endblock %}
+
+{% block content %}
+<div class="center-page text-center">
+  <div class="emoji-big mb-3">✅</div>
+  <h2>{{ message }}</h2>
+  <a href="{% url 'library_action' %}" class="btn btn-primary btn-pill mt-4 px-4">Back to Library</a>
+</div>
+{% endblock %}

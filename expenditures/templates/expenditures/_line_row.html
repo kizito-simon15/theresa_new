@@ -1,0 +1,60 @@
+{# templates/expenditures/_line_row.html #}
+{% load form_helpers %}
+<tr data-row>
+  {{ f.id }} {{ f.DELETE }}
+  <td style="opacity:.7">{{ idx }}</td>
+  <td class="cell-date">
+    {{ f.date|add_class:"form-control rounded-pill" }}
+    {% for error in f.date.errors %}
+      <small class="text-danger">{{ error }}</small>
+    {% endfor %}
+  </td>
+  <td>
+    {{ f.item_name|add_class:"form-control rounded-pill" }}
+    {% for error in f.item_name.errors %}
+      <small class="text-danger">{{ error }}</small>
+    {% endfor %}
+  </td>
+  <td class="cell-qty">
+    {{ f.quantity|add_class:"form-control rounded-pill" }}
+    {% for error in f.quantity.errors %}
+      <small class="text-danger">{{ error }}</small>
+    {% endfor %}
+  </td>
+  <td class="cell-unit">
+    {{ f.unit|add_class:"form-control rounded-pill" }}
+    {% for error in f.unit.errors %}
+      <small class="text-danger">{{ error }}</small>
+    {% endfor %}
+  </td>
+  <td class="cell-price">
+    {{ f.price_per_unit|add_class:"form-control rounded-pill" }}
+    {% for error in f.price_per_unit.errors %}
+      <small class="text-danger">{{ error }}</small>
+    {% endfor %}
+  </td>
+  <td>
+    {{ f.attachment|add_class:"form-control rounded-pill" }}
+    {% for error in f.attachment.errors %}
+      <small class="text-danger">{{ error }}</small>
+    {% endfor %}
+  </td>
+  <td class="cell-actions">
+    <button type="button" class="btn btn-danger rounded-pill" data-row-delete title="Remove this line">
+      🗑️ Remove
+    </button>
+  </td>
+</tr>
+<style>
+/* Hide DELETE and ID fields for formset */
+input[type="checkbox"][name$="-DELETE"],
+input[type="hidden"][name$="-id"] {
+  display: none !important;
+}
+/* Responsive styling */
+@media (max-width: 768px) {
+  .cell-date, .cell-qty, .cell-unit, .cell-price {
+    padding: 0.25rem;
+  }
+}
+</style>

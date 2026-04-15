@@ -1,0 +1,628 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sign in • School Portal</title>
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#0b1220" />
+
+  <!-- Fonts (premium) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    // Persist theme: auto/light/dark
+    (() => {
+      const saved = localStorage.getItem("portal_theme");
+      document.documentElement.dataset.theme = (saved === "light" || saved === "dark") ? saved : "auto";
+    })();
+  </script>
+
+  <style>
+    :root{
+      --bg1:#0b1220; --bg2:#0e1726; --ink:#e6eaf2; --muted:#9aa4b2;
+      --panel:#0c1224cc; --panel-strong:#0a0e1cf0; --border:#27334e; --ring:rgba(99,102,241,.28);
+      --brand1:#6d5cff; --brand2:#22d3ee; --danger:#ef4444; --ok:#22c55e;
+      --radius:18px; --shadow:0 18px 54px rgba(3,7,18,.38);
+      --field:#0b132a; --field-ink:#e6eaf2;
+
+      --fs-xs:.88rem; --fs-sm:.95rem; --fs-md:1rem; --fs-lg:1.18rem;
+
+      /* ✅ Stable mobile viewport unit (set by JS) */
+      --vh: 1vh;
+    }
+
+    html[data-theme="light"]{
+      --bg1:#f8fafc; --bg2:#eef2ff; --ink:#0f172a; --muted:#475569;
+      --panel:#ffffffd9; --panel-strong:#fffffff2; --border:#c7d2fe; --ring:rgba(99,102,241,.18);
+      --field:#ffffff; --field-ink:#0f172a; --shadow:0 16px 44px rgba(2,6,23,.12);
+    }
+
+    /* ✅ when theme is auto, follow OS */
+    @media (prefers-color-scheme: light){
+      html[data-theme="auto"]{
+        --bg1:#f8fafc; --bg2:#eef2ff; --ink:#0f172a; --muted:#475569;
+        --panel:#ffffffd9; --panel-strong:#fffffff2; --border:#c7d2fe; --ring:rgba(99,102,241,.18);
+        --field:#ffffff; --field-ink:#0f172a; --shadow:0 16px 44px rgba(2,6,23,.12);
+      }
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+
+    /* ✅ stop horizontal shake */
+    html, body{
+      width:100%;
+      overflow-x:clip;
+    }
+    @supports not (overflow-x: clip){
+      html, body{overflow-x:hidden}
+    }
+
+    body{
+      margin:0;
+      color:var(--ink);
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans";
+      background:
+        radial-gradient(1000px 600px at -10% -10%, #38bdf81c, transparent),
+        radial-gradient(900px 520px at 120% 120%, #a78bfa22, transparent),
+        linear-gradient(180deg,var(--bg1),var(--bg2));
+      min-height: calc(var(--vh) * 100);
+      display:grid;
+      place-items:center;
+      padding: clamp(12px, 2.2vw, 20px);
+    }
+
+    :focus-visible{
+      outline:3px solid var(--ring);
+      outline-offset:2px;
+      border-radius:10px;
+    }
+
+    /* ---------- LAYOUT CARD ---------- */
+    .wrap{
+      width:min(1020px, 100%);
+    }
+    .card{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      overflow:hidden;
+      border-radius:var(--radius);
+      background:var(--panel);
+      backdrop-filter:saturate(150%) blur(12px);
+      border:1px solid color-mix(in oklab, var(--border), transparent 0%);
+      box-shadow:var(--shadow);
+    }
+
+    @media (max-width: 920px){
+      .card{grid-template-columns:1fr}
+    }
+
+    /* ---------- VISUAL SIDE ---------- */
+    .visual{
+      position:relative;
+      padding: clamp(18px, 3vw, 34px);
+      min-height: 280px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap: 10px;
+      background:
+        radial-gradient(800px 420px at 20% 10%, #22d3ee22, transparent 60%),
+        radial-gradient(700px 380px at 80% 80%, #6d5cff24, transparent 60%),
+        linear-gradient(180deg, transparent, var(--panel-strong));
+      border-right:1px solid #ffffff18;
+    }
+    @media (max-width: 920px){
+      .visual{border-right:0; border-bottom:1px solid #ffffff18}
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:12px;
+    }
+    .logo{
+      width:44px; height:44px;
+      border-radius:12px;
+      background:#fff;
+      object-fit:cover;
+      border:1px solid #ffffff2a;
+      box-shadow:0 10px 28px rgba(0,0,0,.22);
+    }
+    .title{
+      font-weight:900;
+      letter-spacing:.2px;
+      font-size: var(--fs-lg);
+      background: linear-gradient(135deg, var(--brand2), var(--brand1));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .headline{
+      margin: 6px 0 0;
+      font-weight:950;
+      letter-spacing:-.02em;
+      font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+      line-height:1.1;
+    }
+    .pitch{
+      margin:0;
+      color:var(--muted);
+      max-width:520px;
+      line-height:1.6;
+      font-size: var(--fs-sm);
+    }
+
+    .badges{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top: 10px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid #ffffff22;
+      background: #00000014;
+      color: color-mix(in oklab, var(--ink), var(--muted) 35%);
+      font-weight:800;
+      font-size:.86rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .orb{
+      position:absolute;
+      right:-110px;
+      bottom:-130px;
+      width:360px;
+      height:360px;
+      border-radius:50%;
+      background: conic-gradient(from 220deg, var(--brand1), var(--brand2), var(--brand1));
+      filter: blur(24px) saturate(135%);
+      opacity:.28;
+      pointer-events:none;
+    }
+
+    /* ---------- FORM SIDE ---------- */
+    .formSide{
+      padding: clamp(18px, 3vw, 34px);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap: 10px;
+    }
+
+    .kicker{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom: 4px;
+    }
+
+    .h1{
+      margin:0;
+      font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+      font-weight:950;
+      letter-spacing:-.01em;
+    }
+    .sub{
+      margin:0;
+      color:var(--muted);
+      font-size: var(--fs-sm);
+      line-height:1.55;
+    }
+
+    .themeToggle{
+      background:transparent;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:8px 10px;
+      color:var(--muted);
+      cursor:pointer;
+      font-weight:800;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      transition:transform .12s ease, background-color .12s ease, border-color .12s ease;
+    }
+    .themeToggle:hover{transform:translateY(-1px)}
+    .themeDot{
+      width:10px;height:10px;border-radius:50%;
+      background: linear-gradient(135deg, var(--brand1), var(--brand2));
+      box-shadow:0 0 0 4px var(--ring);
+    }
+
+    /* Alerts */
+    .alerts{margin-top: 2px}
+    .alerts>[role="alert"]{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid #fecaca40;
+      background:#7f1d1d33;
+      color:#fecaca;
+      font-size: var(--fs-sm);
+      margin: 10px 0 0;
+    }
+    .alerts .ok{background:#103b2733; color:#d1fae5; border-color:#22c55e40}
+    .alerts .info{background:#0b3b6233; color:#cfe8ff; border-color:#60a5fa40}
+
+    /* Fields */
+    form{margin-top: 6px}
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .fl{position:relative}
+    .ipt{
+      width:100%;
+      padding: 13px 44px 13px 46px;
+      background:var(--field);
+      color:var(--field-ink);
+      border:1px solid var(--border);
+      border-radius:14px;
+      outline:0;
+      font-size: var(--fs-sm);
+      transition:border-color .15s, box-shadow .15s, transform .12s ease;
+    }
+    .ipt:focus{
+      border-color: color-mix(in oklab, var(--brand1), var(--brand2) 35%);
+      box-shadow:0 0 0 6px var(--ring);
+    }
+    .ipt.invalid{
+      border-color:var(--danger);
+      box-shadow:0 0 0 6px rgba(239,68,68,.16);
+    }
+    .ipt::placeholder{color:transparent}
+
+    .lbl{
+      position:absolute;
+      left:46px;
+      top:50%;
+      transform:translateY(-50%);
+      color: color-mix(in oklab, var(--muted), #ffffff 25%);
+      pointer-events:none;
+      transition:.14s;
+      padding:0 6px;
+      font-size:.82rem;
+      border-radius:8px;
+      background:transparent;
+    }
+    .ipt:not(:placeholder-shown)+.lbl,
+    .ipt:focus+.lbl{
+      top:-10px;
+      transform:none;
+      color: color-mix(in oklab, var(--brand2), var(--brand1) 35%);
+      background: linear-gradient(180deg, var(--panel), var(--panel-strong));
+      border:1px solid #ffffff14;
+    }
+
+    .ico{
+      position:absolute;
+      left:14px;
+      top:50%;
+      transform:translateY(-50%);
+      color: color-mix(in oklab, var(--muted), #ffffff 30%);
+    }
+
+    .eye{
+      position:absolute;
+      right:10px;
+      top:50%;
+      transform:translateY(-50%);
+      font-size:16px;
+      cursor:pointer;
+      background:transparent;
+      border:1px solid #ffffff10;
+      border-radius:12px;
+      width:38px; height:34px;
+      display:inline-grid; place-items:center;
+      color: color-mix(in oklab, var(--muted), #ffffff 35%);
+      transition:transform .12s ease, background-color .12s ease;
+    }
+    .eye:hover{transform:translateY(-50%) scale(1.03); background:#ffffff10}
+
+    .err{
+      color:var(--danger);
+      font-size:.82rem;
+      margin-top:6px;
+    }
+
+    .caps{
+      display:none;
+      margin-top:6px;
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid #fde68a44;
+      background:#7c2d1230;
+      color:#fde68a;
+      font-size:.82rem;
+      font-weight:700;
+    }
+
+    .row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 6px;
+    }
+    .row label{
+      display:flex;
+      align-items:center;
+      gap:.5rem;
+      color: color-mix(in oklab, var(--muted), #ffffff 30%);
+      font-size: var(--fs-sm);
+      font-weight:700;
+      user-select:none;
+    }
+    .row input[type="checkbox"]{accent-color: var(--brand1)}
+    .link{
+      color: color-mix(in oklab, var(--brand2), var(--brand1) 20%);
+      text-decoration:none;
+      font-weight:900;
+      font-size: var(--fs-sm);
+    }
+    .link:hover{text-decoration:underline}
+
+    .btn{
+      width:100%;
+      margin-top: 10px;
+      border:0;
+      border-radius:14px;
+      padding: 13px 14px;
+      cursor:pointer;
+      color:#fff;
+      font-weight:950;
+      letter-spacing:.2px;
+      font-size: var(--fs-md);
+      background:
+        radial-gradient(120% 180% at 10% 10%, #ffffff20, transparent 40%),
+        linear-gradient(135deg, var(--brand1), var(--brand2));
+      box-shadow:0 14px 34px rgba(109,92,255,.25);
+      transition:transform .12s ease, filter .12s ease;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+    }
+    .btn:hover{filter:brightness(1.06); transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .btn:disabled{opacity:.65; cursor:not-allowed}
+
+    .spin{
+      width:16px;height:16px;
+      border:3px solid #ffffff55;
+      border-top-color:#fff;
+      border-radius:999px;
+      animation:spin .9s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .footerRow{
+      margin-top: 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      padding-top: 10px;
+      border-top:1px solid #ffffff14;
+    }
+    .copy{
+      margin:0;
+      color: color-mix(in oklab, var(--muted), #ffffff 30%);
+      font-size:.84rem;
+      font-weight:700;
+    }
+
+    /* small polish */
+    .sr{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+
+    @media (prefers-reduced-motion: reduce){
+      *{transition:none !important; animation:none !important}
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap" role="main">
+    <section class="card">
+
+      <!-- Visual / brand pane -->
+      <section class="visual" aria-label="School intro">
+        <div class="brand">
+          <img class="logo" src="{% static 'images/school-logo.jpg' %}" alt="School logo" />
+          <div class="title">School Portal</div>
+        </div>
+
+        <h2 class="headline">Welcome back 👋</h2>
+        <p class="pitch">Sign in to access academics, finance, attendance, and your role dashboards with a secure account.</p>
+
+        <div class="badges" aria-hidden="true">
+          <span class="badge">🔒 Secure sign-in</span>
+          <span class="badge">📊 Role dashboards</span>
+          <span class="badge">⚡ Fast access</span>
+        </div>
+
+        <div class="orb" aria-hidden="true"></div>
+      </section>
+
+      <!-- Form pane -->
+      <section class="formSide" aria-label="Sign in form">
+
+        <div class="kicker">
+          <div>
+            <h1 class="h1">Sign in</h1>
+            <p class="sub">Use your school account credentials.</p>
+          </div>
+          <button class="themeToggle" id="themeBtn" type="button" aria-label="Toggle theme">
+            <span class="themeDot" aria-hidden="true"></span>
+            <span>Theme</span>
+          </button>
+        </div>
+
+        <div class="alerts" aria-live="polite">
+          {% if messages %}
+            {% for m in messages %}
+              <div role="alert" class="{% if 'success' in m.tags %}ok{% elif 'info' in m.tags %}info{% endif %}">
+                {% if 'error' in m.tags %}🚫{% elif 'success' in m.tags %}✅{% else %}ℹ️{% endif %}
+                <span>{{ m }}</span>
+              </div>
+            {% endfor %}
+          {% endif %}
+          {% if form.non_field_errors %}
+            {% for e in form.non_field_errors %}
+              <div role="alert">🚫 <span>{{ e }}</span></div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <form method="post" action="{% url 'portal-login' %}" id="loginForm" novalidate>
+          {% csrf_token %}
+
+          <!-- Hidden fields for geofence -->
+          <input type="hidden" name="latitude" id="lat">
+          <input type="hidden" name="longitude" id="lng">
+
+          <div class="grid">
+            <div class="fl">
+              <input id="id_username" name="username"
+                     class="ipt {% if form.username.errors %}invalid{% endif %}"
+                     type="text" autocomplete="username" inputmode="text"
+                     autocapitalize="none" spellcheck="false" placeholder=" "
+                     value="{{ form.username.value|default_if_none:'' }}" required aria-describedby="uErr">
+              <label class="lbl" for="id_username">Username</label>
+
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                  <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-5 0-9 2.5-9 5.5A1.5 1.5 0 0 0 4.5 21h15A1.5 1.5 0 0 0 21 19.5C21 16.5 17 14 12 14Z"/>
+                </svg>
+              </span>
+
+              {% if form.username.errors %}
+                <div id="uErr" class="err">{{ form.username.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <div class="fl">
+              <input id="id_password" name="password"
+                     class="ipt {% if form.password.errors %}invalid{% endif %}"
+                     type="password" autocomplete="current-password" placeholder=" "
+                     required aria-describedby="pErr capsMsg">
+              <label class="lbl" for="id_password">Password</label>
+
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                  <path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm-3 8V6a3 3 0 0 1 6 0v3Z"/>
+                </svg>
+              </span>
+
+              <button type="button" class="eye" id="togglePwd" aria-label="Show password" title="Show password">
+                <span aria-hidden="true">👁️</span>
+              </button>
+
+              <div id="capsMsg" class="caps">Caps Lock is ON</div>
+
+              {% if form.password.errors %}
+                <div id="pErr" class="err">{{ form.password.errors.0 }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="row">
+            <label><input type="checkbox" name="remember" value="1"> Keep me signed in</label>
+            <a class="link" href="{% url 'password_reset' %}">Forgot password?</a>
+          </div>
+
+          <button class="btn" type="submit" id="submitBtn">
+            <span>Sign in</span>
+            <span id="spinner" class="spin" style="display:none"></span>
+          </button>
+
+          <div class="footerRow" role="contentinfo">
+            <p class="copy">© {% now "Y" %} Elements Lakezone Pre & Primary School</p>
+          </div>
+        </form>
+
+      </section>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+
+      /* ✅ FIX: mobile viewport shake (address bar resize) */
+      const setVh = () => document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
+      setVh();
+      window.addEventListener('resize', setVh, {passive:true});
+      window.addEventListener('orientationchange', setVh, {passive:true});
+
+      // Theme cycle: auto → light → dark
+      const themeBtn = document.getElementById('themeBtn');
+      themeBtn?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const cur = root.dataset.theme || 'auto';
+        const next = cur === 'light' ? 'dark' : cur === 'dark' ? 'auto' : 'light';
+        root.dataset.theme = next;
+        localStorage.setItem('portal_theme', next);
+      });
+
+      // Geolocation (for staff geofence). Silent if blocked; backend handles it.
+      (function injectGeo(){
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const {latitude, longitude} = pos.coords || {};
+            const lat = document.getElementById('lat');
+            const lng = document.getElementById('lng');
+            if (lat && lng && latitude && longitude){
+              lat.value = latitude;
+              lng.value = longitude;
+            }
+          },
+          () => {},
+          { enableHighAccuracy:true, timeout:8000, maximumAge:0 }
+        );
+      })();
+
+      // Show/Hide password
+      const pwd = document.getElementById('id_password');
+      const eye = document.getElementById('togglePwd');
+      eye?.addEventListener('click', () => {
+        const show = pwd.type === 'password';
+        pwd.type = show ? 'text' : 'password';
+        eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        eye.title = show ? 'Hide password' : 'Show password';
+      });
+
+      // Caps lock hint
+      function caps(e){
+        const on = e.getModifierState && e.getModifierState('CapsLock');
+        const msg = document.getElementById('capsMsg');
+        if (msg) msg.style.display = on ? 'block' : 'none';
+      }
+      pwd?.addEventListener('keyup', caps);
+      pwd?.addEventListener('keydown', caps);
+
+      // Prevent double submit + spinner
+      const form = document.getElementById('loginForm');
+      const btn  = document.getElementById('submitBtn');
+      const sp   = document.getElementById('spinner');
+      form?.addEventListener('submit', () => {
+        btn.disabled = true;
+        if (sp) sp.style.display = 'inline-block';
+      });
+
+    });
+  </script>
+</body>
+</html>

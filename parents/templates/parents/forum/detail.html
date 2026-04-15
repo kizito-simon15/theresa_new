@@ -1,0 +1,1364 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if topic.title %}{{ topic.title }}{% else %}Forum Post{% endif %}
+{% endblock %}
+{% block page_kicker %}Forum{% endblock %}
+{% block page_title %}
+  {% if topic.title %}{{ topic.title }}{% else %}Forum Post{% endif %}
+{% endblock %}
+{% block page_subtitle %}Discussion{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pp-page-head{display:none}
+
+  .fd-page{
+    min-height:calc(100vh - 120px);
+    display:grid;
+    gap:18px;
+  }
+
+  .fd-shell{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 340px;
+    gap:16px;
+    align-items:start;
+  }
+
+  .fd-main,
+  .fd-side{
+    display:grid;
+    gap:16px;
+  }
+
+  .fd-card{
+    border:1px solid var(--pp-line);
+    border-radius:32px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.97)),
+      linear-gradient(135deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:0 18px 44px rgba(15,23,42,.08);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .fd-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)),
+      linear-gradient(135deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:0 18px 36px rgba(0,0,0,.24);
+  }
+
+  .fd-topbar{
+    padding:18px;
+    border-bottom:1px solid var(--pp-line);
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:12px;
+    align-items:center;
+    background:
+      radial-gradient(circle at top right, rgba(79,70,229,.14), transparent 32%),
+      linear-gradient(180deg, rgba(99,102,241,.08), transparent);
+  }
+
+  .fd-btn-icon{
+    width:42px;
+    height:42px;
+    border:none;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    text-decoration:none;
+    color:var(--pp-muted);
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+    transition:.18s ease;
+  }
+
+  .fd-btn-icon:hover{
+    transform:translateY(-1px) scale(1.02);
+    color:var(--pp-text);
+  }
+
+  .fd-head-copy{min-width:0}
+
+  .fd-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:30px;
+    padding:0 12px;
+    border-radius:999px;
+    background:var(--pp-soft);
+    border:1px solid color-mix(in srgb, var(--pp-primary) 14%, var(--pp-line));
+    color:var(--pp-primary);
+    font-size:10px;
+    font-weight:950;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+
+  .fd-head-title{
+    margin-top:10px;
+    font-size:24px;
+    line-height:1.04;
+    font-weight:950;
+    letter-spacing:-.04em;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .fd-head-sub{
+    margin-top:7px;
+    font-size:12px;
+    line-height:1.7;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .fd-post{
+    display:grid;
+    gap:0;
+  }
+
+  .fd-post-media{
+    position:relative;
+    overflow:hidden;
+    background:var(--pp-card-2);
+    border-bottom:1px solid var(--pp-line);
+  }
+
+  .fd-post-media img{
+    display:block;
+    width:100%;
+    max-height:620px;
+    object-fit:cover;
+  }
+
+  .fd-post-body{
+    padding:18px;
+    display:grid;
+    gap:16px;
+  }
+
+  .fd-post-head{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:12px;
+    align-items:start;
+  }
+
+  .fd-avatar,
+  .fd-reply-avatar{
+    width:54px;
+    height:54px;
+    border-radius:20px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:20px;
+    font-weight:950;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 14px 26px rgba(37,99,235,.18);
+    flex:0 0 auto;
+  }
+
+  .fd-reply-avatar{
+    width:44px;
+    height:44px;
+    border-radius:16px;
+    font-size:15px;
+  }
+
+  .fd-post-main{min-width:0}
+
+  .fd-post-author{
+    font-size:18px;
+    font-weight:950;
+    line-height:1.12;
+    color:var(--pp-text);
+  }
+
+  .fd-post-meta{
+    margin-top:6px;
+    font-size:11px;
+    line-height:1.72;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .fd-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:flex-end;
+  }
+
+  .fd-badge{
+    min-height:31px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-size:10px;
+    font-weight:950;
+    white-space:nowrap;
+  }
+
+  .fd-badge.blue{background:#eef2ff;color:#1d4ed8;border:1px solid #c7d2fe}
+  .fd-badge.green{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+  .fd-badge.orange{background:#ffedd5;color:#9a3412;border:1px solid #fdba74}
+  .fd-badge.soft{background:var(--pp-card);color:var(--pp-text);border:1px solid var(--pp-line)}
+
+  .fd-post-text{
+    display:grid;
+    gap:10px;
+  }
+
+  .fd-text{
+    font-size:14px;
+    line-height:1.9;
+    font-weight:820;
+    color:var(--pp-text);
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .fd-text.is-collapsed{
+    display:-webkit-box;
+    -webkit-line-clamp:5;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+
+  .fd-readmore{
+    border:none;
+    background:transparent;
+    padding:0;
+    cursor:pointer;
+    color:var(--pp-primary);
+    font-size:12px;
+    font-weight:950;
+    justify-self:start;
+  }
+
+  .fd-post-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .fd-social{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  .fd-social-btn{
+    min-height:40px;
+    padding:0 15px;
+    border:none;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    font-size:11px;
+    font-weight:950;
+    transition:.18s ease;
+  }
+
+  .fd-social-btn:hover{transform:translateY(-1px)}
+
+  .fd-social-btn.liked{
+    color:#e11d48;
+    border-color:#fecdd3;
+    background:#fff1f2;
+  }
+
+  html[data-theme="dark"] .fd-social-btn.liked{
+    background:rgba(225,29,72,.12);
+    border-color:rgba(244,63,94,.26);
+  }
+
+  .fd-comments-count{
+    min-height:34px;
+    padding:0 13px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:11px;
+    font-weight:950;
+    color:#166534;
+    background:#dcfce7;
+    border:1px solid #bbf7d0;
+    box-shadow:0 8px 16px rgba(34,197,94,.12);
+  }
+
+  .fd-comments-wrap{
+    padding:18px;
+    border-top:1px solid var(--pp-line);
+    display:grid;
+    gap:14px;
+  }
+
+  .fd-comments-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .fd-comments-title{
+    font-size:16px;
+    font-weight:950;
+    color:var(--pp-text);
+    letter-spacing:-.02em;
+  }
+
+  .fd-comments-sub{
+    font-size:11px;
+    line-height:1.7;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .fd-comments-toolbar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .fd-toolbar-btn{
+    min-height:38px;
+    padding:0 14px;
+    border:none;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    font-size:11px;
+    font-weight:950;
+    transition:.18s ease;
+  }
+
+  .fd-toolbar-btn:hover{transform:translateY(-1px)}
+
+  .fd-toolbar-btn.primary{
+    color:#fff;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    border-color:transparent;
+    box-shadow:0 12px 22px rgba(37,99,235,.16);
+  }
+
+  .fd-toolbar-btn.green{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .fd-comments-panel{
+    display:none;
+    gap:12px;
+  }
+
+  .fd-comments-panel.show{
+    display:grid;
+  }
+
+  .fd-replies{
+    display:grid;
+    gap:12px;
+  }
+
+  .fd-reply{
+    border:1px solid var(--pp-line);
+    border-radius:26px;
+    padding:14px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.96)),
+      var(--pp-card);
+    box-shadow:0 10px 20px rgba(15,23,42,.04);
+    display:grid;
+    gap:12px;
+    transition:.18s ease;
+  }
+
+  .fd-reply:hover{
+    transform:translateY(-1px);
+    box-shadow:0 14px 24px rgba(15,23,42,.05);
+  }
+
+  html[data-theme="dark"] .fd-reply{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)),
+      var(--pp-card);
+  }
+
+  .fd-reply.hidden-extra{
+    display:none;
+  }
+
+  .fd-reply-head{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:10px;
+    align-items:start;
+  }
+
+  .fd-reply-main{min-width:0}
+
+  .fd-reply-name{
+    font-size:14px;
+    font-weight:950;
+    color:var(--pp-text);
+    line-height:1.15;
+  }
+
+  .fd-reply-meta{
+    margin-top:4px;
+    font-size:11px;
+    line-height:1.65;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .fd-reply-body{
+    display:grid;
+    gap:8px;
+  }
+
+  .fd-reply-text{
+    font-size:13px;
+    line-height:1.82;
+    font-weight:820;
+    color:var(--pp-text);
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .fd-reply-text.is-collapsed{
+    display:-webkit-box;
+    -webkit-line-clamp:4;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+
+  .fd-reply-image{
+    overflow:hidden;
+    border-radius:20px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card-2);
+  }
+
+  .fd-reply-image img{
+    display:block;
+    width:100%;
+    max-height:420px;
+    object-fit:cover;
+  }
+
+  .fd-reply-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .fd-empty{
+    padding:28px 16px;
+    text-align:center;
+    border:1px dashed var(--pp-line);
+    border-radius:24px;
+    background:var(--pp-card);
+    color:var(--pp-muted);
+    font-size:12px;
+    font-weight:820;
+    line-height:1.8;
+  }
+
+  .fd-show-more-wrap{
+    display:flex;
+    justify-content:center;
+  }
+
+  .fd-compose{
+    display:none;
+    border:1px solid var(--pp-line);
+    border-radius:28px;
+    padding:18px;
+    gap:14px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.95)),
+      var(--pp-card);
+  }
+
+  .fd-compose.show{
+    display:grid;
+    animation:fdPop .18s ease;
+  }
+
+  html[data-theme="dark"] .fd-compose{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)),
+      var(--pp-card);
+  }
+
+  .fd-compose-title{
+    font-size:16px;
+    font-weight:950;
+    color:var(--pp-text);
+  }
+
+  .fd-compose-sub{
+    margin-top:4px;
+    font-size:11px;
+    line-height:1.7;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .fd-form{
+    display:grid;
+    gap:12px;
+  }
+
+  .fd-form-error{
+    padding:10px 12px;
+    border-radius:16px;
+    border:1px solid rgba(239,68,68,.18);
+    background:rgba(239,68,68,.08);
+    color:#b91c1c;
+    font-size:11px;
+    font-weight:850;
+    line-height:1.65;
+  }
+
+  .fd-field{
+    display:grid;
+    gap:8px;
+  }
+
+  .fd-label{
+    font-size:11px;
+    font-weight:950;
+    color:var(--pp-text);
+  }
+
+  .fd-input-shell{
+    border:1px solid var(--pp-line);
+    border-radius:20px;
+    background:var(--pp-card);
+    padding:13px 14px;
+    transition:.18s ease;
+    box-shadow:0 8px 18px rgba(15,23,42,.03);
+  }
+
+  .fd-input-shell:focus-within{
+    border-color:color-mix(in srgb, var(--pp-primary) 45%, var(--pp-line));
+    box-shadow:0 0 0 4px rgba(37,99,235,.08);
+  }
+
+  .fd-input-shell textarea,
+  .fd-input-shell input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:14px;
+    font-weight:820;
+  }
+
+  .fd-input-shell textarea{
+    min-height:120px;
+    resize:vertical;
+    line-height:1.82;
+  }
+
+  .fd-upload-card{
+    border:1px dashed color-mix(in srgb, var(--pp-primary) 24%, var(--pp-line));
+    border-radius:22px;
+    padding:14px;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.06), transparent 24%),
+      var(--pp-card);
+    display:grid;
+    gap:10px;
+  }
+
+  .fd-upload-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .fd-upload-title{
+    font-size:13px;
+    font-weight:950;
+    color:var(--pp-text);
+  }
+
+  .fd-upload-sub{
+    font-size:11px;
+    line-height:1.7;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .fd-upload-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .fd-upload-chip{
+    min-height:34px;
+    padding:0 12px;
+    border:none;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    font-size:11px;
+    font-weight:950;
+  }
+
+  .fd-preview{
+    display:none;
+    overflow:hidden;
+    border-radius:20px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card-2);
+  }
+
+  .fd-preview.show{display:block}
+
+  .fd-preview img{
+    display:block;
+    width:100%;
+    max-height:280px;
+    object-fit:cover;
+  }
+
+  .fd-file-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .fd-file-note{
+    font-size:11px;
+    line-height:1.65;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .fd-char{
+    min-height:28px;
+    padding:0 10px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    color:var(--pp-muted);
+    font-size:10px;
+    font-weight:950;
+  }
+
+  .fd-side-card{
+    padding:18px;
+    display:grid;
+    gap:12px;
+  }
+
+  .fd-side-title{
+    font-size:18px;
+    font-weight:950;
+    letter-spacing:-.03em;
+    color:var(--pp-text);
+    line-height:1.08;
+  }
+
+  .fd-side-sub{
+    font-size:11px;
+    line-height:1.7;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .fd-side-item{
+    padding:14px;
+    border-radius:22px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+  }
+
+  .fd-side-label{
+    font-size:10px;
+    font-weight:950;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--pp-muted);
+  }
+
+  .fd-side-value{
+    margin-top:6px;
+    font-size:13px;
+    line-height:1.7;
+    font-weight:900;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .fd-side-value.is-collapsed{
+    display:-webkit-box;
+    -webkit-line-clamp:6;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+
+  @keyframes fdPop{
+    from{opacity:0; transform:translateY(8px)}
+    to{opacity:1; transform:translateY(0)}
+  }
+
+  @media (max-width:1080px){
+    .fd-shell{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width:720px){
+    .fd-card{border-radius:24px}
+    .fd-topbar,
+    .fd-post-body,
+    .fd-comments-wrap,
+    .fd-compose,
+    .fd-side-card{
+      padding-left:12px;
+      padding-right:12px;
+    }
+
+    .fd-post-head,
+    .fd-reply-head{
+      grid-template-columns:auto minmax(0,1fr);
+    }
+
+    .fd-badges{
+      justify-content:flex-start;
+    }
+
+    .fd-actions,
+    .fd-post-actions,
+    .fd-reply-actions{
+      justify-content:flex-start;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fd-page">
+  <div class="fd-shell">
+
+    <div class="fd-main">
+      <section class="fd-card">
+        <div class="fd-topbar">
+          <a href="{{ back_url }}" class="fd-btn-icon" title="Back">
+            <i class="bi bi-arrow-left"></i>
+          </a>
+
+          <div class="fd-head-copy">
+            <div class="fd-kicker">
+              <i class="bi bi-chat-square-heart-fill"></i>
+              <span>Forum Thread</span>
+            </div>
+
+            <div class="fd-head-title">
+              {% if topic.title %}
+                {{ topic.title }}
+              {% elif topic.body %}
+                {{ topic.body|truncatechars:70 }}
+              {% else %}
+                Forum Post
+              {% endif %}
+            </div>
+
+            <div class="fd-head-sub">
+              {% if topic.forum %}
+                {{ topic.forum }}
+              {% else %}
+                Parent community discussion
+              {% endif %}
+            </div>
+          </div>
+
+          <button type="button" class="fd-btn-icon" id="fdCopyLinkBtn" title="Copy link">
+            <i class="bi bi-link-45deg"></i>
+          </button>
+        </div>
+
+        <div class="fd-post">
+          {% if topic.image %}
+            <div class="fd-post-media">
+              <img src="{{ topic.image.url }}" alt="Topic image">
+            </div>
+          {% endif %}
+
+          <div class="fd-post-body">
+            <div class="fd-post-head">
+              <div class="fd-avatar">
+                {% if topic.created_by_parent %}
+                  {{ topic.created_by_parent|stringformat:"s"|slice:":1"|upper }}
+                {% elif topic.created_by %}
+                  {{ topic.created_by|stringformat:"s"|slice:":1"|upper }}
+                {% else %}
+                  P
+                {% endif %}
+              </div>
+
+              <div class="fd-post-main">
+                <div class="fd-post-author">
+                  {% if topic.created_by_parent %}
+                    {{ topic.created_by_parent }}
+                  {% elif topic.created_by %}
+                    {{ topic.created_by }}
+                  {% else %}
+                    Parent
+                  {% endif %}
+                </div>
+
+                <div class="fd-post-meta">
+                  {% if topic.created_at %}{{ topic.created_at|date:"d M Y • H:i" }}{% endif %}
+                  {% if topic.last_activity_at %} • Updated {{ topic.last_activity_at|date:"d M • H:i" }}{% endif %}
+                </div>
+              </div>
+
+              <div class="fd-badges">
+                {% if topic.is_pinned %}
+                  <span class="fd-badge orange"><i class="bi bi-pin-angle-fill"></i>Pinned</span>
+                {% endif %}
+                {% if topic.forum and topic.forum.subject %}
+                  <span class="fd-badge blue"><i class="bi bi-journal-bookmark"></i>{{ topic.forum.subject }}</span>
+                {% endif %}
+                {% if topic.forum and topic.forum.student_class %}
+                  <span class="fd-badge green"><i class="bi bi-mortarboard"></i>{{ topic.forum.student_class }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if topic.body %}
+              <div class="fd-post-text">
+                <div class="fd-text is-collapsed" id="fdTopicText">{{ topic.body }}</div>
+                <button type="button" class="fd-readmore" id="fdTopicReadMoreBtn" hidden>Read more</button>
+              </div>
+            {% endif %}
+
+            <div class="fd-post-actions">
+              <div class="fd-social">
+                <button type="button" class="fd-social-btn" id="fdLikeBtn" data-count="0">
+                  <i class="bi bi-heart"></i>
+                  <span>Like</span>
+                </button>
+
+                <button type="button" class="fd-social-btn" id="fdCommentToggleBtn">
+                  <i class="bi bi-chat-left-text"></i>
+                  <span>Comments</span>
+                </button>
+
+                <button type="button" class="fd-social-btn" id="fdShareBtn">
+                  <i class="bi bi-send"></i>
+                  <span>Share</span>
+                </button>
+              </div>
+
+              <div class="fd-comments-count">
+                <i class="bi bi-chat-left-text"></i>
+                <span>{{ topic.comments_count|default:0 }} comments</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fd-comments-wrap">
+          <div class="fd-comments-head">
+            <div>
+              <div class="fd-comments-title">Comments</div>
+              <div class="fd-comments-sub">Zimefichwa kwa default mpaka ufungue.</div>
+            </div>
+
+            <div class="fd-comments-toolbar">
+              <button type="button" class="fd-toolbar-btn green" id="fdToggleCommentsBtn">
+                <i class="bi bi-chat-left-text"></i>
+                <span>Show comments</span>
+              </button>
+
+              {% if can_parent_reply %}
+                <button type="button" class="fd-toolbar-btn primary" id="fdReplyToggleBtn">
+                  <i class="bi bi-plus-circle"></i>
+                  <span>Add comment</span>
+                </button>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="fd-comments-panel" id="fdCommentsPanel">
+            <div class="fd-replies" id="fdRepliesList">
+              {% if replies %}
+                {% for reply in replies %}
+                  <article class="fd-reply {% if forloop.counter > 3 %}hidden-extra{% endif %}">
+                    <div class="fd-reply-head">
+                      <div class="fd-reply-avatar">
+                        {% if reply.sender_parent %}
+                          {{ reply.sender_parent|stringformat:"s"|slice:":1"|upper }}
+                        {% elif reply.sender %}
+                          {{ reply.sender|stringformat:"s"|slice:":1"|upper }}
+                        {% else %}
+                          R
+                        {% endif %}
+                      </div>
+
+                      <div class="fd-reply-main">
+                        <div class="fd-reply-name">
+                          {% if reply.sender_parent %}
+                            {{ reply.sender_parent }}
+                          {% elif reply.sender %}
+                            {{ reply.sender }}
+                          {% else %}
+                            {{ reply.sender_role|default:"Reply" }}
+                          {% endif %}
+                        </div>
+
+                        <div class="fd-reply-meta">
+                          {% if reply.sender_role %}{{ reply.sender_role|title }}{% endif %}
+                          {% if reply.created_at %} • {{ reply.created_at|date:"d M Y • H:i" }}{% endif %}
+                        </div>
+                      </div>
+
+                      <div class="fd-badges">
+                        {% if reply.sender_role %}
+                          <span class="fd-badge soft">{{ reply.sender_role|title }}</span>
+                        {% endif %}
+                      </div>
+                    </div>
+
+                    {% if reply.image %}
+                      <div class="fd-reply-image">
+                        <img src="{{ reply.image.url }}" alt="Reply image">
+                      </div>
+                    {% endif %}
+
+                    <div class="fd-reply-body">
+                      {% if reply.body %}
+                        <div class="fd-reply-text is-collapsed">{{ reply.body }}</div>
+                        <button type="button" class="fd-readmore fd-reply-readmore-btn" hidden>Read more</button>
+                      {% endif %}
+                    </div>
+
+                    <div class="fd-reply-actions">
+                      <div class="fd-social">
+                        <button type="button" class="fd-social-btn fd-local-like-btn" data-count="0">
+                          <i class="bi bi-heart"></i>
+                          <span>Like</span>
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                {% endfor %}
+              {% else %}
+                <div class="fd-empty">
+                  Bado hakuna comments. Anza ya kwanza.
+                </div>
+              {% endif %}
+            </div>
+
+            {% if replies|length > 3 %}
+              <div class="fd-show-more-wrap">
+                <button type="button" class="fd-btn soft" id="fdMoreRepliesBtn">
+                  <i class="bi bi-chevron-down"></i>
+                  <span>More comments</span>
+                </button>
+              </div>
+            {% endif %}
+          </div>
+
+          {% if can_parent_reply %}
+            <div class="fd-compose" id="fdReplyComposer">
+              <div>
+                <div class="fd-compose-title">Write a comment</div>
+                <div class="fd-compose-sub">Imefichwa kwa default ili page ibaki clean na kisasa.</div>
+              </div>
+
+              <form method="post" enctype="multipart/form-data" action="{{ reply_url }}" class="fd-form" id="fdReplyForm">
+                {% csrf_token %}
+
+                {% if reply_form.non_field_errors %}
+                  {% for err in reply_form.non_field_errors %}
+                    <div class="fd-form-error">{{ err }}</div>
+                  {% endfor %}
+                {% endif %}
+
+                {% if reply_form.body %}
+                  <div class="fd-field">
+                    <label class="fd-label">{{ reply_form.body.label }}</label>
+                    <div class="fd-input-shell">{{ reply_form.body }}</div>
+                    {% for err in reply_form.body.errors %}
+                      <div class="fd-form-error">{{ err }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                {% if reply_form.image %}
+                  <div class="fd-upload-card">
+                    <div class="fd-upload-head">
+                      <div>
+                        <div class="fd-upload-title">Attach image</div>
+                        <div class="fd-upload-sub">Ongeza picha ya comment kwa muonekano bora wa post.</div>
+                      </div>
+
+                      <div class="fd-upload-actions">
+                        <label class="fd-upload-chip" for="{{ reply_form.image.id_for_label }}">
+                          <i class="bi bi-image"></i>
+                          <span>Choose image</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="fd-input-shell" style="padding:10px 12px;">
+                      {{ reply_form.image }}
+                    </div>
+
+                    {% for err in reply_form.image.errors %}
+                      <div class="fd-form-error">{{ err }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                <div class="fd-preview" id="fdImagePreviewWrap">
+                  <img src="" alt="Preview" id="fdImagePreview">
+                </div>
+
+                <div class="fd-file-row">
+                  <div class="fd-file-note">Comment au picha inahitajika.</div>
+                  <div class="fd-char" id="fdCharCount">0 chars</div>
+                </div>
+
+                <div class="fd-actions">
+                  <button type="button" class="fd-btn soft" id="fdCloseCommentBtn">
+                    <i class="bi bi-x-lg"></i>
+                    <span>Close</span>
+                  </button>
+
+                  <button type="submit" class="fd-btn primary" id="fdReplySubmit" disabled>
+                    <i class="bi bi-send-fill"></i>
+                    <span>Post comment</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="fd-side">
+      <section class="fd-card">
+        <div class="fd-side-card">
+          <div class="fd-side-title">Thread info</div>
+          <div class="fd-side-sub">Muhtasari wa post na forum context yake.</div>
+
+          <div class="fd-side-item">
+            <div class="fd-side-label">Forum</div>
+            <div class="fd-side-value">{{ topic.forum|default:"—" }}</div>
+          </div>
+
+          {% if topic.forum and topic.forum.student_class %}
+            <div class="fd-side-item">
+              <div class="fd-side-label">Class</div>
+              <div class="fd-side-value">{{ topic.forum.student_class }}</div>
+            </div>
+          {% endif %}
+
+          {% if topic.forum and topic.forum.subject %}
+            <div class="fd-side-item">
+              <div class="fd-side-label">Subject</div>
+              <div class="fd-side-value">{{ topic.forum.subject }}</div>
+            </div>
+          {% endif %}
+
+          <div class="fd-side-item">
+            <div class="fd-side-label">Replies</div>
+            <div class="fd-side-value" style="color:#16a34a;">{{ topic.comments_count|default:0 }}</div>
+          </div>
+
+          {% if topic.forum and topic.forum.description %}
+            <div class="fd-side-item">
+              <div class="fd-side-label">About forum</div>
+              <div class="fd-side-value is-collapsed" id="fdForumAbout">{{ topic.forum.description }}</div>
+              <button type="button" class="fd-readmore" id="fdForumAboutBtn" hidden>Read more</button>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  function makeExpandable(textEl, btnEl, collapsedClass) {
+    if (!textEl || !btnEl) return;
+
+    requestAnimationFrame(() => {
+      const overflowing = textEl.scrollHeight > textEl.clientHeight + 6;
+      if (overflowing) btnEl.hidden = false;
+      else {
+        btnEl.hidden = true;
+        textEl.classList.remove(collapsedClass);
+      }
+
+      btnEl.addEventListener('click', function(){
+        const collapsed = textEl.classList.contains(collapsedClass);
+        textEl.classList.toggle(collapsedClass, !collapsed);
+        btnEl.textContent = collapsed ? 'Show less' : 'Read more';
+      });
+    });
+  }
+
+  function wireLikeButtons(root){
+    (root || document).querySelectorAll('.fd-local-like-btn, #fdLikeBtn').forEach(function(btn){
+      if (btn.dataset.bound === '1') return;
+      btn.dataset.bound = '1';
+
+      btn.addEventListener('click', function(){
+        const liked = this.classList.toggle('liked');
+        const icon = this.querySelector('i');
+        const label = this.querySelector('span');
+        let count = parseInt(this.dataset.count || '0', 10) || 0;
+
+        if (liked) count += 1;
+        else count = Math.max(0, count - 1);
+
+        this.dataset.count = String(count);
+
+        if (icon){
+          icon.className = liked ? 'bi bi-heart-fill' : 'bi bi-heart';
+        }
+        if (label){
+          label.textContent = liked ? ('Liked ' + count) : (count > 0 ? 'Like ' + count : 'Like');
+        }
+      });
+    });
+  }
+
+  const topicText = document.getElementById('fdTopicText');
+  const topicReadMoreBtn = document.getElementById('fdTopicReadMoreBtn');
+  makeExpandable(topicText, topicReadMoreBtn, 'is-collapsed');
+
+  const forumAbout = document.getElementById('fdForumAbout');
+  const forumAboutBtn = document.getElementById('fdForumAboutBtn');
+  makeExpandable(forumAbout, forumAboutBtn, 'is-collapsed');
+
+  document.querySelectorAll('.fd-reply').forEach(function(card){
+    const text = card.querySelector('.fd-reply-text');
+    const btn = card.querySelector('.fd-reply-readmore-btn');
+    makeExpandable(text, btn, 'is-collapsed');
+  });
+
+  const commentsPanel = document.getElementById('fdCommentsPanel');
+  const toggleCommentsBtn = document.getElementById('fdToggleCommentsBtn');
+  const moreRepliesBtn = document.getElementById('fdMoreRepliesBtn');
+
+  function openComments(){
+    if (!commentsPanel) return;
+    commentsPanel.classList.add('show');
+    if (toggleCommentsBtn){
+      toggleCommentsBtn.innerHTML = '<i class="bi bi-eye-slash"></i><span>Hide comments</span>';
+    }
+  }
+
+  function closeComments(){
+    if (!commentsPanel) return;
+    commentsPanel.classList.remove('show');
+    if (toggleCommentsBtn){
+      toggleCommentsBtn.innerHTML = '<i class="bi bi-chat-left-text"></i><span>Show comments</span>';
+    }
+  }
+
+  toggleCommentsBtn?.addEventListener('click', function(){
+    if (!commentsPanel) return;
+    if (commentsPanel.classList.contains('show')) closeComments();
+    else openComments();
+  });
+
+  moreRepliesBtn?.addEventListener('click', function(){
+    document.querySelectorAll('.fd-reply.hidden-extra').forEach(function(item){
+      item.classList.remove('hidden-extra');
+    });
+    this.remove();
+  });
+
+  const replyComposer = document.getElementById('fdReplyComposer');
+  const replyToggleBtn = document.getElementById('fdReplyToggleBtn');
+  const commentToggleBtn = document.getElementById('fdCommentToggleBtn');
+  const closeCommentBtn = document.getElementById('fdCloseCommentBtn');
+  const replyForm = document.getElementById('fdReplyForm');
+
+  function openComposer(){
+    if (!replyComposer) return;
+    replyComposer.classList.add('show');
+    const textarea = replyComposer.querySelector('textarea');
+    replyComposer.scrollIntoView({behavior:'smooth', block:'start'});
+    if (textarea) textarea.focus();
+    if (replyToggleBtn) replyToggleBtn.classList.add('active');
+  }
+
+  function closeComposer(){
+    if (!replyComposer) return;
+    replyComposer.classList.remove('show');
+    if (replyToggleBtn) replyToggleBtn.classList.remove('active');
+  }
+
+  replyToggleBtn?.addEventListener('click', function(){
+    if (!replyComposer) return;
+    if (replyComposer.classList.contains('show')) closeComposer();
+    else openComposer();
+  });
+
+  commentToggleBtn?.addEventListener('click', function(){
+    openComments();
+    openComposer();
+  });
+
+  closeCommentBtn?.addEventListener('click', closeComposer);
+
+  const copyLinkBtn = document.getElementById('fdCopyLinkBtn');
+  const shareBtn = document.getElementById('fdShareBtn');
+
+  copyLinkBtn?.addEventListener('click', async function(){
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      this.innerHTML = '<i class="bi bi-check2"></i>';
+      setTimeout(() => {
+        this.innerHTML = '<i class="bi bi-link-45deg"></i>';
+      }, 1200);
+    } catch (e) {}
+  });
+
+  shareBtn?.addEventListener('click', async function(){
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: document.title,
+          text: 'Forum post',
+          url: window.location.href
+        });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(window.location.href);
+        this.innerHTML = '<i class="bi bi-check2"></i><span>Copied</span>';
+        setTimeout(() => {
+          this.innerHTML = '<i class="bi bi-send"></i><span>Share</span>';
+        }, 1200);
+      }
+    } catch (e) {}
+  });
+
+  if (replyForm) {
+    const bodyField = replyForm.querySelector('textarea');
+    const imageField = replyForm.querySelector('input[type="file"]');
+    const submitBtn = document.getElementById('fdReplySubmit');
+    const previewWrap = document.getElementById('fdImagePreviewWrap');
+    const previewImg = document.getElementById('fdImagePreview');
+    const charCount = document.getElementById('fdCharCount');
+
+    function autoResize(){
+      if (!bodyField) return;
+      bodyField.style.height = '120px';
+      bodyField.style.height = Math.max(120, bodyField.scrollHeight) + 'px';
+    }
+
+    function updateCharCount(){
+      if (!charCount || !bodyField) return;
+      const count = (bodyField.value || '').length;
+      charCount.textContent = count + ' chars';
+    }
+
+    function updateSubmitState(){
+      if (!submitBtn) return;
+      const hasText = !!(bodyField && bodyField.value.trim());
+      const hasImage = !!(imageField && imageField.files && imageField.files.length);
+      submitBtn.disabled = !(hasText || hasImage);
+    }
+
+    function updatePreview(){
+      if (!previewWrap || !previewImg || !imageField) return;
+      const file = imageField.files && imageField.files[0];
+      if (!file){
+        previewWrap.classList.remove('show');
+        previewImg.src = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e){
+        previewImg.src = e.target.result;
+        previewWrap.classList.add('show');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    if (bodyField){
+      bodyField.addEventListener('input', function(){
+        autoResize();
+        updateCharCount();
+        updateSubmitState();
+      });
+      autoResize();
+      updateCharCount();
+    }
+
+    if (imageField){
+      imageField.addEventListener('change', function(){
+        updatePreview();
+        updateSubmitState();
+      });
+    }
+
+    updateSubmitState();
+  }
+
+  wireLikeButtons(document);
+})();
+</script>
+{% endblock %}

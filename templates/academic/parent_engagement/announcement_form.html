@@ -1,0 +1,571 @@
+{% extends "academic/base.html" %}
+
+{% block title %}Create Announcement{% endblock %}
+
+{% block extra_css %}
+<style>
+  .aaf-page{
+    display:grid;
+    gap:24px;
+    width:100%;
+  }
+
+  .aaf-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:28px 28px 26px;
+    background:
+      radial-gradient(circle at top right, rgba(59,130,246,.18), transparent 28%),
+      radial-gradient(circle at bottom left, rgba(99,102,241,.10), transparent 22%),
+      linear-gradient(135deg, #ffffff 0%, #f7fbff 46%, #f2f7ff 100%);
+    border:1px solid rgba(59,130,246,.10);
+    box-shadow:0 18px 45px rgba(15,23,42,.06);
+  }
+
+  .aaf-hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .aaf-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:34px;
+    padding:0 14px;
+    border-radius:999px;
+    background:#eef4ff;
+    color:#2563eb;
+    border:1px solid rgba(37,99,235,.10);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .aaf-title{
+    margin:14px 0 0;
+    font-size:34px;
+    line-height:1.03;
+    letter-spacing:-.04em;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .aaf-subtitle{
+    margin:10px 0 0;
+    max-width:75ch;
+    color:#475569;
+    font-size:14px;
+    line-height:1.8;
+    font-weight:500;
+  }
+
+  .aaf-btn{
+    min-height:44px;
+    padding:0 16px;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    transition:.18s ease;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+
+  .aaf-btn:hover{ transform:translateY(-1px); }
+
+  .aaf-btn-soft{
+    background:#fff;
+    color:#0f172a;
+    border-color:#e2e8f0;
+    box-shadow:0 8px 22px rgba(15,23,42,.04);
+  }
+
+  .aaf-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    box-shadow:0 14px 28px rgba(37,99,235,.18);
+  }
+
+  .aaf-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);
+    gap:22px;
+    align-items:start;
+  }
+
+  .aaf-card{
+    border-radius:28px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    box-shadow:0 16px 38px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+
+  .aaf-card-head{
+    padding:22px 22px 0;
+  }
+
+  .aaf-card-title{
+    margin:0;
+    font-size:19px;
+    line-height:1.12;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .aaf-card-sub{
+    margin:7px 0 0;
+    color:#64748b;
+    font-size:12px;
+    line-height:1.7;
+    font-weight:600;
+  }
+
+  .aaf-card-body{
+    padding:22px;
+  }
+
+  .aaf-form{
+    display:grid;
+    gap:18px;
+  }
+
+  .aaf-grid{
+    display:grid;
+    gap:16px;
+  }
+
+  .aaf-grid-2{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .aaf-grid-3{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+
+  .aaf-field{
+    display:grid;
+    gap:8px;
+  }
+
+  .aaf-label{
+    font-size:12px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .aaf-required{ color:#dc2626; }
+
+  .aaf-input-wrap input,
+  .aaf-input-wrap select,
+  .aaf-input-wrap textarea{
+    width:100%;
+    border:1px solid #dbe4f0;
+    border-radius:18px;
+    background:#fff;
+    color:#0f172a;
+    padding:14px 15px;
+    outline:none;
+    font-size:14px;
+    font-weight:600;
+    line-height:1.5;
+    box-shadow:0 4px 16px rgba(15,23,42,.02);
+  }
+
+  .aaf-input-wrap textarea{
+    min-height:170px;
+    resize:vertical;
+  }
+
+  .aaf-input-wrap input:focus,
+  .aaf-input-wrap select:focus,
+  .aaf-input-wrap textarea:focus{
+    border-color:#93c5fd;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .aaf-help{
+    font-size:11px;
+    line-height:1.6;
+    color:#64748b;
+    font-weight:600;
+  }
+
+  .aaf-error{
+    font-size:11px;
+    line-height:1.55;
+    color:#b91c1c;
+    font-weight:700;
+  }
+
+  .aaf-non-field{
+    padding:14px 16px;
+    border-radius:18px;
+    background:#fff1f2;
+    border:1px solid #fecdd3;
+    color:#be123c;
+    font-size:12px;
+    line-height:1.65;
+    font-weight:700;
+  }
+
+  .aaf-check{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    padding:14px;
+    border-radius:18px;
+    border:1px solid #e2e8f0;
+    background:#f8fbff;
+  }
+
+  .aaf-check input{
+    margin-top:2px;
+    width:17px;
+    height:17px;
+    accent-color:#2563eb;
+    flex:0 0 auto;
+  }
+
+  .aaf-check-text{
+    font-size:12px;
+    line-height:1.7;
+    color:#334155;
+    font-weight:700;
+  }
+
+  .aaf-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .aaf-side{
+    position:sticky;
+    top:18px;
+    display:grid;
+    gap:22px;
+  }
+
+  .aaf-preview{
+    border-radius:28px;
+    border:1px solid #dbe4f0;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.08), transparent 24%),
+      linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    box-shadow:0 18px 42px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+
+  .aaf-preview-head{
+    padding:20px 20px 0;
+  }
+
+  .aaf-preview-title{
+    font-size:18px;
+    line-height:1.35;
+    font-weight:900;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  .aaf-preview-sub{
+    margin-top:7px;
+    font-size:11px;
+    line-height:1.7;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .aaf-preview-body{
+    padding:18px 20px 20px;
+    display:grid;
+    gap:14px;
+  }
+
+  .aaf-preview-text{
+    font-size:13px;
+    line-height:1.85;
+    color:#334155;
+    font-weight:600;
+    white-space:pre-wrap;
+  }
+
+  .aaf-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .aaf-badge{
+    min-height:30px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#fff;
+    border:1px solid #dbe4f0;
+    color:#334155;
+    font-size:11px;
+    font-weight:800;
+  }
+
+  @media (max-width: 1100px){
+    .aaf-layout{ grid-template-columns:1fr; }
+    .aaf-side{ position:static; }
+  }
+
+  @media (max-width: 768px){
+    .aaf-hero{ padding:20px; border-radius:22px; }
+    .aaf-title{ font-size:26px; }
+    .aaf-card,
+    .aaf-preview{ border-radius:22px; }
+    .aaf-card-head,
+    .aaf-card-body,
+    .aaf-preview-head,
+    .aaf-preview-body{ padding-left:16px; padding-right:16px; }
+    .aaf-grid-2,
+    .aaf-grid-3{ grid-template-columns:1fr; }
+    .aaf-actions .aaf-btn{ flex:1 1 auto; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="aaf-page">
+
+  <section class="aaf-hero">
+    <div class="aaf-hero-top">
+      <div>
+        <div class="aaf-kicker">
+          <i class="bi bi-megaphone-fill"></i>
+          <span>Parent Engagement</span>
+        </div>
+        <h1 class="aaf-title">Create announcement</h1>
+        <p class="aaf-subtitle">
+          Tengeneza tangazo rasmi litakalofika kwa wazazi kulingana na scope uliyochagua.
+        </p>
+      </div>
+
+      <a href="{{ back_url }}" class="aaf-btn aaf-btn-soft">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="aaf-layout">
+
+    <section class="aaf-card">
+      <div class="aaf-card-head">
+        <h2 class="aaf-card-title">Announcement details</h2>
+        <p class="aaf-card-sub">Jaza taarifa za tangazo kwa usahihi kabla ya kusave.</p>
+      </div>
+
+      <div class="aaf-card-body">
+        <form method="post" enctype="multipart/form-data" novalidate class="aaf-form" id="announcementForm">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="aaf-non-field">
+              {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="aaf-grid aaf-grid-2">
+            <div class="aaf-field">
+              <label class="aaf-label" for="{{ form.title.id_for_label }}">Title<span class="aaf-required">*</span></label>
+              <div class="aaf-input-wrap">{{ form.title }}</div>
+              {% for error in form.title.errors %}<div class="aaf-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="aaf-field">
+              <label class="aaf-label" for="{{ form.scope_type.id_for_label }}">Scope type</label>
+              <div class="aaf-input-wrap">{{ form.scope_type }}</div>
+              {% for error in form.scope_type.errors %}<div class="aaf-error">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <div class="aaf-field">
+            <label class="aaf-label" for="{{ form.body.id_for_label }}">Body<span class="aaf-required">*</span></label>
+            <div class="aaf-input-wrap">{{ form.body }}</div>
+            {% for error in form.body.errors %}<div class="aaf-error">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="aaf-grid aaf-grid-3">
+            {% if form.student_class %}
+            <div class="aaf-field">
+              <label class="aaf-label" for="{{ form.student_class.id_for_label }}">Student class</label>
+              <div class="aaf-input-wrap">{{ form.student_class }}</div>
+              {% for error in form.student_class.errors %}<div class="aaf-error">{{ error }}</div>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% if form.subject %}
+            <div class="aaf-field">
+              <label class="aaf-label" for="{{ form.subject.id_for_label }}">Subject</label>
+              <div class="aaf-input-wrap">{{ form.subject }}</div>
+              {% for error in form.subject.errors %}<div class="aaf-error">{{ error }}</div>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% if form.student %}
+            <div class="aaf-field">
+              <label class="aaf-label" for="{{ form.student.id_for_label }}">Student</label>
+              <div class="aaf-input-wrap">{{ form.student }}</div>
+              {% for error in form.student.errors %}<div class="aaf-error">{{ error }}</div>{% endfor %}
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="aaf-grid aaf-grid-3">
+            {% if form.target_parent %}
+            <div class="aaf-field">
+              <label class="aaf-label" for="{{ form.target_parent.id_for_label }}">Target parent</label>
+              <div class="aaf-input-wrap">{{ form.target_parent }}</div>
+              {% for error in form.target_parent.errors %}<div class="aaf-error">{{ error }}</div>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% if form.publish_from %}
+            <div class="aaf-field">
+              <label class="aaf-label" for="{{ form.publish_from.id_for_label }}">Publish from</label>
+              <div class="aaf-input-wrap">{{ form.publish_from }}</div>
+              {% for error in form.publish_from.errors %}<div class="aaf-error">{{ error }}</div>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% if form.publish_to %}
+            <div class="aaf-field">
+              <label class="aaf-label" for="{{ form.publish_to.id_for_label }}">Publish to</label>
+              <div class="aaf-input-wrap">{{ form.publish_to }}</div>
+              {% for error in form.publish_to.errors %}<div class="aaf-error">{{ error }}</div>{% endfor %}
+            </div>
+            {% endif %}
+          </div>
+
+          {% if form.attachment %}
+          <div class="aaf-field">
+            <label class="aaf-label" for="{{ form.attachment.id_for_label }}">Attachment</label>
+            <div class="aaf-input-wrap">{{ form.attachment }}</div>
+            {% for error in form.attachment.errors %}<div class="aaf-error">{{ error }}</div>{% endfor %}
+          </div>
+          {% endif %}
+
+          {% if form.is_active %}
+          <label class="aaf-check">
+            {{ form.is_active }}
+            <div class="aaf-check-text">Tangazo liwe active mara moja.</div>
+          </label>
+          {% endif %}
+
+          {% if form.pinned %}
+          <label class="aaf-check">
+            {{ form.pinned }}
+            <div class="aaf-check-text">Weka tangazo hili juu ya list ya wazazi.</div>
+          </label>
+          {% endif %}
+
+          <div class="aaf-actions">
+            <a href="{{ back_url }}" class="aaf-btn aaf-btn-soft">
+              <i class="bi bi-x-circle"></i>
+              <span>Cancel</span>
+            </a>
+
+            <button type="submit" class="aaf-btn aaf-btn-primary">
+              <i class="bi bi-check-circle-fill"></i>
+              <span>Save announcement</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="aaf-side">
+      <section class="aaf-preview">
+        <div class="aaf-preview-head">
+          <div class="aaf-preview-title" id="previewTitle">Announcement preview</div>
+          <div class="aaf-preview-sub" id="previewSub">Preview ita-update live unapojaza form.</div>
+        </div>
+
+        <div class="aaf-preview-body">
+          <div class="aaf-badges">
+            <span class="aaf-badge" id="previewScope">No scope selected</span>
+            <span class="aaf-badge" id="previewStatus">Draft</span>
+          </div>
+
+          <div class="aaf-preview-text" id="previewBody">
+            Weka body ya announcement hapa ili preview ionekane.
+          </div>
+        </div>
+      </section>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const titleInput = document.getElementById("{{ form.title.id_for_label }}");
+  const bodyInput = document.getElementById("{{ form.body.id_for_label }}");
+  const scopeInput = document.getElementById("{{ form.scope_type.id_for_label }}");
+  const activeInput = document.getElementById("{% if form.is_active %}{{ form.is_active.id_for_label }}{% endif %}");
+
+  const previewTitle = document.getElementById("previewTitle");
+  const previewBody = document.getElementById("previewBody");
+  const previewScope = document.getElementById("previewScope");
+  const previewStatus = document.getElementById("previewStatus");
+
+  function selectedText(el) {
+    if (!el || el.tagName !== "SELECT") return "";
+    const option = el.options[el.selectedIndex];
+    if (!option) return "";
+    const txt = option.text.trim();
+    return txt === "---------" ? "" : txt;
+  }
+
+  function updatePreview() {
+    const title = titleInput ? titleInput.value.trim() : "";
+    const body = bodyInput ? bodyInput.value.trim() : "";
+    const scope = selectedText(scopeInput);
+    const isActive = activeInput ? activeInput.checked : false;
+
+    if (previewTitle) {
+      previewTitle.textContent = title || "Announcement preview";
+    }
+    if (previewBody) {
+      previewBody.textContent = body || "Weka body ya announcement hapa ili preview ionekane.";
+    }
+    if (previewScope) {
+      previewScope.textContent = scope || "No scope selected";
+    }
+    if (previewStatus) {
+      previewStatus.textContent = isActive ? "Active" : "Draft";
+    }
+  }
+
+  [titleInput, bodyInput, scopeInput, activeInput].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener("input", updatePreview);
+    el.addEventListener("change", updatePreview);
+  });
+
+  updatePreview();
+})();
+</script>
+{% endblock %}

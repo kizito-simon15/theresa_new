@@ -1,0 +1,55 @@
+<style>
+/* --- Palette tokens (close to bursor_base) --- */
+.bf-scope {
+  --indigo:#4f46e5; --violet:#7c3aed; --amber:#f59e0b; --rose:#ef4444;
+  --sky:#0ea5e9; --emerald:#10b981; --slate:#64748b; --ink:#0f172a;
+  --paper:#f7f8fb; --card:#ffffff; --bdr:#e5e7eb; --radius:22px;
+  --ring:rgba(124,58,237,.20); --shadow:0 10px 30px rgba(2,8,23,.06);
+}
+
+/* Links + buttons (utility flavors to complement Bootstrap) */
+.bf-scope a{transition:.15s}
+.bf-scope a:hover{opacity:.9}
+
+.bf-scope .btn-indigo{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.bf-scope .btn-slate{background:var(--slate);color:#fff;border-color:var(--slate)}
+.bf-scope .btn-amber{background:var(--amber);color:#fff;border-color:var(--amber)}
+.bf-scope .btn-rose{background:var(--rose);color:#fff;border-color:var(--rose)}
+.bf-scope .btn-indigo:hover,
+.bf-scope .btn-slate:hover,
+.bf-scope .btn-amber:hover,
+.bf-scope .btn-rose:hover{filter:brightness(.95)}
+
+/* Cards: keep Bootstrap cards, just soften radius/shadow */
+.bf-scope .card{border-radius:var(--radius);box-shadow:var(--shadow)}
+.bf-scope .card-header{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff}
+
+/* Inputs: let Bootstrap handle most; add subtle ring on focus */
+.bf-scope .form-control:focus,
+.bf-scope .form-select:focus{
+  box-shadow:0 0 0 .25rem var(--ring);
+  border-color:var(--violet);
+}
+
+/* Simple CSS grid helpers used by finance templates */
+.bf-scope .grid{display:grid;gap:1rem}
+.bf-scope .grid-2{grid-template-columns:1fr}
+@media(min-width:768px){
+  .bf-scope .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.bf-scope .col-span-2{grid-column:1/-1}
+
+/* Table polish */
+.bf-scope .tbl-box{overflow-x:auto}
+.bf-scope thead{background:#f1f5f9}
+.bf-scope th,.bf-scope td{white-space:nowrap}
+.bf-scope .num{text-align:right}
+
+/* Pager */
+.bf-scope .pager{display:flex;gap:.5rem;align-items:center;justify-content:center;margin:1rem 0}
+.bf-scope .pager .info{font-weight:700;color:#475569}
+
+/* Flash helper */
+.bf-scope .flash{animation:flashIn .6s}
+@keyframes flashIn{from{background:#fef3c7} to{background:transparent}}
+</style>

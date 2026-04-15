@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block extra_css %}{% include "results/_ui_assets.html" %}{% endblock %}
+{% load static %}
+{% block title %}Results • {{ student_class.name }} • {{ subject.name }}{% endblock %}
+
+{% block content %}
+{% include "results/partials/_titlebar.html" with title=subject.name subtitle=student_class.name icon="🧮" %}
+
+{% if not window_open %}
+  <div class="r-alert r-alert--danger r-mb">Entry window is closed. Read-only mode.</div>
+{% endif %}
+
+<div class="r-toolbar">
+  <div class="r-toolbar__left r-breadcrumbs">
+    <a href="{% url 'results:entry_select' %}">Back</a>
+    <span>/</span>
+    <span>{{ current_session }} • {{ current_term }} • {{ current_exam }}</span>
+  </div>
+  <div class="r-toolbar__grow"></div>
+  <div class="r-inline r-gap">
+    <button form="entryForm" class="r-btn r-btn--ghost" name="action" value="save" {% if not window_open %}disabled{% endif %}>💾 Save draft</button>
+    <button form="entryForm" class="r-btn r-btn--brand" name="action" value="submit" {% if not window_open %}disabled{% endif %}>✅ Submit</button>
+  </div>
+</div>
+
+<div class="r-card">
+  <div class="r-card-body p-0">
+    <div class="r-table-wrap">
+      <form id="entryForm" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="student_class_id" value="{{ student_class.id }}">
+        <input type="hidden" name="subject_id" value="{{ subject.id }}">
+        <table class="r-table r-table--sticky">
+          <thead>
+            <tr>
+              <th style="width:52px">#</th>
+              <th>Student</th>
+              <th class="ta-right">Test ({{ bands.test_max }})</th>
+              <th class="ta-right">Exam ({{ bands.exam_max }})</th>
+              <th class="ta-right">Total</th>
+              <th class="ta-right">Grade</th>
+              <th>Remark</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr data-row="{{ forloop.counter0 }}">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="r-student">
+                  <span class="r-st-name">{{ row.student.full_name }}</span>
+                  <small class="r-st-number">{{ row.student.admin_number }}</small>
+                </div>
+                <input type="hidden" name="items-{{ forloop.counter0 }}-student" value="{{ row.student.id }}">
+                <input type="hidden" name="items-{{ forloop.counter0 }}-result_id" value="{{ row.result_id|default:'' }}">
+              </td>
+
+              <td class="ta-right">
+                <input class="r-input score-input"
+                       type="number" step="0.01" min="0" max="{{ bands.test_max }}"
+                       name="items-{{ forloop.counter0 }}-test_score"
+                       value="{{ row.test_score|default:'' }}"
+                       {% if not window_open %}readonly{% endif %}>
+              </td>
+
+              <td class="ta-right">
+                <input class="r-input score-input"
+                       type="number" step="0.01" min="0" max="{{ bands.exam_max }}"
+                       name="items-{{ forloop.counter0 }}-exam_score"
+                       value="{{ row.exam_score|default:'' }}"
+                       {% if not window_open %}readonly{% endif %}>
+              </td>
+
+              <td class="ta-right">
+                <output class="r-out total">{{ row.total|default:"0" }}</output>
+              </td>
+
+              <td class="ta-right">
+                <output class="r-out grade">{{ row.grade|default:"-" }}</output>
+              </td>
+
+              <td>
+                <input class="r-input" type="text" maxlength="120"
+                       name="items-{{ forloop.counter0 }}-remark"
+                       value="{{ row.remark|default:'' }}"
+                       {% if not window_open %}readonly{% endif %}>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colspan="2" class="ta-right">Averages</th>
+              <th class="ta-right"><output id="avgTest">0</output></th>
+              <th class="ta-right"><output id="avgExam">0</output></th>
+              <th class="ta-right"><output id="avgTotal">0</output></th>
+              <th colspan="2"></th>
+            </tr>
+          </tfoot>
+        </table>
+        <input type="hidden" name="items-TOTAL_FORMS" value="{{ rows|length }}">
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.RESULT_BANDS = {
+    testMax: {{ bands.test_max|default:0 }},
+    examMax: {{ bands.exam_max|default:0 }},
+    gradeBands: {{ bands.grades_json|safe }}  // e.g. [{min:80, grade:"A"}, ...]
+  };
+</script>
+{% endblock %}

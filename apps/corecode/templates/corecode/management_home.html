@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Management{% endblock %}
+{% block extra_css %}
+  {% include "corecode/_styles.html" %}
+  <style>
+    .hero-actions{display:flex; gap:.5rem; flex-wrap:wrap}
+    .btn-hero, .btn-hero-primary{
+      display:inline-flex; align-items:center; gap:.45rem;
+      border-radius:9999px; padding:.55rem .95rem; font-weight:800;
+      text-decoration:none; box-shadow:0 2px 6px rgba(2,6,23,.18);
+      border:0;
+    }
+    .btn-hero{ background:#ffffff; color:#0b1220; }
+    .btn-hero:hover{ background:#e8eefc; }
+    .btn-hero-primary{ background:#2563eb; color:#fff; box-shadow:0 2px 10px rgba(37,99,235,.35); }
+    .btn-hero-primary:hover{ filter:brightness(1.08); }
+    @media (max-width:576px){ .btn-hero, .btn-hero-primary{ padding:.5rem .8rem; } }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+  <section class="hero mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <h2 class="t-title">🛠️ Management</h2>
+        <div class="t-sub">
+          Session: <strong>{{ current_session|default:"—" }}</strong>
+          • Term: <strong>{{ current_term|default:"—" }}</strong>
+          • Exam: <strong>{{ current_exam|default:"—" }}</strong>
+          • Installment: <strong>{{ current_install|default:"—" }}</strong>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn-hero" href="{% url 'index-home' %}">← Back to Dashboard</a>
+        <a class="btn-hero-primary" href="{% url 'current-session' %}">⚙️ Set Current</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="row g-2 mb-2">
+    <div class="col-sm-6 col-lg-3"><div class="kpi h-100 d-flex align-items-center gap-3"><div class="icon">📆</div><div><div class="label">Sessions</div><div class="value">{{ kpi.sessions|default:0 }}</div></div></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="kpi h-100 d-flex align-items-center gap-3"><div class="icon">🧭</div><div><div class="label">Terms</div><div class="value">{{ kpi.terms|default:0 }}</div></div></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="kpi h-100 d-flex align-items-center gap-3"><div class="icon">✏️</div><div><div class="label">Exam Types</div><div class="value">{{ kpi.exams|default:0 }}</div></div></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="kpi h-100 d-flex align-items-center gap-3"><div class="icon">💳</div><div><div class="label">Installments</div><div class="value">{{ kpi.installs|default:0 }}</div></div></div></div>
+  </section>
+
+  <!-- Tiles -->
+  <section class="row g-2">
+    <div class="col-xl-4">
+      <div class="cardx h-100">
+        <div class="head"><div class="ttl">📆 Academic Sessions</div></div>
+        <div class="body">
+          <p class="muted t-small mb-2">Create, update and mark a session as current.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="pill-btn pill-outline" href="{% url 'sessions' %}">Manage</a>
+            <a class="pill-btn pill-soft" href="{% url 'session-create' %}">＋ New</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="cardx h-100">
+        <div class="head"><div class="ttl">🧭 Academic Terms</div></div>
+        <div class="body">
+          <p class="muted t-small mb-2">Define terms and set the active one.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="pill-btn pill-outline" href="{% url 'terms' %}">Manage</a>
+            <a class="pill-btn pill-soft" href="{% url 'term-create' %}">＋ New</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="cardx h-100">
+        <div class="head"><div class="ttl">✏️ Exam Types</div></div>
+        <div class="body">
+          <p class="muted t-small mb-2">Add exam types and choose the current one.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="pill-btn pill-outline" href="{% url 'exams' %}">Manage</a>
+            <a class="pill-btn pill-soft" href="{% url 'exam-create' %}">＋ New</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="cardx h-100">
+        <div class="head"><div class="ttl">💳 Installments</div></div>
+        <div class="body">
+          <p class="muted t-small mb-2">Manage fee installments and current selection.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="pill-btn pill-outline" href="{% url 'installs' %}">Manage</a>
+            <a class="pill-btn pill-soft" href="{% url 'install-create' %}">＋ New</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="cardx h-100">
+        <div class="head"><div class="ttl">📘 Subjects</div></div>
+        <div class="body">
+          <p class="muted t-small mb-2">Create and organize subjects.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="pill-btn pill-outline" href="{% url 'subjects' %}">Manage</a>
+            <a class="pill-btn pill-soft" href="{% url 'subject-create' %}">＋ New</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="cardx h-100">
+        <div class="head"><div class="ttl">🏫 Classes</div></div>
+        <div class="body">
+          <p class="muted t-small mb-2">Create and manage classes.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="pill-btn pill-outline" href="{% url 'classes' %}">Manage</a>
+            <a class="pill-btn pill-soft" href="{% url 'class-create' %}">＋ New</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="cardx h-100">
+        <div class="head"><div class="ttl">⚙️ Site Config</div></div>
+        <div class="body">
+          <p class="muted t-small mb-2">Edit key/value settings used system-wide.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="pill-btn pill-outline" href="{% url 'configs' %}">Open</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</div>
+{% endblock %}

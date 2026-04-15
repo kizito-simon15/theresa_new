@@ -1,0 +1,557 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}Announcement Detail{% endblock %}
+{% block page_kicker %}Announcement detail{% endblock %}
+{% block page_title %}Tangazo la shule{% endblock %}
+{% block page_subtitle %}Soma tangazo lote kwa muonekano safi na ulionyooka{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pp-page-head{display:none}
+
+  .pad-shell{
+    display:grid;
+    gap:1rem;
+  }
+
+  .pad-hero,
+  .pad-main,
+  .pad-side-card,
+  .pad-attachment,
+  .pad-nav-card{
+    background:linear-gradient(180deg,var(--pp-surface),var(--pp-surface-strong));
+    border:1px solid var(--pp-line);
+    box-shadow:var(--pp-shadow-md);
+  }
+
+  .pad-hero{
+    border-radius:30px;
+    padding:1rem;
+    display:grid;
+    gap:.95rem;
+    overflow:hidden;
+    position:relative;
+    background:
+      radial-gradient(circle at top right, rgba(14,165,233,.14), transparent 28%),
+      radial-gradient(circle at bottom left, rgba(20,184,166,.10), transparent 22%),
+      linear-gradient(180deg,var(--pp-surface),var(--pp-surface-strong));
+  }
+
+  .pad-hero-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .pad-hero-main{
+    display:flex;
+    align-items:flex-start;
+    gap:.9rem;
+    min-width:0;
+  }
+
+  .pad-hero-icon{
+    width:60px;
+    height:60px;
+    border-radius:22px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    color:#fff;
+    font-size:1.15rem;
+    background:var(--pp-brand-grad);
+    box-shadow:0 18px 28px rgba(14,165,233,.18);
+  }
+  .pad-hero-icon.is-direct{background:linear-gradient(135deg,#ef4444,#dc2626)}
+  .pad-hero-icon.is-class{background:linear-gradient(135deg,#22c55e,#10b981)}
+  .pad-hero-icon.is-pinned{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+
+  .pad-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    min-height:30px;
+    padding:0 .76rem;
+    border-radius:999px;
+    background:var(--pp-soft-grad);
+    border:1px solid color-mix(in srgb, var(--pp-primary) 16%, var(--pp-line));
+    color:var(--pp-teal-2);
+    font-size:.64rem;
+    font-weight:850;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+  }
+
+  .pad-title{
+    margin:.62rem 0 0;
+    font-size:clamp(1.36rem, 2vw, 2.2rem);
+    line-height:.96;
+    font-weight:930;
+    letter-spacing:-.05em;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .pad-subtitle{
+    margin:.44rem 0 0;
+    max-width:68ch;
+    font-size:.82rem;
+    line-height:1.75;
+    font-weight:610;
+    color:var(--pp-muted);
+  }
+
+  .pad-actions{
+    display:flex;
+    align-items:center;
+    gap:.55rem;
+    flex-wrap:wrap;
+  }
+
+  .pad-btn{
+    min-height:40px;
+    padding:0 .96rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.5rem;
+    background:var(--pp-surface-strong);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    font-size:.73rem;
+    font-weight:820;
+    box-shadow:var(--pp-shadow-sm);
+    text-decoration:none;
+    transition:.18s ease;
+  }
+  .pad-btn:hover{transform:translateY(-1px);color:var(--pp-text)}
+  .pad-btn.primary{color:#fff;background:var(--pp-nav-grad);border-color:transparent}
+
+  .pad-stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:.7rem;
+  }
+
+  .pad-stat{
+    padding:.82rem .86rem;
+    border-radius:20px;
+    background:var(--pp-surface-strong);
+    border:1px solid var(--pp-line);
+  }
+
+  .pad-stat small{
+    display:block;
+    font-size:.58rem;
+    font-weight:820;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--pp-muted);
+  }
+
+  .pad-stat strong{
+    display:block;
+    margin-top:.34rem;
+    font-size:1rem;
+    line-height:1.15;
+    font-weight:900;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .pad-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.7fr) minmax(280px,.9fr);
+    gap:1rem;
+    align-items:start;
+  }
+
+  .pad-main{
+    border-radius:28px;
+    padding:1rem;
+    display:grid;
+    gap:1rem;
+  }
+
+  .pad-meta{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    flex-wrap:wrap;
+  }
+
+  .pad-pill{
+    min-height:30px;
+    padding:0 .78rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    font-size:.64rem;
+    font-weight:840;
+    border:1px solid var(--pp-line);
+    background:var(--pp-surface-strong);
+    color:var(--pp-text);
+  }
+  .pad-pill.green{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+  .pad-pill.red{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+  .pad-pill.orange{background:#ffedd5;color:#9a3412;border-color:#fdba74}
+  .pad-pill.blue{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+
+  .pad-section-title{
+    margin:0;
+    font-size:.84rem;
+    line-height:1;
+    font-weight:860;
+    letter-spacing:-.02em;
+    color:var(--pp-text);
+  }
+
+  .pad-body{
+    padding:1rem;
+    border-radius:22px;
+    background:var(--pp-surface-strong);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text-2);
+    font-size:.86rem;
+    line-height:1.95;
+    font-weight:620;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .pad-attachment{
+    border-radius:22px;
+    padding:.95rem;
+    display:flex;
+    align-items:center;
+    gap:.78rem;
+  }
+
+  .pad-attachment-icon{
+    width:48px;
+    height:48px;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    background:var(--pp-soft-grad);
+    color:var(--pp-primary);
+    border:1px solid color-mix(in srgb, var(--pp-primary) 14%, var(--pp-line));
+  }
+
+  .pad-attachment-copy{min-width:0;flex:1 1 auto}
+  .pad-attachment-name{
+    font-size:.76rem;
+    line-height:1.45;
+    font-weight:800;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+  .pad-attachment-sub{
+    margin-top:.18rem;
+    font-size:.68rem;
+    line-height:1.6;
+    color:var(--pp-muted);
+    font-weight:620;
+  }
+
+  .pad-side{
+    display:grid;
+    gap:1rem;
+  }
+
+  .pad-side-card,
+  .pad-nav-card{
+    border-radius:24px;
+    padding:1rem;
+    display:grid;
+    gap:.8rem;
+  }
+
+  .pad-list{
+    display:grid;
+    gap:.6rem;
+  }
+
+  .pad-row{
+    display:grid;
+    gap:.2rem;
+    padding:.78rem .85rem;
+    border-radius:18px;
+    background:var(--pp-surface-strong);
+    border:1px solid var(--pp-line);
+  }
+
+  .pad-row small{
+    font-size:.6rem;
+    line-height:1.4;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .pad-row strong,
+  .pad-row span{
+    font-size:.76rem;
+    line-height:1.62;
+    font-weight:720;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .pad-read-indicator{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    padding:.8rem .9rem;
+    border-radius:18px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-surface-strong);
+  }
+
+  .pad-dot{
+    width:10px;
+    height:10px;
+    border-radius:999px;
+    background:var(--pp-success-grad);
+    box-shadow:0 0 0 7px rgba(34,197,94,.10);
+  }
+  .pad-dot.is-unread{
+    background:var(--pp-warning-grad);
+    box-shadow:0 0 0 7px rgba(245,158,11,.10);
+    animation:padPulse 1.8s infinite;
+  }
+
+  .pad-footer-actions{
+    display:flex;
+    gap:.55rem;
+    flex-wrap:wrap;
+  }
+
+  .pad-back-link{
+    min-height:40px;
+    padding:0 .96rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.45rem;
+    background:var(--pp-surface-strong);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    font-size:.72rem;
+    font-weight:820;
+    text-decoration:none;
+  }
+
+  @keyframes padPulse{
+    0%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,.24)}
+    70%{transform:scale(1.05);box-shadow:0 0 0 10px rgba(245,158,11,0)}
+    100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0)}
+  }
+
+  @media (max-width: 980px){
+    .pad-grid{grid-template-columns:1fr}
+  }
+
+  @media (max-width: 860px){
+    .pad-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+
+  @media (max-width: 560px){
+    .pad-hero,.pad-main,.pad-side-card,.pad-nav-card,.pad-attachment{border-radius:22px}
+    .pad-hero,.pad-main,.pad-side-card,.pad-nav-card{padding:.88rem}
+    .pad-hero-icon{width:50px;height:50px;border-radius:18px}
+    .pad-stats{grid-template-columns:1fr}
+    .pad-actions{width:100%}
+    .pad-actions .pad-btn{flex:1 1 auto}
+    .pad-attachment{align-items:flex-start;flex-direction:column}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pad-shell">
+  <section class="pad-hero">
+    <div class="pad-hero-top">
+      <div class="pad-hero-main">
+        <div class="pad-hero-icon {% if announcement.pinned %}is-pinned{% elif announcement.scope_type == 'single_parent' or announcement.scope_type == 'single_student_parent' %}is-direct{% elif announcement.scope_type == 'class' or announcement.scope_type == 'subject_class' %}is-class{% endif %}">
+          {% if announcement.pinned %}
+            <i class="fa-solid fa-thumbtack"></i>
+          {% elif announcement.scope_type == 'single_parent' or announcement.scope_type == 'single_student_parent' %}
+            <i class="fa-solid fa-user"></i>
+          {% elif announcement.scope_type == 'class' or announcement.scope_type == 'subject_class' %}
+            <i class="fa-solid fa-school"></i>
+          {% else %}
+            <i class="fa-solid fa-bullhorn"></i>
+          {% endif %}
+        </div>
+
+        <div class="pad-hero-copy">
+          <div class="pad-kicker"><i class="fa-solid fa-bullhorn"></i><span>Announcement detail</span></div>
+          <h1 class="pad-title">{{ announcement.title|default:"School announcement" }}</h1>
+          <p class="pad-subtitle">
+            {{ announcement.posted_by|default:"School" }}
+            {% if announcement.student_class %} • {{ announcement.student_class }}{% endif %}
+            {% if announcement.subject %} • {{ announcement.subject }}{% endif %}
+            {% if announcement.student %} • {{ announcement.student }}{% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="pad-actions">
+        {% if back_url %}
+          <a href="{{ back_url }}" class="pad-btn"><i class="fa-solid fa-arrow-left"></i><span>Back</span></a>
+        {% endif %}
+        {% if announcement.attachment %}
+          <a href="{{ announcement.attachment.url }}" target="_blank" rel="noopener" class="pad-btn primary"><i class="fa-solid fa-paperclip"></i><span>Open attachment</span></a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="pad-stats">
+      <div class="pad-stat">
+        <small>Status</small>
+        <strong>{% if recipient.is_read or recipient.read_at %}Read{% else %}Unread{% endif %}</strong>
+      </div>
+      <div class="pad-stat">
+        <small>Scope</small>
+        <strong>{{ announcement.scope_type|default:"announcement" }}</strong>
+      </div>
+      <div class="pad-stat">
+        <small>Delivered</small>
+        <strong>{{ recipient.delivered_at|default:announcement.publish_from|default:announcement.created_at|date:"d M Y" }}</strong>
+      </div>
+      <div class="pad-stat">
+        <small>Time</small>
+        <strong>{{ recipient.delivered_at|default:announcement.publish_from|default:announcement.created_at|date:"H:i" }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <div class="pad-grid">
+    <section class="pad-main">
+      <div class="pad-meta">
+        {% if announcement.scope_type == 'single_parent' or announcement.scope_type == 'single_student_parent' %}
+          <span class="pad-pill red"><i class="fa-solid fa-user"></i><span>Direct</span></span>
+        {% elif announcement.scope_type == 'class' %}
+          <span class="pad-pill green"><i class="fa-solid fa-school"></i><span>Class</span></span>
+        {% elif announcement.scope_type == 'subject_class' %}
+          <span class="pad-pill blue"><i class="fa-solid fa-book-open"></i><span>Subject Class</span></span>
+        {% else %}
+          <span class="pad-pill"><i class="fa-solid fa-broadcast-tower"></i><span>{{ announcement.scope_type|default:"announcement" }}</span></span>
+        {% endif %}
+
+        {% if announcement.pinned %}
+          <span class="pad-pill orange"><i class="fa-solid fa-thumbtack"></i><span>Pinned</span></span>
+        {% endif %}
+
+        {% if recipient.is_read or recipient.read_at %}
+          <span class="pad-pill"><i class="fa-solid fa-check-circle"></i><span>Read</span></span>
+        {% else %}
+          <span class="pad-pill green"><i class="fa-solid fa-sparkles"></i><span>Unread</span></span>
+        {% endif %}
+      </div>
+
+      <h2 class="pad-section-title">Maelezo ya tangazo</h2>
+      <div class="pad-body">{{ announcement.body|default:"No details available." }}</div>
+
+      {% if announcement.attachment %}
+        <div class="pad-attachment">
+          <div class="pad-attachment-icon"><i class="fa-solid fa-paperclip"></i></div>
+          <div class="pad-attachment-copy">
+            <div class="pad-attachment-name">{{ announcement.attachment.name|default:"Attachment" }}</div>
+            <div class="pad-attachment-sub">Attachment imeambatanishwa kwenye tangazo hili. Unaweza kuifungua kupitia button upande wa juu au hapa.</div>
+          </div>
+          <a href="{{ announcement.attachment.url }}" target="_blank" rel="noopener" class="pad-btn">Open</a>
+        </div>
+      {% endif %}
+
+      <div class="pad-footer-actions">
+        {% if back_url %}
+          <a href="{{ back_url }}" class="pad-back-link"><i class="fa-solid fa-arrow-left"></i><span>Rudi kwenye list</span></a>
+        {% endif %}
+        {% if notification_nav_url %}
+          <a href="{{ notification_nav_url }}" class="pad-back-link"><i class="fa-regular fa-bell"></i><span>Notifications</span></a>
+        {% endif %}
+      </div>
+    </section>
+
+    <aside class="pad-side">
+      <section class="pad-side-card">
+        <h3 class="pad-section-title">Announcement summary</h3>
+        <div class="pad-list">
+          <div class="pad-row">
+            <small>Title</small>
+            <strong>{{ announcement.title|default:"School announcement" }}</strong>
+          </div>
+          <div class="pad-row">
+            <small>Posted by</small>
+            <span>{{ announcement.posted_by|default:"School" }}</span>
+          </div>
+          <div class="pad-row">
+            <small>Class</small>
+            <span>{{ announcement.student_class|default:"—" }}</span>
+          </div>
+          <div class="pad-row">
+            <small>Subject</small>
+            <span>{{ announcement.subject|default:"—" }}</span>
+          </div>
+          <div class="pad-row">
+            <small>Student</small>
+            <span>{{ announcement.student|default:"—" }}</span>
+          </div>
+          <div class="pad-row">
+            <small>Published / Created</small>
+            <span>{{ announcement.publish_from|default:announcement.created_at|date:"d M Y • H:i" }}</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="pad-nav-card">
+        <h3 class="pad-section-title">Read state</h3>
+        <div class="pad-read-indicator">
+          <div class="pad-dot {% if not recipient.is_read and not recipient.read_at %}is-unread{% endif %}"></div>
+          <div>
+            <div style="font-size:.76rem;font-weight:820;color:var(--pp-text);line-height:1.3;">
+              {% if recipient.is_read or recipient.read_at %}Tangazo hili tayari limesomwa{% else %}Tangazo hili bado ni unread{% endif %}
+            </div>
+            <div style="margin-top:.18rem;font-size:.66rem;color:var(--pp-muted);line-height:1.6;">
+              Delivered: {{ recipient.delivered_at|default:announcement.publish_from|default:announcement.created_at|date:"d M Y • H:i" }}
+              {% if recipient.read_at %}<br>Read: {{ recipient.read_at|date:"d M Y • H:i" }}{% endif %}
+            </div>
+          </div>
+        </div>
+
+        {% if announcement.scope_type == 'single_parent' or announcement.scope_type == 'single_student_parent' %}
+          <div class="pad-row">
+            <small>Audience</small>
+            <span>Direct recipient</span>
+          </div>
+        {% elif announcement.scope_type == 'class' %}
+          <div class="pad-row">
+            <small>Audience</small>
+            <span>Class parents</span>
+          </div>
+        {% elif announcement.scope_type == 'subject_class' %}
+          <div class="pad-row">
+            <small>Audience</small>
+            <span>Subject + class parents</span>
+          </div>
+        {% else %}
+          <div class="pad-row">
+            <small>Audience</small>
+            <span>{{ announcement.scope_type|default:"General" }}</span>
+          </div>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

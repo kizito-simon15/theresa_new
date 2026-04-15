@@ -1,0 +1,513 @@
+{% extends "parents/base.html" %}
+{% block title %}Historia ya Matokeo{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ph-page{
+    display:grid;
+    gap:12px;
+    padding:0;
+    margin:0;
+  }
+
+  .ph-card{
+    border:1px solid var(--pp-line);
+    border-radius:24px;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.08), transparent 26%),
+      linear-gradient(180deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:var(--pp-shadow);
+    overflow:hidden;
+    padding:0;
+  }
+
+  .ph-hero{
+    position:relative;
+    min-height:160px;
+    padding:0;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at top right, rgba(255,255,255,.14), transparent 22%),
+      radial-gradient(circle at bottom left, rgba(255,255,255,.10), transparent 26%),
+      linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    color:#fff;
+  }
+
+  .ph-hero-inner{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:12px;
+    align-items:start;
+    padding:16px;
+  }
+
+  .ph-avatar{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    font-size:22px;
+    font-weight:900;
+    color:#fff;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 10px 24px rgba(0,0,0,.10);
+    backdrop-filter:blur(8px);
+    flex:0 0 auto;
+  }
+
+  .ph-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+
+  .ph-avatar span{
+    display:block;
+    line-height:1;
+  }
+
+  .ph-hero h2{
+    margin:0;
+    font-size:20px;
+    line-height:1.08;
+    font-weight:950;
+    letter-spacing:-.03em;
+    color:#fff;
+    word-break:break-word;
+  }
+
+  .ph-hero p{
+    margin:7px 0 0;
+    font-size:12px;
+    line-height:1.65;
+    font-weight:750;
+    color:rgba(255,255,255,.92);
+  }
+
+  .ph-hero-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:12px;
+  }
+
+  .ph-hero-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    min-height:38px;
+    padding:0 12px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    font-size:11px;
+    font-weight:900;
+    backdrop-filter:blur(8px);
+  }
+
+  .ph-head{
+    padding:0;
+    margin:0;
+    border-bottom:1px solid var(--pp-line);
+    background:linear-gradient(180deg, rgba(99,102,241,.06), transparent);
+  }
+
+  .ph-head-inner{
+    padding:14px 16px;
+  }
+
+  .ph-head h3{
+    margin:0;
+    font-size:15px;
+    font-weight:950;
+    line-height:1.15;
+    color:var(--pp-text);
+    letter-spacing:-.02em;
+  }
+
+  .ph-head small{
+    display:block;
+    margin-top:5px;
+    color:var(--pp-muted);
+    font-size:11px;
+    font-weight:750;
+    line-height:1.6;
+  }
+
+  .ph-body{
+    padding:0;
+    margin:0;
+  }
+
+  .ph-list{
+    display:grid;
+    gap:10px;
+    padding:12px;
+    margin:0;
+  }
+
+  .ph-item{
+    border:1px solid var(--pp-line);
+    border-radius:20px;
+    background:linear-gradient(180deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:0 10px 24px rgba(15,23,42,.04);
+    overflow:hidden;
+    padding:0;
+  }
+
+  .ph-item-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    padding:14px 14px 10px;
+  }
+
+  .ph-title{
+    margin:0;
+    font-size:14px;
+    font-weight:950;
+    color:var(--pp-text);
+    line-height:1.18;
+    letter-spacing:-.02em;
+  }
+
+  .ph-sub{
+    margin:6px 0 0;
+    color:var(--pp-muted);
+    font-size:11px;
+    font-weight:750;
+    line-height:1.7;
+  }
+
+  .ph-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:42px;
+    min-height:34px;
+    padding:0 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:950;
+    border:1px solid #c7d2fe;
+    background:#eef2ff;
+    color:#1d4ed8;
+    white-space:nowrap;
+    box-shadow:0 8px 18px rgba(29,78,216,.08);
+  }
+
+  .ph-stats-wrap{
+    padding:0 14px 12px;
+  }
+
+  .ph-stats{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+    overflow:hidden;
+    border:1px solid var(--pp-line);
+    border-radius:16px;
+    background:var(--pp-card);
+  }
+
+  .ph-stats th,
+  .ph-stats td{
+    padding:11px 8px;
+    text-align:center;
+    border-right:1px solid var(--pp-line);
+    border-bottom:1px solid var(--pp-line);
+  }
+
+  .ph-stats th:last-child,
+  .ph-stats td:last-child{
+    border-right:none;
+  }
+
+  .ph-stats tr:last-child td{
+    border-bottom:none;
+  }
+
+  .ph-stats th{
+    background:color-mix(in srgb, var(--pp-card-2) 88%, transparent);
+    color:var(--pp-muted);
+    font-size:10px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+
+  .ph-stats td{
+    color:var(--pp-text);
+    font-size:14px;
+    font-weight:950;
+  }
+
+  .ph-position{
+    margin:0 14px 12px;
+    padding:12px 13px;
+    border-radius:16px;
+    border:1px solid rgba(239,68,68,.15);
+    background:linear-gradient(180deg, rgba(239,68,68,.06), rgba(239,68,68,.03));
+    color:var(--pp-text);
+    font-size:12px;
+    line-height:1.72;
+    font-weight:850;
+  }
+
+  .ph-position strong{
+    color:#b91c1c;
+    font-weight:950;
+  }
+
+  .ph-remark{
+    margin:0 14px 12px;
+    padding:11px 12px;
+    border-radius:16px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    color:var(--pp-muted);
+    font-size:11px;
+    font-weight:750;
+    line-height:1.72;
+  }
+
+  .ph-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:0 14px 14px;
+  }
+
+  .ph-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    min-height:40px;
+    padding:0 13px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:900;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    color:var(--pp-text);
+    box-shadow:0 6px 14px rgba(15,23,42,.04);
+  }
+
+  .ph-btn.is-blue{color:#2563eb}
+  .ph-btn.is-green{color:#16a34a}
+  .ph-btn.is-orange{color:#b45309}
+
+  .ph-empty{
+    text-align:center;
+    padding:24px 14px;
+    margin:12px;
+    border:1px dashed var(--pp-line);
+    border-radius:18px;
+    background:var(--pp-card);
+    color:var(--pp-muted);
+    font-size:12px;
+    font-weight:800;
+    line-height:1.8;
+  }
+
+  .ph-pagination{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    padding:0 0 14px;
+    margin:0;
+  }
+
+  .ph-pagebtn{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    min-height:40px;
+    padding:0 14px;
+    border-radius:999px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    font-size:11px;
+    font-weight:900;
+    color:var(--pp-text);
+  }
+
+  .ph-pageinfo{
+    font-size:11px;
+    font-weight:850;
+    color:var(--pp-muted);
+    padding:0 .35rem;
+  }
+
+  @media (max-width: 640px){
+    .ph-stats th,
+    .ph-stats td{
+      padding:10px 6px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ph-page">
+
+  <section class="ph-card ph-hero">
+    <div class="ph-hero-inner">
+      <div class="ph-avatar">
+        <span>{{ student_initial }}</span>
+      </div>
+
+      <div>
+        <h2>{{ student_name }}</h2>
+        <p>Historia ya matokeo yote yaliyopublishiwa kwa mwanafunzi huyu, kuanzia mitihani ya nyuma hadi ya karibuni.</p>
+
+        <div class="ph-hero-actions">
+          <a href="{% url 'parents:student-detail' student.id %}" class="ph-hero-btn">
+            <i class="bi bi-person-vcard"></i>
+            Profile
+          </a>
+          <a href="{% url 'parents:messages' student.id %}" class="ph-hero-btn">
+            <i class="bi bi-chat-dots"></i>
+            Messages
+          </a>
+          <a href="{% url 'parents:chat-home' student.id %}" class="ph-hero-btn">
+            <i class="bi bi-chat-square-text"></i>
+            Chats
+          </a>
+          <a href="{% url 'parents:challenge-home' student.id %}" class="ph-hero-btn">
+            <i class="bi bi-shield-exclamation"></i>
+            Challenges
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ph-card">
+    <div class="ph-head">
+      <div class="ph-head-inner">
+        <h3>Matokeo yaliyopita</h3>
+        <small>Bonyeza detail kuona ufaulu wa kila somo, kutuma ujumbe au kufungua challenge ya result husika.</small>
+      </div>
+    </div>
+
+    <div class="ph-body">
+      {% if history_rows %}
+        <div class="ph-list">
+          {% for row in history_rows %}
+          <article class="ph-item">
+            <div class="ph-item-top">
+              <div>
+                <h4 class="ph-title">{{ row.window_name }}</h4>
+                <p class="ph-sub">
+                  Session: {{ row.session_name }}<br>
+                  Term: {{ row.term_name }}<br>
+                  Exam: {{ row.exam_name }}
+                </p>
+              </div>
+
+              <span class="ph-badge">
+                {{ row.letter|default:"-" }}
+              </span>
+            </div>
+
+            <div class="ph-stats-wrap">
+              <table class="ph-stats">
+                <thead>
+                  <tr>
+                    <th>Average</th>
+                    <th>Total</th>
+                    <th>Subjects</th>
+                    <th>Position</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{{ row.average|default:"-"|floatformat:1 }}</td>
+                    <td>{{ row.total_score|default:"-" }}</td>
+                    <td>{{ row.subject_count|default:"-" }}</td>
+                    <td>{{ row.position|default:"—" }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {% if row.position %}
+            <div class="ph-position">
+              Amekuwa wa
+              <strong>{{ row.position }}</strong>
+              {% if row.class_total %}
+                kati ya wanafunzi
+                <strong>{{ row.class_total }}</strong>
+                katika darasa lao.
+              {% else %}
+                katika nafasi hiyo kwenye darasa lao.
+              {% endif %}
+            </div>
+            {% endif %}
+
+            {% if row.remark %}
+            <div class="ph-remark">
+              <strong style="color:var(--pp-text);">Remark:</strong> {{ row.remark }}
+            </div>
+            {% endif %}
+
+            <div class="ph-actions">
+              <a href="{{ row.detail_url }}" class="ph-btn is-blue">
+                <i class="bi bi-eye"></i>
+                Fungua detail
+              </a>
+
+              <a href="{{ row.messages_url }}" class="ph-btn is-green">
+                <i class="bi bi-chat-left-dots"></i>
+                Jadili result
+              </a>
+
+              {% if row.challenge_url %}
+              <a href="{{ row.challenge_url }}" class="ph-btn is-orange">
+                <i class="bi bi-shield-exclamation"></i>
+                Challenge
+              </a>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+
+        {% if page_obj %}
+        <div class="ph-pagination">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="ph-pagebtn">
+              <i class="bi bi-arrow-left"></i>
+              Previous
+            </a>
+          {% endif %}
+
+          <span class="ph-pageinfo">
+            Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+          </span>
+
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="ph-pagebtn">
+              Next
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          {% endif %}
+        </div>
+        {% endif %}
+      {% else %}
+        <div class="ph-empty">Hakuna historia ya matokeo iliyopatikana kwa sasa.</div>
+      {% endif %}
+    </div>
+  </section>
+
+</div>
+{% endblock %}

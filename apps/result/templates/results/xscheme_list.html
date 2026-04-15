@@ -1,0 +1,805 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Cross-Window Schemes{% endblock %}
+
+{% block extra_css %}
+  {% include "results/_ui_assets.html" %}
+  <style>
+    /* ================= LIGHT-ONLY CROSS-WINDOW UI ================= */
+    .cw-page{
+      --ink:#0f172a;
+      --muted:#6b7280;
+      --paper:#ffffff;
+      --bg:#f3f4f6;
+      --brd:#e5e7eb;
+      --brd-soft:#d1d5db;
+      --brand:#2563eb;
+      --accent:#4f46e5;
+      --ok:#16a34a;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --chip-bg:#eff6ff;
+      --chip-brd:#dbeafe;
+      --radius:16px;
+      --shadow:0 10px 24px rgba(15,23,42,.05);
+
+      background:var(--bg);
+      color:var(--ink);
+    }
+    .cw-muted{color:var(--muted)!important}
+
+    .cw-shell{
+      max-width:1200px;
+      margin-inline:auto;
+      padding:12px;
+    }
+
+    /* HERO */
+    .cw-hero{
+      border-radius:20px;
+      padding:14px 16px;
+      border:1px solid var(--brd);
+      background:linear-gradient(120deg,#eff6ff 0%,#e0f2fe 40%,#ffffff 100%);
+      box-shadow:var(--shadow);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .cw-hero-main{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      flex:1 1 auto;
+    }
+    .cw-hero-icon{
+      width:40px;
+      height:40px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      background:#1d4ed8;
+      color:#fff;
+      box-shadow:0 6px 16px rgba(37,99,235,.35);
+    }
+    .cw-hero-title{
+      margin:0;
+      font-weight:900;
+      letter-spacing:.2px;
+      font-size:clamp(1.1rem,1vw + 1rem,1.45rem);
+      color:#1e3a8a;
+    }
+    .cw-hero-sub{
+      font-size:.86rem;
+      color:#1e40af;
+    }
+    .cw-hero-kpis{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.35rem;
+      margin-top:.4rem;
+      font-size:.78rem;
+    }
+    .cw-hero-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      padding:.24rem .65rem;
+      border-radius:999px;
+      background:#eff6ff;
+      border:1px solid #dbeafe;
+      color:#1e3a8a;
+      font-weight:700;
+    }
+    .cw-hero-chip i{font-size:.85rem}
+    .cw-hero-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.45rem;
+      align-items:center;
+      justify-content:flex-end;
+    }
+
+    /* HERO BUTTONS */
+    .cw-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:.4rem;
+      padding:.55rem .9rem;
+      border-radius:999px;
+      border:1px solid var(--brd);
+      background:#ffffff;
+      color:#0f172a;
+      font-size:.82rem;
+      font-weight:800;
+      text-decoration:none;
+      box-shadow:0 8px 20px rgba(15,23,42,.06);
+    }
+    .cw-pill i{font-size:.9rem}
+    .cw-pill-primary{
+      background:linear-gradient(135deg,var(--brand),var(--accent));
+      color:#fff;
+      border-color:transparent;
+    }
+
+    /* FILTERS BAR */
+    .cw-filters{
+      margin-top:10px;
+      border-radius:var(--radius);
+      background:var(--paper);
+      border:1px solid var(--brd);
+      box-shadow:var(--shadow);
+    }
+    .cw-filters-row{
+      padding:9px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .cw-search{
+      display:flex;
+      align-items:center;
+      gap:7px;
+      background:#f1f5f9;
+      border-radius:999px;
+      border:1px solid var(--brd);
+      padding:6px 11px;
+      min-width:260px;
+    }
+    .cw-search i{
+      font-size:.9rem;
+      color:var(--muted);
+    }
+    .cw-search input{
+      border:0;
+      outline:none;
+      background:transparent;
+      font-size:.9rem;
+      width:100%;
+      min-width:0;
+      color:var(--ink);
+    }
+
+    .cw-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.25rem;
+      padding:.2rem .6rem;
+      border-radius:999px;
+      border:1px solid var(--brd);
+      background:#fff;
+      color:var(--muted);
+      font-weight:700;
+      font-size:.76rem;
+      white-space:nowrap;
+    }
+
+    .cw-seg{
+      display:flex;
+      align-items:center;
+      gap:4px;
+      padding:3px;
+      border-radius:999px;
+      border:1px solid var(--brd);
+      background:#f9fafb;
+    }
+    .cw-seg button{
+      border:0;
+      background:transparent;
+      border-radius:999px;
+      padding:.4rem .8rem;
+      font-size:.8rem;
+      font-weight:800;
+      color:#1d4ed8;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .cw-seg button.active{
+      background:#1d4ed8;
+      color:#fff;
+    }
+
+    .cw-view-switch{
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .cw-view-switch a{
+      border-radius:999px;
+      border:1px solid var(--brd);
+      padding:.42rem .8rem;
+      font-size:.8rem;
+      font-weight:800;
+      color:#1d4ed8;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      background:#ffffff;
+    }
+    .cw-view-switch a.on{
+      background:#1d4ed8;
+      color:#fff;
+      border-color:#1d4ed8;
+    }
+
+    /* GRID / CARDS */
+    .cw-grid{
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width:1200px){ .cw-grid{grid-template-columns:repeat(9,1fr)} }
+    @media (max-width:992px){ .cw-grid{grid-template-columns:repeat(6,1fr)} }
+    @media (max-width:680px){ .cw-grid{grid-template-columns:repeat(1,1fr)} }
+
+    .cw-card{
+      grid-column:span 6;
+      background:var(--paper);
+      border-radius:var(--radius);
+      border:1px solid var(--brd);
+      padding:10px 11px 9px;
+      box-shadow:0 2px 10px rgba(15,23,42,.04);
+      position:relative;
+      overflow:hidden;
+      transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    @media (max-width:992px){ .cw-card{grid-column:span 6} }
+    @media (max-width:680px){ .cw-card{grid-column:span 1} }
+
+    .cw-card:hover{
+      transform:translateY(-1px);
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+      border-color:var(--brd-soft);
+    }
+
+    .cw-card-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:6px;
+      margin-bottom:4px;
+    }
+    .cw-card-title{
+      font-size:.96rem;
+      font-weight:900;
+    }
+    .cw-card-sub{
+      font-size:.8rem;
+      color:var(--muted);
+    }
+    .cw-dot-alert{
+      width:9px;
+      height:9px;
+      border-radius:999px;
+      background:#f97316;
+      box-shadow:0 0 0 4px rgba(251,146,60,.35);
+      margin-top:5px;
+    }
+
+    .cw-tags-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:4px;
+      margin-top:5px;
+    }
+    .cw-tag{
+      display:inline-flex;
+      align-items:center;
+      gap:.3rem;
+      padding:.22rem .52rem;
+      border-radius:999px;
+      border:1px solid var(--brd);
+      background:#f9fafb;
+      font-size:.78rem;
+      font-weight:700;
+      color:#334155;
+    }
+    .cw-tag i{font-size:.8rem}
+    .cw-tag-ok{
+      background:#dcfce7;
+      border-color:#bbf7d0;
+      color:#166534;
+    }
+    .cw-tag-warn{
+      background:#fef3c7;
+      border-color:#fde68a;
+      color:#92400e;
+    }
+
+    .cw-bar{
+      margin-top:7px;
+      height:7px;
+      border-radius:999px;
+      background:#e5e7eb;
+      overflow:hidden;
+    }
+    .cw-bar-fill{
+      height:7px;
+      background:linear-gradient(90deg,#22c55e,#06b6d4);
+      transition:width .2s ease-out;
+    }
+    .cw-bar-footer{
+      margin-top:4px;
+      font-size:.78rem;
+      display:flex;
+      align-items:center;
+      gap:.4rem;
+    }
+
+    .cw-actions{
+      margin-top:7px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .cw-mini-btn{
+      display:inline-flex;
+      align-items:center;
+      gap:.3rem;
+      border-radius:999px;
+      border:1px solid var(--brd);
+      padding:.35rem .7rem;
+      font-size:.78rem;
+      font-weight:800;
+      background:#ffffff;
+      color:#1d4ed8;
+      text-decoration:none;
+      cursor:pointer;
+    }
+    .cw-mini-btn i{font-size:.85rem}
+    .cw-mini-btn-danger{
+      color:#b91c1c;
+      border-color:#fecaca;
+    }
+
+    .cw-stretched-link{
+      position:absolute;
+      inset:0;
+      z-index:1;
+    }
+
+    /* TABLE VIEW */
+    .cw-table-card{
+      margin-top:10px;
+      border-radius:var(--radius);
+      border:1px solid var(--brd);
+      background:var(--paper);
+      box-shadow:var(--shadow);
+      display:none;
+    }
+    .cw-table-wrap{
+      padding:10px 11px 11px;
+      overflow:auto;
+    }
+    .cw-table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0 6px;
+      font-size:.84rem;
+    }
+    .cw-table thead th{
+      font-size:.76rem;
+      color:#6b7280;
+      font-weight:800;
+      padding:0 .45rem 6px;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+      white-space:nowrap;
+    }
+    .cw-table tbody tr{
+      background:#ffffff;
+    }
+    .cw-table tbody td{
+      padding:8px 10px;
+      border-top:1px solid var(--brd);
+      border-bottom:1px solid var(--brd);
+      vertical-align:middle;
+    }
+    .cw-table tbody td:first-child{
+      border-left:1px solid var(--brd);
+      border-top-left-radius:12px;
+      border-bottom-left-radius:12px;
+    }
+    .cw-table tbody td:last-child{
+      border-right:1px solid var(--brd);
+      border-top-right-radius:12px;
+      border-bottom-right-radius:12px;
+    }
+
+    /* MOBILE PRIMARY ACTION */
+    .cw-dock{
+      position:sticky;
+      bottom:0;
+      z-index:40;
+      padding:10px 0 4px;
+      background:linear-gradient(180deg,transparent,var(--bg) 50%);
+      margin-top:8px;
+    }
+    .cw-dock-inner{
+      background:var(--paper);
+      border-radius:16px;
+      border:1px solid var(--brd);
+      box-shadow:var(--shadow);
+      padding:7px;
+      display:none;
+      gap:7px;
+      justify-content:center;
+    }
+    @media (max-width:700px){
+      .cw-dock-inner{display:flex}
+    }
+
+    /* Empty state */
+    .cw-empty{
+      padding:18px 4px 10px;
+      text-align:center;
+      font-size:.86rem;
+      color:var(--muted);
+    }
+    .cw-empty-icon{
+      width:40px;height:40px;
+      border-radius:14px;
+      border:1px dashed var(--brd);
+      display:grid;place-items:center;
+      margin-inline:auto;
+      margin-bottom:6px;
+      color:#9ca3af;
+    }
+
+    /* Focus */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible{
+      outline:2px solid rgba(37,99,235,.6);
+      outline-offset:2px;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="cw-page">
+  <div class="cw-shell">
+
+    <!-- HERO -->
+    <section class="cw-hero" aria-label="Cross-window schemes overview">
+      <div class="cw-hero-main">
+        <div class="cw-hero-icon">
+          <i class="bi bi-diagram-3"></i>
+        </div>
+        <div>
+          <h1 class="cw-hero-title">Cross-Window Schemes</h1>
+          <div class="cw-hero-sub">
+            Combine TEST / EXAM windows into one report using weighted components that total <b>100%</b>.
+          </div>
+          <div class="cw-hero-kpis">
+            <span class="cw-hero-chip">
+              <i class="bi bi-collection"></i>
+              {{ schemes|length|default:0 }} scheme{{ schemes|length|pluralize }}
+            </span>
+            <span class="cw-hero-chip">
+              <i class="bi bi-diagram-2"></i>
+              Uses exam types as components for a target exam type.
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="cw-hero-actions">
+        <a class="cw-pill" href="{% url 'result:results-index' %}">
+          <i class="bi bi-bar-chart-steps"></i>
+          <span>Results</span>
+        </a>
+        <a class="cw-pill cw-pill-primary" href="{% url 'result:combine-create' %}">
+          <i class="bi bi-plus-circle"></i>
+          <span>New scheme</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- FILTERS -->
+    <section class="cw-filters" aria-label="Filters and view options">
+      <div class="cw-filters-row">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="cw-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input id="q"
+                   type="search"
+                   placeholder="Search (name / class / target exam)…"
+                   autocomplete="off"
+                   inputmode="search"
+                   aria-label="Search schemes">
+            <span class="cw-badge" id="qCount" aria-live="polite">—</span>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="cw-seg" id="seg" role="tablist" aria-label="Filter by status">
+            <button type="button" class="active" data-active="" role="tab" aria-selected="true">All</button>
+            <button type="button" data-active="1" role="tab" aria-selected="false">Active</button>
+            <button type="button" data-active="0" role="tab" aria-selected="false">Inactive</button>
+          </div>
+          <div class="cw-view-switch" aria-label="Change layout">
+            <a href="#" id="btnCards" class="on">
+              <i class="bi bi-grid-3x3-gap"></i>
+              Cards
+            </a>
+            <a href="#" id="btnTable">
+              <i class="bi bi-table"></i>
+              Table
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARDS VIEW -->
+    <section id="cardsView" class="cw-grid" role="list" aria-label="Scheme cards">
+      {% for s in schemes %}
+        {% with t=s.total_weight_pct %}
+        <article class="cw-card"
+                 role="listitem"
+                 data-name="{{ s.name|lower }}"
+                 data-exam="{{ s.target_exam_type.name|lower }}"
+                 data-class="{{ s.student_class.name|default:'all classes'|lower }}"
+                 data-active="{% if s.is_active %}1{% else %}0{% endif %}">
+          <a href="{% url 'result:combine-edit' s.id %}"
+             class="cw-stretched-link"
+             aria-label="Open scheme {{ s.name }}"></a>
+
+          <div class="cw-card-head">
+            <div>
+              <div class="cw-card-title">{{ s.name }}</div>
+              <div class="cw-card-sub">{{ s.target_exam_type.name }}</div>
+            </div>
+            {% if t != 100 %}
+              <div class="cw-dot-alert" title="Total weight is not 100%"></div>
+            {% endif %}
+          </div>
+
+          <div class="cw-tags-row">
+            <span class="cw-tag {% if s.is_active %}cw-tag-ok{% endif %}">
+              {% if s.is_active %}
+                <i class="bi bi-check2"></i> Active
+              {% else %}
+                <i class="bi bi-pause"></i> Inactive
+              {% endif %}
+            </span>
+            <span class="cw-tag">
+              <i class="bi bi-mortarboard"></i>
+              {{ s.student_class.name|default:"All classes" }}
+            </span>
+            <span class="cw-tag">
+              <i class="bi bi-diagram-2"></i>
+              {{ s.components.count }} component{{ s.components.count|pluralize }}
+            </span>
+          </div>
+
+          <div class="cw-bar"
+               role="progressbar"
+               aria-valuemin="0"
+               aria-valuemax="100"
+               aria-valuenow="{{ t|floatformat:0 }}">
+            <div class="cw-bar-fill" style="width: {{ t|floatformat:0 }}%"></div>
+          </div>
+          <div class="cw-bar-footer">
+            <span class="cw-tag {% if t == 100 %}cw-tag-ok{% else %}cw-tag-warn{% endif %}">
+              <i class="bi bi-percent"></i>
+              {{ t|floatformat:0 }}%
+            </span>
+            {% if t == 100 %}
+              <span class="cw-muted">Balanced (100%)</span>
+            {% else %}
+              <span class="cw-muted">Adjust to 100% for accurate reports</span>
+            {% endif %}
+          </div>
+
+          <div class="cw-actions">
+            <a class="cw-mini-btn" href="{% url 'result:combine-edit' s.id %}">
+              <i class="bi bi-pencil"></i>
+              Edit
+            </a>
+            <a class="cw-mini-btn cw-mini-btn-danger js-confirm"
+               href="{% url 'result:combine-delete' s.id %}"
+               data-confirm="Delete scheme '{{ s.name }}'? This cannot be undone.">
+              <i class="bi bi-trash3-fill"></i>
+              Delete
+            </a>
+          </div>
+        </article>
+        {% endwith %}
+      {% empty %}
+        <div class="cw-empty">
+          <div class="cw-empty-icon">
+            <i class="bi bi-shuffle"></i>
+          </div>
+          <div>No cross-window schemes yet.</div>
+          <div class="mt-1">
+            <a class="cw-pill cw-pill-primary" href="{% url 'result:combine-create' %}">
+              <i class="bi bi-plus-circle"></i>
+              <span>Create your first scheme</span>
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </section>
+
+    <!-- TABLE VIEW -->
+    <section id="tableView"
+             class="cw-table-card"
+             aria-hidden="true"
+             aria-label="Scheme table">
+      <div class="cw-table-wrap">
+        <table class="cw-table" id="xsTable">
+          <thead>
+          <tr>
+            <th>Name</th>
+            <th>Target Exam</th>
+            <th>Class</th>
+            <th>Status</th>
+            <th>Components</th>
+            <th>Total %</th>
+            <th class="text-end" style="width:240px">Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          {% for s in schemes %}
+            {% with t=s.total_weight_pct %}
+            <tr class="tr"
+                data-name="{{ s.name|lower }}"
+                data-exam="{{ s.target_exam_type.name|lower }}"
+                data-class="{{ s.student_class.name|default:'all classes'|lower }}"
+                data-active="{% if s.is_active %}1{% else %}0{% endif %}">
+              <td><strong>{{ s.name }}</strong></td>
+              <td>{{ s.target_exam_type.name }}</td>
+              <td>{{ s.student_class.name|default:"All classes" }}</td>
+              <td>
+                {% if s.is_active %}
+                  <span class="cw-tag cw-tag-ok">
+                    <i class="bi bi-check2"></i> Active
+                  </span>
+                {% else %}
+                  <span class="cw-tag">
+                    <i class="bi bi-pause"></i> Inactive
+                  </span>
+                {% endif %}
+              </td>
+              <td>{{ s.components.count }}</td>
+              <td>
+                <span class="cw-tag {% if t == 100 %}cw-tag-ok{% else %}cw-tag-warn{% endif %}">
+                  {{ t|floatformat:0 }}%
+                </span>
+              </td>
+              <td class="text-end">
+                <a class="cw-mini-btn" href="{% url 'result:combine-edit' s.id %}">
+                  <i class="bi bi-pencil"></i>
+                  Edit
+                </a>
+                <a class="cw-mini-btn cw-mini-btn-danger js-confirm"
+                   href="{% url 'result:combine-delete' s.id %}"
+                   data-confirm="Delete scheme '{{ s.name }}'? This cannot be undone.">
+                  <i class="bi bi-trash3-fill"></i>
+                  Delete
+                </a>
+              </td>
+            </tr>
+            {% endwith %}
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MOBILE PRIMARY ACTION -->
+    <div class="cw-dock">
+      <div class="cw-dock-inner">
+        <a class="cw-pill cw-pill-primary"
+           style="width:100%; justify-content:center"
+           href="{% url 'result:combine-create' %}">
+          <i class="bi bi-plus-circle"></i>
+          <span>New scheme</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const q         = document.getElementById('q');
+  const count     = document.getElementById('qCount');
+  const seg       = document.getElementById('seg');
+  const btnCards  = document.getElementById('btnCards');
+  const btnTable  = document.getElementById('btnTable');
+  const cardsView = document.getElementById('cardsView');
+  const tableView = document.getElementById('tableView');
+
+  const cards = Array.from(cardsView?.querySelectorAll('.cw-card') || []);
+  const rows  = Array.from(document.querySelectorAll('#xsTable tbody tr.tr') || []);
+  let active  = "";
+
+  function setView(v){
+    const onCards = (v === 'cards');
+    if (cardsView) cardsView.style.display = onCards ? '' : 'none';
+    if (tableView) tableView.style.display = onCards ? 'none' : '';
+    btnCards?.classList.toggle('on', onCards);
+    btnTable?.classList.toggle('on', !onCards);
+    tableView?.setAttribute('aria-hidden', onCards ? 'true' : 'false');
+  }
+  setView('cards');
+
+  btnCards?.addEventListener('click', e => {
+    e.preventDefault();
+    setView('cards');
+  });
+  btnTable?.addEventListener('click', e => {
+    e.preventDefault();
+    setView('table');
+  });
+
+  function matches(el, qv, av){
+    const name = (el.dataset.name || '');
+    const ex   = (el.dataset.exam || '');
+    const cls  = (el.dataset.class || '');
+    const act  = (el.dataset.active || '');
+    const hitQ = !qv || name.includes(qv) || ex.includes(qv) || cls.includes(qv);
+    const hitA = !av || act === av;
+    return hitQ && hitA;
+  }
+
+  function applyFilters(){
+    const qv = (q?.value || '').trim().toLowerCase();
+    let shown = 0;
+
+    cards.forEach(el=>{
+      const ok = matches(el, qv, active);
+      el.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    rows.forEach(r=>{
+      const ok = matches(r, qv, active);
+      r.style.display = ok ? '' : 'none';
+    });
+
+    if (count){
+      count.textContent = `${shown} shown`;
+    }
+  }
+
+  q?.addEventListener('input', ()=>{
+    window.clearTimeout(applyFilters._t);
+    applyFilters._t = window.setTimeout(applyFilters, 120);
+  });
+
+  seg?.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      seg.querySelectorAll('button').forEach(x=>{
+        x.classList.remove('active');
+        x.setAttribute('aria-selected','false');
+      });
+      b.classList.add('active');
+      b.setAttribute('aria-selected','true');
+      active = b.dataset.active || "";
+      applyFilters();
+    });
+  });
+
+  applyFilters();
+
+  // confirm delete
+  document.querySelectorAll('.js-confirm').forEach(a=>{
+    a.addEventListener('click', e=>{
+      const msg = a.getAttribute('data-confirm') || 'Are you sure?';
+      if(!confirm(msg)) e.preventDefault();
+    });
+  });
+})();
+</script>
+{% endblock %}

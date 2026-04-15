@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Daily Consumption{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  .dc{
+    --bg:#f6f7fb;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --blue:#0ea5e9;
+    --teal:#14b8a6;
+    --indigo:#6366f1;
+    --danger:#dc2626;
+    --soft:#eef2ff;
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  }
+  body{ background: var(--bg); }
+  .dc-wrap{ max-width: 1100px; }
+
+  .dc-head{
+    background: linear-gradient(135deg, var(--blue), var(--teal));
+    color:#fff;
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 10px 30px rgba(2,6,23,.10);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .dc-head h4{ margin:0; font-weight:900; letter-spacing:.2px; }
+  .dc-sub{ font-size:.9rem; opacity:.92; margin-top:2px; }
+
+  .dc-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+  .dc-btn{
+    border:0;
+    border-radius: 999px;
+    padding: .52rem 1rem;
+    font-weight: 800;
+    font-size:.88rem;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    transition: transform .15s ease, opacity .15s ease;
+    white-space:nowrap;
+  }
+  .dc-btn:hover{ transform: translateY(-1px); opacity:.95; }
+  .dc-btn-light{ background: rgba(255,255,255,.92); color:#0f172a; }
+  .dc-btn-dark{ background: rgba(15,23,42,.92); color:#fff; }
+  .dc-btn-dark:disabled{ opacity:.55; cursor:not-allowed; transform:none; }
+
+  .dc-card{
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(2,6,23,.08);
+    border: 1px solid rgba(226,232,240,.8);
+    overflow:hidden;
+  }
+  .dc-inner{ padding: 16px; }
+
+  .dc label{ font-weight:800; color:#111827; margin-bottom:.35rem; display:block; }
+  .dc input, .dc select, .dc textarea{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius: 14px;
+    padding: .62rem .85rem;
+    background:#fff;
+    color:var(--ink);
+    outline:none;
+    transition: box-shadow .15s ease, border-color .15s ease;
+  }
+  .dc input:focus, .dc select:focus, .dc textarea:focus{
+    border-color: rgba(99,102,241,.55);
+    box-shadow: 0 0 0 4px rgba(99,102,241,.12);
+  }
+  .dc textarea{ min-height: 110px; resize: vertical; }
+
+  .dc-help{ color:var(--muted); font-size:.86rem; margin-top:.35rem; }
+  .dc-err{ color: var(--danger); font-size:.86rem; margin-top:.35rem; }
+
+  .dc-grid{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:14px;
+  }
+  @media(min-width: 992px){
+    .dc-grid{ grid-template-columns: 1.2fr .8fr; gap:16px; }
+  }
+  .dc-row{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:14px;
+  }
+  @media(min-width: 768px){
+    .dc-row.cols-2{ grid-template-columns: 1fr 1fr; }
+  }
+
+  .dc-seg{
+    display:flex;
+    background: #f1f5ff;
+    border:1px solid #dbe3ff;
+    border-radius: 999px;
+    overflow:hidden;
+  }
+  .dc-seg button{
+    flex:1;
+    border:0;
+    background: transparent;
+    padding: .55rem .9rem;
+    font-weight:900;
+    font-size:.9rem;
+    color:#334155;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.45rem;
+    transition: background .15s ease, color .15s ease;
+    white-space:nowrap;
+  }
+  .dc-seg button.active{
+    background:#fff;
+    color: var(--indigo);
+  }
+
+  .dc-available{
+    border: 1px dashed rgba(20,184,166,.55);
+    background: rgba(20,184,166,.06);
+    border-radius: 16px;
+    padding: 14px;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    height: 100%;
+  }
+  .dc-dot{ width:10px;height:10px;border-radius:50%; background: var(--teal); margin-top: 6px; }
+  .dc-av-ttl{ font-weight:900; }
+  .dc-av-val{ font-size: 1.25rem; font-weight:900; letter-spacing:.2px; }
+  .dc-av-meta{ color:var(--muted); font-size:.86rem; }
+
+  .is-invalid{
+    border-color: rgba(220,38,38,.8) !important;
+    box-shadow: 0 0 0 4px rgba(220,38,38,.12) !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-xxl dc mt-3 dc-wrap">
+
+  <form method="post" novalidate id="dc-form">
+    {% csrf_token %}
+
+    <div class="dc-head mb-3">
+      <div>
+        <h4>🥣 Daily Consumption</h4>
+        <div class="dc-sub">Record matumizi ya bidhaa (processed au raw).</div>
+      </div>
+      <div class="dc-actions">
+        <a href="{% url 'dailyconsumption_list' %}" class="dc-btn dc-btn-light">← Back</a>
+        <button type="submit" id="dc-save" class="dc-btn dc-btn-dark">💾 Save</button>
+      </div>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {% for error in form.non_field_errors %}
+          <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="dc-card">
+      <div class="dc-inner">
+
+        <div class="dc-grid">
+
+          <!-- LEFT -->
+          <div>
+
+            <div class="dc-row cols-2">
+              <!-- Type -->
+              <div>
+                <label>Type</label>
+                <div class="dc-seg" role="tablist" aria-label="Consumption type">
+                  <button type="button" data-kind="processed" id="btn-processed">🏷️ Processed</button>
+                  <button type="button" data-kind="raw" id="btn-raw">🌾 Raw</button>
+                </div>
+                <div class="dc-help">Processed = bidhaa iliyotengenezwa. Raw = bidhaa ya msimu (non-processable).</div>
+
+                {# hili ni la JS tu (form haihitaji) #}
+                <input type="hidden" id="dc-kind" value="{% if form.instance.seasonal_product_id %}raw{% else %}processed{% endif %}">
+              </div>
+
+              <!-- Available -->
+              <div>
+                <label>Available</label>
+                <div class="dc-available">
+                  <span class="dc-dot"></span>
+                  <div>
+                    <div class="dc-av-ttl" id="dc-av-name">—</div>
+                    <div class="dc-av-val">
+                      <span id="dc-av-val">—</span>
+                      <span id="dc-av-unit" style="font-size:.9rem;font-weight:900;color:#334155;"></span>
+                    </div>
+                    <div class="dc-av-meta" id="dc-av-meta">Select item to load stock.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Product selection -->
+            <div style="margin-top:14px;">
+              <label id="dc-prod-label">Processed Product</label>
+
+              <!-- processed -->
+              <div id="block-proc">
+                <select name="processed_product" id="id_processed_product">
+                  <option value="">— Select processed product —</option>
+                  {% for pp in products_proc %}
+                    <option value="{{ pp.id }}" {% if form.instance.processed_product_id == pp.id %}selected{% endif %}>
+                      {{ pp.name }}{% if pp.source_product_id %} — {{ pp.source_product.name }}{% endif %}
+                    </option>
+                  {% endfor %}
+                </select>
+                <div class="dc-help">Chagua processed product unayotumia.</div>
+                {% if form.processed_product.errors %}
+                  <div class="dc-err">{{ form.processed_product.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+
+              <!-- raw -->
+              <div id="block-raw" class="d-none">
+                <select name="seasonal_product" id="id_seasonal_product">
+                  <option value="">— Select raw product —</option>
+                  {% for sp in products_raw %}
+                    {# kuhakikisha raw = non-processable #}
+                    {% if sp.processable == False %}
+                      <option value="{{ sp.id }}" {% if form.instance.seasonal_product_id == sp.id %}selected{% endif %}>
+                        {{ sp.name }}{% if sp.unit %} ({{ sp.unit }}){% endif %}
+                      </option>
+                    {% endif %}
+                  {% endfor %}
+                </select>
+                <div class="dc-help">Chagua raw product (bila processing).</div>
+                {% if form.seasonal_product.errors %}
+                  <div class="dc-err">{{ form.seasonal_product.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- RIGHT -->
+          <div>
+
+            <div class="dc-row cols-2">
+              <div>
+                <label>{{ form.date.label }}</label>
+                {{ form.date }}
+                {% if form.date.errors %}
+                  <div class="dc-err">{{ form.date.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+
+              <div>
+                <label>{{ form.quantity_used.label }}</label>
+                {{ form.quantity_used }}
+                <div class="dc-help" id="dc-qty-help">Kiasi kisizidi “Available”.</div>
+                {% if form.quantity_used.errors %}
+                  <div class="dc-err">{{ form.quantity_used.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div style="margin-top:14px;">
+              <label>{{ form.remarks.label }}</label>
+              {{ form.remarks }}
+              {% if form.remarks.errors %}
+                <div class="dc-err">{{ form.remarks.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<script>
+(function(){
+  const kindInput = document.getElementById('dc-kind');
+
+  const btnProcessed = document.getElementById('btn-processed');
+  const btnRaw = document.getElementById('btn-raw');
+
+  const blockProc = document.getElementById('block-proc');
+  const blockRaw = document.getElementById('block-raw');
+  const prodLabel = document.getElementById('dc-prod-label');
+
+  const processedSel = document.getElementById('id_processed_product');
+  const rawSel = document.getElementById('id_seasonal_product');
+
+  const qtyInput = document.getElementById('id_quantity_used');
+  const saveBtn = document.getElementById('dc-save');
+
+  const avName = document.getElementById('dc-av-name');
+  const avVal  = document.getElementById('dc-av-val');
+  const avUnit = document.getElementById('dc-av-unit');
+  const avMeta = document.getElementById('dc-av-meta');
+  const qtyHelp= document.getElementById('dc-qty-help');
+
+  let available = 0;
+  let loaded = false;
+
+  function setActive(k){
+    kindInput.value = k;
+
+    btnProcessed.classList.toggle('active', k === 'processed');
+    btnRaw.classList.toggle('active', k === 'raw');
+
+    if(k === 'processed'){
+      blockProc.classList.remove('d-none');
+      blockRaw.classList.add('d-none');
+      prodLabel.textContent = 'Processed Product';
+
+      // clear raw when switching
+      if(rawSel) rawSel.value = '';
+    }else{
+      blockProc.classList.add('d-none');
+      blockRaw.classList.remove('d-none');
+      prodLabel.textContent = 'Raw Product';
+
+      // clear processed when switching
+      if(processedSel) processedSel.value = '';
+    }
+
+    resetAvailable();
+    fetchAvailable(); // in case there is already selected value
+  }
+
+  function resetAvailable(){
+    loaded = false;
+    available = 0;
+    avName.textContent = '—';
+    avVal.textContent = '—';
+    avUnit.textContent = '';
+    avMeta.textContent = 'Select item to load stock.';
+    qtyHelp.textContent = 'Kiasi kisizidi “Available”.';
+    validate();
+  }
+
+  function currentTag(){
+    const k = kindInput.value;
+    if(k === 'processed'){
+      const id = (processedSel && processedSel.value) ? processedSel.value.trim() : '';
+      return id ? `p:${id}` : '';
+    }else{
+      const id = (rawSel && rawSel.value) ? rawSel.value.trim() : '';
+      return id ? `s:${id}` : '';
+    }
+  }
+
+  function currentLabel(){
+    const k = kindInput.value;
+    const sel = (k === 'processed') ? processedSel : rawSel;
+    if(!sel || !sel.value) return '';
+    const opt = sel.options[sel.selectedIndex];
+    return opt ? (opt.textContent || '').trim() : '';
+  }
+
+  async function fetchAvailable(){
+    const tag = currentTag();
+    if(!tag){
+      resetAvailable();
+      return;
+    }
+
+    // show loading
+    avName.textContent = currentLabel() || 'Selected item';
+    avVal.textContent = '…';
+    avUnit.textContent = '';
+    avMeta.textContent = 'Loading stock…';
+
+    try{
+      const url = `{% url 'consumable_stock_json' %}?consumable=${encodeURIComponent(tag)}`;
+      const res = await fetch(url, {headers: {'X-Requested-With':'XMLHttpRequest'}});
+      if(!res.ok) throw new Error('bad response');
+      const data = await res.json();
+
+      // expect: {available: <number>, unit: "kg", name: "..."} (name optional)
+      const a = Number(data.available ?? 0);
+      available = isNaN(a) ? 0 : a;
+      loaded = true;
+
+      const nf = new Intl.NumberFormat();
+      avVal.textContent = nf.format(available);
+      avUnit.textContent = data.unit ? ` ${data.unit}` : ' kg';
+
+      avName.textContent = (data.name || currentLabel() || '—');
+      avMeta.textContent = (kindInput.value === 'processed')
+        ? 'Processed stock available (in KG).'
+        : 'Raw stock available (in KG).';
+
+      qtyHelp.textContent = `Max: ${nf.format(available)}${data.unit ? ` ${data.unit}` : ' kg'}`;
+
+      // set max attr for UX
+      qtyInput.setAttribute('max', String(available));
+
+    }catch(e){
+      loaded = false;
+      available = 0;
+      avVal.textContent = '—';
+      avUnit.textContent = '';
+      avMeta.textContent = 'Failed to load stock. (Check consumable_stock_json response)';
+    }
+
+    validate();
+  }
+
+  function validate(){
+    const tag = currentTag();
+    const q = Number(qtyInput.value || 0);
+
+    const hasItem = !!tag;
+    const okQty = loaded && q > 0 && q <= available;
+
+    saveBtn.disabled = !(hasItem && okQty);
+
+    if(hasItem && loaded){
+      qtyInput.classList.toggle('is-invalid', q > 0 && q > available);
+    }else{
+      qtyInput.classList.remove('is-invalid');
+    }
+  }
+
+  // events
+  btnProcessed.addEventListener('click', ()=> setActive('processed'));
+  btnRaw.addEventListener('click', ()=> setActive('raw'));
+
+  if(processedSel) processedSel.addEventListener('change', fetchAvailable);
+  if(rawSel) rawSel.addEventListener('change', fetchAvailable);
+
+  qtyInput.addEventListener('input', validate);
+
+  // INIT
+  setActive(kindInput.value || 'processed');
+
+})();
+</script>
+{% endblock %}

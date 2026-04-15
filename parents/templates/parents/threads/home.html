@@ -1,0 +1,605 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}Threads{% endblock %}
+{% block page_kicker %}Subject threads{% endblock %}
+{% block page_title %}Threads{% endblock %}
+{% block page_subtitle %}Orodha safi ya discussion threads za mwanafunzi, zikiwa na filters, status na njia za haraka za kufungua mazungumzo.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .th-page,
+  .th-stack,
+  .th-list,
+  .th-actions,
+  .th-meta,
+  .th-chip-row,
+  .th-stat-grid,
+  .th-toolbar{
+    display:grid;
+    gap:14px;
+  }
+
+  .th-page{gap:18px}
+
+  .th-surface{
+    background:linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.58));
+    border:1px solid var(--pp-line);
+    border-radius:26px;
+    box-shadow:0 14px 34px rgba(2,8,23,.06);
+    overflow:hidden;
+    backdrop-filter:blur(14px);
+  }
+  html[data-theme="midnight"] .th-surface{
+    background:linear-gradient(180deg, rgba(12,24,36,.84), rgba(12,24,36,.72));
+  }
+
+  .th-summary{
+    padding:16px;
+    display:grid;
+    gap:14px;
+    background:
+      radial-gradient(circle at top right, rgba(255,255,255,.14), transparent 28%),
+      linear-gradient(135deg, rgba(14,165,233,.08), rgba(16,185,129,.06));
+  }
+
+  .th-summary-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .th-summary-title{
+    margin:0;
+    font-size:.92rem;
+    line-height:1.16;
+    font-weight:740;
+    letter-spacing:-.025em;
+    color:var(--pp-text);
+  }
+
+  .th-summary-sub{
+    margin:.24rem 0 0;
+    font-size:.7rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+    max-width:64ch;
+  }
+
+  .th-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .th-chip{
+    min-height:36px;
+    padding:0 .92rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    background:rgba(255,255,255,.82);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text-2);
+    font-size:.7rem;
+    font-weight:700;
+    text-decoration:none;
+    transition:.18s ease;
+  }
+  .th-chip:hover{transform:translateY(-1px);color:var(--pp-text)}
+  html[data-theme="midnight"] .th-chip{background:rgba(16,31,44,.78)}
+  .th-chip.is-primary{
+    color:#fff;
+    border-color:transparent;
+    background:var(--pp-nav-active);
+  }
+
+  .th-stat-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .th-stat{
+    padding:12px 12px 10px;
+    border-radius:20px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(8,47,73,.08);
+    min-width:0;
+  }
+  html[data-theme="midnight"] .th-stat{background:rgba(16,31,44,.72)}
+
+  .th-stat small{
+    display:block;
+    font-size:.62rem;
+    line-height:1.4;
+    font-weight:700;
+    color:var(--pp-muted);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+
+  .th-stat strong{
+    display:block;
+    margin-top:7px;
+    font-size:1.02rem;
+    line-height:1;
+    font-weight:760;
+    letter-spacing:-.03em;
+    color:var(--pp-text);
+  }
+
+  .th-stat span{
+    display:block;
+    margin-top:6px;
+    font-size:.68rem;
+    line-height:1.55;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .th-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 320px;
+    gap:16px;
+    align-items:start;
+  }
+
+  .th-card-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    padding:16px 16px 12px;
+    border-bottom:1px solid rgba(8,47,73,.08);
+  }
+
+  .th-title{
+    margin:0;
+    font-size:.9rem;
+    line-height:1.16;
+    font-weight:740;
+    letter-spacing:-.025em;
+    color:var(--pp-text);
+  }
+
+  .th-sub{
+    margin:.24rem 0 0;
+    font-size:.7rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .th-link{
+    font-size:.68rem;
+    line-height:1.3;
+    font-weight:700;
+    color:var(--pp-primary);
+    text-decoration:none;
+    white-space:nowrap;
+  }
+
+  .th-main-body,
+  .th-side-body{padding:16px}
+
+  .th-toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .th-filter,
+  .th-create{
+    min-height:38px;
+    padding:0 .95rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+    font-size:.7rem;
+    font-weight:700;
+    transition:.18s ease;
+    background:rgba(255,255,255,.82);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text-2);
+  }
+  html[data-theme="midnight"] .th-filter,
+  html[data-theme="midnight"] .th-create{background:rgba(16,31,44,.82)}
+  .th-create{
+    color:#fff;
+    border-color:transparent;
+    background:var(--pp-nav-active);
+    box-shadow:0 14px 26px rgba(14,165,233,.16);
+  }
+  .th-filter:hover,
+  .th-create:hover{transform:translateY(-1px)}
+
+  .th-list{gap:12px}
+
+  .th-item{
+    padding:15px;
+    border-radius:24px;
+    border:1px solid rgba(8,47,73,.08);
+    background:rgba(255,255,255,.74);
+    display:grid;
+    gap:12px;
+    box-shadow:0 10px 20px rgba(15,23,42,.03);
+    transition:.18s ease;
+  }
+  html[data-theme="midnight"] .th-item{background:rgba(16,31,44,.74)}
+  .th-item:hover{transform:translateY(-1px)}
+
+  .th-item-top{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:12px;
+    align-items:flex-start;
+  }
+
+  .th-icon{
+    width:48px;
+    height:48px;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1rem;
+    background:var(--pp-brand-grad);
+    box-shadow:0 16px 24px rgba(14,165,233,.16);
+    flex:0 0 auto;
+  }
+
+  .th-copy{min-width:0}
+
+  .th-item-title{
+    margin:0;
+    font-size:.84rem;
+    line-height:1.28;
+    font-weight:720;
+    letter-spacing:-.02em;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .th-item-sub{
+    margin:.35rem 0 0;
+    font-size:.68rem;
+    line-height:1.65;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .th-status{
+    min-height:30px;
+    padding:0 .72rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    font-size:.63rem;
+    font-weight:700;
+    white-space:nowrap;
+    border:1px solid rgba(8,47,73,.08);
+  }
+  .th-status.is-open{background:rgba(34,197,94,.10);color:#15803d}
+  .th-status.is-closed{background:rgba(239,68,68,.10);color:#b91c1c}
+  .th-status.is-neutral{background:rgba(14,165,233,.10);color:var(--pp-primary)}
+
+  .th-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+  }
+
+  .th-pill{
+    min-height:30px;
+    padding:0 .74rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.38rem;
+    background:rgba(255,255,255,.78);
+    border:1px solid rgba(8,47,73,.08);
+    color:var(--pp-text-2);
+    font-size:.66rem;
+    font-weight:680;
+    text-decoration:none;
+  }
+  html[data-theme="midnight"] .th-pill{background:rgba(16,31,44,.78)}
+
+  .th-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .th-btn{
+    min-height:38px;
+    padding:0 .92rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.45rem;
+    text-decoration:none;
+    font-size:.68rem;
+    font-weight:700;
+    border:1px solid rgba(8,47,73,.08);
+    transition:.18s ease;
+  }
+  .th-btn:hover{transform:translateY(-1px)}
+  .th-btn.is-primary{
+    background:var(--pp-soft-grad);
+    color:var(--pp-primary);
+  }
+  .th-btn.is-soft{
+    background:rgba(255,255,255,.82);
+    color:var(--pp-text-2);
+  }
+  html[data-theme="midnight"] .th-btn.is-soft{background:rgba(16,31,44,.82)}
+
+  .th-empty{
+    text-align:center;
+    padding:24px 16px;
+    border:1px dashed rgba(8,47,73,.14);
+    border-radius:24px;
+    background:rgba(255,255,255,.52);
+    color:var(--pp-muted);
+  }
+  html[data-theme="midnight"] .th-empty{background:rgba(16,31,44,.52)}
+
+  .th-empty-icon{
+    width:68px;
+    height:68px;
+    margin:0 auto 1rem;
+    border-radius:22px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1.35rem;
+    background:var(--pp-brand-grad);
+    box-shadow:0 18px 28px rgba(14,165,233,.18);
+  }
+
+  .th-empty h3{
+    margin:0;
+    font-size:1rem;
+    line-height:1.08;
+    font-weight:740;
+    letter-spacing:-.03em;
+    color:var(--pp-text);
+  }
+
+  .th-empty p{
+    margin:.7rem auto 0;
+    max-width:42ch;
+    font-size:.74rem;
+    line-height:1.75;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .th-empty .th-actions{justify-content:center;margin-top:1rem}
+
+  .th-side{display:grid;gap:16px}
+
+  .th-side-block{
+    padding:14px;
+    border-radius:22px;
+    border:1px solid rgba(8,47,73,.08);
+    background:rgba(255,255,255,.74);
+    display:grid;
+    gap:8px;
+  }
+  html[data-theme="midnight"] .th-side-block{background:rgba(16,31,44,.74)}
+
+  .th-side-label{
+    font-size:.62rem;
+    line-height:1.4;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--pp-muted);
+  }
+
+  .th-side-value{
+    font-size:.76rem;
+    line-height:1.65;
+    font-weight:680;
+    color:var(--pp-text);
+  }
+
+  .th-side-text{
+    font-size:.68rem;
+    line-height:1.72;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  @media (max-width: 1080px){
+    .th-layout{grid-template-columns:1fr}
+  }
+
+  @media (max-width: 760px){
+    .th-summary,
+    .th-main-body,
+    .th-side-body{padding-left:14px;padding-right:14px}
+    .th-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .th-item-top{grid-template-columns:auto minmax(0,1fr)}
+    .th-status{justify-self:start}
+  }
+
+  @media (max-width: 430px){
+    .th-surface{border-radius:24px}
+    .th-filter,
+    .th-create,
+    .th-btn{width:100%;justify-content:center}
+    .th-toolbar,
+    .th-actions{grid-template-columns:1fr}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="th-page">
+  <section class="th-surface th-summary">
+    <div class="th-summary-head">
+      <div>
+        <h3 class="th-summary-title">Threads workspace</h3>
+        <p class="th-summary-sub">Muundo mpya wa kisasa wa kuona, kufilter na kufungua threads bila duplication ya student title kwenye body.</p>
+      </div>
+    </div>
+
+    <div class="th-chip-row">
+      <span class="th-chip is-primary"><i class="bi bi-chat-square-text-fill"></i><span>Discussion threads</span></span>
+      {% if student %}<span class="th-chip"><i class="bi bi-person-badge"></i><span>{{ student }}</span></span>{% endif %}
+      {% if messages_url %}<a href="{{ messages_url }}" class="th-chip"><i class="bi bi-arrow-left"></i><span>Back to messages</span></a>{% endif %}
+      {% if create_url %}<a href="{{ create_url }}" class="th-chip"><i class="bi bi-plus-circle"></i><span>New thread</span></a>{% endif %}
+    </div>
+
+    <div class="th-stat-grid">
+      <div class="th-stat">
+        <small>Total threads</small>
+        <strong>{{ threads|length|default:0 }}</strong>
+        <span>All visible discussion threads</span>
+      </div>
+      <div class="th-stat">
+        <small>Open</small>
+        <strong>
+          {% with open_count=0 %}
+            {% for thread in threads %}
+              {% if thread.status != 'closed' and thread.status != 'resolved' and thread.status != 'dismissed' and thread.status != 'archived' %}{{ forloop.counter0|add:1 }}{% endif %}
+            {% empty %}0{% endfor %}
+          {% endwith %}
+        </strong>
+        <span>Threads still active</span>
+      </div>
+      <div class="th-stat">
+        <small>Assigned</small>
+        <strong>{{ threads|length|default:0 }}</strong>
+        <span>Threads with teacher / staff context</span>
+      </div>
+      <div class="th-stat">
+        <small>Student</small>
+        <strong>{% if student %}1{% else %}0{% endif %}</strong>
+        <span>Current thread context</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="th-layout">
+    <section class="th-surface">
+      <div class="th-card-head">
+        <div>
+          <h2 class="th-title">Orodha ya threads</h2>
+          <p class="th-sub">Filter, fungua chat, au anzisha thread mpya kulingana na context ya mwanafunzi.</p>
+        </div>
+      </div>
+
+      <div class="th-main-body">
+        <div class="th-toolbar">
+          {% if create_url %}
+            <a href="{{ create_url }}" class="th-create"><i class="bi bi-plus-circle"></i><span>Fungua thread mpya</span></a>
+          {% endif %}
+          <a href="?status=open" class="th-filter"><i class="bi bi-unlock"></i><span>Open</span></a>
+          <a href="?status=closed" class="th-filter"><i class="bi bi-lock"></i><span>Closed</span></a>
+          {% if messages_url %}<a href="{{ messages_url }}" class="th-filter"><i class="bi bi-arrow-left"></i><span>Back</span></a>{% endif %}
+        </div>
+
+        {% if threads %}
+          <div class="th-list">
+            {% for thread in threads %}
+              <article class="th-item">
+                <div class="th-item-top">
+                  <div class="th-icon"><i class="bi bi-chat-left-quote"></i></div>
+
+                  <div class="th-copy">
+                    <h3 class="th-item-title">{{ thread.title|default:"Thread" }}</h3>
+                    <div class="th-item-sub">
+                      {% if thread.subject %}Somo: {{ thread.subject }}{% endif %}
+                      {% if thread.exam_window %}{% if thread.subject %} • {% endif %}Window: {{ thread.exam_window }}{% endif %}
+                      {% if thread.assigned_staff %}<br>Assigned: {{ thread.assigned_staff }}{% endif %}
+                    </div>
+                  </div>
+
+                  {% if thread.status %}
+                    {% if thread.status == "closed" or thread.status == "resolved" or thread.status == "dismissed" or thread.status == "archived" %}
+                      <span class="th-status is-closed"><i class="bi bi-lock"></i><span>{{ thread.status }}</span></span>
+                    {% else %}
+                      <span class="th-status is-open"><i class="bi bi-unlock"></i><span>{{ thread.status }}</span></span>
+                    {% endif %}
+                  {% else %}
+                    <span class="th-status is-neutral"><i class="bi bi-chat-dots"></i><span>open</span></span>
+                  {% endif %}
+                </div>
+
+                <div class="th-meta">
+                  {% if thread.subject %}<span class="th-pill"><i class="bi bi-book"></i><span>{{ thread.subject }}</span></span>{% endif %}
+                  {% if thread.exam_window %}<span class="th-pill"><i class="bi bi-calendar3"></i><span>{{ thread.exam_window }}</span></span>{% endif %}
+                  {% if thread.assigned_staff %}<span class="th-pill"><i class="bi bi-person-workspace"></i><span>{{ thread.assigned_staff }}</span></span>{% endif %}
+                </div>
+
+                <div class="th-actions">
+                  <a href="{% url 'parents:thread-detail' thread.id %}" class="th-btn is-primary"><i class="bi bi-eye"></i><span>Fungua chat</span></a>
+                  {% if create_url %}<a href="{{ create_url }}" class="th-btn is-soft"><i class="bi bi-plus-circle"></i><span>Thread mpya</span></a>{% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="th-empty">
+            <div class="th-empty-icon"><i class="bi bi-chat-square-heart-fill"></i></div>
+            <h3>Hakuna threads bado</h3>
+            <p>Thread za discussion bado hazijafunguliwa. Anzisha thread ya kwanza ili mazungumzo yaanze kwa muundo safi na wa kisasa.</p>
+            <div class="th-actions">
+              {% if create_url %}<a href="{{ create_url }}" class="th-btn is-primary"><i class="bi bi-plus-circle"></i><span>Fungua thread ya kwanza</span></a>{% endif %}
+              {% if messages_url %}<a href="{{ messages_url }}" class="th-btn is-soft"><i class="bi bi-arrow-left"></i><span>Back to messages</span></a>{% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <aside class="th-side">
+      <section class="th-surface">
+        <div class="th-card-head">
+          <div>
+            <h2 class="th-title">Thread guide</h2>
+            <p class="th-sub">Muhtasari wa matumizi ya section hii ndani ya parent portal.</p>
+          </div>
+        </div>
+
+        <div class="th-side-body">
+          <div class="th-side-block">
+            <div class="th-side-label">Purpose</div>
+            <div class="th-side-value">Academic discussion routing</div>
+          </div>
+
+          <div class="th-side-block">
+            <div class="th-side-label">Student context</div>
+            <div class="th-side-value">{{ student|default:"Current student" }}</div>
+          </div>
+
+          <div class="th-side-block">
+            <div class="th-side-label">Recommendation</div>
+            <div class="th-side-text">Tumia threads kutenganisha mada tofauti kama somo, exam window, au follow-up maalum ili kila discussion ibaki clear na easy kufuatilia.</div>
+          </div>
+
+          <div class="th-side-block">
+            <div class="th-side-label">Quick route</div>
+            <div class="th-side-text">Baada ya kufungua thread, mazungumzo yanaendelea kwenye thread detail page yenye bubbles na attachments za kisasa.</div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

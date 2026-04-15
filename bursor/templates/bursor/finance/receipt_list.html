@@ -1,0 +1,123 @@
+{% comment %} NEW FILE: templates/bursor/finance/receipt_list.html {% endcomment %}
+{% extends "bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}Receipts{% endblock %}
+
+{% block content %}
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--bdr:#e5e7eb;
+      --indigo:#4f46e5;--emerald:#10b981;--rose:#ef4444;--shadow:0 10px 28px rgba(2,8,23,.06);--r:20px}
+body{background:var(--bg);color:var(--ink)}
+.page{padding:16px}@media(min-width:768px){.page{padding:24px}}
+h1{font-size:1.4rem;font-weight:800;margin:.4rem 0 1rem}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--shadow);padding:1rem}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem}
+.filters input,.filters select{border:1px solid var(--bdr);border-radius:999px;padding:.55rem .9rem;font-size:.9rem;background:#fff}
+.btn{border:none;border-radius:999px;padding:.65rem 1rem;font-weight:700;cursor:pointer}
+.btn-indigo{background:var(--indigo);color:#fff}.btn-slate{background:#64748b;color:#fff}
+.btn-rose{background:var(--rose);color:#fff}.btn-green{background:var(--emerald);color:#fff}
+.tbl{overflow-x:auto;margin-top:.5rem}
+table{width:100%;min-width:980px;border-collapse:separate;border-spacing:0;background:#fff;
+      border:1px solid var(--bdr);border-radius:16px;overflow:hidden}
+thead th{background:#f1f5f9;position:sticky;top:0;z-index:1}
+th,td{padding:.58rem .9rem;white-space:nowrap;text-align:left}
+td.num{text-align:right}
+tbody tr:nth-child(even){background:#fafafa}
+tbody tr:hover{background:#eef2ff}
+.stat{display:flex;gap:.8rem;flex-wrap:wrap;margin:.4rem 0}
+.k{font-size:.8rem;color:var(--muted)} .v{font-weight:800}
+.pager{display:flex;gap:.5rem;align-items:center;justify-content:center;margin:1rem 0}
+</style>
+
+<div class="page">
+  <h1>🧾 Receipts</h1>
+
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 .8rem">
+    <a class="btn btn-indigo" href="{% url 'bursor:bursor_receipt_create' %}">➕ New Receipt</a>
+    <a class="btn btn-green" href="{% url 'bursor:bursor_advance_receipt_create' %}">💰 Credit Top-Up</a>
+    <a class="btn btn-slate" href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}export=csv">⬇️ CSV</a>
+  </div>
+
+  <form method="get" class="filters card">
+    <input type="text" name="q" placeholder="Search number / student / tx ref" value="{{ q }}">
+    <input type="date" name="from" value="{{ from }}">
+    <input type="date" name="to" value="{{ to }}">
+    <select name="method">
+      <option value="">Any method</option>
+      {% for key,label in methods %}
+        <option value="{{ key }}" {% if method_sel == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="has_invoice" title="Has invoice?">
+      <option value="">All</option>
+      <option value="1" {% if has_invoice == "1" %}selected{% endif %}>Linked</option>
+      <option value="0" {% if has_invoice == "0" %}selected{% endif %}>Unlinked</option>
+    </select>
+    <button class="btn btn-indigo" type="submit">Apply</button>
+    {% if q or from or to or method_sel or has_invoice %}
+      <a class="btn btn-slate" href="{{ request.path }}">Clear</a>
+    {% endif %}
+  </form>
+
+  <div class="card stat">
+    <div><span class="k">Count</span><div class="v">{{ totals.count|intcomma }}</div></div>
+    <div><span class="k">Amount</span><div class="v">{{ totals.amount|intcomma }}</div></div>
+    {% for m,v in by_method.items %}
+      <div><span class="k">{{ m|capfirst }}</span><div class="v">{{ v|intcomma }}</div></div>
+    {% endfor %}
+  </div>
+
+  <div class="tbl">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Date</th><th>Amount</th><th>Method</th><th>Tx Ref</th>
+          <th>Invoice</th><th>Student</th><th>Received By</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in object_list %}
+        <tr>
+          <td>{{ r.receipt_number }}</td>
+          <td>{{ r.date_paid|date:"Y-m-d" }}</td>
+          <td class="num">{{ r.amount_paid|intcomma }}</td>
+          <td>{{ r.get_payment_method_display }}</td>
+          <td>{{ r.transaction_reference|default:"—" }}</td>
+          <td>
+            {% if r.invoice %}
+              <a href="{% url 'bursor:bursor_invoice_detail' pk=r.invoice_id %}">{{ r.invoice.invoice_number }}</a>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if r.invoice and r.invoice.student %}
+              {{ r.invoice.student }}
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ r.received_by|default:"—" }}</td>
+          <td style="white-space:nowrap">
+            <a href="{% url 'bursor:bursor_print_receipt_view' receipt_id=r.pk %}">👁️</a>
+            <a href="{% url 'bursor:bursor_receipt_update' pk=r.pk %}">✏️</a>
+            <a href="{% url 'bursor:bursor_receipt_delete' pk=r.pk %}">🗑️</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" style="text-align:center;color:#64748b;padding:1rem">No receipts found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if object_list.has_other_pages %}
+    <div class="pager">
+      {% if object_list.has_previous %}
+        <a class="btn btn-indigo" href="?page={{ object_list.previous_page_number }}&{{ request.GET.urlencode|cut:'page=' }}">« Prev</a>
+      {% endif %}
+      <div>Page {{ object_list.number }} / {{ object_list.paginator.num_pages }}</div>
+      {% if object_list.has_next %}
+        <a class="btn btn-indigo" href="?page={{ object_list.next_page_number }}&{{ request.GET.urlencode|cut:'page=' }}">Next »</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

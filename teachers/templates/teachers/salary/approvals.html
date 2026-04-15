@@ -1,0 +1,309 @@
+{% extends "teachers/teacher_base.html" %}
+{% load humanize %}
+
+{% block title %}Salary Approvals{% endblock %}
+
+{% block extra_css %}
+<style>
+  .bdg{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .6rem;border-radius:999px;font-weight:700;font-size:.75rem}
+  .bdg-pending{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+  .bdg-approved{background:#ecfeff;color:#155e75;border:1px solid #a5f3fc}
+  .bdg-rejected{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+
+  .table td,.table th{vertical-align:middle}
+  .table>:not(caption)>*>*{padding:.6rem .8rem}
+  .table thead th{background:#f8fafc;border-bottom:2px solid #e5e7eb;font-weight:700;color:#0f172a;position:sticky;top:0;z-index:1}
+
+  .avatar{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;
+          color:#0f172a;background:linear-gradient(145deg,#e6f0ff,#f6f9ff);border:1px solid #e5e7eb}
+  .cell-small{font-size:.82rem;color:#64748b}
+  .btn-round{border-radius:999px}
+
+  .chip{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .75rem;border-radius:999px;font-weight:700}
+  .chip > .dot{width:8px;height:8px;border-radius:50%}
+  .chip-p{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}
+  .chip-p .dot{background:#fb923c}
+  .chip-a{background:#ecfeff;border:1px solid #a5f3fc;color:#0e7490}
+  .chip-a .dot{background:#22d3ee}
+  .chip-r{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
+  .chip-r .dot{background:#f87171}
+
+  .filter .form-control,.filter .form-select{border-radius:999px}
+  .card-ios{border-radius:18px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-xxl">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <div class="fw-bold fs-5">Salary Approvals</div>
+      <div class="text-muted small">Review & acknowledge your payslips. Inline actions update instantly.</div>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap text-nowrap">
+      <span class="chip chip-p"><span class="dot"></span>Pending <strong class="ms-1" data-count="pending">{{ counts.pending|default:0 }}</strong></span>
+      <span class="chip chip-a"><span class="dot"></span>Approved <strong class="ms-1" data-count="approved">{{ counts.approved|default:0 }}</strong></span>
+      <span class="chip chip-r"><span class="dot"></span>Rejected <strong class="ms-1" data-count="rejected">{{ counts.rejected|default:0 }}</strong></span>
+    </div>
+  </div>
+
+  <form class="card card-ios mb-3" id="filters" method="get" action="">
+    <div class="card-body filter">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label mb-1 small text-muted">Search (note / slip id / net)</label>
+          <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="e.g. 621001 / figures / #12">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label mb-1 small text-muted">Month</label>
+          <input type="month" name="month" value="{{ filters.month }}" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label mb-1 small text-muted">Status</label>
+          <select name="status" class="form-select">
+            <option value="">All</option>
+            <option value="PENDING"  {% if filters.status == 'PENDING'  %}selected{% endif %}>Pending</option>
+            <option value="APPROVED" {% if filters.status == 'APPROVED' %}selected{% endif %}>Approved</option>
+            <option value="REJECTED" {% if filters.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label mb-1 small text-muted">Approver</label>
+          <input type="text" name="approver" value="{{ filters.approver }}" class="form-control" placeholder="me / @user / id">
+        </div>
+        <div class="col-md-1 d-grid">
+          <button class="btn btn-primary btn-round"><i class="bi bi-funnel me-1"></i>Filter</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  {% for g in groups %}
+    <div class="card card-ios mb-4">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <div class="fw-bold">
+          {{ g.month|date:"F Y" }}
+          <span class="text-muted small ms-2">• total {{ g.items|length }} • net <strong>{{ g.total_net|floatformat:2|intcomma }}</strong></span>
+        </div>
+        <div class="d-flex gap-2 small">
+          <span class="bdg bdg-pending">Pending {{ g.pending }}</span>
+          <span class="bdg bdg-approved">Approved {{ g.approved }}</span>
+          <span class="bdg bdg-rejected">Rejected {{ g.rejected }}</span>
+        </div>
+      </div>
+
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover m-0" id="approvalsTable-{{ forloop.counter }}">
+            <thead>
+              <tr>
+                <th>Slip</th>
+                <th>Issued</th>
+                <th class="text-end">Gross</th>
+                <th class="text-end">PAYE</th>
+                <th class="text-end">Net</th>
+                <th class="text-center">Status</th>
+                <th class="text-center">Action</th>
+                <th class="text-center">View</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in g.items %}
+                {% with inv=r.invoice u=r.status|upper %}
+                <tr id="row-{{ r.pk }}" data-approval="{{ r.pk }}" data-status="{{ u }}">
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="avatar" title="{{ r.staff_full|default:'You' }}">{{ r.staff_full|default:"You"|upper|slice:":2" }}</span>
+                      <div>
+                        <div class="fw-semibold">#{{ inv.id }}</div>
+                        <div class="cell-small">{{ r.staff_full|default:"You" }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="cell-small">{{ inv.issued_date|date:"j M Y" }}</td>
+                  <td class="text-end">{{ inv.gross_salary|floatformat:2|intcomma }}</td>
+                  <td class="text-end">{{ inv.paye_amount|floatformat:2|intcomma }}</td>
+                  <td class="text-end fw-semibold">{{ inv.net_salary|floatformat:2|intcomma }}</td>
+                  <td class="text-center">
+                    <span class="bdg
+                      {% if u == 'A' or u == 'APPROVED' %}bdg-approved{% elif u == 'R' or u == 'REJECTED' %}bdg-rejected{% else %}bdg-pending{% endif %}"
+                      data-badge="status">
+                      {% if u == 'A' or u == 'APPROVED' %}Approved{% elif u == 'R' or u == 'REJECTED' %}Rejected{% else %}Pending{% endif %}
+                    </span>
+                    <div class="cell-small mt-1" data-node="decided">
+                      {% if r.decided_at %}{{ r.decided_at|date:"n/j/Y, g:i A" }}{% else %}—{% endif %}
+                    </div>
+                  </td>
+                  <td class="text-center">
+                    {% if r.user_can_act %}
+                    <div class="btn-group btn-group-sm" role="group">
+                      <button class="btn btn-success btn-round js-decide"
+                              data-url="{% url 'teachers:salary_approval_action' r.pk %}"
+                              data-action="approve" title="Approve">
+                        <i class="bi bi-check2-circle"></i>
+                      </button>
+                      <button class="btn btn-outline-danger btn-round js-decide"
+                              data-url="{% url 'teachers:salary_approval_action' r.pk %}"
+                              data-action="reject" title="Reject">
+                        <i class="bi bi-x-octagon"></i>
+                      </button>
+                    </div>
+                    {% else %}
+                      <span class="text-muted small">—</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-center">
+                    <a class="btn btn-light btn-sm btn-round"
+                       href="{% url 'teachers:salary_approval_detail' r.pk %}">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% endwith %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="card card-ios">
+      <div class="card-body text-center text-muted">No approvals found. Adjust filters above.</div>
+    </div>
+  {% endfor %}
+
+  <div class="text-center mb-4">
+    <a href="#" class="btn btn-outline-secondary btn-round" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <i class="bi bi-arrow-up"></i> Top
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const $ = window.jQuery;
+  const CSRF = (document.cookie.split('; ').find(r => r.startsWith('csrftoken='))||'').split('=')[1] || '';
+
+  // ---- status normalization helpers (accept letters or words) ----
+  const LTR2WORD = { P:'PENDING', A:'APPROVED', R:'REJECTED' };
+  const WORD2LTR = { PENDING:'P', APPROVED:'A', REJECTED:'R' };
+  const toWord = (x)=>{ x=(x||'P').toUpperCase(); return x.length===1 ? (LTR2WORD[x]||'PENDING') : x; };
+  const toLetter = (x)=>{ x=(x||'P').toUpperCase(); return x.length===1 ? x : (WORD2LTR[x]||'P'); };
+
+  function setBadge(badge, word){
+    const w = toWord(word);
+    badge.textContent = (w==='APPROVED'?'Approved':w==='REJECTED'?'Rejected':'Pending');
+    badge.classList.remove('bdg-approved','bdg-rejected','bdg-pending');
+    badge.classList.add(w==='APPROVED'?'bdg-approved':w==='REJECTED'?'bdg-rejected':'bdg-pending');
+  }
+
+  function getCountNode(key){ return document.querySelector('[data-count="'+key+'"]'); }
+  function adjustCounters(fromWord, toWordStr){
+    const f = toWord(fromWord), t = toWord(toWordStr);
+    const map = { PENDING:'pending', APPROVED:'approved', REJECTED:'rejected' };
+    if (map[f]) { const n1 = getCountNode(map[f]); if (n1) n1.textContent = Math.max(0, (parseInt(n1.textContent)||0)-1); }
+    if (map[t]) { const n2 = getCountNode(map[t]); if (n2) n2.textContent = (parseInt(n2.textContent)||0)+1; }
+  }
+
+  // ---- inline approve/reject ----
+  $(document).on('click', '.js-decide', function(e){
+    e.preventDefault();
+    const btn = this;
+    const row = btn.closest('tr');
+    const url = btn.dataset.url;
+    const action = btn.dataset.action;
+    if (!url) return;
+
+    const beforeLetter = (row.dataset.status || 'P').toUpperCase();
+    const beforeWord = toWord(beforeLetter);
+
+    row.querySelectorAll('.js-decide').forEach(b => b.disabled = true);
+
+    $.ajax({
+      url: url,
+      type: 'POST',
+      data: { action },
+      headers: { 'X-CSRFToken': CSRF, 'Accept':'application/json', 'X-Requested-With':'XMLHttpRequest' },
+      success: function(data){
+        if (!data || data.ok === false){
+          const msg = (data && (data.error || data.message)) || 'Action failed.';
+          window.toastr ? toastr.error(msg) : alert(msg);
+          row.querySelectorAll('.js-decide').forEach(b => b.disabled = false);
+          return;
+        }
+        const statusWord = toWord(data.status);
+        const statusLetter = toLetter(statusWord);
+
+        row.dataset.status = statusLetter;
+
+        const badge = row.querySelector('[data-badge="status"]');
+        const decidedNode = row.querySelector('[data-node="decided"]');
+        setBadge(badge, statusWord);
+        if (data.decided_at) decidedNode.textContent = new Date(data.decided_at).toLocaleString();
+
+        // keep disabled after decision
+        row.querySelectorAll('.js-decide').forEach(b => b.disabled = true);
+
+        // header counters
+        adjustCounters(beforeWord, statusWord);
+
+        // toast + broadcast
+        window.toastr && toastr.success('Slip ' + action + 'd.');
+        publishChange({ approval_id: row.dataset.approval, status: statusWord, decided_at: data.decided_at || null });
+      },
+      error: function(xhr){
+        const msg = (xhr.responseJSON && (xhr.responseJSON.error || xhr.responseJSON.message)) || 'Network / server error.';
+        window.toastr ? toastr.error(msg) : alert(msg);
+        row.querySelectorAll('.js-decide').forEach(b => b.disabled = false);
+      }
+    });
+  });
+
+  // ---- cross-tab sync (detail -> list, list -> list) ----
+  function applyRemoteChange(payload){
+    if (!payload || !payload.approval_id) return;
+    const row = document.querySelector('tr[data-approval="'+payload.approval_id+'"]');
+    if (!row) return;
+
+    const beforeLetter = (row.dataset.status || 'P').toUpperCase();
+    const beforeWord = toWord(beforeLetter);
+    const newWord = toWord(payload.status);
+    const newLetter = toLetter(newWord);
+    if (beforeWord === newWord) return;
+
+    row.dataset.status = newLetter;
+    const badge = row.querySelector('[data-badge="status"]');
+    const decidedNode = row.querySelector('[data-node="decided"]');
+    setBadge(badge, newWord);
+    if (payload.decided_at) decidedNode.textContent = new Date(payload.decided_at).toLocaleString();
+    row.querySelectorAll('.js-decide').forEach(b => b.disabled = true);
+
+    adjustCounters(beforeWord, newWord);
+  }
+
+  function publishChange(payload){
+    try{ new BroadcastChannel('salary-approval-bus').postMessage({type:'approval-updated', payload}); }catch(_){}
+    try{
+      localStorage.setItem('salary_approval_changed', JSON.stringify(payload));
+      setTimeout(()=>localStorage.removeItem('salary_approval_changed'), 250);
+    }catch(_){}
+  }
+
+  try{
+    const bc = new BroadcastChannel('salary-approval-bus');
+    bc.onmessage = (e)=>{ if (e?.data?.type === 'approval-updated') applyRemoteChange(e.data.payload); };
+  }catch(_){}
+  window.addEventListener('storage', (e)=>{ if (e.key === 'salary_approval_changed' && e.newValue){ applyRemoteChange(JSON.parse(e.newValue)); } });
+
+  // Optional: client sorting
+  document.querySelectorAll('table[id^="approvalsTable-"]').forEach(tbl=>{
+    if (window.simpleDatatables) {
+      new simpleDatatables.DataTable(tbl, { searchable:false, perPageSelect:false, perPage:9999, fixedHeight:false });
+    }
+  });
+})();
+</script>
+{% endblock %}

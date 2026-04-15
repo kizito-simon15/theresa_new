@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .ct-del-wrap {
+        max-width: 720px;
+        margin: 40px auto;
+        padding: 0 16px;
+    }
+
+    .ct-del-card {
+        background: #ffffff;
+        border: 1px solid #f1caca;
+        border-radius: 18px;
+        padding: 32px 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .ct-del-head {
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .ct-del-icon {
+        width: 78px;
+        height: 78px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff3f3;
+        color: #dc3545;
+        font-size: 2rem;
+        border: 2px solid #f5c2c7;
+    }
+
+    .ct-del-title {
+        margin: 0;
+        font-size: 1.9rem;
+        font-weight: 700;
+        color: #b02a37;
+    }
+
+    .ct-del-subtitle {
+        margin-top: 8px;
+        color: #555;
+        font-size: 1rem;
+    }
+
+    .ct-del-alert {
+        background: #fff8e1;
+        border: 1px solid #ffe08a;
+        color: #7a5b00;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 22px;
+        font-size: 0.96rem;
+    }
+
+    .ct-del-meta {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .ct-del-item {
+        background: #f8f9fa;
+        border: 1px solid #ececec;
+        border-radius: 12px;
+        padding: 14px 16px;
+    }
+
+    .ct-del-label {
+        display: block;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #6c757d;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .ct-del-value {
+        font-size: 1rem;
+        color: #212529;
+        font-weight: 600;
+    }
+
+    .ct-del-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 10px;
+    }
+
+    .ct-btn {
+        border: none;
+        border-radius: 999px;
+        padding: 12px 22px;
+        font-size: 0.98rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ct-btn-danger {
+        background: #dc3545;
+        color: #fff;
+    }
+
+    .ct-btn-secondary {
+        background: #6c757d;
+        color: #fff;
+    }
+</style>
+
+<div class="ct-del-wrap">
+    <div class="ct-del-card">
+        <div class="ct-del-head">
+            <div class="ct-del-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h1 class="ct-del-title">Delete Class Teacher Assignment</h1>
+            <p class="ct-del-subtitle">Una uhakika unataka kufuta assignment hii?</p>
+        </div>
+
+        <div class="ct-del-alert">
+            Hatua hii haiwezi kurudishwa nyuma.
+        </div>
+
+        <div class="ct-del-meta">
+            <div class="ct-del-item">
+                <span class="ct-del-label">Class</span>
+                <div class="ct-del-value">
+                    {{ object.student_class|default:"Not assigned" }}
+                </div>
+            </div>
+
+            <div class="ct-del-item">
+                <span class="ct-del-label">Teacher</span>
+                <div class="ct-del-value">
+                    {% if object.staff %}
+                        {{ object.staff.firstname|default:"" }}
+                        {{ object.staff.middle_name|default:"" }}
+                        {{ object.staff.surname|default:"" }}
+                    {% else %}
+                        Not assigned
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="ct-del-item">
+                <span class="ct-del-label">Session</span>
+                <div class="ct-del-value">
+                    {{ object.academic_session|default:"Not set" }}
+                </div>
+            </div>
+
+            <div class="ct-del-item">
+                <span class="ct-del-label">Term</span>
+                <div class="ct-del-value">
+                    {{ object.academic_term|default:"Not set" }}
+                </div>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="ct-del-actions">
+                <button type="submit" class="ct-btn ct-btn-danger">
+                    <i class="fas fa-trash-alt"></i>
+                    Yes, Delete
+                </button>
+
+                <a href="{% url 'class-teacher-list' %}" class="ct-btn ct-btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

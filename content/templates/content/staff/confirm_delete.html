@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Delete{% endblock %}
+
+{% block breadcrumb %}
+  <div class="crumb">
+    <a href="{% url 'content:dashboard' %}"><i class="bi bi-grid-1x2 me-1"></i>Content</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>Confirm Delete</span>
+  </div>
+{% endblock %}
+
+{% block page_title %}Confirm delete{% endblock %}
+{% block page_subtitle %}This action is permanent. Files may also be removed from storage.{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn-outline" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Back</a>
+{% endblock %}
+
+{% block content %}
+  <div class="app-card">
+    <div class="card-hd">
+      <div class="fw-bold text-danger"><i class="bi bi-trash3 me-1"></i>Delete item</div>
+      <span class="badge-soft danger"><i class="bi bi-exclamation-triangle"></i> Dangerous</span>
+    </div>
+    <div class="card-bd">
+      <div class="app-surface p-3 mb-3">
+        <div class="fw-bold mb-1">You are about to delete:</div>
+        <div class="text-muted">
+          <b>{{ object }}</b>
+        </div>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-primary" type="submit">
+            <i class="bi bi-trash me-1"></i> Yes, delete
+          </button>
+          <a class="btn btn-outline" href="javascript:history.back()">
+            <i class="bi bi-x-lg me-1"></i> Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

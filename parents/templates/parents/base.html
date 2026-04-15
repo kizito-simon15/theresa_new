@@ -1,0 +1,2040 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw" data-theme="aqua" data-bs-theme="light" class="notranslate" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="google" content="notranslate">
+  <meta name="theme-color" content="#0ea5e9">
+  <title>{% block title %}Portal ya Mzazi{% endblock %}</title>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --pp-font-body: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --pp-font-heading: "Manrope", Inter, system-ui, sans-serif;
+      --pp-sidebar-w: 292px;
+      --pp-sidebar-collapsed: 96px;
+      --pp-right-panel-w: 398px;
+      --pp-topbar-h: 76px;
+      --pp-mobile-nav-h: 86px;
+      --pp-radius: 24px;
+      --pp-radius-lg: 30px;
+      --pp-radius-sm: 18px;
+      --pp-shadow: 0 24px 60px rgba(2, 8, 23, .14);
+      --pp-shadow-soft: 0 12px 28px rgba(2, 8, 23, .08);
+      --pp-ring: 0 0 0 .22rem rgba(14, 165, 233, .16);
+
+      --pp-bg: #eef8fb;
+      --pp-bg-2: #e4f5fb;
+      --pp-bg-3: #dff6f1;
+      --pp-card: rgba(255,255,255,.88);
+      --pp-card-2: #ffffff;
+      --pp-card-soft: rgba(255,255,255,.62);
+      --pp-text: #072b34;
+      --pp-text-2: #0f3c49;
+      --pp-muted: #5f7f88;
+      --pp-line: rgba(8, 47, 73, .10);
+      --pp-line-strong: rgba(8, 47, 73, .18);
+      --pp-primary: #0ea5e9;
+      --pp-primary-2: #0284c7;
+      --pp-primary-3: #38bdf8;
+      --pp-teal: #14b8a6;
+      --pp-teal-2: #0f766e;
+      --pp-green: #22c55e;
+      --pp-green-2: #16a34a;
+      --pp-cyan: #06b6d4;
+      --pp-sky: #38bdf8;
+      --pp-danger: #ef4444;
+      --pp-warning: #f59e0b;
+      --pp-overlay: rgba(2, 8, 23, .42);
+      --pp-glass: rgba(255,255,255,.66);
+      --pp-glass-strong: rgba(255,255,255,.82);
+      --pp-sidebar-grad: linear-gradient(180deg, rgba(255,255,255,.9), rgba(246,255,255,.76));
+      --pp-topbar-grad: linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,.62));
+      --pp-brand-grad: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 50%, #22c55e 100%);
+      --pp-nav-active: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
+      --pp-soft-grad: linear-gradient(135deg, rgba(14,165,233,.12), rgba(20,184,166,.12));
+      --pp-success-grad: linear-gradient(135deg, #22c55e, #10b981);
+      --pp-danger-grad: linear-gradient(135deg, #ef4444, #dc2626);
+      --pp-info-grad: linear-gradient(135deg, #06b6d4, #0ea5e9);
+    }
+
+    html[data-theme="emerald"]{
+      --pp-bg: #edf9f4;
+      --pp-bg-2: #e2f7ee;
+      --pp-bg-3: #ddf7fa;
+      --pp-card: rgba(255,255,255,.9);
+      --pp-card-2: #ffffff;
+      --pp-card-soft: rgba(255,255,255,.66);
+      --pp-text: #0a2f1f;
+      --pp-text-2: #134735;
+      --pp-muted: #5d7d72;
+      --pp-line: rgba(4, 120, 87, .12);
+      --pp-line-strong: rgba(4, 120, 87, .22);
+      --pp-primary: #10b981;
+      --pp-primary-2: #059669;
+      --pp-primary-3: #34d399;
+      --pp-teal: #14b8a6;
+      --pp-teal-2: #0f766e;
+      --pp-green: #22c55e;
+      --pp-green-2: #15803d;
+      --pp-cyan: #06b6d4;
+      --pp-sky: #38bdf8;
+      --pp-brand-grad: linear-gradient(135deg, #10b981 0%, #14b8a6 55%, #38bdf8 100%);
+      --pp-nav-active: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+      --pp-soft-grad: linear-gradient(135deg, rgba(16,185,129,.12), rgba(14,165,233,.12));
+      --pp-sidebar-grad: linear-gradient(180deg, rgba(255,255,255,.9), rgba(241,255,249,.78));
+    }
+
+    html[data-theme="midnight"]{
+      --pp-bg: #06111b;
+      --pp-bg-2: #0a1623;
+      --pp-bg-3: #0a1b25;
+      --pp-card: rgba(10, 22, 35, .82);
+      --pp-card-2: #0f1d2b;
+      --pp-card-soft: rgba(14, 25, 39, .7);
+      --pp-text: #e6fbff;
+      --pp-text-2: #d4f7fb;
+      --pp-muted: #89a8b5;
+      --pp-line: rgba(148, 217, 255, .10);
+      --pp-line-strong: rgba(148, 217, 255, .18);
+      --pp-primary: #0ea5e9;
+      --pp-primary-2: #38bdf8;
+      --pp-primary-3: #22d3ee;
+      --pp-teal: #14b8a6;
+      --pp-teal-2: #2dd4bf;
+      --pp-green: #22c55e;
+      --pp-green-2: #4ade80;
+      --pp-cyan: #22d3ee;
+      --pp-sky: #38bdf8;
+      --pp-overlay: rgba(1, 5, 12, .66);
+      --pp-glass: rgba(9, 19, 31, .62);
+      --pp-glass-strong: rgba(10, 22, 35, .84);
+      --pp-sidebar-grad: linear-gradient(180deg, rgba(8,18,30,.92), rgba(8,24,33,.78));
+      --pp-topbar-grad: linear-gradient(180deg, rgba(7,16,27,.84), rgba(7,16,27,.68));
+      --pp-brand-grad: linear-gradient(135deg, #22d3ee 0%, #0ea5e9 45%, #22c55e 100%);
+      --pp-nav-active: linear-gradient(135deg, #0891b2 0%, #0ea5e9 55%, #14b8a6 100%);
+      --pp-soft-grad: linear-gradient(135deg, rgba(34,211,238,.14), rgba(34,197,94,.12));
+      --pp-shadow: 0 28px 70px rgba(0,0,0,.34);
+      --pp-shadow-soft: 0 14px 28px rgba(0,0,0,.24);
+      --pp-ring: 0 0 0 .22rem rgba(34, 211, 238, .15);
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;min-height:100%}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:var(--pp-font-body);
+      color: var(--pp-text);
+      background:
+        radial-gradient(circle at top left, rgba(14,165,233,.12), transparent 24%),
+        radial-gradient(circle at top right, rgba(20,184,166,.10), transparent 20%),
+        radial-gradient(circle at bottom right, rgba(34,197,94,.08), transparent 18%),
+        linear-gradient(180deg, var(--pp-bg) 0%, var(--pp-bg-2) 55%, var(--pp-bg-3) 100%);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      transition: background .22s ease, color .22s ease;
+    }
+    a{text-decoration:none;color:inherit}
+    h1,h2,h3,h4,h5,h6{
+      font-family:var(--pp-font-heading);
+      letter-spacing:-.035em;
+      font-weight:760;
+      line-height:1.12;
+      text-wrap:balance;
+    }
+    p{max-width:72ch}
+    img{max-width:100%;display:block}
+    button,input,select,textarea{font:inherit}
+    [hidden]{display:none !important}
+
+    body.pp-lock-scroll{overflow:hidden;touch-action:none}
+    body.sidebar-collapsed{--pp-sidebar-w: var(--pp-sidebar-collapsed)}
+
+    .pp-app{min-height:100vh;display:flex;position:relative;width:100%}
+
+    .pp-desktop-sidebar{
+      position:fixed;
+      top:0;
+      left:0;
+      bottom:0;
+      z-index:1040;
+      width:var(--pp-sidebar-w);
+      background:var(--pp-sidebar-grad);
+      backdrop-filter: blur(20px);
+      border-right:1px solid var(--pp-line);
+      box-shadow: var(--pp-shadow-soft);
+      display:none;
+      flex-direction:column;
+      transition: width .24s ease, transform .24s ease;
+      overflow:hidden;
+    }
+
+    .pp-sidebar-head{
+      min-height:var(--pp-topbar-h);
+      padding:1rem 1rem .9rem;
+      border-bottom:1px solid var(--pp-line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:.75rem;
+    }
+
+    .pp-brand{display:flex;align-items:center;gap:.9rem;min-width:0}
+
+    .pp-brand-mark{
+      width:52px;
+      height:52px;
+      border-radius:18px;
+      display:grid;
+      place-items:center;
+      color:#fff;
+      font-size:1.15rem;
+      background:var(--pp-brand-grad);
+      box-shadow:0 18px 26px rgba(14,165,233,.20);
+      flex:0 0 auto;
+      position:relative;
+      overflow:hidden;
+    }
+    .pp-brand-mark::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg, rgba(255,255,255,.24), transparent 60%);
+      pointer-events:none;
+    }
+
+    .pp-brand-copy{min-width:0;transition:opacity .18s ease, transform .18s ease}
+    .pp-brand-title{
+      font-family:var(--pp-font-heading);
+      font-size:.96rem;
+      font-weight:760;
+      letter-spacing:-.03em;
+      line-height:1.08;
+      color:var(--pp-text);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .pp-brand-subtitle{
+      margin-top:.28rem;
+      font-size:.7rem;
+      font-weight:650;
+      color:var(--pp-muted);
+      line-height:1.55;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .pp-sidebar-toggle,
+    .pp-icon-btn,
+    .pp-mobile-menu-btn,
+    .pp-panel-close,
+    .pp-theme-close{
+      border:none;
+      outline:none;
+      cursor:pointer;
+      transition:.18s ease;
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      color:var(--pp-muted);
+      background:var(--pp-glass-strong);
+      border:1px solid var(--pp-line);
+      box-shadow:var(--pp-shadow-soft);
+    }
+    .pp-sidebar-toggle:hover,
+    .pp-icon-btn:hover,
+    .pp-mobile-menu-btn:hover,
+    .pp-panel-close:hover,
+    .pp-theme-close:hover{
+      color:var(--pp-text);
+      transform:translateY(-1px);
+    }
+
+    .pp-sidebar-body{
+      flex:1 1 auto;
+      padding:1rem .9rem 1rem;
+      overflow:auto;
+      overscroll-behavior:contain;
+      display:flex;
+      flex-direction:column;
+      gap:1rem;
+    }
+
+    .pp-profile-card{
+      padding:1rem;
+      border-radius:22px;
+      background:linear-gradient(180deg, rgba(255,255,255,.76), rgba(255,255,255,.42));
+      border:1px solid var(--pp-line);
+      box-shadow:var(--pp-shadow-soft);
+      display:flex;
+      align-items:center;
+      gap:.9rem;
+      min-width:0;
+    }
+    html[data-theme="midnight"] .pp-profile-card{background:linear-gradient(180deg, rgba(16,29,43,.92), rgba(16,29,43,.68))}
+
+    .pp-avatar{
+      width:54px;
+      height:54px;
+      border-radius:18px;
+      display:grid;
+      place-items:center;
+      color:#fff;
+      font-size:1rem;
+      font-weight:900;
+      background:var(--brand-grad, var(--pp-brand-grad));
+      box-shadow:0 14px 24px rgba(14,165,233,.18);
+      flex:0 0 auto;
+    }
+
+    .pp-profile-name{
+      font-family:var(--pp-font-heading);
+      font-size:.92rem;
+      font-weight:760;
+      letter-spacing:-.025em;
+      line-height:1.12;
+      color:var(--pp-text);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .pp-profile-meta{
+      margin-top:.3rem;
+      font-size:.72rem;
+      line-height:1.65;
+      color:var(--pp-muted);
+      font-weight:650;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .pp-nav-section{display:grid;gap:.55rem}
+    .pp-nav-section-title{
+      padding:0 .5rem;
+      color:var(--pp-muted);
+      font-size:.66rem;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.11em;
+    }
+
+    .pp-nav-list{display:grid;gap:.35rem}
+    .pp-nav-link{
+      min-height:52px;
+      display:flex;
+      align-items:center;
+      gap:.9rem;
+      padding:.85rem .95rem;
+      border-radius:18px;
+      font-size:.82rem;
+      font-weight:700;
+      color:var(--pp-text-2);
+      border:1px solid transparent;
+      transition:.18s ease;
+      position:relative;
+      overflow:hidden;
+      background:transparent;
+      letter-spacing:-.01em;
+    }
+    .pp-nav-link:hover{
+      background:linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.46));
+      border-color:var(--pp-line);
+      color:var(--pp-text);
+      transform:translateX(2px);
+      box-shadow:0 12px 24px rgba(2,8,23,.08);
+    }
+    .pp-nav-link.is-active{
+      color:#fff;
+      background:var(--pp-nav-active);
+      border-color:transparent;
+      box-shadow:0 18px 30px rgba(14,165,233,.22);
+    }
+    .pp-nav-link i{font-size:1.04rem;flex:0 0 auto}
+    .pp-nav-link.is-active i{color:#fff}
+
+    .pp-nav-badge{
+      margin-left:auto;
+      min-width:22px;
+      height:22px;
+      padding:0 6px;
+      border-radius:999px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:.62rem;
+      font-weight:850;
+      color:#fff;
+      background:var(--pp-danger-grad);
+      box-shadow:0 10px 18px rgba(239,68,68,.18);
+      flex:0 0 auto;
+    }
+    .pp-nav-link.is-active .pp-nav-badge{
+      background:#fff;
+      color:var(--pp-primary);
+      box-shadow:none;
+    }
+
+    .pp-side-stats{display:grid;gap:.55rem}
+    .pp-stat-chip{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:.8rem;
+      padding:.82rem .95rem;
+      border-radius:18px;
+      background:linear-gradient(180deg, var(--pp-card), var(--pp-card-soft));
+      border:1px solid var(--pp-line);
+      box-shadow:var(--pp-shadow-soft);
+      font-size:.78rem;
+      font-weight:700;
+      color:var(--pp-text-2);
+    }
+    .pp-stat-chip i{color:var(--pp-primary);margin-right:.45rem}
+    .pp-stat-chip strong{font-family:var(--pp-font-heading);font-size:.82rem;color:var(--pp-text);font-weight:760;letter-spacing:-.02em}
+
+    body.sidebar-collapsed .pp-brand-copy,
+    body.sidebar-collapsed .pp-profile-meta-wrap,
+    body.sidebar-collapsed .pp-nav-link span,
+    body.sidebar-collapsed .pp-nav-section-title,
+    body.sidebar-collapsed .pp-stat-chip span,
+    body.sidebar-collapsed .pp-stat-chip strong,
+    body.sidebar-collapsed .pp-sidebar-bottom .btn span{
+      opacity:0;
+      transform:translateX(-8px);
+      pointer-events:none;
+      width:0;
+      min-width:0;
+      overflow:hidden;
+      white-space:nowrap;
+      display:none;
+    }
+    body.sidebar-collapsed .pp-profile-card{justify-content:center;padding:.9rem}
+    body.sidebar-collapsed .pp-nav-link{justify-content:center;padding-inline:.75rem}
+    body.sidebar-collapsed .pp-nav-badge{position:absolute;right:6px;top:6px;margin-left:0}
+    body.sidebar-collapsed .pp-stat-chip{justify-content:center;padding:.85rem}
+
+    .pp-sidebar-bottom{margin-top:auto;display:grid;gap:.55rem}
+
+    .pp-content-wrap{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;width:100%}
+
+    .pp-topbar{
+      position:sticky;
+      top:0;
+      z-index:1035;
+      min-height:var(--pp-topbar-h);
+      background:var(--pp-topbar-grad);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--pp-line);
+    }
+
+    .pp-topbar-inner{
+      width:min(1460px, calc(100% - .6rem));
+      margin-inline:auto;
+      min-height:var(--pp-topbar-h);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:.9rem;
+      padding:.85rem 0;
+    }
+
+    .pp-top-left,
+    .pp-top-right{display:flex;align-items:center;gap:.6rem;min-width:0}
+
+    .pp-mobile-menu-btn{border-radius:16px;width:44px;height:44px}
+
+    .pp-top-search{
+      display:none;
+      align-items:center;
+      gap:.68rem;
+      min-width:0;
+      flex:1 1 auto;
+      max-width:520px;
+      padding:.72rem .98rem;
+      border-radius:999px;
+      background:var(--pp-glass-strong);
+      border:1px solid var(--pp-line);
+      box-shadow:var(--pp-shadow-soft);
+      color:var(--pp-muted);
+    }
+    .pp-top-search i{font-size:1rem;color:var(--pp-primary)}
+    .pp-top-search input{
+      flex:1 1 auto;
+      min-width:0;
+      border:none;
+      background:transparent;
+      color:var(--pp-text);
+      outline:none;
+      font-weight:650;
+    }
+    .pp-top-search input::placeholder{color:color-mix(in srgb, var(--pp-muted) 80%, transparent)}
+
+    .pp-top-chip{
+      display:none;
+      align-items:center;
+      gap:.55rem;
+      padding:.72rem .92rem;
+      border-radius:999px;
+      background:var(--pp-glass-strong);
+      border:1px solid var(--pp-line);
+      box-shadow:var(--pp-shadow-soft);
+      font-size:.76rem;
+      font-weight:760;
+      color:var(--pp-text-2);
+    }
+    .pp-top-chip i{color:var(--pp-green)}
+
+    .pp-icon-btn{width:44px;height:44px;border-radius:16px;position:relative}
+    .pp-icon-btn.is-active{color:#fff;background:var(--pp-nav-active);border-color:transparent}
+
+    .pp-badge-pill,
+    .pp-live-dot{
+      position:absolute;
+      top:-3px;
+      right:-3px;
+      border-radius:999px;
+      border:2px solid var(--pp-card-2);
+    }
+    .pp-badge-pill{
+      min-width:20px;
+      height:20px;
+      padding:0 5px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:.62rem;
+      font-weight:850;
+      color:#fff;
+      background:var(--pp-danger-grad);
+      box-shadow:0 10px 18px rgba(239,68,68,.18);
+    }
+    .pp-live-dot{
+      width:12px;
+      height:12px;
+      background:var(--pp-success-grad);
+      animation:ppLive 1.8s infinite;
+      box-shadow:0 0 0 rgba(34,197,94,.34);
+    }
+    .pp-live-dot.is-offline{background:#94a3b8;animation:none;box-shadow:none}
+
+    .pp-user-btn{
+      border:none;
+      background:transparent;
+      padding:.3rem;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      gap:.7rem;
+      transition:.18s ease;
+      min-width:0;
+    }
+    .pp-user-btn:hover{background:var(--pp-glass-strong)}
+    .pp-user-btn .pp-avatar{width:44px;height:44px;border-radius:16px;font-size:.92rem}
+    .pp-user-meta{display:none;min-width:0;text-align:start}
+    .pp-user-meta strong{
+      display:block;
+      font-family:var(--pp-font-heading);
+      font-size:.8rem;
+      line-height:1.1;
+      color:var(--pp-text);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width:140px;
+      font-weight:760;
+      letter-spacing:-.02em;
+    }
+    .pp-user-meta span{
+      display:block;
+      margin-top:.2rem;
+      font-size:.7rem;
+      font-weight:650;
+      color:var(--pp-muted);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .pp-user-menu{
+      min-width:320px;
+      padding:.7rem;
+      border:none;
+      border-radius:22px;
+      background:var(--pp-card-2);
+      box-shadow:var(--pp-shadow);
+      border:1px solid var(--pp-line);
+    }
+    .pp-user-menu .dropdown-item{
+      min-height:48px;
+      border-radius:16px;
+      display:flex;
+      align-items:center;
+      gap:.75rem;
+      font-size:.84rem;
+      font-weight:760;
+      color:var(--pp-text);
+    }
+    .pp-user-menu .dropdown-item:hover{background:var(--pp-soft-grad)}
+    .pp-user-menu .dropdown-item i{color:var(--pp-primary)}
+
+    .pp-main{padding:.85rem 0 calc(var(--pp-mobile-nav-h) + env(safe-area-inset-bottom) + .55rem);min-height:calc(100vh - var(--pp-topbar-h))}
+    .pp-container{width:min(1460px, calc(100% - .55rem));margin-inline:auto}
+
+    .pp-page-head{
+      margin-bottom:.65rem;
+      display:flex;
+      flex-direction:column;
+      gap:.38rem;
+    }
+
+    .pp-page-kicker{
+      display:inline-flex;
+      align-items:center;
+      gap:.42rem;
+      align-self:flex-start;
+      min-height:28px;
+      padding:0 .72rem;
+      border-radius:999px;
+      background:rgba(255,255,255,.56);
+      border:1px solid color-mix(in srgb, var(--pp-primary) 10%, var(--pp-line));
+      box-shadow:none;
+      color:var(--pp-teal-2);
+      font-size:.62rem;
+      font-weight:700;
+      letter-spacing:.01em;
+    }
+
+    .pp-page-title{
+      margin:0;
+      font-family:var(--pp-font-heading);
+      font-size:clamp(1.02rem, 1.35vw, 1.28rem);
+      font-weight:700;
+      letter-spacing:-.03em;
+      line-height:1.18;
+      color:var(--pp-text-2);
+      text-wrap:balance;
+    }
+
+    .pp-page-subtitle{
+      margin:0;
+      max-width:58ch;
+      font-size:.85rem;
+      font-weight:500;
+      line-height:1.72;
+      color:color-mix(in srgb, var(--pp-text-2) 58%, var(--pp-muted));
+    }
+
+    .pp-page-tools{display:flex;flex-wrap:wrap;gap:.52rem;align-items:center;margin-top:.14rem}
+    .pp-chip-btn{
+      min-height:36px;
+      padding:0 .82rem;
+      border-radius:999px;
+      border:1px solid rgba(8, 47, 73, .09);
+      background:rgba(255,255,255,.88);
+      color:var(--pp-text-2);
+      font-size:.72rem;
+      font-weight:700;
+      display:inline-flex;
+      align-items:center;
+      gap:.42rem;
+      box-shadow:none;
+      transition:.18s ease;
+    }
+    .pp-chip-btn:hover{
+      transform:translateY(-1px);
+      color:var(--pp-text);
+      background:#fff;
+      box-shadow:0 10px 20px rgba(2,8,23,.06);
+    }
+
+    .pp-flash-wrap{display:grid;gap:.7rem;margin-bottom:1rem}
+    .pp-flash{
+      border:none;
+      border-radius:18px;
+      padding:.95rem 1rem;
+      font-size:.82rem;
+      font-weight:720;
+      line-height:1.72;
+      box-shadow:var(--pp-shadow-soft);
+    }
+
+    .pp-content-card,
+    .pp-section-card{
+      background:linear-gradient(180deg, var(--pp-card), var(--pp-card-2));
+      border:1px solid var(--pp-line);
+      border-radius:var(--pp-radius-lg);
+      box-shadow:var(--pp-shadow);
+      overflow:hidden;
+      backdrop-filter:blur(16px);
+    }
+    .pp-section-card{border-radius:var(--pp-radius);box-shadow:var(--pp-shadow-soft)}
+
+    .pp-right-panel{
+      position:fixed;
+      top:0;
+      right:0;
+      bottom:0;
+      z-index:1070;
+      width:min(var(--pp-right-panel-w), calc(100vw - .45rem));
+      background:linear-gradient(180deg, var(--pp-card-2), var(--pp-card));
+      border-left:1px solid var(--pp-line);
+      box-shadow:var(--pp-shadow);
+      transform:translateX(104%);
+      transition:transform .24s ease;
+      display:flex;
+      flex-direction:column;
+      backdrop-filter:blur(18px);
+    }
+    .pp-right-panel.show{transform:translateX(0)}
+
+    .pp-overlay{
+      position:fixed;
+      inset:0;
+      z-index:1060;
+      background:var(--pp-overlay);
+      backdrop-filter:blur(6px);
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .2s ease;
+    }
+    .pp-overlay.show{opacity:1;pointer-events:auto}
+
+    .pp-panel-head{
+      padding:1rem 1rem .95rem;
+      border-bottom:1px solid var(--pp-line);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:.9rem;
+      background:linear-gradient(180deg, rgba(255,255,255,.12), transparent);
+    }
+    .pp-panel-title{
+      margin:0;
+      font-family:var(--pp-font-heading);
+      font-size:.94rem;
+      font-weight:760;
+      letter-spacing:-.025em;
+      line-height:1.12;
+      color:var(--pp-text)
+    }
+    .pp-panel-subtitle{margin:.35rem 0 0;font-size:.75rem;font-weight:620;color:var(--pp-muted);line-height:1.7}
+
+    .pp-panel-stats{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:.65rem;
+      padding:1rem;
+      border-bottom:1px solid var(--pp-line);
+    }
+    .pp-panel-stat{
+      padding:.84rem .88rem;
+      border-radius:18px;
+      background:var(--pp-soft-grad);
+      border:1px solid color-mix(in srgb, var(--pp-primary) 14%, var(--pp-line));
+      box-shadow:var(--pp-shadow-soft);
+    }
+    .pp-panel-stat small{display:block;color:var(--pp-muted);text-transform:uppercase;letter-spacing:.08em;font-size:.6rem;font-weight:780}
+    .pp-panel-stat strong{display:block;margin-top:.32rem;font-family:var(--pp-font-heading);font-size:.92rem;font-weight:760;letter-spacing:-.025em;color:var(--pp-text)}
+
+    .pp-panel-actions{padding:0 1rem 1rem;display:flex;gap:.65rem;flex-wrap:wrap}
+
+    .pp-btn-primary,
+    .pp-btn-soft{
+      min-height:42px;
+      padding:0 1rem;
+      border-radius:999px;
+      font-size:.76rem;
+      font-weight:820;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:.5rem;
+      border:none;
+      cursor:pointer;
+      transition:.18s ease;
+      box-shadow:var(--pp-shadow-soft);
+    }
+    .pp-btn-primary{color:#fff;background:var(--pp-nav-active)}
+    .pp-btn-soft{color:var(--pp-text-2);background:var(--pp-glass-strong);border:1px solid var(--pp-line)}
+
+    .pp-panel-body{flex:1 1 auto;overflow:auto;padding:0 1rem 1rem;overscroll-behavior:contain}
+    .pp-feed-list{display:grid;gap:.7rem}
+    .pp-feed-card{
+      display:flex;
+      align-items:flex-start;
+      gap:.8rem;
+      padding:.92rem;
+      border-radius:20px;
+      background:linear-gradient(180deg, var(--pp-card), var(--pp-card-soft));
+      border:1px solid var(--pp-line);
+      box-shadow:var(--pp-shadow-soft);
+      color:var(--pp-text);
+      transition:.18s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .pp-feed-card:hover{transform:translateY(-2px);color:var(--pp-text);box-shadow:0 18px 32px rgba(2,8,23,.12)}
+    .pp-feed-card::after{
+      content:"";
+      position:absolute;
+      inset:auto 0 0 0;
+      height:1px;
+      background:linear-gradient(90deg, transparent, rgba(14,165,233,.28), transparent);
+      opacity:.75;
+      pointer-events:none;
+    }
+
+    .pp-feed-icon{
+      width:44px;
+      height:44px;
+      border-radius:16px;
+      display:grid;
+      place-items:center;
+      color:#fff;
+      flex:0 0 auto;
+      box-shadow:0 14px 22px rgba(2,8,23,.12);
+      background:var(--pp-nav-active);
+    }
+    .pp-feed-icon.is-success{background:var(--pp-success-grad)}
+    .pp-feed-icon.is-danger{background:var(--pp-danger-grad)}
+    .pp-feed-icon.is-info{background:var(--pp-info-grad)}
+
+    .pp-feed-title{
+      font-family:var(--pp-font-heading);
+      font-size:.8rem;
+      font-weight:760;
+      letter-spacing:-.02em;
+      line-height:1.42;
+      color:var(--pp-text)
+    }
+    .pp-feed-meta{margin-top:.2rem;font-size:.73rem;line-height:1.72;color:var(--pp-muted);font-weight:620;word-break:break-word}
+    .pp-feed-time{margin-top:.28rem;font-size:.64rem;font-weight:780;color:var(--pp-muted);letter-spacing:.03em}
+
+    .pp-empty{
+      padding:1.25rem;
+      border-radius:18px;
+      border:1px dashed var(--pp-line-strong);
+      background:linear-gradient(180deg, var(--pp-card), var(--pp-card-soft));
+      text-align:center;
+      color:var(--pp-muted);
+      font-size:.8rem;
+      font-weight:650;
+      line-height:1.8;
+    }
+
+    .pp-theme-panel{
+      position:fixed;
+      left:50%;
+      top:50%;
+      z-index:1075;
+      width:min(560px, calc(100vw - .8rem));
+      transform:translate(-50%, calc(-50% + 18px)) scale(.98);
+      opacity:0;
+      pointer-events:none;
+      transition:.22s ease;
+      background:linear-gradient(180deg, var(--pp-card-2), var(--pp-card));
+      border:1px solid var(--pp-line);
+      border-radius:28px;
+      box-shadow:var(--pp-shadow);
+      overflow:hidden;
+    }
+    .pp-theme-panel.show{opacity:1;pointer-events:auto;transform:translate(-50%, -50%) scale(1)}
+    .pp-theme-head{padding:1rem 1rem .95rem;border-bottom:1px solid var(--pp-line);display:flex;align-items:flex-start;justify-content:space-between;gap:.9rem}
+    .pp-theme-grid{padding:1rem;display:grid;gap:.8rem}
+    .pp-theme-option{
+      width:100%;
+      border:1px solid var(--pp-line);
+      background:linear-gradient(180deg, var(--pp-card), var(--pp-card-soft));
+      border-radius:22px;
+      padding:.9rem;
+      text-align:left;
+      cursor:pointer;
+      transition:.18s ease;
+      display:flex;
+      align-items:center;
+      gap:.9rem;
+      color:var(--pp-text);
+      box-shadow:var(--pp-shadow-soft);
+    }
+    .pp-theme-option:hover{transform:translateY(-1px)}
+    .pp-theme-option.is-active{border-color:transparent;box-shadow:0 0 0 2px rgba(14,165,233,.18), 0 16px 28px rgba(14,165,233,.12)}
+    .pp-theme-preview{width:64px;height:64px;border-radius:18px;border:1px solid rgba(255,255,255,.16);box-shadow:var(--pp-shadow-soft);flex:0 0 auto}
+    .pp-theme-preview.aqua{background:linear-gradient(180deg,#ffffff 0 38%, #e8f7fb 38% 100%)}
+    .pp-theme-preview.emerald{background:linear-gradient(180deg,#ffffff 0 38%, #e7f8ef 38% 100%)}
+    .pp-theme-preview.midnight{background:linear-gradient(180deg,#0c1623 0 38%, #12263a 38% 100%)}
+    .pp-theme-name{
+      font-family:var(--pp-font-heading);
+      font-size:.9rem;
+      font-weight:760;
+      letter-spacing:-.025em;
+      line-height:1.1;
+      color:var(--pp-text)
+    }
+    .pp-theme-desc{margin-top:.25rem;font-size:.75rem;font-weight:620;line-height:1.7;color:var(--pp-muted)}
+
+    .pp-translate-modal .modal-content{background:linear-gradient(180deg, var(--pp-card-2), var(--pp-card));border:1px solid var(--pp-line);border-radius:28px;box-shadow:var(--pp-shadow)}
+
+    #google_translate_element .goog-te-gadget{font-size:0 !important;color:transparent !important}
+    #google_translate_element .goog-te-gadget .goog-te-combo{
+      width:100%;
+      min-height:50px;
+      padding:.85rem 1rem;
+      border-radius:16px;
+      border:1px solid var(--pp-line);
+      background:var(--pp-card-2);
+      color:var(--pp-text);
+      font-weight:700;
+      outline:none;
+      box-shadow:none;
+    }
+    .goog-te-banner-frame.skiptranslate,
+    iframe.goog-te-banner-frame,
+    .VIpgJd-ZVi9od-ORHb-OEVmcd,
+    .goog-tooltip,
+    .goog-tooltip:hover{display:none !important;visibility:hidden !important}
+    body{top:0 !important}
+
+    .pp-toast-stack{
+      position:fixed;
+      top:calc(var(--pp-topbar-h) + .65rem);
+      right:.55rem;
+      z-index:1080;
+      width:min(360px, calc(100vw - .85rem));
+      display:grid;
+      gap:.65rem;
+    }
+    .pp-toast{
+      display:flex;
+      gap:.8rem;
+      align-items:flex-start;
+      padding:.9rem .95rem;
+      border-radius:20px;
+      background:linear-gradient(180deg, var(--pp-card-2), var(--pp-card));
+      border:1px solid var(--pp-line);
+      box-shadow:var(--pp-shadow);
+      animation:ppToastIn .18s ease;
+    }
+
+    .pp-mobile-nav{
+      position:fixed;
+      left:0;
+      right:0;
+      bottom:0;
+      z-index:1038;
+      padding:.35rem .35rem calc(.45rem + env(safe-area-inset-bottom));
+      pointer-events:none;
+    }
+    .pp-mobile-nav-inner{
+      width:100%;
+      margin-inline:auto;
+      pointer-events:auto;
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:.38rem;
+      padding:.45rem;
+      border-radius:24px;
+      background:var(--pp-glass);
+      backdrop-filter:blur(20px);
+      border:1px solid color-mix(in srgb, white 60%, var(--pp-line));
+      box-shadow:0 -16px 32px rgba(2,8,23,.12);
+    }
+
+    .pp-mobile-link{
+      min-height:62px;
+      border-radius:18px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:.22rem;
+      color:var(--pp-muted);
+      font-size:.64rem;
+      font-weight:760;
+      position:relative;
+      transition:.18s ease;
+      text-align:center;
+    }
+    .pp-mobile-link i{font-size:1.12rem}
+    .pp-mobile-link.active{color:#fff;background:var(--pp-nav-active);box-shadow:0 16px 24px rgba(14,165,233,.18)}
+    .pp-mobile-badge{
+      position:absolute;
+      top:4px;
+      right:10px;
+      min-width:18px;
+      height:18px;
+      padding:0 5px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:.6rem;
+      font-weight:820;
+      color:#fff;
+      background:var(--pp-danger-grad);
+      border:2px solid var(--pp-card-2);
+      box-shadow:0 10px 18px rgba(239,68,68,.18);
+    }
+
+    .pp-mobile-drawer{
+      background:linear-gradient(180deg, var(--pp-card-2), var(--pp-card)) !important;
+      color:var(--pp-text) !important;
+      width:min(320px, 94vw) !important;
+      border-right:1px solid var(--pp-line) !important;
+    }
+    .pp-mobile-drawer .offcanvas-header{border-bottom:1px solid var(--pp-line) !important}
+    .pp-mobile-drawer .btn-close{filter:none;opacity:.8}
+    html[data-theme="midnight"] .pp-mobile-drawer .btn-close{filter:invert(1)}
+
+    .pp-scrollbar::-webkit-scrollbar,
+    .pp-sidebar-body::-webkit-scrollbar,
+    .pp-panel-body::-webkit-scrollbar{width:10px;height:10px}
+    .pp-scrollbar::-webkit-scrollbar-thumb,
+    .pp-sidebar-body::-webkit-scrollbar-thumb,
+    .pp-panel-body::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--pp-primary) 22%, transparent);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+
+    .form-control,
+    .form-select{
+      min-height:50px;
+      border-radius:18px;
+      border-color:var(--pp-line-strong);
+      background:var(--pp-card-2);
+      color:var(--pp-text);
+      box-shadow:none;
+    }
+    .form-control::placeholder{color:color-mix(in srgb, var(--pp-muted) 82%, transparent)}
+    .form-control:focus,
+    .form-select:focus,
+    .form-check-input:focus{border-color:color-mix(in srgb, var(--pp-primary) 58%, white);box-shadow:var(--pp-ring);background:var(--pp-card-2);color:var(--pp-text)}
+    .btn-pp-primary{color:#fff;border:none;background:var(--pp-nav-active);box-shadow:0 16px 24px rgba(14,165,233,.18)}
+    .btn-pp-primary:hover,.btn-pp-primary:focus{color:#fff}
+    .btn-pp-soft{color:var(--pp-text);background:var(--pp-glass-strong);border:1px solid var(--pp-line);box-shadow:var(--pp-shadow-soft)}
+
+    @keyframes ppLive{
+      0%{box-shadow:0 0 0 0 rgba(34,197,94,.34)}
+      70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}
+      100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}
+    }
+    @keyframes ppToastIn{
+      from{opacity:0;transform:translateY(-8px) scale(.98)}
+      to{opacity:1;transform:translateY(0) scale(1)}
+    }
+
+    @media (max-width: 991.98px){
+      .pp-right-panel{width:min(420px, calc(100vw - .3rem))}
+    }
+
+    @media (min-width: 992px){
+      .pp-desktop-sidebar{display:flex}
+      .pp-content-wrap{margin-left:var(--pp-sidebar-w);transition:margin-left .24s ease}
+      .pp-topbar-inner,
+      .pp-container{width:min(1460px, calc(100% - 1.2rem))}
+      .pp-main{padding:1rem 0 1rem}
+      .pp-mobile-nav{display:none}
+      .pp-mobile-menu-btn{display:none}
+      .pp-top-search{display:flex}
+      .pp-top-chip{display:inline-flex}
+      .pp-user-meta{display:block}
+    }
+
+    @media (max-width: 767.98px){
+      .pp-page-subtitle{font-size:.87rem}
+      .pp-panel-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .pp-right-panel{width:calc(100vw - .18rem)}
+      .pp-toast-stack{right:.3rem;width:min(340px, calc(100vw - .55rem))}
+    }
+
+    @media (max-width: 430px){
+      .pp-brand-subtitle,
+      .pp-user-meta{display:none !important}
+      .pp-topbar-inner,
+      .pp-container{width:calc(100% - .34rem)}
+      .pp-page-title{font-size:1rem}
+      .pp-icon-btn,.pp-mobile-menu-btn{width:42px;height:42px}
+      .pp-mobile-nav-inner{gap:.32rem;padding:.38rem}
+      .pp-mobile-link{min-height:58px;font-size:.61rem}
+      .pp-main{padding:.55rem 0 calc(var(--pp-mobile-nav-h) + env(safe-area-inset-bottom) + .45rem)}
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body
+  class="notranslate {% block body_class %}{% endblock %}"
+  data-notification-ws-url="{{ parent_notification_ws_url|default:'/ws/parents/notifications/' }}"
+  data-chat-ws-base-url="{{ parent_chat_ws_base_url|default:'/ws/parents/chat/' }}"
+  data-notification-mark-all-url="{% url 'parents:notification-mark-all-read' %}"
+  data-notification-read-base="{% url 'parents:notification-mark-read' 0 %}"
+>
+  {% url 'parents:dashboard' as parent_home_url %}
+  {% url 'parents:forum-index' as parent_forum_url %}
+  {% url 'parents:announcement-index' as parent_announcement_index_url %}
+  {% url 'parents:notification-index' as parent_notification_index_url %}
+  {% url 'logout' as logout_url %}
+
+  {% with parent_name=request.user.username|default:'Mzazi' %}
+  {% with student_name=current_student_name|default:current_student|default:'Mwanafunzi' %}
+  {% with raw_notif=raw_notification_unread|default:notification_count|default:0 %}
+  <div class="pp-app">
+
+    <div class="pp-overlay" id="ppOverlay"></div>
+
+    <aside class="pp-desktop-sidebar">
+      <div class="pp-sidebar-head">
+        <div class="pp-brand min-w-0">
+          <div class="pp-brand-mark"><i class="bi bi-mortarboard-fill"></i></div>
+          <div class="pp-brand-copy">
+            <div class="pp-brand-title">Portal ya Mzazi</div>
+            <div class="pp-brand-subtitle">Premium parent experience • teal • green • sky blue</div>
+          </div>
+        </div>
+        <button type="button" class="pp-sidebar-toggle" id="ppSidebarToggle" aria-label="Toggle sidebar">
+          <i class="bi bi-layout-sidebar-inset"></i>
+        </button>
+      </div>
+
+      <div class="pp-sidebar-body pp-scrollbar">
+        <div class="pp-profile-card">
+          <div class="pp-avatar">{{ parent_name|slice:':1'|upper }}</div>
+          <div class="pp-profile-meta-wrap min-w-0">
+            <div class="pp-profile-name">{{ parent_name }}</div>
+            <div class="pp-profile-meta">
+              Wanafunzi {{ parent_children_count|default:0 }}
+              {% if current_student %}• Sasa: {{ student_name }}{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="pp-nav-section">
+          <div class="pp-nav-section-title">Kuu</div>
+          <div class="pp-nav-list">
+            <a href="{{ parent_home_url }}" class="pp-nav-link {% if active_tab == 'home' %}is-active{% endif %}">
+              <i class="bi bi-house-door"></i>
+              <span>Dashboard</span>
+            </a>
+            {% if current_student %}
+              <a href="{{ student_nav_url }}" class="pp-nav-link {% if active_tab == 'student' %}is-active{% endif %}">
+                <i class="bi bi-person-vcard"></i>
+                <span>Taarifa za mwanafunzi</span>
+              </a>
+              <a href="{{ messages_nav_url }}" class="pp-nav-link {% if active_tab == 'messages' %}is-active{% endif %}">
+                <i class="bi bi-chat-dots"></i>
+                <span>Inbox / Messages</span>
+                <span class="pp-nav-badge" data-badge="message" {% if nav_message_count|default:0 < 1 %}hidden{% endif %}>{{ nav_message_count|default:0 }}</span>
+              </a>
+              <a href="{{ thread_nav_url }}" class="pp-nav-link {% if active_tab == 'threads' %}is-active{% endif %}">
+                <i class="bi bi-chat-square-text"></i>
+                <span>Chats / Threads</span>
+              </a>
+              <a href="{{ challenge_nav_url }}" class="pp-nav-link {% if active_tab == 'challenges' %}is-active{% endif %}">
+                <i class="bi bi-exclamation-diamond"></i>
+                <span>Challenges / Rufaa</span>
+                <span class="pp-nav-badge" data-badge="challenge" {% if nav_challenge_unread|default:0 < 1 %}hidden{% endif %}>{{ nav_challenge_unread|default:0 }}</span>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="pp-nav-section">
+          <div class="pp-nav-section-title">Jamii na taarifa</div>
+          <div class="pp-nav-list">
+            <a href="{{ forum_nav_url|default:parent_forum_url }}" class="pp-nav-link {% if active_tab == 'forum' %}is-active{% endif %}">
+              <i class="bi bi-people"></i>
+              <span>Forum ya wazazi</span>
+              <span class="pp-nav-badge" data-badge="forum" {% if nav_forum_unread|default:0 < 1 %}hidden{% endif %}>{{ nav_forum_unread|default:0 }}</span>
+            </a>
+            <a href="{{ announcement_nav_url|default:parent_announcement_index_url }}" class="pp-nav-link {% if active_tab == 'announcements' %}is-active{% endif %}">
+              <i class="bi bi-megaphone"></i>
+              <span>Matangazo</span>
+              <span class="pp-nav-badge" data-badge="announcement" {% if nav_announcement_unread|default:0 < 1 %}hidden{% endif %}>{{ nav_announcement_unread|default:0 }}</span>
+            </a>
+            <a href="{{ notification_nav_url|default:parent_notification_index_url }}" class="pp-nav-link {% if active_tab == 'notifications' %}is-active{% endif %}">
+              <i class="bi bi-bell"></i>
+              <span>Notifications</span>
+              <span class="pp-nav-badge" data-badge="notification" {% if raw_notif|default:0 < 1 %}hidden{% endif %}>{{ raw_notif|default:0 }}</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="pp-nav-section">
+          <div class="pp-nav-section-title">Quick info</div>
+          <div class="pp-side-stats">
+            <div class="pp-stat-chip"><span><i class="bi bi-chat-heart"></i>Messages</span><strong id="ppSideMessageInline">{{ nav_message_count|default:0 }}</strong></div>
+            <div class="pp-stat-chip"><span><i class="bi bi-bell"></i>Bell unread</span><strong id="ppSideNotifInline">{{ raw_notif|default:0 }}</strong></div>
+            <div class="pp-stat-chip"><span><i class="bi bi-broadcast"></i>Portal alerts</span><strong id="ppSidePortalInline">{{ nav_portal_unread|default:notification_count|default:0 }}</strong></div>
+            <div class="pp-stat-chip"><span><i class="bi bi-wifi"></i>Live socket</span><strong id="ppSocketText">Connecting...</strong></div>
+          </div>
+        </div>
+
+        <div class="pp-sidebar-bottom">
+          <button type="button" class="btn btn-pp-soft rounded-pill py-3 d-flex align-items-center justify-content-center gap-2" id="ppThemeSidebarBtn">
+            <i class="bi bi-palette"></i><span>Theme na muonekano</span>
+          </button>
+          <button type="button" class="btn btn-pp-soft rounded-pill py-3 d-flex align-items-center justify-content-center gap-2" id="ppTranslateSidebarBtn">
+            <i class="bi bi-translate"></i><span>Badili lugha</span>
+          </button>
+          <form method="post" action="{{ logout_url }}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger rounded-pill py-3 w-100 d-flex align-items-center justify-content-center gap-2">
+              <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <div class="pp-content-wrap">
+      <header class="pp-topbar">
+        <div class="pp-topbar-inner">
+          <div class="pp-top-left min-w-0">
+            <button type="button" class="pp-mobile-menu-btn d-lg-none" id="ppMobileMenuBtn" aria-label="Fungua menu">
+              <i class="bi bi-list"></i>
+            </button>
+
+            <div class="pp-top-search min-w-0">
+              <i class="bi bi-search"></i>
+              <input type="text" placeholder="Tafuta student, chat, challenge..." aria-label="Search">
+              <span class="small fw-semibold" style="color:var(--pp-muted);">⌘K</span>
+            </div>
+
+            <div class="pp-top-chip">
+              <i class="bi bi-wifi"></i>
+              <span>Realtime active</span>
+            </div>
+          </div>
+
+          <div class="pp-top-right">
+            <button type="button" class="pp-icon-btn" id="ppThemeBtn" title="Theme na muonekano">
+              <i class="bi bi-palette"></i>
+            </button>
+
+            <button type="button" class="pp-icon-btn" id="ppNotificationBtn" title="Notifications">
+              <i class="bi bi-bell"></i>
+              <span class="pp-badge-pill" id="ppNotificationBadge" {% if raw_notif|default:0 < 1 %}style="display:none;"{% endif %}>{{ raw_notif|default:0 }}</span>
+            </button>
+
+            <button type="button" class="pp-icon-btn" id="ppInboxBtn" title="Messages / Inbox">
+              <i class="bi bi-chat-left-text"></i>
+              <span class="pp-badge-pill" id="ppInboxBadge" {% if nav_message_count|default:0 < 1 %}style="display:none;"{% endif %}>{{ nav_message_count|default:0 }}</span>
+              <span class="pp-live-dot" id="ppSocketStatus"></span>
+            </button>
+
+            <div class="dropdown">
+              <button class="pp-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="pp-avatar">{{ parent_name|slice:':1'|upper }}</span>
+                <span class="pp-user-meta">
+                  <strong>{{ parent_name }}</strong>
+                  <span>Akaunti ya mzazi</span>
+                </span>
+                <i class="bi bi-chevron-down small" style="color:var(--pp-muted);"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end pp-user-menu">
+                <div class="px-2 pb-2 mb-2 border-bottom">
+                  <div class="fw-semibold">{{ parent_name }}</div>
+                  <div class="small" style="color:var(--pp-muted);">Wanafunzi {{ parent_children_count|default:0 }}</div>
+                </div>
+                <a class="dropdown-item" href="{{ parent_home_url }}"><i class="bi bi-house-door"></i><span>Dashboard</span></a>
+                {% if current_student %}
+                  <a class="dropdown-item" href="{{ student_nav_url }}"><i class="bi bi-person-vcard"></i><span>Taarifa ya mwanafunzi</span></a>
+                  <a class="dropdown-item" href="{{ messages_nav_url }}"><i class="bi bi-chat-dots"></i><span>Messages / Inbox</span></a>
+                  <a class="dropdown-item" href="{{ thread_nav_url }}"><i class="bi bi-chat-square-text"></i><span>Chats / Threads</span></a>
+                  <a class="dropdown-item" href="{{ challenge_nav_url }}"><i class="bi bi-exclamation-diamond"></i><span>Challenges</span></a>
+                {% endif %}
+                <a class="dropdown-item" href="{{ forum_nav_url|default:parent_forum_url }}"><i class="bi bi-people"></i><span>Forum ya wazazi</span></a>
+                <a class="dropdown-item" href="{{ announcement_nav_url|default:parent_announcement_index_url }}"><i class="bi bi-megaphone"></i><span>Matangazo</span></a>
+                <a class="dropdown-item" href="{{ notification_nav_url|default:parent_notification_index_url }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+                <button type="button" class="dropdown-item" id="ppThemeDropdownBtn"><i class="bi bi-palette"></i><span>Theme na muonekano</span></button>
+                <form method="post" action="{{ logout_url }}" class="mt-2 pt-2 border-top">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i><span>Logout</span></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="pp-main">
+        <div class="pp-container">
+          <section class="pp-page-head">
+            {% if active_tab != 'home' %}
+            <div class="pp-page-kicker">
+              <i class="bi bi-stars"></i>
+              <span>{% block page_kicker %}Portal ya kisasa ya mzazi{% endblock %}</span>
+            </div>
+            <h1 class="pp-page-title">{% block page_title %}Karibu tena{% endblock %}</h1>
+            <p class="pp-page-subtitle">{% block page_subtitle %}Fuatilia maendeleo ya mwanafunzi, mawasiliano ya shule, challenges, forum na taarifa zote muhimu kwa muonekano wa kiwango cha mobile app wenye uzito kwenye desktop pia.{% endblock %}</p>
+          {% endif %}
+            <div class="pp-page-tools">
+              {% if current_student %}
+                <a href="{{ student_nav_url }}" class="pp-chip-btn"><i class="bi bi-person-badge"></i><span>{{ student_name }}</span></a>
+                <a href="{{ messages_nav_url }}" class="pp-chip-btn"><i class="bi bi-chat-dots"></i><span>Messages</span></a>
+              {% endif %}
+              <a href="{{ forum_nav_url|default:parent_forum_url }}" class="pp-chip-btn"><i class="bi bi-people"></i><span>Forum</span></a>
+              <a href="{{ notification_nav_url|default:parent_notification_index_url }}" class="pp-chip-btn"><i class="bi bi-bell"></i><span>Notifications</span></a>
+            </div>
+          </section>
+
+          {% if messages %}
+            <div class="pp-flash-wrap">
+              {% for message in messages %}
+                <div class="pp-flash alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% else %}alert-info{% endif %} m-0" role="alert">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {% block content %}{% endblock %}
+        </div>
+      </main>
+    </div>
+
+    <div class="pp-mobile-nav d-lg-none">
+      <div class="pp-mobile-nav-inner">
+        <a href="{{ parent_home_url }}" class="pp-mobile-link {% if active_tab == 'home' %}active{% endif %}">
+          <i class="bi bi-house-door"></i>
+          <span>Home</span>
+        </a>
+
+        {% if current_student %}
+          <a href="{{ student_nav_url }}" class="pp-mobile-link {% if active_tab == 'student' %}active{% endif %}">
+            <i class="bi bi-person-vcard"></i>
+            <span>Student</span>
+          </a>
+          <a href="{{ messages_nav_url }}" class="pp-mobile-link {% if active_tab == 'messages' or active_tab == 'threads' %}active{% endif %}">
+            <i class="bi bi-chat-dots"></i>
+            <span>Messages</span>
+            <span class="pp-mobile-badge" data-mobile-badge="message" {% if nav_message_count|default:0 < 1 %}style="display:none;"{% endif %}>{{ nav_message_count|default:0 }}</span>
+          </a>
+        {% else %}
+          <span class="pp-mobile-link opacity-50">
+            <i class="bi bi-person-vcard"></i>
+            <span>Student</span>
+          </span>
+          <span class="pp-mobile-link opacity-50">
+            <i class="bi bi-chat-dots"></i>
+            <span>Messages</span>
+          </span>
+        {% endif %}
+
+        <a href="{{ forum_nav_url|default:parent_forum_url }}" class="pp-mobile-link {% if active_tab == 'forum' %}active{% endif %}">
+          <i class="bi bi-people"></i>
+          <span>Forum</span>
+          <span class="pp-mobile-badge" data-mobile-badge="forum" {% if nav_forum_unread|default:0 < 1 %}style="display:none;"{% endif %}>{{ nav_forum_unread|default:0 }}</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="pp-right-panel" id="ppNotificationPanel" aria-hidden="true">
+      <div class="pp-panel-head">
+        <div>
+          <h3 class="pp-panel-title">Notification center</h3>
+          <p class="pp-panel-subtitle">Bell notifications halisi, zenye read state ya kweli na mark-all-read ya backend.</p>
+        </div>
+        <button type="button" class="pp-panel-close" data-panel-close="notifications" aria-label="Funga panel"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="pp-panel-stats">
+        <div class="pp-panel-stat"><small>Bell unread</small><strong id="ppNotifSummaryTotal">{{ raw_notif|default:0 }}</strong></div>
+        <div class="pp-panel-stat"><small>Challenges</small><strong id="ppNotifSummaryChallenges">{{ nav_challenge_unread|default:0 }}</strong></div>
+        <div class="pp-panel-stat"><small>Forum</small><strong id="ppNotifSummaryForum">{{ nav_forum_unread|default:0 }}</strong></div>
+        <div class="pp-panel-stat"><small>Matangazo</small><strong id="ppNotifSummaryAnnouncements">{{ nav_announcement_unread|default:0 }}</strong></div>
+      </div>
+
+      <div class="pp-panel-actions">
+        <button type="button" class="pp-btn-soft" id="ppNotifRefreshBtn"><i class="bi bi-arrow-clockwise"></i><span>Refresh</span></button>
+        <button type="button" class="pp-btn-primary" id="ppNotifMarkAllBtn"><i class="bi bi-check2-all"></i><span>Mark all read</span></button>
+      </div>
+
+      <div class="pp-panel-body pp-scrollbar">
+        <div class="pp-feed-list" id="ppNotificationFeed"></div>
+        <div class="pp-empty mt-2" id="ppNotificationEmpty">Hakuna notification mpya kwa sasa.</div>
+      </div>
+    </div>
+
+    <div class="pp-right-panel" id="ppInboxPanel" aria-hidden="true">
+      <div class="pp-panel-head">
+        <div>
+          <h3 class="pp-panel-title">Message center</h3>
+          <p class="pp-panel-subtitle">Counts za message sasa zinatoka kwenye backend total, si kufichwa tu kwa click ya UI.</p>
+        </div>
+        <button type="button" class="pp-panel-close" data-panel-close="inbox" aria-label="Funga panel"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="pp-panel-stats">
+        <div class="pp-panel-stat"><small>Total messages</small><strong id="ppInboxSummaryTotal">{{ nav_message_count|default:0 }}</strong></div>
+        <div class="pp-panel-stat"><small>Academic</small><strong id="ppInboxSummaryAcademic">{{ nav_academic_unread|default:0 }}</strong></div>
+        <div class="pp-panel-stat"><small>Live chats</small><strong id="ppInboxSummaryChats">{{ nav_chat_unread|default:0 }}</strong></div>
+        <div class="pp-panel-stat"><small>Teacher</small><strong id="ppInboxSummaryTeacher">{{ nav_teacher_unread|default:0 }}</strong></div>
+      </div>
+
+      <div class="pp-panel-actions">
+        <button type="button" class="pp-btn-soft" id="ppInboxRefreshBtn"><i class="bi bi-arrow-clockwise"></i><span>Refresh</span></button>
+      </div>
+
+      <div class="pp-panel-body pp-scrollbar">
+        <div class="pp-feed-list" id="ppInboxFeed">
+          {% if current_student %}
+            <a href="{{ messages_nav_url }}" class="pp-feed-card" data-static-card="1">
+              <div class="pp-feed-icon is-success"><i class="bi bi-person"></i></div>
+              <div class="min-w-0 flex-grow-1">
+                <div class="pp-feed-title">{{ student_name }}</div>
+                <div class="pp-feed-meta">Nenda moja kwa moja kwenye screen ya messages za mwanafunzi huyu.</div>
+                <div class="pp-feed-time">Message hub</div>
+              </div>
+            </a>
+            <a href="{{ thread_nav_url }}" class="pp-feed-card" data-static-card="1">
+              <div class="pp-feed-icon is-info"><i class="bi bi-chat-square-text"></i></div>
+              <div class="min-w-0 flex-grow-1">
+                <div class="pp-feed-title">Chats / Threads</div>
+                <div class="pp-feed-meta">Majadiliano ya private, school chat na challenge room.</div>
+                <div class="pp-feed-time">Open chats</div>
+              </div>
+            </a>
+            {% if challenge_nav_url %}
+            <a href="{{ challenge_nav_url }}" class="pp-feed-card" data-static-card="1">
+              <div class="pp-feed-icon is-danger"><i class="bi bi-shield-exclamation"></i></div>
+              <div class="min-w-0 flex-grow-1">
+                <div class="pp-feed-title">Challenges / Rufaa</div>
+                <div class="pp-feed-meta">Fuata cases, reply rooms na route za changamoto za mwanafunzi.</div>
+                <div class="pp-feed-time">Support lane</div>
+              </div>
+            </a>
+            {% endif %}
+          {% else %}
+            <div class="pp-empty">Hakuna mwanafunzi wa kufungua inbox kwa sasa.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="pp-theme-panel" id="ppThemePanel" aria-hidden="true">
+      <div class="pp-theme-head">
+        <div>
+          <h3 class="pp-panel-title">Theme na muonekano</h3>
+          <p class="pp-panel-subtitle">Modern green, teal, blue na deepsky blue palette za kiwango cha app.</p>
+        </div>
+        <button type="button" class="pp-theme-close" id="ppThemeClose" aria-label="Funga theme panel"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="pp-theme-grid">
+        <button type="button" class="pp-theme-option" data-theme-value="aqua">
+          <div class="pp-theme-preview aqua"></div>
+          <div>
+            <div class="pp-theme-name">Aqua Sky</div>
+            <div class="pp-theme-desc">Mchanganyiko wa teal, sky blue na green kwa mobile app feel ya kisasa.</div>
+          </div>
+        </button>
+        <button type="button" class="pp-theme-option" data-theme-value="emerald">
+          <div class="pp-theme-preview emerald"></div>
+          <div>
+            <div class="pp-theme-name">Emerald Teal</div>
+            <div class="pp-theme-desc">Mwonekano wa modern green + teal wenye utulivu na nguvu ya premium.</div>
+          </div>
+        </button>
+        <button type="button" class="pp-theme-option" data-theme-value="midnight">
+          <div class="pp-theme-preview midnight"></div>
+          <div>
+            <div class="pp-theme-name">Midnight Neon</div>
+            <div class="pp-theme-desc">Dark mode ya kiwango, yenye cyan, blue na green glow ya kitaalamu.</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div class="modal fade pp-translate-modal" id="ppTranslateModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header border-bottom-0 pb-0">
+            <div>
+              <h5 class="modal-title fw-semibold">Badili lugha ya mfumo</h5>
+              <div class="small mt-1" style="color:var(--pp-muted);">Chagua lugha unayotaka kutumia kwenye page hii.</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Funga"></button>
+          </div>
+          <div class="modal-body pt-3">
+            <div id="google_translate_element"></div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button type="button" class="btn btn-pp-primary rounded-pill px-4" data-bs-dismiss="modal">Endelea</button>
+              <button type="button" class="btn btn-pp-soft rounded-pill px-4" data-bs-dismiss="modal">Acha kwa sasa</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="offcanvas offcanvas-start pp-mobile-drawer" tabindex="-1" id="ppMobileDrawer">
+      <div class="offcanvas-header">
+        <div class="pp-brand min-w-0">
+          <div class="pp-brand-mark"><i class="bi bi-mortarboard-fill"></i></div>
+          <div class="pp-brand-copy">
+            <div class="pp-brand-title">Portal ya Mzazi</div>
+            <div class="pp-brand-subtitle">Navigation ya haraka na smart</div>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Funga"></button>
+      </div>
+      <div class="offcanvas-body d-flex flex-column gap-3 pp-scrollbar">
+        <div class="pp-profile-card">
+          <div class="pp-avatar">{{ parent_name|slice:':1'|upper }}</div>
+          <div class="pp-profile-meta-wrap min-w-0">
+            <div class="pp-profile-name">{{ parent_name }}</div>
+            <div class="pp-profile-meta">Wanafunzi {{ parent_children_count|default:0 }}{% if current_student %} • Sasa: {{ student_name }}{% endif %}</div>
+          </div>
+        </div>
+
+        <div class="pp-nav-list">
+          <a href="{{ parent_home_url }}" class="pp-nav-link {% if active_tab == 'home' %}is-active{% endif %}"><i class="bi bi-house-door"></i><span>Dashboard</span></a>
+          {% if current_student %}
+            <a href="{{ student_nav_url }}" class="pp-nav-link {% if active_tab == 'student' %}is-active{% endif %}"><i class="bi bi-person-vcard"></i><span>Taarifa ya mwanafunzi</span></a>
+            <a href="{{ messages_nav_url }}" class="pp-nav-link {% if active_tab == 'messages' %}is-active{% endif %}"><i class="bi bi-chat-dots"></i><span>Messages / Inbox</span><span class="pp-nav-badge" data-badge="message" {% if nav_message_count|default:0 < 1 %}hidden{% endif %}>{{ nav_message_count|default:0 }}</span></a>
+            <a href="{{ thread_nav_url }}" class="pp-nav-link {% if active_tab == 'threads' %}is-active{% endif %}"><i class="bi bi-chat-square-text"></i><span>Chats / Threads</span></a>
+            <a href="{{ challenge_nav_url }}" class="pp-nav-link {% if active_tab == 'challenges' %}is-active{% endif %}"><i class="bi bi-exclamation-diamond"></i><span>Challenges / Rufaa</span><span class="pp-nav-badge" data-badge="challenge" {% if nav_challenge_unread|default:0 < 1 %}hidden{% endif %}>{{ nav_challenge_unread|default:0 }}</span></a>
+          {% endif %}
+          <a href="{{ forum_nav_url|default:parent_forum_url }}" class="pp-nav-link {% if active_tab == 'forum' %}is-active{% endif %}"><i class="bi bi-people"></i><span>Forum ya wazazi</span><span class="pp-nav-badge" data-badge="forum" {% if nav_forum_unread|default:0 < 1 %}hidden{% endif %}>{{ nav_forum_unread|default:0 }}</span></a>
+          <a href="{{ announcement_nav_url|default:parent_announcement_index_url }}" class="pp-nav-link {% if active_tab == 'announcements' %}is-active{% endif %}"><i class="bi bi-megaphone"></i><span>Matangazo</span><span class="pp-nav-badge" data-badge="announcement" {% if nav_announcement_unread|default:0 < 1 %}hidden{% endif %}>{{ nav_announcement_unread|default:0 }}</span></a>
+          <a href="{{ notification_nav_url|default:parent_notification_index_url }}" class="pp-nav-link {% if active_tab == 'notifications' %}is-active{% endif %}"><i class="bi bi-bell"></i><span>Notifications</span><span class="pp-nav-badge" data-badge="notification" {% if raw_notif|default:0 < 1 %}hidden{% endif %}>{{ raw_notif|default:0 }}</span></a>
+        </div>
+
+        <div class="pp-side-stats">
+          <div class="pp-stat-chip"><span><i class="bi bi-chat-heart"></i>Messages</span><strong>{{ nav_message_count|default:0 }}</strong></div>
+          <div class="pp-stat-chip"><span><i class="bi bi-bell"></i>Bell unread</span><strong>{{ raw_notif|default:0 }}</strong></div>
+          <div class="pp-stat-chip"><span><i class="bi bi-broadcast"></i>Portal alerts</span><strong>{{ nav_portal_unread|default:notification_count|default:0 }}</strong></div>
+        </div>
+
+        <div class="d-grid gap-2 mt-auto">
+          <button type="button" class="btn btn-pp-soft rounded-pill py-3" id="ppThemeMobileBtn"><i class="bi bi-palette me-2"></i>Theme na muonekano</button>
+          <button type="button" class="btn btn-pp-soft rounded-pill py-3" id="ppTranslateMobileBtn"><i class="bi bi-translate me-2"></i>Badili lugha</button>
+          <form method="post" action="{{ logout_url }}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger rounded-pill py-3 w-100"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="pp-toast-stack" id="ppToastStack"></div>
+  </div>
+  {% endwith %}
+  {% endwith %}
+  {% endwith %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function(){
+      const html = document.documentElement;
+      const body = document.body;
+      const overlay = document.getElementById('ppOverlay');
+      const sidebarToggle = document.getElementById('ppSidebarToggle');
+      const mobileDrawerEl = document.getElementById('ppMobileDrawer');
+      const mobileDrawer = mobileDrawerEl ? new bootstrap.Offcanvas(mobileDrawerEl) : null;
+      const themePanel = document.getElementById('ppThemePanel');
+      const themeClose = document.getElementById('ppThemeClose');
+      const themeBtn = document.getElementById('ppThemeBtn');
+      const themeDropdownBtn = document.getElementById('ppThemeDropdownBtn');
+      const themeSidebarBtn = document.getElementById('ppThemeSidebarBtn');
+      const themeMobileBtn = document.getElementById('ppThemeMobileBtn');
+      const translateModalEl = document.getElementById('ppTranslateModal');
+      const translateModal = translateModalEl ? new bootstrap.Modal(translateModalEl) : null;
+      const translateSidebarBtn = document.getElementById('ppTranslateSidebarBtn');
+      const translateMobileBtn = document.getElementById('ppTranslateMobileBtn');
+      const mobileMenuBtn = document.getElementById('ppMobileMenuBtn');
+      const notifBtn = document.getElementById('ppNotificationBtn');
+      const inboxBtn = document.getElementById('ppInboxBtn');
+      const notifPanel = document.getElementById('ppNotificationPanel');
+      const inboxPanel = document.getElementById('ppInboxPanel');
+      const panelCloseButtons = Array.from(document.querySelectorAll('[data-panel-close]'));
+
+      const THEME_KEY = 'parent_portal_theme_v9';
+      const SIDEBAR_KEY = 'parent_portal_sidebar_v9';
+      const validThemes = ['aqua','emerald','midnight'];
+      let googleLoaded = false;
+      let googleInit = false;
+
+      function setOverlay(active){
+        if (!overlay) return;
+        overlay.classList.toggle('show', !!active);
+        body.classList.toggle('pp-lock-scroll', !!active && window.innerWidth < 992);
+      }
+
+      function setTheme(theme){
+        const next = validThemes.includes(theme) ? theme : 'aqua';
+        html.setAttribute('data-theme', next);
+        html.setAttribute('data-bs-theme', next === 'midnight' ? 'dark' : 'light');
+        localStorage.setItem(THEME_KEY, next);
+        document.querySelectorAll('.pp-theme-option').forEach(btn => btn.classList.toggle('is-active', btn.dataset.themeValue === next));
+        const color = next === 'midnight' ? '#0ea5e9' : next === 'emerald' ? '#10b981' : '#0ea5e9';
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute('content', color);
+      }
+
+      function setSidebarCollapsed(collapsed){
+        body.classList.toggle('sidebar-collapsed', !!collapsed);
+        localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0');
+      }
+
+      function closePanels(){
+        notifPanel?.classList.remove('show');
+        inboxPanel?.classList.remove('show');
+        notifBtn?.classList.remove('is-active');
+        inboxBtn?.classList.remove('is-active');
+        setOverlay(false);
+      }
+
+      function openPanel(kind){
+        mobileDrawer?.hide();
+        if (kind === 'notifications'){
+          notifPanel?.classList.add('show');
+          inboxPanel?.classList.remove('show');
+          notifBtn?.classList.add('is-active');
+          inboxBtn?.classList.remove('is-active');
+        } else {
+          inboxPanel?.classList.add('show');
+          notifPanel?.classList.remove('show');
+          inboxBtn?.classList.add('is-active');
+          notifBtn?.classList.remove('is-active');
+        }
+        setOverlay(true);
+      }
+
+      function closeThemePanel(){
+        themePanel?.classList.remove('show');
+        if (!notifPanel?.classList.contains('show') && !inboxPanel?.classList.contains('show')) setOverlay(false);
+      }
+
+      function openThemePanel(){
+        mobileDrawer?.hide();
+        closePanels();
+        themePanel?.classList.add('show');
+        setOverlay(true);
+      }
+
+      function ensureGoogleTranslate(){
+        if (googleLoaded) return;
+        googleLoaded = true;
+        window.googleTranslateElementInit = function(){
+          if (googleInit) return;
+          googleInit = true;
+          new google.translate.TranslateElement({
+            pageLanguage:'sw',
+            includedLanguages:'sw,en,fr,es,ar',
+            autoDisplay:false,
+            multilanguagePage:false,
+            layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+          }, 'google_translate_element');
+        };
+        const s = document.createElement('script');
+        s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+        s.async = true;
+        document.body.appendChild(s);
+      }
+
+      setTheme(localStorage.getItem(THEME_KEY) || 'aqua');
+      setSidebarCollapsed(localStorage.getItem(SIDEBAR_KEY) === '1');
+
+      sidebarToggle?.addEventListener('click', () => setSidebarCollapsed(!body.classList.contains('sidebar-collapsed')));
+      mobileMenuBtn?.addEventListener('click', () => mobileDrawer?.show());
+      notifBtn?.addEventListener('click', () => notifPanel?.classList.contains('show') ? closePanels() : openPanel('notifications'));
+      inboxBtn?.addEventListener('click', () => inboxPanel?.classList.contains('show') ? closePanels() : openPanel('inbox'));
+      panelCloseButtons.forEach(btn => btn.addEventListener('click', closePanels));
+      overlay?.addEventListener('click', function(){ closePanels(); closeThemePanel(); });
+      themeBtn?.addEventListener('click', openThemePanel);
+      themeDropdownBtn?.addEventListener('click', openThemePanel);
+      themeSidebarBtn?.addEventListener('click', openThemePanel);
+      themeMobileBtn?.addEventListener('click', openThemePanel);
+      themeClose?.addEventListener('click', closeThemePanel);
+
+      translateSidebarBtn?.addEventListener('click', function(){ ensureGoogleTranslate(); translateModal?.show(); });
+      translateMobileBtn?.addEventListener('click', function(){ ensureGoogleTranslate(); translateModal?.show(); });
+      document.querySelectorAll('.pp-theme-option').forEach(btn => btn.addEventListener('click', function(){ setTheme(this.dataset.themeValue); }));
+
+      document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape'){
+          closePanels();
+          closeThemePanel();
+          mobileDrawer?.hide();
+        }
+      });
+    })();
+
+    (function(){
+      const body = document.body;
+      const wsPath = body.dataset.notificationWsUrl || '/ws/parents/notifications/';
+      const markAllUrl = body.dataset.notificationMarkAllUrl || '';
+      const markReadBase = body.dataset.notificationReadBase || '';
+      const toastStack = document.getElementById('ppToastStack');
+      const notifFeed = document.getElementById('ppNotificationFeed');
+      const inboxFeed = document.getElementById('ppInboxFeed');
+      const notifEmpty = document.getElementById('ppNotificationEmpty');
+
+      const notifBadge = document.getElementById('ppNotificationBadge');
+      const inboxBadge = document.getElementById('ppInboxBadge');
+      const notificationNavBadges = document.querySelectorAll('[data-badge="notification"]');
+      const messageNavBadges = document.querySelectorAll('[data-badge="message"], [data-mobile-badge="message"]');
+      const forumBadges = document.querySelectorAll('[data-mobile-badge="forum"], [data-badge="forum"]');
+      const challengeBadges = document.querySelectorAll('[data-badge="challenge"]');
+      const announcementBadges = document.querySelectorAll('[data-badge="announcement"]');
+
+      const sideMessageInline = document.getElementById('ppSideMessageInline');
+      const sideNotifInline = document.getElementById('ppSideNotifInline');
+      const sidePortalInline = document.getElementById('ppSidePortalInline');
+      const socketText = document.getElementById('ppSocketText');
+      const socketStatus = document.getElementById('ppSocketStatus');
+
+      const notifSummaryTotal = document.getElementById('ppNotifSummaryTotal');
+      const notifSummaryChallenges = document.getElementById('ppNotifSummaryChallenges');
+      const notifSummaryForum = document.getElementById('ppNotifSummaryForum');
+      const notifSummaryAnnouncements = document.getElementById('ppNotifSummaryAnnouncements');
+      const inboxSummaryTotal = document.getElementById('ppInboxSummaryTotal');
+      const inboxSummaryAcademic = document.getElementById('ppInboxSummaryAcademic');
+      const inboxSummaryChats = document.getElementById('ppInboxSummaryChats');
+      const inboxSummaryTeacher = document.getElementById('ppInboxSummaryTeacher');
+
+      const notifRefreshBtn = document.getElementById('ppNotifRefreshBtn');
+      const notifMarkAllBtn = document.getElementById('ppNotifMarkAllBtn');
+      const inboxRefreshBtn = document.getElementById('ppInboxRefreshBtn');
+
+      let socket = null;
+      let reconnectTimer = null;
+      let heartbeat = null;
+      const seenToastKeys = new Set();
+      let currentCounts = {
+        messages: 0,
+        raw_notification_unread: 0,
+        notification_unread: 0,
+        portal_unread: 0,
+        academic_unread: 0,
+        teacher_unread: 0,
+        chat_unread: 0,
+        challenge_unread: 0,
+        forum_unread: 0,
+        announcement_unread: 0,
+      };
+
+      function toInt(v){ const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; }
+      function getCookie(name){
+        const cookies = document.cookie ? document.cookie.split('; ') : [];
+        for (const cookie of cookies){
+          const [key, ...rest] = cookie.split('=');
+          if (key === name) return decodeURIComponent(rest.join('='));
+        }
+        return '';
+      }
+
+      function setBadge(el, count){
+        if (!el) return;
+        const n = Math.max(0, toInt(count));
+        if (n > 0){
+          el.hidden = false;
+          el.style.display = el.classList.contains('pp-mobile-badge') ? 'flex' : 'inline-flex';
+          el.textContent = n > 99 ? '99+' : String(n);
+        } else {
+          el.hidden = true;
+          el.style.display = 'none';
+          el.textContent = '0';
+        }
+      }
+
+      function setGroupBadges(list, count){ list.forEach(el => setBadge(el, count)); }
+      function setText(el, value){ if (el) el.textContent = String(Math.max(0, toInt(value))); }
+
+      function setSocketState(online){
+        if (socketText) socketText.textContent = online ? 'Connected' : 'Offline';
+        if (socketStatus) socketStatus.classList.toggle('is-offline', !online);
+      }
+
+      function iconMeta(category){
+        if (category === 'new_message') return {icon:'bi bi-chat-left-dots', klass:'pp-feed-icon is-success'};
+        if (category === 'message_read') return {icon:'bi bi-check2-all', klass:'pp-feed-icon is-info'};
+        if (category === 'challenge_update') return {icon:'bi bi-exclamation-diamond', klass:'pp-feed-icon is-danger'};
+        if (category === 'forum_reply') return {icon:'bi bi-people', klass:'pp-feed-icon'};
+        if (category === 'announcement') return {icon:'bi bi-megaphone', klass:'pp-feed-icon'};
+        return {icon:'bi bi-bell', klass:'pp-feed-icon'};
+      }
+
+      function escapeHtml(text){
+        return String(text || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+      }
+
+      function mergeCounts(counts){
+        if (!counts) return currentCounts;
+        const academic = toInt(counts.academic_unread ?? currentCounts.academic_unread);
+        const teacher = toInt(counts.teacher_unread ?? currentCounts.teacher_unread);
+        const chat = toInt(counts.chat_unread ?? currentCounts.chat_unread);
+        const rawNotif = toInt(counts.raw_notification_unread ?? counts.notification_unread ?? currentCounts.raw_notification_unread);
+        const challenge = toInt(counts.challenge_unread ?? currentCounts.challenge_unread);
+        const forum = toInt(counts.forum_unread ?? currentCounts.forum_unread);
+        const announcement = toInt(counts.announcement_unread ?? currentCounts.announcement_unread);
+        const messages = toInt(counts.messages ?? counts.message_count ?? (academic + teacher + chat));
+        const portal = toInt(counts.portal_unread ?? (rawNotif + challenge + forum + announcement));
+
+        currentCounts = {
+          ...currentCounts,
+          academic_unread: academic,
+          teacher_unread: teacher,
+          chat_unread: chat,
+          raw_notification_unread: rawNotif,
+          notification_unread: rawNotif,
+          challenge_unread: challenge,
+          forum_unread: forum,
+          announcement_unread: announcement,
+          messages: messages,
+          portal_unread: portal,
+        };
+        return currentCounts;
+      }
+
+      function updateCounts(counts){
+        const state = mergeCounts(counts);
+        setBadge(notifBadge, state.raw_notification_unread);
+        setBadge(inboxBadge, state.messages);
+        setGroupBadges(notificationNavBadges, state.raw_notification_unread);
+        setGroupBadges(messageNavBadges, state.messages);
+        setGroupBadges(challengeBadges, state.challenge_unread);
+        setGroupBadges(announcementBadges, state.announcement_unread);
+        setGroupBadges(forumBadges, state.forum_unread);
+
+        setText(sideMessageInline, state.messages);
+        setText(sideNotifInline, state.raw_notification_unread);
+        setText(sidePortalInline, state.portal_unread);
+        setText(notifSummaryTotal, state.raw_notification_unread);
+        setText(notifSummaryChallenges, state.challenge_unread);
+        setText(notifSummaryForum, state.forum_unread);
+        setText(notifSummaryAnnouncements, state.announcement_unread);
+        setText(inboxSummaryTotal, state.messages);
+        setText(inboxSummaryAcademic, state.academic_unread);
+        setText(inboxSummaryChats, state.chat_unread);
+        setText(inboxSummaryTeacher, state.teacher_unread);
+      }
+
+      function hideEmptyIfNeeded(){
+        if (!notifEmpty || !notifFeed) return;
+        const dynamic = notifFeed.querySelectorAll('[data-dynamic-card="1"]').length;
+        notifEmpty.style.display = dynamic ? 'none' : '';
+      }
+
+      function notificationReadUrl(id, fallbackUrl){
+        if (!id || !markReadBase) return fallbackUrl || '';
+        return markReadBase.replace(/0\/?$/, String(id) + '/');
+      }
+
+      function removeByEventKey(feed, key){
+        if (!feed || !key || !window.CSS || !CSS.escape) return;
+        const el = feed.querySelector('[data-event-key="' + CSS.escape(key) + '"]');
+        if (el) el.remove();
+      }
+
+      function prependFeedCard(feed, payload){
+        if (!feed) return;
+        removeByEventKey(feed, payload.event_key);
+        const node = document.createElement(payload.url ? 'a' : 'div');
+        node.className = 'pp-feed-card';
+        node.dataset.dynamicCard = '1';
+        node.dataset.eventKey = payload.event_key || '';
+        if (payload.notification_id) node.dataset.notificationId = String(payload.notification_id);
+        if (payload.url) node.href = payload.url;
+        node.innerHTML = `
+          <div class="${payload.iconClass}"><i class="${payload.icon}"></i></div>
+          <div class="min-w-0 flex-grow-1">
+            <div class="pp-feed-title">${escapeHtml(payload.title || 'Taarifa mpya')}</div>
+            <div class="pp-feed-meta">${escapeHtml(payload.body || '')}</div>
+            <div class="pp-feed-time">${escapeHtml(payload.time || 'Sasa hivi')}</div>
+          </div>
+        `;
+        feed.prepend(node);
+      }
+
+      function pushNotificationCard(notification){
+        const meta = iconMeta(notification.category);
+        prependFeedCard(notifFeed, {
+          notification_id: notification.id,
+          event_key: notification.event_key || ('notification-' + notification.id),
+          title: notification.title,
+          body: notification.body,
+          time: 'Sasa hivi',
+          icon: meta.icon,
+          iconClass: meta.klass,
+          url: notificationReadUrl(notification.id, notification.action_url || '')
+        });
+        hideEmptyIfNeeded();
+      }
+
+      function pushInboxCard(notification){
+        if (notification.category !== 'new_message') return;
+        const meta = iconMeta(notification.category);
+        prependFeedCard(inboxFeed, {
+          notification_id: notification.id,
+          event_key: 'inbox-' + (notification.event_key || notification.id),
+          title: notification.title || 'Ujumbe mpya',
+          body: notification.body || '',
+          time: 'Sasa hivi',
+          icon: meta.icon,
+          iconClass: meta.klass,
+          url: notificationReadUrl(notification.id, notification.action_url || '')
+        });
+      }
+
+      function markNotificationRead(id){
+        if (!notifFeed || !id) return;
+        notifFeed.querySelectorAll('[data-notification-id="' + String(id) + '"]').forEach(el => el.remove());
+        hideEmptyIfNeeded();
+      }
+
+      function showToast(notification){
+        if (!toastStack) return;
+        const key = notification.event_key || ('toast-' + notification.id);
+        if (seenToastKeys.has(key)) return;
+        seenToastKeys.add(key);
+        const meta = iconMeta(notification.category);
+        const node = document.createElement('div');
+        node.className = 'pp-toast';
+        node.innerHTML = `
+          <div class="${meta.klass}"><i class="${meta.icon}"></i></div>
+          <div class="min-w-0 flex-grow-1">
+            <div class="pp-feed-title">${escapeHtml(notification.title || 'Taarifa mpya')}</div>
+            <div class="pp-feed-meta">${escapeHtml(notification.body || '')}</div>
+          </div>
+          <button type="button" class="pp-theme-close" style="width:34px;height:34px;border-radius:12px;"><i class="bi bi-x"></i></button>
+        `;
+        const close = node.querySelector('button');
+        close?.addEventListener('click', () => node.remove());
+        toastStack.prepend(node);
+        setTimeout(() => node.remove(), 4500);
+      }
+
+      function applyInitial(data){
+        updateCounts(data.counts || {});
+        if (Array.isArray(data.notifications)){
+          notifFeed?.querySelectorAll('[data-dynamic-card="1"]').forEach(el => el.remove());
+          data.notifications.slice().reverse().forEach(item => {
+            pushNotificationCard(item);
+            pushInboxCard(item);
+          });
+          hideEmptyIfNeeded();
+        }
+      }
+
+      function sendAction(payload){
+        if (!socket || socket.readyState !== WebSocket.OPEN) return false;
+        try{ socket.send(JSON.stringify(payload)); return true; }catch(e){ return false; }
+      }
+
+      async function markAllReadReal(){
+        let ok = false;
+        sendAction({action:'mark_all_read'});
+        if (markAllUrl){
+          try{
+            const res = await fetch(markAllUrl, {
+              method: 'POST',
+              headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'X-Requested-With': 'XMLHttpRequest'
+              },
+              credentials: 'same-origin'
+            });
+            ok = res.ok;
+          }catch(e){ ok = false; }
+        }
+        if (ok){
+          currentCounts.raw_notification_unread = 0;
+          currentCounts.notification_unread = 0;
+          currentCounts.portal_unread = currentCounts.challenge_unread + currentCounts.forum_unread + currentCounts.announcement_unread;
+          updateCounts(currentCounts);
+          notifFeed?.querySelectorAll('[data-dynamic-card="1"]').forEach(el => el.remove());
+          hideEmptyIfNeeded();
+          showToast({title:'Notifications', body:'Bell notifications zote zimesomwa.', category:'message_read', id:'local-mark-all'});
+        }
+        sendAction({action:'sync_state'});
+      }
+
+      function connect(){
+        if (!wsPath) return;
+        try{
+          const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+          socket = new WebSocket(scheme + '://' + window.location.host + wsPath);
+
+          socket.onopen = function(){
+            setSocketState(true);
+            sendAction({action:'sync_state'});
+            clearInterval(heartbeat);
+            heartbeat = setInterval(() => sendAction({action:'ping'}), 25000);
+          };
+
+          socket.onmessage = function(event){
+            try{
+              const data = JSON.parse(event.data || '{}');
+              if (data.type === 'connection.ok' || data.type === 'notification.state'){
+                applyInitial(data);
+                return;
+              }
+              if (data.type === 'notification.push' && data.notification){
+                updateCounts(data.counts || {});
+                pushNotificationCard(data.notification);
+                pushInboxCard(data.notification);
+                showToast(data.notification);
+                return;
+              }
+              if (data.type === 'notification.read'){
+                updateCounts(data.counts || {});
+                markNotificationRead(data.notification_id);
+                return;
+              }
+              if (data.type === 'notification.read.ack'){
+                updateCounts(data.counts || {});
+                markNotificationRead(data.notification_id);
+                return;
+              }
+              if (data.type === 'notification.mark_all_read.ack'){
+                updateCounts(data.counts || {});
+                notifFeed?.querySelectorAll('[data-dynamic-card="1"]').forEach(el => el.remove());
+                hideEmptyIfNeeded();
+                return;
+              }
+            }catch(e){}
+          };
+
+          socket.onerror = function(){ setSocketState(false); };
+          socket.onclose = function(){
+            setSocketState(false);
+            clearInterval(heartbeat);
+            if (reconnectTimer) clearTimeout(reconnectTimer);
+            reconnectTimer = setTimeout(connect, 2500);
+          };
+        }catch(e){ setSocketState(false); }
+      }
+
+      notifRefreshBtn?.addEventListener('click', () => sendAction({action:'sync_state'}));
+      inboxRefreshBtn?.addEventListener('click', () => sendAction({action:'sync_state'}));
+      notifMarkAllBtn?.addEventListener('click', markAllReadReal);
+
+      setSocketState(false);
+      updateCounts({
+        messages: toInt(inboxBadge?.textContent || '0'),
+        raw_notification_unread: toInt(notifBadge?.textContent || '0'),
+        academic_unread: toInt(document.getElementById('ppInboxSummaryAcademic')?.textContent || '0'),
+        teacher_unread: toInt(document.getElementById('ppInboxSummaryTeacher')?.textContent || '0'),
+        chat_unread: toInt(document.getElementById('ppInboxSummaryChats')?.textContent || '0'),
+        challenge_unread: toInt(document.getElementById('ppNotifSummaryChallenges')?.textContent || '0'),
+        forum_unread: toInt(document.getElementById('ppNotifSummaryForum')?.textContent || '0'),
+        announcement_unread: toInt(document.getElementById('ppNotifSummaryAnnouncements')?.textContent || '0')
+      });
+      hideEmptyIfNeeded();
+      connect();
+    })();
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

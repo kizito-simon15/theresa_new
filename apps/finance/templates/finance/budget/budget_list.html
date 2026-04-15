@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Budgets{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f8fb; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --bdr:#e5eaf1;
+    --indigo:#4f46e5; --rose:#ef4444; --emerald:#10b981; --amber:#f59e0b;
+  }
+  body{background:var(--bg); color:var(--ink); font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px}
+  .toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .btn{display:inline-flex;align-items:center;gap:.4rem;background:var(--indigo);color:#fff;border:none;border-radius:.7rem;padding:.55rem .9rem;font-weight:700;text-decoration:none}
+  .btn-outline{background:#fff;color:var(--indigo);border:1px solid var(--indigo)}
+  .card{background:var(--card);border:1px solid var(--bdr);border-radius:1rem;box-shadow:0 8px 28px rgba(2,8,23,.06);padding:1rem}
+  .kpis{display:grid;gap:.8rem;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kpi{border:1px solid var(--bdr);border-radius:.9rem;padding:.8rem 1rem}
+  .kpi small{display:block;color:var(--muted);font-weight:700;margin-bottom:.2rem;letter-spacing:.04em;text-transform:uppercase;font-size:.72rem}
+  .kpi strong{font-size:1.35rem}
+  .neg{color:var(--rose)} .pos{color:var(--emerald)}
+  .table-wrap{margin-top:1rem;border:1px solid var(--bdr);border-radius:.9rem;overflow:hidden}
+  table{width:100%;border-collapse:collapse;background:#fff}
+  thead th{background:#f3f6fb;color:#0f172a;font-weight:700}
+  th,td{padding:.8rem .9rem;border-bottom:1px solid var(--bdr);text-align:left;white-space:nowrap}
+  td.num, th.num{text-align:right}
+  .bar{height:.5rem;background:#e5e7eb;border-radius:999px;overflow:hidden}
+  .bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),#34d399)}
+  .muted{color:var(--muted)}
+  .link{color:var(--indigo);text-decoration:none}
+  .link:hover{text-decoration:underline}
+  .row-break{background:#fafbff}
+  .row-break td{padding-top:0;padding-bottom:1rem}
+  .box{border:1px dashed var(--bdr);border-radius:.6rem;padding:.5rem .6rem}
+  .actions a{margin-right:.4rem}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="toolbar" style="margin-bottom:1rem">
+    <div>
+      <h1 style="margin:0;font-size:1.35rem;font-weight:800">🧮 Budgets</h1>
+      <div class="muted" style="font-size:.92rem;margin-top:.15rem">Allocated vs usage per envelope</div>
+    </div>
+    <div>
+      <a href="{% url 'budget-create' %}" class="btn">➕ New Budget</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kpis">
+      <div class="kpi">
+        <small>Allocated</small>
+        <strong>{{ total_alloc|default:0|floatformat:2|intcomma }}</strong>
+      </div>
+      <div class="kpi">
+        <small>Used</small>
+        <strong class="neg">{{ total_used|default:0|floatformat:2|intcomma }}</strong>
+      </div>
+      <div class="kpi">
+        <small>Remaining</small>
+        {% with rem=total_remain|default:0 %}
+          <strong class="{% if rem < 0 %}neg{% else %}pos{% endif %}">{{ rem|floatformat:2|intcomma }}</strong>
+        {% endwith %}
+      </div>
+      <div class="kpi">
+        <small>Envelopes</small>
+        <strong>{{ budgets|length }}</strong>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table aria-label="Budgets table" id="budgetTable">
+        <thead>
+          <tr>
+            <th style="min-width:220px">Envelope</th>
+            <th>Session</th>
+            <th class="num">Allocated</th>
+            <th class="num">Used</th>
+            <th class="num">Remaining</th>
+            <th style="text-align:center">%</th>
+            <th style="text-align:center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in budgets %}
+            {% widthratio b.used b.alloc|default:1 100 as pct %}
+            <tr>
+              <td>
+                <div style="font-weight:700">{{ b.obj.name }}</div>
+                {% if b.parts %}<a class="link" data-toggle="bd-{{ forloop.counter }}">View breakdown</a>{% endif %}
+              </td>
+              <td class="muted">{{ b.obj.session }}</td>
+              <td class="num">{{ b.alloc|floatformat:2|intcomma }}</td>
+              <td class="num"><span class="neg">{{ b.used|floatformat:2|intcomma }}</span></td>
+              <td class="num">
+                {% with r=b.remain %}
+                  <span class="{% if r < 0 %}neg{% else %}pos{% endif %}">{{ r|floatformat:2|intcomma }}</span>
+                {% endwith %}
+              </td>
+              <td style="text-align:center">
+                <div class="bar" title="{{ pct|floatformat:0 }}%">
+                  <span style="width:min(100%, {{ pct|floatformat:0 }}%);{% if pct|floatformat:0|add:'0' > 100 %}background:linear-gradient(90deg,var(--rose),#fb7185){% endif %}"></span>
+                </div>
+                <div class="muted" style="font-size:.75rem;margin-top:.25rem">{{ pct|floatformat:0 }}%</div>
+              </td>
+              <td class="actions" style="text-align:center;white-space:nowrap">
+                <a class="link" href="{% url 'budget-update' b.obj.id %}" title="Edit">✏ Edit</a>
+                <span class="muted">•</span>
+                <a class="link" style="color:var(--rose)" href="{% url 'budget-delete' b.obj.id %}" title="Delete">🗑 Delete</a>
+              </td>
+            </tr>
+
+            {% if b.parts %}
+            <tr id="bd-{{ forloop.counter }}" class="row-break" style="display:none">
+              <td colspan="7">
+                <div style="display:grid;gap:.6rem;grid-template-columns:repeat(5,minmax(0,1fr))">
+                  <div class="box">
+                    <div class="muted" style="font-size:.78rem">Salaries</div>
+                    <div>{{ b.parts.salaries|default:0|floatformat:2|intcomma }}</div>
+                  </div>
+                  <div class="box">
+                    <div class="muted" style="font-size:.78rem">Ops (Expense Sheets)</div>
+                    <div>{{ b.parts.ops|default:0|floatformat:2|intcomma }}</div>
+                  </div>
+                  <div class="box">
+                    <div class="muted" style="font-size:.78rem">Seasonal Purchases</div>
+                    <div>{{ b.parts.seasonal|default:0|floatformat:2|intcomma }}</div>
+                  </div>
+                  <div class="box">
+                    <div class="muted" style="font-size:.78rem">Kitchen Purchases</div>
+                    <div>{{ b.parts.kitchen|default:0|floatformat:2|intcomma }}</div>
+                  </div>
+                  <div class="box">
+                    <div class="muted" style="font-size:.78rem">Processing Fees</div>
+                    <div>{{ b.parts.processing_fees|default:0|floatformat:2|intcomma }}</div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {% endif %}
+          {% empty %}
+            <tr><td colspan="7" class="muted" style="text-align:center;padding:2rem">No budgets found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Toggle breakdown rows
+  document.querySelectorAll('[data-toggle]').forEach(a=>{
+    a.addEventListener('click', ()=>{
+      const id = a.getAttribute('data-toggle');
+      const row = document.getElementById(id);
+      if (row) row.style.display = row.style.display === 'none' ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}

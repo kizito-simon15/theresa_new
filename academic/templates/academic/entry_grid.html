@@ -1,0 +1,1139 @@
+{% extends "academic/base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}Enter Scores • {{ subject.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .aeg-shell{
+    --aeg-text:#0f172a;
+    --aeg-muted:#64748b;
+    --aeg-line:#e2e8f0;
+    --aeg-soft:#f8fafc;
+    --aeg-soft-blue:#eef2ff;
+    --aeg-blue:#1d4ed8;
+    --aeg-indigo:#312e81;
+    --aeg-cyan:#0369a1;
+    --aeg-green:#15803d;
+    --aeg-red:#b91c1c;
+    --aeg-orange:#c2410c;
+    --aeg-shadow:0 12px 28px rgba(15,23,42,.06);
+    color:var(--aeg-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .aeg-shell{
+    --aeg-text:#e5e7eb;
+    --aeg-muted:#94a3b8;
+    --aeg-line:rgba(255,255,255,.10);
+    --aeg-soft:#111827;
+    --aeg-soft-blue:#172036;
+    --aeg-indigo:#c7d2fe;
+    --aeg-shadow:0 16px 34px rgba(0,0,0,.28);
+  }
+
+  .aeg-topbar{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:10px;
+    border:1px solid #c7d2fe;
+    background:#eef2ff;
+    box-shadow:var(--aeg-shadow);
+    border-radius:14px;
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .aeg-topbar{
+    background:#172036;
+    border-color:rgba(199,210,254,.20);
+  }
+
+  .aeg-topbar td{
+    padding:14px 16px;
+    vertical-align:top;
+  }
+
+  .aeg-brand-title{
+    font-size:20px;
+    font-weight:800;
+    color:var(--aeg-indigo);
+    margin:0 0 2px 0;
+    line-height:1.1;
+    letter-spacing:.2px;
+  }
+
+  .aeg-brand-sub{
+    font-size:11px;
+    color:var(--aeg-muted);
+    margin:0;
+    line-height:1.6;
+  }
+
+  .aeg-tag{
+    display:inline-flex;
+    align-items:center;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:800;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+    margin-bottom:6px;
+  }
+
+  .aeg-top-value{
+    font-size:22px;
+    font-weight:800;
+    color:var(--aeg-text);
+    line-height:1.1;
+  }
+
+  .aeg-top-note{
+    font-size:10px;
+    color:var(--aeg-muted);
+    margin-top:3px;
+  }
+
+  .right{ text-align:right; }
+
+  .aeg-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:8px;
+  }
+
+  .aeg-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:800;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+    text-decoration:none;
+  }
+
+  .aeg-chip.active{
+    background:linear-gradient(135deg,#4f46e5,#06b6d4);
+    border-color:transparent;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .aeg-chip,
+  html[data-theme="dark"] .aeg-tag{
+    color:#c7d2fe;
+    background:rgba(224,231,255,.08);
+    border-color:rgba(199,210,254,.20);
+  }
+
+  html[data-theme="dark"] .aeg-chip.active{
+    color:#fff;
+    background:linear-gradient(135deg,#4f46e5,#06b6d4);
+    border-color:transparent;
+  }
+
+  .aeg-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .aeg-summary-box{
+    border:1px solid #dbeafe;
+    background:#f8fbff;
+    padding:10px 12px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:var(--aeg-shadow);
+  }
+
+  html[data-theme="dark"] .aeg-summary-box{
+    background:#121b2c;
+    border-color:rgba(191,219,254,.18);
+  }
+
+  .aeg-summary-label{
+    font-size:10px;
+    color:var(--aeg-muted);
+    text-transform:uppercase;
+    font-weight:800;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .aeg-summary-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--aeg-text);
+    line-height:1.1;
+  }
+
+  .aeg-sv-indigo{ color:#312e81; }
+  .aeg-sv-blue{ color:#1d4ed8; }
+  .aeg-sv-cyan{ color:#0369a1; }
+  .aeg-sv-green{ color:#15803d; }
+  .aeg-sv-orange{ color:#c2410c; }
+
+  .aeg-card{
+    border:1px solid var(--aeg-line);
+    border-radius:16px;
+    background:#fff;
+    box-shadow:var(--aeg-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .aeg-card{
+    background:#0f172a;
+  }
+
+  .aeg-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:12px 14px;
+    border-bottom:1px solid var(--aeg-line);
+    background:var(--aeg-soft);
+  }
+
+  .aeg-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--aeg-text);
+  }
+
+  .aeg-card-head span{
+    font-size:10px;
+    color:var(--aeg-muted);
+    font-weight:700;
+  }
+
+  .aeg-card-body{
+    padding:12px;
+  }
+
+  .aeg-toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    margin-bottom:10px;
+  }
+
+  .aeg-toolbar-search{
+    flex:1 1 260px;
+    min-width:220px;
+  }
+
+  .aeg-shell input[type="search"],
+  .aeg-shell input[type="number"],
+  .aeg-shell input[type="text"],
+  .aeg-shell textarea{
+    width:100%;
+    border-radius:14px !important;
+    border:1px solid var(--aeg-line) !important;
+    background:#ffffff !important;
+    color:var(--aeg-text) !important;
+    padding:.62rem .78rem !important;
+    min-height:44px !important;
+    font-size:.90rem !important;
+    font-weight:700 !important;
+    line-height:1.35 !important;
+    box-shadow:none !important;
+    outline:none !important;
+    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+
+  html[data-theme="dark"] .aeg-shell input[type="search"],
+  html[data-theme="dark"] .aeg-shell input[type="number"],
+  html[data-theme="dark"] .aeg-shell input[type="text"],
+  html[data-theme="dark"] .aeg-shell textarea{
+    background:#111827 !important;
+    color:#e5e7eb !important;
+  }
+
+  .aeg-shell input[type="search"]:focus,
+  .aeg-shell input[type="number"]:focus,
+  .aeg-shell input[type="text"]:focus,
+  .aeg-shell textarea:focus{
+    border-color:rgba(79,70,229,.55) !important;
+    box-shadow:0 0 0 .25rem rgba(79,70,229,.12) !important;
+  }
+
+  .aeg-shell textarea{
+    min-height:44px !important;
+    resize:vertical;
+  }
+
+  .aeg-btn{
+    border-radius:999px !important;
+    font-weight:800;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .aeg-progress{
+    height:8px;
+    border-radius:999px;
+    background:rgba(15,23,42,.08);
+    overflow:hidden;
+    margin-top:10px;
+  }
+
+  .aeg-progress-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#4f46e5,#06b6d4);
+    transition:width .2s ease;
+  }
+
+  .aeg-table-wrap{
+    overflow:auto;
+  }
+
+  .aeg-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+    min-width:980px;
+  }
+
+  .aeg-table thead th{
+    position:sticky;
+    top:0;
+    background:#eff6ff;
+    color:#1e3a8a;
+    font-size:10px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.35px;
+    border-bottom:1px solid #dbeafe;
+    padding:10px 8px;
+    white-space:nowrap;
+    z-index:2;
+  }
+
+  html[data-theme="dark"] .aeg-table thead th{
+    background:#172036;
+    color:#c7d2fe;
+    border-bottom:1px solid rgba(199,210,254,.15);
+  }
+
+  .aeg-table td{
+    border-bottom:1px solid var(--aeg-line);
+    padding:9px 8px;
+    font-size:12px;
+    vertical-align:middle;
+    color:var(--aeg-text);
+  }
+
+  .aeg-table tbody tr:nth-child(even) td{
+    background:rgba(148,163,184,.03);
+  }
+
+  .aeg-table tbody tr.is-hidden{
+    display:none;
+  }
+
+  .aeg-table tbody tr.row-approved{
+    background:rgba(22,163,74,.03);
+  }
+
+  .aeg-table tbody tr.row-rejected{
+    background:rgba(239,68,68,.03);
+  }
+
+  .aeg-table tbody tr.row-submitted{
+    background:rgba(245,158,11,.03);
+  }
+
+  .aeg-student{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+
+  .aeg-student input{
+    font-weight:800 !important;
+  }
+
+  .aeg-st-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+  }
+
+  .aeg-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 9px;
+    font-size:10px;
+    font-weight:800;
+    border-radius:999px;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .aeg-pill-draft{
+    background:#f8fafc;
+    color:#475569;
+    border-color:#e2e8f0;
+  }
+
+  .aeg-pill-submitted{
+    background:#ffedd5;
+    color:#c2410c;
+    border-color:#fdba74;
+  }
+
+  .aeg-pill-approved{
+    background:#dcfce7;
+    color:#15803d;
+    border-color:#bbf7d0;
+  }
+
+  .aeg-pill-rejected{
+    background:#fee2e2;
+    color:#b91c1c;
+    border-color:#fecaca;
+  }
+
+  .aeg-score{
+    max-width:130px;
+  }
+
+  .aeg-score.is-locked{
+    background:#f8fafc !important;
+    color:#94a3b8 !important;
+  }
+
+  html[data-theme="dark"] .aeg-score.is-locked{
+    background:#0b1220 !important;
+    color:#94a3b8 !important;
+  }
+
+  .aeg-check{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+
+  .aeg-check input[type="checkbox"]{
+    width:18px !important;
+    height:18px !important;
+    min-height:auto !important;
+    padding:0 !important;
+    margin:0;
+    accent-color:#4f46e5;
+    cursor:pointer;
+  }
+
+  .aeg-comment{
+    min-width:180px;
+  }
+
+  .aeg-dock{
+    position:sticky;
+    bottom:10px;
+    z-index:3;
+    margin-top:10px;
+  }
+
+  .aeg-dock-inner{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    padding:10px 12px;
+    border:1px solid var(--aeg-line);
+    background:rgba(255,255,255,.92);
+    box-shadow:var(--aeg-shadow);
+    border-radius:16px;
+    backdrop-filter:blur(10px);
+  }
+
+  html[data-theme="dark"] .aeg-dock-inner{
+    background:rgba(15,23,42,.92);
+  }
+
+  .aeg-dock-left,
+  .aeg-dock-right{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .aeg-state{
+    font-size:11px;
+    font-weight:800;
+    color:var(--aeg-muted);
+  }
+
+  .aeg-empty{
+    padding:24px 18px;
+    text-align:center;
+    font-size:12px;
+    font-weight:800;
+    color:var(--aeg-muted);
+  }
+
+  .aeg-error{
+    margin-top:5px;
+    font-size:11px;
+    color:var(--aeg-red);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .aeg-note{
+    font-size:10px;
+    color:var(--aeg-muted);
+    font-weight:700;
+  }
+
+  .aeg-toast{
+    position:fixed;
+    left:50%;
+    bottom:20px;
+    transform:translateX(-50%);
+    background:#0f172a;
+    color:#fff;
+    padding:.7rem .95rem;
+    border-radius:12px;
+    box-shadow:0 10px 24px rgba(2,6,23,.35);
+    z-index:5000;
+    display:none;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .aeg-toast.show{
+    display:block;
+  }
+
+  @media (max-width: 900px){
+    .aeg-summary-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 576px){
+    .aeg-summary-grid{
+      grid-template-columns:1fr;
+    }
+
+    .aeg-dock-inner{
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .aeg-dock-left,
+    .aeg-dock-right{
+      width:100%;
+      justify-content:center;
+    }
+
+    .aeg-dock-right .btn,
+    .aeg-dock-left .btn,
+    .aeg-dock-left a{
+      flex:1 1 auto;
+      justify-content:center;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="aeg-shell">
+
+  <table class="aeg-topbar">
+    <tr>
+      <td style="width:62%;">
+        <div class="aeg-brand-title">ENTER SCORES</div>
+        <p class="aeg-brand-sub">
+          Jaza marks kwa {{ subject.name }} ndani ya {{ student_class.name }}.
+          Mfumo huu sasa umeandaliwa kwa score range ya 0–100 kwenye UI.
+        </p>
+
+        <div class="aeg-chip-row">
+          <span class="aeg-chip"><i class="bi bi-book"></i> {{ subject.name }}</span>
+          <span class="aeg-chip"><i class="bi bi-people"></i> {{ student_class.name }}</span>
+          {% if window %}<span class="aeg-chip"><i class="bi bi-calendar-event"></i> {{ window.name }}</span>{% endif %}
+          <span class="aeg-chip"><i class="bi bi-list-check"></i> {{ formset.total_form_count }} rows</span>
+        </div>
+      </td>
+      <td class="right" style="width:38%;">
+        <div class="aeg-tag">Entry Grid</div>
+        <div class="aeg-top-value">{{ subject.name }}</div>
+        <div class="aeg-top-note">Live mark entry workspace</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="aeg-summary-grid">
+    <div class="aeg-summary-box">
+      <div class="aeg-summary-label">Students</div>
+      <div class="aeg-summary-value aeg-sv-indigo" id="sumStudents">{{ formset.total_form_count }}</div>
+    </div>
+    <div class="aeg-summary-box">
+      <div class="aeg-summary-label">Filled</div>
+      <div class="aeg-summary-value aeg-sv-blue" id="sumFilled">0</div>
+    </div>
+    <div class="aeg-summary-box">
+      <div class="aeg-summary-label">Absent</div>
+      <div class="aeg-summary-value aeg-sv-orange" id="sumAbsent">0</div>
+    </div>
+    <div class="aeg-summary-box">
+      <div class="aeg-summary-label">Excused</div>
+      <div class="aeg-summary-value aeg-sv-cyan" id="sumExcused">0</div>
+    </div>
+    <div class="aeg-summary-box">
+      <div class="aeg-summary-label">Progress</div>
+      <div class="aeg-summary-value aeg-sv-green" id="sumProgress">0%</div>
+    </div>
+  </div>
+
+  {% if subject_nav %}
+    <div class="aeg-card">
+      <div class="aeg-card-head">
+        <h3>Subject Navigation</h3>
+        <span>{{ selected_count }} subject{{ selected_count|pluralize }} selected</span>
+      </div>
+      <div class="aeg-card-body">
+        <div class="aeg-chip-row">
+          {% if prev_url %}
+            <a class="aeg-chip" href="{{ prev_url }}"><i class="bi bi-chevron-left"></i> Prev</a>
+          {% endif %}
+
+          {% for s in subject_nav %}
+            <a class="aeg-chip {% if s.active %}active{% endif %}" href="{{ s.url }}">
+              <i class="bi bi-book"></i> {{ s.name }}
+            </a>
+          {% endfor %}
+
+          {% if next_url %}
+            <a class="aeg-chip" href="{{ next_url }}">Next <i class="bi bi-chevron-right"></i></a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <form id="entryForm" method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="subjects" value="{{ subjects_param }}">
+    <input type="hidden" name="action" id="actionField" value="save">
+
+    <div class="aeg-card">
+      <div class="aeg-card-head">
+        <h3>Result Entry Grid</h3>
+        <span>Enter = next row • Ctrl/Cmd + S = save • Ctrl/Cmd + Enter = submit</span>
+      </div>
+
+      <div class="aeg-card-body">
+        {{ formset.management_form }}
+
+        {% if formset.non_form_errors %}
+          <div class="aeg-error mb-2">{{ formset.non_form_errors }}</div>
+        {% endif %}
+
+        <div class="aeg-toolbar">
+          <div class="aeg-toolbar-search">
+            <input type="search" id="rowSearch" placeholder="Search student name...">
+          </div>
+
+          <button type="button" class="btn btn-outline-primary aeg-btn" id="showAll">
+            <i class="bi bi-grid-3x3-gap"></i> All
+          </button>
+
+          <button type="button" class="btn btn-outline-secondary aeg-btn" id="showMissing">
+            <i class="bi bi-funnel"></i> Missing
+          </button>
+
+          <button type="button" class="btn btn-outline-warning aeg-btn" id="showAbsent">
+            <i class="bi bi-person-dash"></i> Absent
+          </button>
+
+          <button type="button" class="btn btn-outline-info aeg-btn" id="showExcused">
+            <i class="bi bi-shield-check"></i> Excused
+          </button>
+
+          <button type="button" class="btn btn-outline-success aeg-btn" id="markAllPresent">
+            <i class="bi bi-people"></i> All present
+          </button>
+        </div>
+
+        <div class="aeg-note">
+          Score input imewekwa 0–100 kwenye frontend. Hakikisha backend pia umebadilisha kama nilivyoonyesha chini.
+        </div>
+
+        <div class="aeg-progress">
+          <div class="aeg-progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="aeg-table-wrap mt-3">
+          <table class="aeg-table" id="entryGrid">
+            <thead>
+              <tr>
+                <th style="min-width:220px;">Student</th>
+                <th style="width:150px;">Score</th>
+                <th style="width:90px; text-align:center;">Absent</th>
+                <th style="width:90px; text-align:center;">Excused</th>
+                <th style="min-width:220px;">Comment</th>
+                <th style="width:120px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="gridBody">
+              {% for form in formset %}
+                <tr class="aeg-row" data-row="{{ forloop.counter0 }}">
+                  <td>
+                    {{ form.entry_id }}
+                    {{ form.student_id }}
+
+                    <div class="aeg-student">
+                      {{ form.student_label|add_class:"form-control" }}
+                      <div class="aeg-st-meta">
+                        <span class="aeg-pill aeg-pill-draft js-status-pill">Draft</span>
+                        {% if form.non_field_errors %}
+                          <span class="aeg-error">{{ form.non_field_errors }}</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>
+                    {{ form.raw_total|add_class:"aeg-score"|attr:"min:0"|attr:"max:100"|attr:"step:0.01"|attr:"inputmode:decimal"|attr:"placeholder:0 - 100" }}
+                    {% for e in form.raw_total.errors %}<div class="aeg-error">{{ e }}</div>{% endfor %}
+                  </td>
+
+                  <td class="aeg-check">
+                    {{ form.absent }}
+                  </td>
+
+                  <td class="aeg-check">
+                    {{ form.excused }}
+                  </td>
+
+                  <td>
+                    {{ form.comment|add_class:"aeg-comment"|attr:"placeholder:Optional comment..." }}
+                    {% for e in form.comment.errors %}<div class="aeg-error">{{ e }}</div>{% endfor %}
+                  </td>
+
+                  <td>
+                    <span class="aeg-pill aeg-pill-draft js-status-pill-inline">Draft</span>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6" class="aeg-empty">
+                    No students found for this class and subject.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="aeg-dock">
+      <div class="aeg-dock-inner">
+        <div class="aeg-dock-left">
+          <a href="{% url 'academic:entry-select' %}" class="btn btn-outline-secondary aeg-btn">
+            <i class="bi bi-arrow-left"></i> Back
+          </a>
+
+          {% if prev_url %}
+            <a href="{{ prev_url }}" class="btn btn-outline-primary aeg-btn">
+              <i class="bi bi-chevron-left"></i> Prev subject
+            </a>
+          {% endif %}
+
+          {% if next_url %}
+            <a href="{{ next_url }}" class="btn btn-outline-primary aeg-btn">
+              Next subject <i class="bi bi-chevron-right"></i>
+            </a>
+          {% endif %}
+        </div>
+
+        <div class="aeg-dock-right">
+          <span class="aeg-state" id="saveState">Ready</span>
+
+          <button type="submit" class="btn btn-outline-primary aeg-btn" id="btnSave">
+            <i class="bi bi-save"></i> Save Draft
+          </button>
+
+          {% if next_url %}
+            <button type="submit" class="btn btn-outline-info aeg-btn" id="btnSaveNext">
+              <i class="bi bi-arrow-right-circle"></i> Save & Next
+            </button>
+          {% endif %}
+
+          <button type="submit" class="btn btn-primary aeg-btn" id="btnSubmit">
+            <i class="bi bi-send-check"></i> Submit
+          </button>
+
+          {% if next_url %}
+            <button type="submit" class="btn btn-success aeg-btn" id="btnSubmitNext">
+              <i class="bi bi-check2-all"></i> Submit & Next
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <script id="rowMetaData" type="application/json">{{ row_meta_json|safe }}</script>
+  <div class="aeg-toast" id="toastBox"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const form = document.getElementById("entryForm");
+  const actionField = document.getElementById("actionField");
+  const gridBody = document.getElementById("gridBody");
+  const searchInput = document.getElementById("rowSearch");
+  const progressBar = document.getElementById("progressBar");
+  const saveState = document.getElementById("saveState");
+  const toastBox = document.getElementById("toastBox");
+
+  const sumStudents = document.getElementById("sumStudents");
+  const sumFilled = document.getElementById("sumFilled");
+  const sumAbsent = document.getElementById("sumAbsent");
+  const sumExcused = document.getElementById("sumExcused");
+  const sumProgress = document.getElementById("sumProgress");
+
+  const rowMeta = (function () {
+    const el = document.getElementById("rowMetaData");
+    if (!el) return {};
+    try {
+      return JSON.parse(el.textContent || "{}");
+    } catch (e) {
+      return {};
+    }
+  })();
+
+  function toast(message) {
+    if (!toastBox) return;
+    toastBox.textContent = message;
+    toastBox.classList.add("show");
+    clearTimeout(window.__entryGridToastTimer);
+    window.__entryGridToastTimer = setTimeout(function () {
+      toastBox.classList.remove("show");
+    }, 2200);
+  }
+
+  function rows() {
+    return Array.from(gridBody.querySelectorAll("tr.aeg-row"));
+  }
+
+  function rowScore(row) {
+    return row.querySelector('input[name$="-raw_total"]');
+  }
+
+  function rowAbsent(row) {
+    return row.querySelector('input[name$="-absent"]');
+  }
+
+  function rowExcused(row) {
+    return row.querySelector('input[name$="-excused"]');
+  }
+
+  function rowComment(row) {
+    return row.querySelector('input[name$="-comment"], textarea[name$="-comment"]');
+  }
+
+  function rowStudentId(row) {
+    const el = row.querySelector('input[name$="-student_id"]');
+    return el ? String(el.value) : "";
+  }
+
+  function setRowStatus(row, status) {
+    const pillA = row.querySelector(".js-status-pill");
+    const pillB = row.querySelector(".js-status-pill-inline");
+    const statusText = (status || "draft").toLowerCase();
+
+    const classes = {
+      draft: "aeg-pill aeg-pill-draft",
+      submitted: "aeg-pill aeg-pill-submitted",
+      approved: "aeg-pill aeg-pill-approved",
+      rejected: "aeg-pill aeg-pill-rejected"
+    };
+
+    const labels = {
+      draft: "Draft",
+      submitted: "Submitted",
+      approved: "Approved",
+      rejected: "Rejected"
+    };
+
+    [pillA, pillB].forEach(function (pill) {
+      if (!pill) return;
+      pill.className = classes[statusText] || classes.draft;
+      pill.textContent = labels[statusText] || "Draft";
+    });
+
+    row.classList.remove("row-draft", "row-submitted", "row-approved", "row-rejected");
+    row.classList.add("row-" + statusText);
+  }
+
+  function syncInitialStatuses() {
+    rows().forEach(function (row) {
+      const sid = rowStudentId(row);
+      const meta = rowMeta[sid] || {};
+      const status = (meta.status || "draft").toLowerCase();
+      setRowStatus(row, status);
+    });
+  }
+
+  function clampScoreInput(input) {
+    if (!input) return;
+    const raw = String(input.value || "").trim();
+    if (!raw) return;
+
+    const val = Number(raw);
+    if (Number.isNaN(val)) return;
+
+    if (val < 0) {
+      input.value = "0";
+      toast("Score cannot be below 0.");
+      return;
+    }
+
+    if (val > 100) {
+      input.value = "100";
+      toast("Maximum score is 100.");
+    }
+  }
+
+  function syncRowState(row) {
+    const score = rowScore(row);
+    const absent = rowAbsent(row);
+    const excused = rowExcused(row);
+
+    if (!score || !absent || !excused) return;
+
+    if (absent.checked && excused.checked) {
+      excused.checked = false;
+    }
+
+    if (absent.checked || excused.checked) {
+      score.readOnly = true;
+      score.classList.add("is-locked");
+      score.placeholder = absent.checked ? "Absent" : "Excused";
+    } else {
+      score.readOnly = false;
+      score.classList.remove("is-locked");
+      score.placeholder = "0 - 100";
+    }
+  }
+
+  function isFilledRow(row) {
+    const score = rowScore(row);
+    const absent = rowAbsent(row);
+    const excused = rowExcused(row);
+
+    if (absent && absent.checked) return true;
+    if (excused && excused.checked) return true;
+
+    const raw = score ? String(score.value || "").trim() : "";
+    return raw !== "";
+  }
+
+  function refreshStats() {
+    const allRows = rows();
+    let filled = 0;
+    let absentCount = 0;
+    let excusedCount = 0;
+    let visibleCount = 0;
+
+    allRows.forEach(function (row) {
+      if (!row.classList.contains("is-hidden")) visibleCount += 1;
+      if (isFilledRow(row)) filled += 1;
+      if (rowAbsent(row) && rowAbsent(row).checked) absentCount += 1;
+      if (rowExcused(row) && rowExcused(row).checked) excusedCount += 1;
+    });
+
+    const total = allRows.length || 1;
+    const pct = Math.round((filled / total) * 100);
+
+    if (sumStudents) sumStudents.textContent = String(allRows.length);
+    if (sumFilled) sumFilled.textContent = String(filled);
+    if (sumAbsent) sumAbsent.textContent = String(absentCount);
+    if (sumExcused) sumExcused.textContent = String(excusedCount);
+    if (sumProgress) sumProgress.textContent = pct + "%";
+    if (progressBar) progressBar.style.width = pct + "%";
+  }
+
+  function filterRows(mode) {
+    const q = String(searchInput?.value || "").trim().toLowerCase();
+
+    rows().forEach(function (row) {
+      const studentText = (row.querySelector('input[name$="-student_label"]')?.value || "").toLowerCase();
+      const matchesSearch = !q || studentText.includes(q);
+
+      let matchesMode = true;
+      if (mode === "missing") {
+        matchesMode = !isFilledRow(row);
+      } else if (mode === "absent") {
+        matchesMode = !!(rowAbsent(row) && rowAbsent(row).checked);
+      } else if (mode === "excused") {
+        matchesMode = !!(rowExcused(row) && rowExcused(row).checked);
+      }
+
+      row.classList.toggle("is-hidden", !(matchesSearch && matchesMode));
+    });
+
+    refreshStats();
+  }
+
+  function focusNextScore(currentInput) {
+    const visibleInputs = rows()
+      .filter(function (row) { return !row.classList.contains("is-hidden"); })
+      .map(function (row) { return rowScore(row); })
+      .filter(Boolean);
+
+    const idx = visibleInputs.indexOf(currentInput);
+    if (idx > -1 && idx < visibleInputs.length - 1) {
+      visibleInputs[idx + 1].focus();
+      visibleInputs[idx + 1].select();
+    }
+  }
+
+  function markDirty(message) {
+    if (!saveState) return;
+    saveState.textContent = message || "Unsaved changes";
+  }
+
+  document.getElementById("showAll")?.addEventListener("click", function () {
+    filterRows("all");
+  });
+
+  document.getElementById("showMissing")?.addEventListener("click", function () {
+    filterRows("missing");
+  });
+
+  document.getElementById("showAbsent")?.addEventListener("click", function () {
+    filterRows("absent");
+  });
+
+  document.getElementById("showExcused")?.addEventListener("click", function () {
+    filterRows("excused");
+  });
+
+  document.getElementById("markAllPresent")?.addEventListener("click", function () {
+    rows().forEach(function (row) {
+      const absent = rowAbsent(row);
+      const excused = rowExcused(row);
+      if (absent) absent.checked = false;
+      if (excused) excused.checked = false;
+      syncRowState(row);
+    });
+    markDirty("All set to present");
+    refreshStats();
+  });
+
+  searchInput?.addEventListener("input", function () {
+    filterRows("all");
+  });
+
+  rows().forEach(function (row) {
+    const score = rowScore(row);
+    const absent = rowAbsent(row);
+    const excused = rowExcused(row);
+    const comment = rowComment(row);
+
+    syncRowState(row);
+
+    score?.addEventListener("input", function () {
+      clampScoreInput(score);
+      markDirty();
+      refreshStats();
+    });
+
+    score?.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        focusNextScore(score);
+      }
+    });
+
+    absent?.addEventListener("change", function () {
+      if (absent.checked && excused) excused.checked = false;
+      syncRowState(row);
+      markDirty();
+      refreshStats();
+    });
+
+    excused?.addEventListener("change", function () {
+      if (excused.checked && absent) absent.checked = false;
+      syncRowState(row);
+      markDirty();
+      refreshStats();
+    });
+
+    comment?.addEventListener("input", function () {
+      markDirty();
+    });
+  });
+
+  document.getElementById("btnSave")?.addEventListener("click", function () {
+    actionField.value = "save";
+    if (saveState) saveState.textContent = "Saving draft...";
+  });
+
+  document.getElementById("btnSaveNext")?.addEventListener("click", function () {
+    actionField.value = "save_next";
+    if (saveState) saveState.textContent = "Saving draft...";
+  });
+
+  document.getElementById("btnSubmit")?.addEventListener("click", function () {
+    actionField.value = "submit";
+    if (saveState) saveState.textContent = "Submitting...";
+  });
+
+  document.getElementById("btnSubmitNext")?.addEventListener("click", function () {
+    actionField.value = "submit_next";
+    if (saveState) saveState.textContent = "Submitting...";
+  });
+
+  form?.addEventListener("submit", function () {
+    if (saveState && !saveState.textContent.includes("Saving") && !saveState.textContent.includes("Submitting")) {
+      saveState.textContent = "Working...";
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      actionField.value = "save";
+      document.getElementById("btnSave")?.click();
+    }
+    if (mod && e.key === "Enter") {
+      e.preventDefault();
+      actionField.value = "submit";
+      document.getElementById("btnSubmit")?.click();
+    }
+  });
+
+  syncInitialStatuses();
+  refreshStats();
+})();
+</script>
+{% endblock %}

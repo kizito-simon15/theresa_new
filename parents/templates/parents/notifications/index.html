@@ -1,0 +1,1154 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}Notifications{% endblock %}
+{% block page_kicker %}Notifications{% endblock %}
+{% block page_title %}Notification Center{% endblock %}
+{% block page_subtitle %}Taarifa zote muhimu za messages, challenges, forum, announcements na mfumo.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pp-page-head{display:none}
+
+  .nt-wrap{
+    display:grid;
+    gap:16px;
+    min-height:calc(100vh - 120px);
+  }
+
+  .nt-hero{
+    border:1px solid var(--pp-line);
+    border-radius:32px;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.12), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(99,102,241,.1), transparent 24%),
+      linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.96)),
+      linear-gradient(135deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:0 20px 44px rgba(15,23,42,.08);
+  }
+
+  html[data-theme="dark"] .nt-hero{
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.14), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(99,102,241,.12), transparent 24%),
+      linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)),
+      linear-gradient(135deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:0 20px 40px rgba(0,0,0,.24);
+  }
+
+  .nt-hero-top{
+    padding:18px;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:14px;
+    align-items:center;
+    border-bottom:1px solid var(--pp-line);
+  }
+
+  .nt-avatar{
+    width:60px;
+    height:60px;
+    border-radius:22px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:22px;
+    font-weight:950;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 16px 28px rgba(37,99,235,.2);
+  }
+
+  .nt-copy{min-width:0}
+  .nt-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:30px;
+    padding:0 12px;
+    border-radius:999px;
+    background:var(--pp-soft);
+    border:1px solid color-mix(in srgb, var(--pp-primary) 14%, var(--pp-line));
+    color:var(--pp-primary);
+    font-size:10px;
+    font-weight:950;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+
+  .nt-title{
+    margin-top:10px;
+    font-size:28px;
+    line-height:1.02;
+    font-weight:950;
+    letter-spacing:-.05em;
+    color:var(--pp-text);
+  }
+
+  .nt-sub{
+    margin-top:8px;
+    font-size:12px;
+    line-height:1.75;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .nt-top-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  .nt-btn,
+  .nt-icon-btn,
+  .nt-link-btn{
+    text-decoration:none;
+    border:none;
+    cursor:pointer;
+    transition:.18s ease;
+  }
+
+  .nt-icon-btn{
+    width:42px;
+    height:42px;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    color:var(--pp-muted);
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+  }
+
+  .nt-icon-btn:hover{
+    color:var(--pp-text);
+    transform:translateY(-1px) scale(1.03);
+  }
+
+  .nt-btn{
+    min-height:42px;
+    padding:0 14px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:950;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+  }
+
+  .nt-btn:hover{transform:translateY(-1px)}
+  .nt-btn.primary{
+    color:#fff;
+    border-color:transparent;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 14px 24px rgba(37,99,235,.18);
+  }
+
+  .nt-stats{
+    padding:14px 18px 18px;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .nt-stat{
+    padding:14px;
+    border-radius:24px;
+    border:1px solid var(--pp-line);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.94)),
+      var(--pp-card);
+    box-shadow:0 10px 22px rgba(15,23,42,.04);
+  }
+
+  html[data-theme="dark"] .nt-stat{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)),
+      var(--pp-card);
+  }
+
+  .nt-stat-label{
+    font-size:10px;
+    font-weight:950;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--pp-muted);
+  }
+
+  .nt-stat-value{
+    margin-top:8px;
+    font-size:26px;
+    font-weight:950;
+    line-height:1;
+    letter-spacing:-.04em;
+    color:var(--pp-text);
+  }
+
+  .nt-stat-note{
+    margin-top:6px;
+    font-size:11px;
+    font-weight:820;
+    line-height:1.6;
+    color:var(--pp-muted);
+  }
+
+  .nt-toolbar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:12px;
+    align-items:center;
+  }
+
+  .nt-search{
+    min-height:54px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 16px;
+    border-radius:999px;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    box-shadow:0 10px 22px rgba(15,23,42,.04);
+  }
+
+  .nt-search i{
+    color:var(--pp-muted);
+    font-size:15px;
+  }
+
+  .nt-search input{
+    flex:1 1 auto;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:13px;
+    font-weight:820;
+  }
+
+  .nt-filter-wrap{
+    display:flex;
+    gap:8px;
+    overflow:auto;
+    scrollbar-width:none;
+  }
+  .nt-filter-wrap::-webkit-scrollbar{display:none}
+
+  .nt-filter{
+    min-height:38px;
+    padding:0 14px;
+    border:none;
+    border-radius:999px;
+    white-space:nowrap;
+    cursor:pointer;
+    font-size:11px;
+    font-weight:950;
+    color:var(--pp-muted);
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    transition:.18s ease;
+  }
+
+  .nt-filter.active{
+    color:#fff;
+    border-color:transparent;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 12px 22px rgba(37,99,235,.18);
+  }
+
+  .nt-grid{
+    display:grid;
+    gap:14px;
+  }
+
+  .nt-card{
+    border:1px solid var(--pp-line);
+    border-radius:28px;
+    overflow:hidden;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.76), rgba(255,255,255,.96)),
+      var(--pp-card);
+    box-shadow:0 16px 28px rgba(15,23,42,.05);
+    transition:.18s ease;
+  }
+
+  .nt-card:hover{
+    transform:translateY(-1px);
+    box-shadow:0 18px 34px rgba(15,23,42,.07);
+  }
+
+  html[data-theme="dark"] .nt-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)),
+      var(--pp-card);
+  }
+
+  .nt-card-head{
+    padding:16px;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:12px;
+    align-items:flex-start;
+  }
+
+  .nt-card-icon{
+    width:52px;
+    height:52px;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:18px;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 12px 22px rgba(37,99,235,.18);
+    flex:0 0 auto;
+  }
+
+  .nt-card-icon.green{background:linear-gradient(135deg,#16a34a,#22c55e)}
+  .nt-card-icon.orange{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+  .nt-card-icon.red{background:linear-gradient(135deg,#ef4444,#dc2626)}
+  .nt-card-icon.cyan{background:linear-gradient(135deg,#0891b2,#06b6d4)}
+
+  .nt-card-main{min-width:0}
+  .nt-card-title{
+    font-size:16px;
+    line-height:1.28;
+    font-weight:950;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .nt-card-body{
+    margin-top:6px;
+    font-size:13px;
+    line-height:1.78;
+    font-weight:820;
+    color:var(--pp-muted);
+    word-break:break-word;
+  }
+
+  .nt-card-meta{
+    margin-top:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .nt-pill{
+    min-height:28px;
+    padding:0 10px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:10px;
+    font-weight:950;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    color:var(--pp-text);
+    white-space:nowrap;
+  }
+
+  .nt-pill.blue{background:#eef2ff;color:#1d4ed8;border-color:#c7d2fe}
+  .nt-pill.green{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+  .nt-pill.orange{background:#ffedd5;color:#9a3412;border-color:#fdba74}
+  .nt-pill.red{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+  .nt-pill.gray{background:var(--pp-card-2);color:var(--pp-muted)}
+
+  .nt-card-side{
+    display:grid;
+    justify-items:end;
+    gap:8px;
+    min-width:94px;
+  }
+
+  .nt-time{
+    font-size:11px;
+    font-weight:900;
+    color:var(--pp-muted);
+    text-align:right;
+  }
+
+  .nt-dot{
+    width:11px;
+    height:11px;
+    border-radius:999px;
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    box-shadow:0 0 0 8px rgba(34,197,94,.1);
+    animation:ntPulse 1.8s infinite;
+  }
+
+  .nt-card-actions{
+    padding:0 16px 16px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  .nt-link-btn,
+  .nt-inline-btn{
+    min-height:40px;
+    padding:0 14px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:11px;
+    font-weight:950;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+  }
+
+  .nt-link-btn.primary{
+    color:#fff;
+    border-color:transparent;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+  }
+
+  .nt-inline-btn{
+    cursor:pointer;
+  }
+
+  .nt-empty{
+    padding:34px 18px;
+    text-align:center;
+    border:1px dashed var(--pp-line);
+    border-radius:30px;
+    background:var(--pp-card);
+    box-shadow:0 14px 28px rgba(15,23,42,.04);
+  }
+
+  .nt-empty-icon{
+    width:74px;
+    height:74px;
+    margin:0 auto 14px;
+    border-radius:24px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:24px;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 16px 30px rgba(37,99,235,.18);
+  }
+
+  .nt-empty-title{
+    font-size:22px;
+    font-weight:950;
+    letter-spacing:-.03em;
+    color:var(--pp-text);
+  }
+
+  .nt-empty-sub{
+    margin-top:8px;
+    font-size:13px;
+    line-height:1.8;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .nt-pagination{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .nt-page-btn{
+    min-height:42px;
+    padding:0 15px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:950;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+  }
+
+  .nt-page-meta{
+    min-height:42px;
+    padding:0 16px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    font-weight:950;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-muted);
+  }
+
+  @keyframes ntPulse{
+    0%{transform:scale(1); box-shadow:0 0 0 0 rgba(34,197,94,.25);}
+    70%{transform:scale(1.04); box-shadow:0 0 0 10px rgba(34,197,94,0);}
+    100%{transform:scale(1); box-shadow:0 0 0 0 rgba(34,197,94,0);}
+  }
+
+  @media (max-width:1100px){
+    .nt-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+
+  @media (max-width:780px){
+    .nt-hero-top,
+    .nt-toolbar{
+      grid-template-columns:1fr;
+      align-items:start;
+    }
+
+    .nt-top-actions{justify-content:flex-start}
+    .nt-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .nt-card-head{grid-template-columns:auto minmax(0,1fr)}
+    .nt-card-side{grid-column:2;justify-items:start;min-width:0}
+    .nt-title{font-size:24px}
+  }
+
+  @media (max-width:520px){
+    .nt-stats{grid-template-columns:1fr}
+    .nt-card-actions{flex-direction:column}
+    .nt-link-btn,
+    .nt-inline-btn{justify-content:center;width:100%}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="nt-wrap">
+
+  <section class="nt-hero">
+    <div class="nt-hero-top">
+      <div class="nt-avatar"><i class="bi bi-bell-fill"></i></div>
+
+      <div class="nt-copy">
+        <div class="nt-kicker">
+          <i class="bi bi-broadcast"></i>
+          <span>Realtime notification center</span>
+        </div>
+        <div class="nt-title">Notifications</div>
+        <div class="nt-sub">
+          Hapa utaona actionable updates za messages, challenge updates, forum replies, announcements na taarifa za mfumo.
+        </div>
+      </div>
+
+      <div class="nt-top-actions">
+        {% if unread_only %}
+          <a href="{% url 'parents:notification-index' %}" class="nt-btn">
+            <i class="bi bi-list-ul"></i>
+            <span>Show all</span>
+          </a>
+        {% else %}
+          <a href="{% url 'parents:notification-index' %}?filter=unread" class="nt-btn">
+            <i class="bi bi-envelope-exclamation"></i>
+            <span>Unread only</span>
+          </a>
+        {% endif %}
+
+        <button type="button" class="nt-btn" id="ntRefreshBtn">
+          <i class="bi bi-arrow-clockwise"></i>
+          <span>Refresh</span>
+        </button>
+
+        <button type="button" class="nt-btn primary" id="ntMarkAllBtn">
+          <i class="bi bi-check2-all"></i>
+          <span>Mark all read</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="nt-stats">
+      <div class="nt-stat">
+        <div class="nt-stat-label">Bell unread</div>
+        <div class="nt-stat-value" id="ntStatBell">{{ notification_count|default:0 }}</div>
+        <div class="nt-stat-note">Actionable notifications only</div>
+      </div>
+
+      <div class="nt-stat">
+        <div class="nt-stat-label">Chats</div>
+        <div class="nt-stat-value" id="ntStatChats">{{ nav_chat_unread|default:nav_message_count|default:0 }}</div>
+        <div class="nt-stat-note">Receipt-based unread ya kweli</div>
+      </div>
+
+      <div class="nt-stat">
+        <div class="nt-stat-label">Challenges</div>
+        <div class="nt-stat-value" id="ntStatChallenges">{{ nav_challenge_unread|default:nav_challenge_count|default:0 }}</div>
+        <div class="nt-stat-note">Cases na challenge updates</div>
+      </div>
+
+      <div class="nt-stat">
+        <div class="nt-stat-label">Forum</div>
+        <div class="nt-stat-value" id="ntStatForums">{{ nav_forum_unread|default:nav_forum_count|default:0 }}</div>
+        <div class="nt-stat-note">Topics na replies mpya</div>
+      </div>
+
+      <div class="nt-stat">
+        <div class="nt-stat-label">Announcements</div>
+        <div class="nt-stat-value" id="ntStatAnnouncements">{{ nav_announcement_unread|default:nav_announcement_count|default:0 }}</div>
+        <div class="nt-stat-note">Matangazo na taarifa rasmi</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="nt-toolbar">
+    <div class="nt-search">
+      <i class="bi bi-search"></i>
+      <input type="text" id="ntSearchInput" placeholder="Search notifications by title or body">
+    </div>
+
+    <div class="nt-filter-wrap">
+      <button type="button" class="nt-filter active" data-nt-filter="all">All</button>
+      <button type="button" class="nt-filter" data-nt-filter="new_message">Messages</button>
+      <button type="button" class="nt-filter" data-nt-filter="challenge_update">Challenges</button>
+      <button type="button" class="nt-filter" data-nt-filter="forum_reply">Forum</button>
+      <button type="button" class="nt-filter" data-nt-filter="announcement">Announcements</button>
+      <button type="button" class="nt-filter" data-nt-filter="system">System</button>
+    </div>
+  </section>
+
+  <section class="nt-grid" id="ntGrid">
+    {% for item in notifications %}
+      <article
+        class="nt-card"
+        data-notification-id="{{ item.id }}"
+        data-category="{{ item.category }}"
+        data-event-key="{{ item.event_key|default:'' }}"
+        data-title="{{ item.title|lower }}"
+        data-body="{{ item.body|lower }}"
+        data-read="{% if item.is_read %}1{% else %}0{% endif %}"
+      >
+        <div class="nt-card-head">
+          <div class="nt-card-icon
+            {% if item.category == 'new_message' %}green
+            {% elif item.category == 'challenge_update' %}orange
+            {% elif item.category == 'announcement' %}red
+            {% elif item.category == 'forum_reply' %}cyan
+            {% endif %}
+          ">
+            {% if item.category == 'new_message' %}
+              <i class="bi bi-chat-left-dots-fill"></i>
+            {% elif item.category == 'message_read' %}
+              <i class="bi bi-check2-all"></i>
+            {% elif item.category == 'challenge_update' %}
+              <i class="bi bi-shield-exclamation"></i>
+            {% elif item.category == 'forum_reply' %}
+              <i class="bi bi-people-fill"></i>
+            {% elif item.category == 'announcement' %}
+              <i class="bi bi-megaphone-fill"></i>
+            {% elif item.category == 'result_published' %}
+              <i class="bi bi-award-fill"></i>
+            {% else %}
+              <i class="bi bi-bell-fill"></i>
+            {% endif %}
+          </div>
+
+          <div class="nt-card-main">
+            <div class="nt-card-title">{{ item.title }}</div>
+            <div class="nt-card-body">{{ item.body|default:"No extra details." }}</div>
+
+            <div class="nt-card-meta">
+              {% if item.category == 'new_message' %}
+                <span class="nt-pill green"><i class="bi bi-chat"></i><span>Message</span></span>
+              {% elif item.category == 'message_read' %}
+                <span class="nt-pill blue"><i class="bi bi-check2-all"></i><span>Read receipt</span></span>
+              {% elif item.category == 'challenge_update' %}
+                <span class="nt-pill orange"><i class="bi bi-shield-exclamation"></i><span>Challenge</span></span>
+              {% elif item.category == 'forum_reply' %}
+                <span class="nt-pill blue"><i class="bi bi-people"></i><span>Forum</span></span>
+              {% elif item.category == 'announcement' %}
+                <span class="nt-pill red"><i class="bi bi-megaphone"></i><span>Announcement</span></span>
+              {% elif item.category == 'result_published' %}
+                <span class="nt-pill green"><i class="bi bi-award"></i><span>Result</span></span>
+              {% else %}
+                <span class="nt-pill gray"><i class="bi bi-bell"></i><span>System</span></span>
+              {% endif %}
+
+              {% if item.is_read %}
+                <span class="nt-pill gray"><i class="bi bi-check-circle"></i><span>Read</span></span>
+              {% else %}
+                <span class="nt-pill green"><i class="bi bi-stars"></i><span>Unread</span></span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="nt-card-side">
+            <div class="nt-time">{{ item.created_at|date:"d M Y • H:i" }}</div>
+            {% if not item.is_read %}
+              <div class="nt-dot"></div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="nt-card-actions">
+          {% if item.action_url %}
+            <a href="{{ item.action_url }}" class="nt-link-btn primary">
+              <i class="bi bi-box-arrow-up-right"></i>
+              <span>Open</span>
+            </a>
+          {% endif %}
+
+          {% if not item.is_read %}
+            <form method="post" action="{% url 'parents:notification-mark-read' item.id %}" class="ntReadForm" data-form-id="{{ item.id }}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'parents:notification-index' %}{% if unread_only %}?filter=unread{% endif %}">
+              <button type="submit" class="nt-inline-btn">
+                <i class="bi bi-check2"></i>
+                <span>Mark read</span>
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <div class="nt-empty" id="ntEmptyState">
+        <div class="nt-empty-icon"><i class="bi bi-bell-slash-fill"></i></div>
+        <div class="nt-empty-title">No notifications</div>
+        <div class="nt-empty-sub">
+          {% if unread_only %}
+            Huna unread notifications kwa sasa.
+          {% else %}
+            Bado hakuna notification za kuonyesha.
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+
+  {% if page_obj.has_other_pages %}
+    <nav class="nt-pagination">
+      {% if page_obj.has_previous %}
+        <a
+          href="?page={{ page_obj.previous_page_number }}{% if unread_only %}&filter=unread{% endif %}"
+          class="nt-page-btn"
+        >
+          <i class="bi bi-arrow-left"></i>
+          <span>Previous</span>
+        </a>
+      {% endif %}
+
+      <div class="nt-page-meta">
+        Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+      </div>
+
+      {% if page_obj.has_next %}
+        <a
+          href="?page={{ page_obj.next_page_number }}{% if unread_only %}&filter=unread{% endif %}"
+          class="nt-page-btn"
+        >
+          <span>Next</span>
+          <i class="bi bi-arrow-right"></i>
+        </a>
+      {% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const grid = document.getElementById('ntGrid');
+  const searchInput = document.getElementById('ntSearchInput');
+  const filters = Array.from(document.querySelectorAll('.nt-filter'));
+  const refreshBtn = document.getElementById('ntRefreshBtn');
+  const markAllBtn = document.getElementById('ntMarkAllBtn');
+  const wsUrl = "{{ ws_notification_url|default:'/ws/parents/notifications/' }}";
+  const unreadOnly = {{ unread_only|yesno:"true,false" }};
+
+  const statBell = document.getElementById('ntStatBell');
+  const statChats = document.getElementById('ntStatChats');
+  const statChallenges = document.getElementById('ntStatChallenges');
+  const statForums = document.getElementById('ntStatForums');
+  const statAnnouncements = document.getElementById('ntStatAnnouncements');
+
+  let activeFilter = 'all';
+  let socket = null;
+  let reconnectTimer = null;
+  const seenKeys = new Set();
+
+  function safeInt(v){
+    const n = parseInt(v, 10);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function escapeHtml(value){
+    return String(value || '').replace(/[&<>\"']/g, function(s){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[s];
+    });
+  }
+
+  function iconMeta(category){
+    if (category === 'new_message') return {klass:'green', icon:'bi bi-chat-left-dots-fill', label:'Message'};
+    if (category === 'message_read') return {klass:'', icon:'bi bi-check2-all', label:'Read receipt'};
+    if (category === 'challenge_update') return {klass:'orange', icon:'bi bi-shield-exclamation', label:'Challenge'};
+    if (category === 'forum_reply') return {klass:'cyan', icon:'bi bi-people-fill', label:'Forum'};
+    if (category === 'announcement') return {klass:'red', icon:'bi bi-megaphone-fill', label:'Announcement'};
+    if (category === 'result_published') return {klass:'green', icon:'bi bi-award-fill', label:'Result'};
+    return {klass:'', icon:'bi bi-bell-fill', label:'System'};
+  }
+
+  function updateGlobalBadge(el, count){
+    if (!el) return;
+    const num = Math.max(0, safeInt(count));
+    if (num > 0){
+      el.style.display = 'flex';
+      el.textContent = num > 99 ? '99+' : String(num);
+      el.dataset.count = String(num);
+    } else {
+      el.style.display = 'none';
+      el.textContent = '0';
+      el.dataset.count = '0';
+    }
+  }
+
+  function updateGlobalSide(el, count){
+    if (!el) return;
+    const num = Math.max(0, safeInt(count));
+    if (num > 0){
+      el.hidden = false;
+      el.textContent = num > 99 ? '99+' : String(num);
+    } else {
+      el.hidden = true;
+      el.textContent = '0';
+    }
+  }
+
+  function applyCounts(counts){
+    if (!counts) return;
+
+    const bell = (typeof counts.unread_total !== 'undefined') ? counts.unread_total : counts.unread;
+    const chats = counts.chat_unread;
+    const challenges = counts.challenge_unread;
+    const forums = counts.forum_unread;
+    const announcements = counts.announcement_unread;
+
+    if (typeof bell !== 'undefined'){
+      if (statBell) statBell.textContent = String(Math.max(0, safeInt(bell)));
+      updateGlobalBadge(document.getElementById('ppNotificationBadge'), bell);
+      updateGlobalSide(document.getElementById('ppSideNotificationCount'), bell);
+      const sideInline = document.getElementById('ppSideNotifInline');
+      const summary = document.getElementById('ppNotifSummaryTotal');
+      if (sideInline) sideInline.textContent = String(Math.max(0, safeInt(bell)));
+      if (summary) summary.textContent = String(Math.max(0, safeInt(bell)));
+    }
+
+    if (typeof chats !== 'undefined'){
+      if (statChats) statChats.textContent = String(Math.max(0, safeInt(chats)));
+      updateGlobalBadge(document.getElementById('ppMessageBadge'), chats);
+      updateGlobalBadge(document.getElementById('ppInboxBadge'), chats);
+      updateGlobalSide(document.getElementById('ppSideMessageCount'), chats);
+      const sideUnread = document.getElementById('ppSideUnreadInline');
+      const inboxSummary = document.getElementById('ppInboxSummaryTotal');
+      const notifSummaryChats = document.getElementById('ppNotifSummaryChats');
+      const liveDot = document.getElementById('ppLiveDot');
+      if (sideUnread) sideUnread.textContent = String(Math.max(0, safeInt(chats)));
+      if (inboxSummary) inboxSummary.textContent = String(Math.max(0, safeInt(chats)));
+      if (notifSummaryChats) notifSummaryChats.textContent = String(Math.max(0, safeInt(chats)));
+      if (liveDot) liveDot.style.display = safeInt(chats) > 0 ? 'none' : 'block';
+    }
+
+    if (typeof challenges !== 'undefined'){
+      if (statChallenges) statChallenges.textContent = String(Math.max(0, safeInt(challenges)));
+      updateGlobalSide(document.getElementById('ppSideChallengeCount'), challenges);
+      const side = document.getElementById('ppSideChallengeInline');
+      const summary = document.getElementById('ppNotifSummaryChallenges');
+      if (side) side.textContent = String(Math.max(0, safeInt(challenges)));
+      if (summary) summary.textContent = String(Math.max(0, safeInt(challenges)));
+    }
+
+    if (typeof forums !== 'undefined'){
+      if (statForums) statForums.textContent = String(Math.max(0, safeInt(forums)));
+      updateGlobalBadge(document.getElementById('ppForumBadge'), forums);
+      updateGlobalSide(document.getElementById('ppSideForumCount'), forums);
+      const summary = document.getElementById('ppInboxSummaryForum');
+      if (summary) summary.textContent = String(Math.max(0, safeInt(forums)));
+    }
+
+    if (typeof announcements !== 'undefined'){
+      if (statAnnouncements) statAnnouncements.textContent = String(Math.max(0, safeInt(announcements)));
+      updateGlobalSide(document.getElementById('ppSideAnnouncementCount'), announcements);
+      const notifSummary = document.getElementById('ppNotifSummaryAnnouncements');
+      const inboxSummary = document.getElementById('ppInboxSummaryAnnouncements');
+      if (notifSummary) notifSummary.textContent = String(Math.max(0, safeInt(announcements)));
+      if (inboxSummary) inboxSummary.textContent = String(Math.max(0, safeInt(announcements)));
+    }
+  }
+
+  function applyFilterAndSearch(){
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    const cards = Array.from(grid.querySelectorAll('.nt-card'));
+    let visibleCount = 0;
+
+    cards.forEach(function(card){
+      const category = card.dataset.category || '';
+      const title = card.dataset.title || '';
+      const body = card.dataset.body || '';
+
+      const matchesFilter = activeFilter === 'all' || category === activeFilter;
+      const matchesSearch = !q || title.includes(q) || body.includes(q);
+
+      const show = matchesFilter && matchesSearch;
+      card.style.display = show ? '' : 'none';
+      if (show) visibleCount += 1;
+    });
+
+    const empty = document.getElementById('ntClientEmpty');
+    if (empty) empty.remove();
+
+    if (visibleCount < 1 && !document.getElementById('ntEmptyState')){
+      const node = document.createElement('div');
+      node.className = 'nt-empty';
+      node.id = 'ntClientEmpty';
+      node.innerHTML = `
+        <div class="nt-empty-icon"><i class="bi bi-search"></i></div>
+        <div class="nt-empty-title">No matching notifications</div>
+        <div class="nt-empty-sub">Badili filter au text ya search kisha jaribu tena.</div>
+      `;
+      grid.appendChild(node);
+    }
+  }
+
+  filters.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      filters.forEach(function(item){ item.classList.remove('active'); });
+      this.classList.add('active');
+      activeFilter = this.dataset.ntFilter || 'all';
+      applyFilterAndSearch();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilterAndSearch);
+
+  function markCardRead(id){
+    const card = grid.querySelector('[data-notification-id="' + String(id) + '"]');
+    if (!card) return;
+
+    card.dataset.read = '1';
+    const dot = card.querySelector('.nt-dot');
+    if (dot) dot.remove();
+
+    const readForm = card.querySelector('.ntReadForm');
+    if (readForm) readForm.remove();
+
+    const pills = card.querySelector('.nt-card-meta');
+    if (pills){
+      const unreadPill = pills.querySelector('.nt-pill.green');
+      if (unreadPill && unreadPill.textContent.toLowerCase().includes('unread')){
+        unreadPill.className = 'nt-pill gray';
+        unreadPill.innerHTML = '<i class="bi bi-check-circle"></i><span>Read</span>';
+      }
+    }
+
+    if (unreadOnly){
+      card.style.display = 'none';
+    }
+  }
+
+  async function postForm(url, payload){
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRFToken': csrftoken,
+        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        'Accept': 'application/json'
+      },
+      body: new URLSearchParams(payload || {}).toString(),
+      credentials: 'same-origin'
+    });
+
+    const data = await response.json().catch(function(){ return null; });
+    if (!response.ok || !data || !data.ok){
+      throw new Error((data && data.message) ? data.message : 'Request failed.');
+    }
+    return data;
+  }
+
+  grid.addEventListener('submit', async function(e){
+    const form = e.target.closest('.ntReadForm');
+    if (!form) return;
+    e.preventDefault();
+
+    const id = form.dataset.formId;
+    try{
+      const data = await postForm(form.action, {next: window.location.pathname + window.location.search});
+      markCardRead(id);
+      applyCounts(data.counts || {});
+      applyFilterAndSearch();
+    }catch(err){}
+  });
+
+  markAllBtn?.addEventListener('click', async function(){
+    try{
+      const url = "{% url 'parents:notification-mark-all-read' %}";
+      const data = await postForm(url, {next: window.location.pathname + window.location.search});
+
+      Array.from(grid.querySelectorAll('.nt-card')).forEach(function(card){
+        const id = card.dataset.notificationId;
+        if (id) markCardRead(id);
+      });
+
+      applyCounts(data.counts || {});
+      applyFilterAndSearch();
+    }catch(err){}
+  });
+
+  refreshBtn?.addEventListener('click', function(){
+    if (socket && socket.readyState === WebSocket.OPEN){
+      socket.send(JSON.stringify({action:'sync_counts'}));
+    } else {
+      window.location.reload();
+    }
+  });
+
+  function prependNotificationCard(notification){
+    if (!notification || !grid) return;
+    const key = notification.event_key || (notification.category + '-' + notification.id);
+    if (seenKeys.has(key)) return;
+    seenKeys.add(key);
+
+    const existing = grid.querySelector('[data-notification-id="' + String(notification.id) + '"]');
+    if (existing) existing.remove();
+
+    const meta = iconMeta(notification.category);
+    const article = document.createElement('article');
+    article.className = 'nt-card';
+    article.dataset.notificationId = String(notification.id || '');
+    article.dataset.category = notification.category || '';
+    article.dataset.eventKey = key;
+    article.dataset.title = String(notification.title || '').toLowerCase();
+    article.dataset.body = String(notification.body || '').toLowerCase();
+    article.dataset.read = notification.is_read ? '1' : '0';
+
+    article.innerHTML = `
+      <div class="nt-card-head">
+        <div class="nt-card-icon ${meta.klass}">
+          <i class="${meta.icon}"></i>
+        </div>
+
+        <div class="nt-card-main">
+          <div class="nt-card-title">${escapeHtml(notification.title || 'Notification')}</div>
+          <div class="nt-card-body">${escapeHtml(notification.body || 'No extra details.')}</div>
+
+          <div class="nt-card-meta">
+            <span class="nt-pill ${meta.klass === 'green' ? 'green' : (meta.klass === 'orange' ? 'orange' : (meta.klass === 'red' ? 'red' : (meta.klass === 'cyan' ? 'blue' : 'gray')))}">
+              <i class="${meta.icon}"></i><span>${escapeHtml(meta.label)}</span>
+            </span>
+            ${notification.is_read
+              ? '<span class="nt-pill gray"><i class="bi bi-check-circle"></i><span>Read</span></span>'
+              : '<span class="nt-pill green"><i class="bi bi-stars"></i><span>Unread</span></span>'
+            }
+          </div>
+        </div>
+
+        <div class="nt-card-side">
+          <div class="nt-time">Now</div>
+          ${notification.is_read ? '' : '<div class="nt-dot"></div>'}
+        </div>
+      </div>
+
+      <div class="nt-card-actions">
+        ${notification.action_url ? `
+          <a href="${escapeHtml(notification.action_url)}" class="nt-link-btn primary">
+            <i class="bi bi-box-arrow-up-right"></i>
+            <span>Open</span>
+          </a>
+        ` : ''}
+
+        ${notification.is_read ? '' : `
+          <form method="post" action="/parents/notifications/${notification.id}/mark-read/" class="ntReadForm" data-form-id="${notification.id}">
+            <button type="submit" class="nt-inline-btn">
+              <i class="bi bi-check2"></i>
+              <span>Mark read</span>
+            </button>
+          </form>
+        `}
+      </div>
+    `;
+
+    const serverEmpty = document.getElementById('ntEmptyState');
+    if (serverEmpty) serverEmpty.remove();
+    const clientEmpty = document.getElementById('ntClientEmpty');
+    if (clientEmpty) clientEmpty.remove();
+
+    grid.prepend(article);
+    applyFilterAndSearch();
+  }
+
+  function connectSocket(){
+    if (!wsUrl) return;
+
+    try{
+      const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+      socket = new WebSocket(scheme + '://' + window.location.host + wsUrl);
+
+      socket.onclose = function(){
+        reconnectTimer = setTimeout(connectSocket, 2500);
+      };
+
+      socket.onmessage = function(event){
+        try{
+          const data = JSON.parse(event.data || '{}');
+
+          if (data.type === 'connection.ok'){
+            applyCounts(data);
+            if (Array.isArray(data.latest)){
+              data.latest.slice().reverse().forEach(function(item){
+                if (!grid.querySelector('[data-notification-id="' + String(item.id) + '"]')){
+                  seenKeys.add(item.event_key || (item.category + '-' + item.id));
+                }
+              });
+            }
+            return;
+          }
+
+          if (data.type === 'notification.push' && data.notification){
+            applyCounts(data.counts || {});
+            prependNotificationCard(data.notification);
+            return;
+          }
+
+          if (data.type === 'notification.read'){
+            applyCounts(data.counts || {});
+            if (typeof data.notification_id !== 'undefined'){
+              markCardRead(data.notification_id);
+            }
+            applyFilterAndSearch();
+            return;
+          }
+
+          if (data.type === 'notification.read.ack'){
+            applyCounts(data.counts || {});
+            if (typeof data.notification_id !== 'undefined'){
+              markCardRead(data.notification_id);
+            }
+            applyFilterAndSearch();
+            return;
+          }
+
+          if (data.type === 'notification.read_all.ack' || data.type === 'notification.counts'){
+            applyCounts(data.counts || data);
+            return;
+          }
+        }catch(err){}
+      };
+    }catch(err){}
+  }
+
+  connectSocket();
+  applyFilterAndSearch();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,697 @@
+{% extends "academic/base.html" %}
+{% load static humanize %}
+{% block title %}Academic • Student Result • {{ student_name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .sdt-shell{
+    --sdt-text:#0f172a;
+    --sdt-muted:#64748b;
+    --sdt-line:#e2e8f0;
+    --sdt-soft:#f8fafc;
+    --sdt-blue:#1d4ed8;
+    --sdt-indigo:#4338ca;
+    --sdt-cyan:#0891b2;
+    --sdt-green:#15803d;
+    --sdt-orange:#c2410c;
+    --sdt-red:#b91c1c;
+    --sdt-shadow:0 12px 28px rgba(15,23,42,.06);
+    --sdt-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--sdt-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .sdt-shell{
+    --sdt-text:#e5e7eb;
+    --sdt-muted:#94a3b8;
+    --sdt-line:rgba(255,255,255,.10);
+    --sdt-soft:#111827;
+    --sdt-shadow:0 16px 34px rgba(0,0,0,.28);
+    --sdt-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .sdt-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    padding:16px 18px;
+    margin-bottom:10px;
+    color:#fff;
+    box-shadow:var(--sdt-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+  }
+
+  .sdt-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .sdt-title{
+    font-size:22px;
+    font-weight:800;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .sdt-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .sdt-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .sdt-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+  }
+
+  .sdt-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .sdt-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.54rem .92rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+  }
+
+  .sdt-btn-soft{
+    background:rgba(255,255,255,.08)!important;
+    border:1px solid rgba(255,255,255,.22)!important;
+    color:#eff6ff!important;
+  }
+
+  .sdt-btn-green{
+    background:linear-gradient(135deg,#22c55e,#16a34a)!important;
+    border:none!important;
+    color:#fff!important;
+  }
+
+  .sdt-kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .sdt-kpi{
+    border:1px solid var(--sdt-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--sdt-shadow);
+    padding:12px;
+  }
+
+  html[data-theme="dark"] .sdt-kpi{
+    background:#0f172a;
+  }
+
+  .sdt-kpi-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--sdt-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .sdt-kpi-value{
+    font-size:20px;
+    font-weight:800;
+    line-height:1.05;
+  }
+
+  .sdt-kpi-sub{
+    margin-top:4px;
+    font-size:11px;
+    color:var(--sdt-muted);
+    font-weight:700;
+  }
+
+  .sdt-grid-2{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .sdt-card{
+    border:1px solid var(--sdt-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--sdt-shadow);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .sdt-card{
+    background:#0f172a;
+  }
+
+  .sdt-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--sdt-line);
+    background:var(--sdt-soft);
+  }
+
+  .sdt-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+  }
+
+  .sdt-card-sub{
+    font-size:11px;
+    color:var(--sdt-muted);
+    margin-top:3px;
+    font-weight:700;
+  }
+
+  .sdt-card-body{
+    padding:12px;
+  }
+
+  .sdt-meta-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .sdt-meta-box{
+    border:1px solid var(--sdt-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--sdt-shadow);
+    padding:12px;
+  }
+
+  html[data-theme="dark"] .sdt-meta-box{
+    background:#0f172a;
+  }
+
+  .sdt-meta-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--sdt-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .sdt-meta-value{
+    font-size:13px;
+    font-weight:800;
+    color:var(--sdt-text);
+    line-height:1.35;
+  }
+
+  .sdt-main{
+    display:grid;
+    grid-template-columns:minmax(0,1.6fr) minmax(320px,.95fr);
+    gap:10px;
+  }
+
+  .sdt-table-wrap{
+    overflow:auto;
+  }
+
+  .sdt-table{
+    width:100%;
+    min-width:700px;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+
+  .sdt-table thead th{
+    text-transform:uppercase;
+    font-size:10px;
+    font-weight:800;
+    padding:10px 8px;
+    border-bottom:1px solid var(--sdt-line);
+    background:linear-gradient(90deg,#1d4ed8 0,#22c55e 50%,#06b6d4 100%);
+    color:#fff;
+    white-space:nowrap;
+    text-align:left;
+  }
+
+  .sdt-table tbody td{
+    padding:11px 8px;
+    border-bottom:1px solid var(--sdt-line);
+    vertical-align:middle;
+  }
+
+  .sdt-table tbody tr:hover{
+    background:#f8fbff;
+  }
+
+  html[data-theme="dark"] .sdt-table tbody tr:hover{
+    background:#111827;
+  }
+
+  .sdt-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 8px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .sdt-badge-blue{ background:#dbeafe; color:#1d4ed8; border-color:#bfdbfe; }
+  .sdt-badge-green{ background:#dcfce7; color:#166534; border-color:#bbf7d0; }
+  .sdt-badge-orange{ background:#ffedd5; color:#9a3412; border-color:#fdba74; }
+  .sdt-badge-red{ background:#fee2e2; color:#b91c1c; border-color:#fecaca; }
+  .sdt-badge-gray{ background:#f8fafc; color:#475569; border-color:#e2e8f0; }
+
+  .sdt-rank-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .sdt-rank-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:10px 12px;
+    border:1px solid var(--sdt-line);
+    border-radius:12px;
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .sdt-rank-item{
+    background:#111827;
+  }
+
+  .sdt-rank-item.active{
+    background:#eef2ff;
+    border-color:#c7d2fe;
+  }
+
+  html[data-theme="dark"] .sdt-rank-item.active{
+    background:#1e293b;
+  }
+
+  .sdt-rank-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+
+  .sdt-rank-pos{
+    width:34px;
+    height:34px;
+    border-radius:10px;
+    display:grid;
+    place-items:center;
+    font-size:11px;
+    font-weight:800;
+    background:#dbeafe;
+    color:#1d4ed8;
+    flex:0 0 auto;
+  }
+
+  .sdt-rank-name{
+    font-size:12px;
+    font-weight:800;
+    color:var(--sdt-text);
+    line-height:1.2;
+  }
+
+  .sdt-rank-sub{
+    margin-top:2px;
+    font-size:10px;
+    color:var(--sdt-muted);
+    font-weight:700;
+  }
+
+  .sdt-rank-score{
+    font-size:12px;
+    font-weight:800;
+    color:var(--sdt-text);
+    white-space:nowrap;
+  }
+
+  .sdt-summary-list{
+    display:grid;
+    gap:8px;
+  }
+
+  .sdt-summary-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    border:1px solid var(--sdt-line);
+    border-radius:12px;
+    padding:10px 12px;
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .sdt-summary-row{
+    background:#111827;
+  }
+
+  .sdt-summary-key{
+    font-size:11px;
+    color:var(--sdt-muted);
+    font-weight:700;
+  }
+
+  .sdt-summary-val{
+    font-size:12px;
+    color:var(--sdt-text);
+    font-weight:800;
+    text-align:right;
+  }
+
+  .sdt-empty{
+    text-align:center;
+    padding:20px;
+    color:var(--sdt-muted);
+    font-weight:700;
+    font-size:12px;
+  }
+
+  @media (max-width: 1200px){
+    .sdt-meta-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 992px){
+    .sdt-kpi-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .sdt-main{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 768px){
+    .sdt-grid-2,
+    .sdt-meta-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 560px){
+    .sdt-kpi-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media print{
+    .sdt-actions,
+    #btnPrint{
+      display:none !important;
+    }
+
+    .sdt-card,
+    .sdt-kpi,
+    .sdt-meta-box,
+    .sdt-hero{
+      box-shadow:none !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 sdt-shell">
+
+  <section class="sdt-hero">
+    <div class="sdt-hero-row">
+      <div>
+        <h1 class="sdt-title"><i class="bi bi-person-vcard me-1"></i> STUDENT RESULT DETAIL</h1>
+        <p class="sdt-sub">
+          {{ student_name }}
+          {% if student_class %} • {{ student_class.name }}{% endif %}
+          • {{ window.session }} • {{ window.term }} • {{ window.name|default:window.exam_type }}
+        </p>
+
+        <div class="sdt-chip-row">
+          <span class="sdt-chip"><i class="bi bi-trophy"></i> Position: <strong>{% if summary.position %}{{ summary.position }}{% else %}—{% endif %}/{{ summary.class_size|default:0 }}</strong></span>
+          <span class="sdt-chip"><i class="bi bi-calculator"></i> Total: <strong>{{ summary.total_score|floatformat:"-2" }}</strong></span>
+          <span class="sdt-chip"><i class="bi bi-speedometer2"></i> Average: <strong>{{ summary.average|floatformat:"-2" }}</strong></span>
+          <span class="sdt-chip"><i class="bi bi-award"></i> Grade: <strong>{{ summary.letter|default:"—" }}</strong></span>
+          <span class="sdt-chip"><i class="bi bi-check2-circle"></i> Passed: <strong>{{ summary.passed_count }}/{{ summary.subject_count }}</strong></span>
+        </div>
+      </div>
+
+      <div class="sdt-actions">
+        <a href="{% url 'academic:dashboard' %}" class="btn sdt-btn sdt-btn-soft">
+          <i class="bi bi-house"></i> Dashboard
+        </a>
+        <a href="{{ back_url }}" class="btn sdt-btn sdt-btn-soft">
+          <i class="bi bi-arrow-left"></i> Class Results
+        </a>
+        <button type="button" id="btnPrint" class="btn sdt-btn sdt-btn-green">
+          <i class="bi bi-printer"></i> Print
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="sdt-kpi-grid">
+    <div class="sdt-kpi">
+      <div class="sdt-kpi-label">Position</div>
+      <div class="sdt-kpi-value">{% if summary.position %}{{ summary.position }}{% else %}—{% endif %}</div>
+      <div class="sdt-kpi-sub">Out of {{ summary.class_size|default:0 }} students</div>
+    </div>
+
+    <div class="sdt-kpi">
+      <div class="sdt-kpi-label">Total Score</div>
+      <div class="sdt-kpi-value">{{ summary.total_score|floatformat:"-2" }}</div>
+      <div class="sdt-kpi-sub">{{ summary.subject_count|default:0 }} subjects counted</div>
+    </div>
+
+    <div class="sdt-kpi">
+      <div class="sdt-kpi-label">Overall Average</div>
+      <div class="sdt-kpi-value">{{ summary.average|floatformat:"-2" }}</div>
+      <div class="sdt-kpi-sub">Overall performance</div>
+    </div>
+
+    <div class="sdt-kpi">
+      <div class="sdt-kpi-label">Final Grade</div>
+      <div class="sdt-kpi-value">{{ summary.letter|default:"—" }}</div>
+      <div class="sdt-kpi-sub">{{ summary.remark|default:"—" }}</div>
+    </div>
+  </div>
+
+  <div class="sdt-meta-grid">
+    <div class="sdt-meta-box">
+      <span class="sdt-meta-label">Student</span>
+      <div class="sdt-meta-value">{{ student_name }}</div>
+    </div>
+
+    <div class="sdt-meta-box">
+      <span class="sdt-meta-label">Class</span>
+      <div class="sdt-meta-value">{% if student_class %}{{ student_class.name }}{% else %}—{% endif %}</div>
+    </div>
+
+    <div class="sdt-meta-box">
+      <span class="sdt-meta-label">Class Teacher</span>
+      <div class="sdt-meta-value">{% if class_teacher %}{{ class_teacher }}{% else %}—{% endif %}</div>
+    </div>
+
+    <div class="sdt-meta-box">
+      <span class="sdt-meta-label">Total Points</span>
+      <div class="sdt-meta-value">{{ summary.total_points|floatformat:"-2" }}</div>
+    </div>
+  </div>
+
+  <div class="sdt-main">
+    <section class="sdt-card">
+      <div class="sdt-card-head">
+        <div>
+          <h3><i class="bi bi-table me-1"></i> Subject Results</h3>
+          <div class="sdt-card-sub">Performance breakdown by subject</div>
+        </div>
+      </div>
+
+      <div class="sdt-card-body">
+        <div class="sdt-table-wrap">
+          <table class="sdt-table">
+            <thead>
+              <tr>
+                <th style="width:55px;">#</th>
+                <th>Subject</th>
+                <th style="width:110px;">Score</th>
+                <th style="width:90px;">Grade</th>
+                <th style="width:90px;">Points</th>
+                <th style="width:140px;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in subject_rows %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><strong>{{ row.subject.name }}</strong></td>
+                <td>{{ row.score|floatformat:"-2" }}</td>
+                <td>
+                  {% if row.letter == 'A' %}
+                    <span class="sdt-badge sdt-badge-green">A</span>
+                  {% elif row.letter == 'B' %}
+                    <span class="sdt-badge sdt-badge-blue">B</span>
+                  {% elif row.letter == 'C' %}
+                    <span class="sdt-badge sdt-badge-orange">C</span>
+                  {% elif row.letter == 'D' %}
+                    <span class="sdt-badge sdt-badge-orange">D</span>
+                  {% elif row.letter == 'E' or row.letter == 'F' %}
+                    <span class="sdt-badge sdt-badge-red">{{ row.letter }}</span>
+                  {% else %}
+                    <span class="sdt-badge sdt-badge-gray">—</span>
+                  {% endif %}
+                </td>
+                <td>{{ row.points|floatformat:"-2" }}</td>
+                <td>
+                  {% if row.letter == 'A' or row.letter == 'B' %}
+                    <span class="sdt-badge sdt-badge-green">{{ row.status|default:"Very Good" }}</span>
+                  {% elif row.letter == 'C' or row.letter == 'D' %}
+                    <span class="sdt-badge sdt-badge-orange">{{ row.status|default:"Average" }}</span>
+                  {% elif row.letter == 'E' or row.letter == 'F' %}
+                    <span class="sdt-badge sdt-badge-red">{{ row.status|default:"Fail" }}</span>
+                  {% else %}
+                    <span class="sdt-badge sdt-badge-gray">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="6" class="sdt-empty">No subject results found for this student.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="sdt-grid-2" style="grid-template-columns:1fr; gap:10px;">
+      <section class="sdt-card">
+        <div class="sdt-card-head">
+          <div>
+            <h3><i class="bi bi-bar-chart-line me-1"></i> Simple Analytics</h3>
+            <div class="sdt-card-sub">Compact result summary</div>
+          </div>
+        </div>
+
+        <div class="sdt-card-body">
+          <div class="sdt-summary-list">
+            <div class="sdt-summary-row">
+              <div class="sdt-summary-key">Passed subjects</div>
+              <div class="sdt-summary-val">{{ summary.passed_count }} / {{ summary.subject_count }}</div>
+            </div>
+            <div class="sdt-summary-row">
+              <div class="sdt-summary-key">Failed subjects</div>
+              <div class="sdt-summary-val">{{ summary.failed_count }} / {{ summary.subject_count }}</div>
+            </div>
+            <div class="sdt-summary-row">
+              <div class="sdt-summary-key">Subject pass rate</div>
+              <div class="sdt-summary-val">{{ summary.pass_rate|floatformat:"-2" }}%</div>
+            </div>
+            <div class="sdt-summary-row">
+              <div class="sdt-summary-key">Class average</div>
+              <div class="sdt-summary-val">{{ summary.class_average|floatformat:"-2" }}</div>
+            </div>
+            <div class="sdt-summary-row">
+              <div class="sdt-summary-key">Top class average</div>
+              <div class="sdt-summary-val">{{ summary.class_top_average|floatformat:"-2" }}</div>
+            </div>
+            <div class="sdt-summary-row">
+              <div class="sdt-summary-key">Difference from class average</div>
+              <div class="sdt-summary-val">
+                {% if summary.performance_delta >= 0 %}
+                  +{{ summary.performance_delta|floatformat:"-2" }}
+                {% else %}
+                  {{ summary.performance_delta|floatformat:"-2" }}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sdt-card">
+        <div class="sdt-card-head">
+          <div>
+            <h3><i class="bi bi-people me-1"></i> Top 5 in Class</h3>
+            <div class="sdt-card-sub">Current student highlighted</div>
+          </div>
+        </div>
+
+        <div class="sdt-card-body">
+          {% if top_students %}
+          <div class="sdt-rank-list">
+            {% for item in top_students %}
+            <div class="sdt-rank-item {% if item.is_current %}active{% endif %}">
+              <div class="sdt-rank-left">
+                <div class="sdt-rank-pos">{{ item.position }}</div>
+                <div style="min-width:0;">
+                  <div class="sdt-rank-name">{{ item.name }}</div>
+                  <div class="sdt-rank-sub">
+                    {% if item.is_current %}
+                      Current student
+                    {% else %}
+                      Grade {{ item.letter|default:"—" }}
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+              <div class="sdt-rank-score">{{ item.average|floatformat:"-2" }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="sdt-empty">No class ranking data available.</div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('btnPrint')?.addEventListener('click', () => window.print());
+</script>
+{% endblock %}

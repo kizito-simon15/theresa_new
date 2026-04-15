@@ -1,0 +1,332 @@
+{% load static humanize %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Expense Sheet #{{ obj.id }}</title>
+
+<style>
+/* ───────────── PAGE / ORIENTATION / FOOTER ───────────── */
+@page{
+  size: {% if orientation == "landscape" %}A4 landscape{% else %}A4{% endif %};
+  margin: 16mm 16mm 20mm;
+  @bottom-left  { content: element(footerL) }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-size:9px; color:#444;
+  }
+}
+
+html,body{
+  font: 400 13px/1.55 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color:#111;
+  background:#fff;
+}
+*{ box-sizing:border-box }
+
+/* WRAPPER (simple frame, no gray box) */
+.wrap{
+  max-width: 820px;
+  margin: 0 auto;
+  border:1px solid #111;
+  border-radius:12px;
+  padding:24px 28px 18px;
+}
+
+/* ───────────── HEADER (LOGO + SCHOOL + STATUS) ───────────── */
+.header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.header img{
+  width:40px;
+  height:40px;
+  object-fit:cover;
+  border-radius:8px;
+}
+.header-main{
+  flex:1 1 auto;
+}
+.title{
+  margin:0;
+  font-weight:800;
+  letter-spacing:.04em;
+  font-size:16px;
+  text-transform:uppercase;
+}
+.subtitle{
+  margin-top:2px;
+  font-size:11px;
+}
+.header-right{
+  text-align:right;
+  font-size:11px;
+}
+.status{
+  display:inline-block;
+  margin-top:2px;
+  padding:3px 8px;
+  border-radius:999px;
+  border:1px solid #000;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.08em;
+}
+
+/* main title */
+.h1{
+  margin:10px 0 6px;
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:.05em;
+}
+.rule{
+  height:0;
+  border:0;
+  border-top:2px solid #000;
+  margin:10px 0 14px;
+}
+
+/* Meta table */
+.meta{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12.2px;
+  margin-bottom:10px;
+}
+.meta th{
+  width:160px;
+  text-align:left;
+  font-weight:600;
+  padding:5px 10px 5px 0;
+  white-space:nowrap;
+}
+.meta td{
+  padding:5px 0;
+  border-bottom:1px dotted #777;
+}
+
+/* Lines table */
+.tbl{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12.1px;
+  margin-top:6px;
+}
+.tbl th,
+.tbl td{
+  padding:6px 8px;
+  border:1px solid #000;
+  vertical-align:top;
+}
+.tbl thead th{
+  font-weight:800;
+  border-bottom-width:2px;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+.right{text-align:right;}
+.wrapw{word-break:break-word;}
+
+.tbl col.sno{width:44px}
+.tbl col.date{width:96px}
+.tbl col.qty{width:58px}
+.tbl col.unit{width:70px}
+.tbl col.price{width:98px}
+.tbl col.total{width:110px}
+
+/* Notes + signatures */
+.note{
+  margin:12px 0 6px;
+  padding:8px 0;
+  border-top:1px solid #000;
+  border-bottom:1px solid #000;
+  font-size:12px;
+}
+.sign{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin-top:12px;
+}
+.sigbox{
+  padding-top:8px;
+  border-top:2px solid #000;
+  font-size:11.2px;
+}
+.siglbl{
+  font-weight:700;
+}
+
+/* Footer running element */
+.footer{
+  position: running(footerL);
+  font-size:9px;
+  color:#444;
+  margin-top:10px;
+}
+.sep{margin:0 6px;}
+</style>
+</head>
+<body>
+<section class="wrap">
+
+  <!-- Header -->
+  <header class="header">
+    <img src="{% static 'img/school-logo.jpg' %}" alt="Logo">
+    <div class="header-main">
+      <h1 class="title">St. Avila Secondary School</h1>
+      <div class="subtitle">Finance · Expense Sheet</div>
+    </div>
+    <div class="header-right">
+      <div>Generated {% now "d M Y" %}</div>
+      <div class="status">
+        {% with s=obj.get_status_display|upper %}
+          {{ s }}
+        {% endwith %}
+      </div>
+    </div>
+  </header>
+
+  <hr class="rule">
+
+  <!-- Title -->
+  <div class="h1">Expense Sheet #{{ obj.id }}</div>
+
+  <!-- Meta -->
+  <table class="meta">
+    <tr>
+      <th>Budget</th>
+      <td>
+        {% if obj.budget %}
+          {{ obj.budget.name }}
+        {% else %}
+          Not linked (request only)
+        {% endif %}
+      </td>
+    </tr>
+    <tr><th>Budget line</th> <td>{{ obj.budget_line.name }}</td></tr>
+    <tr><th>Created</th>     <td>{{ obj.created|date:"d M Y, H:i" }}</td></tr>
+    <tr>
+      <th>Prepared by</th>
+      <td>
+        {% if obj.created_by %}
+          {{ obj.created_by.get_full_name|default:obj.created_by.username }}
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+
+    {% if obj.submitted_at %}
+      <tr>
+        <th>Submitted on</th>
+        <td>{{ obj.submitted_at|date:"d M Y, H:i" }}</td>
+      </tr>
+    {% endif %}
+
+    {% if obj.approved_by %}
+      <tr>
+        <th>{% if obj.get_status_display|lower == 'rejected' %}Rejected by{% else %}Approved by{% endif %}</th>
+        <td>{{ obj.approved_by.get_full_name|default:obj.approved_by.username }}</td>
+      </tr>
+    {% endif %}
+
+    {% if obj.approved_at %}
+      <tr>
+        <th>{% if obj.get_status_display|lower == 'rejected' %}Rejected on{% else %}Approved on{% endif %}</th>
+        <td>{{ obj.approved_at|date:"d M Y, H:i" }}</td>
+      </tr>
+    {% endif %}
+
+    {% if obj.purchased_at %}
+      <tr>
+        <th>Marked purchased</th>
+        <td>
+          {{ obj.purchased_at|date:"d M Y, H:i" }}
+          {% if obj.purchased_by %}
+            by {{ obj.purchased_by.get_full_name|default:obj.purchased_by.username }}
+          {% endif %}
+        </td>
+      </tr>
+    {% endif %}
+  </table>
+
+  <!-- Lines -->
+  <table class="tbl">
+    <colgroup>
+      <col class="sno"><col class="date"><col><col class="qty">
+      <col class="unit"><col class="price"><col class="total">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>S/N</th>
+        <th>Date</th>
+        <th>Item</th>
+        <th class="right">Qty</th>
+        <th>Unit</th>
+        <th class="right">Price / unit</th>
+        <th class="right">Line total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in obj.lines.all %}
+        <tr>
+          <td class="right">{{ forloop.counter }}</td>
+          <td>{{ l.date|date:"d M Y" }}</td>
+          <td class="wrapw">{{ l.item_name }}</td>
+          <td class="right">{{ l.quantity|floatformat:2 }}</td>
+          <td>{{ l.unit }}</td>
+          <td class="right">{{ l.price_per_unit|floatformat:0|intcomma }}</td>
+          <td class="right">{{ l.total_cost|floatformat:0|intcomma }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7">No lines recorded.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th colspan="6" class="right">TOTAL</th>
+        <th class="right">{{ obj.total_cost|floatformat:0|intcomma }}</th>
+      </tr>
+    </tfoot>
+  </table>
+
+  {% if obj.notes %}
+    <div class="note">
+      <strong>Notes:</strong> {{ obj.notes }}
+    </div>
+  {% endif %}
+
+  <!-- Signatures -->
+  <div class="sign">
+    <div class="sigbox">
+      <span class="siglbl">Prepared by</span><br>
+      {% if obj.created_by %}
+        {{ obj.created_by.get_full_name|default:obj.created_by.username }}
+      {% else %}
+        ________________________
+      {% endif %}
+    </div>
+    <div class="sigbox">
+      <span class="siglbl">
+        {% if obj.get_status_display|lower == 'rejected' %}Rejected by{% else %}Approved by{% endif %}
+      </span><br>
+      {% if obj.approved_by %}
+        {{ obj.approved_by.get_full_name|default:obj.approved_by.username }}
+      {% else %}
+        ________________________
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    Generated {% now "d M Y • H:i" %}
+    <span class="sep">•</span>
+    Sheet #{{ obj.id }}
+  </div>
+
+</section>
+</body>
+</html>

@@ -1,0 +1,152 @@
+{# teachers/templates/teachers/window_detail.html #}
+{% extends "teachers/teacher_base.html" %}
+{% load tz %}
+{% block title %}Window • {{ window.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root{ --muted:#64748b; --brd:#e5e7eb; --paper:#fff; --ink:#0f172a; --brand:#2563eb }
+  .hero{
+    background:linear-gradient(135deg,#0f172a,#2563eb);color:#fff;border-radius:16px;padding:16px 18px;
+    box-shadow:0 8px 24px rgba(2,6,23,.2);margin-bottom:12px
+  }
+  .hero h1{margin:0;font-size:1.25rem;font-weight:900}
+  .hero .sub{opacity:.9}
+  .badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-weight:800}
+  .b-open{background:#dcfce7;color:#065f46}
+  .b-pub{background:#e0e7ff;color:#1e3a8a}
+  .b-lock{background:#fef3c7;color:#7c2d12}
+  .b-closed{background:#f1f5f9;color:#334155}
+  .grid{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+  @media(max-width:992px){.grid{grid-template-columns:1fr}}
+  .cardx{background:var(--paper);border:1px solid var(--brd);border-radius:14px;box-shadow:0 8px 24px rgba(2,6,23,.06)}
+  .cardx .hd{padding:10px 12px;border-bottom:1px solid var(--brd);font-weight:800}
+  .cardx .bd{padding:12px}
+  .btnx{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--brd);background:#fff;border-radius:12px;padding:8px 12px;text-decoration:none;font-weight:700}
+  .btnx.primary{background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;border-color:transparent}
+  .btnx.soft{background:#f8fafc}
+  .listy{display:flex;flex-direction:column;gap:8px}
+  .rowy{display:flex;justify-content:space-between;gap:8px;background:#f8fafc;border:1px solid var(--brd);border-radius:10px;padding:8px 10px}
+  .muted{color:var(--muted)}
+  .progress{height:10px;border-radius:6px;background:#f1f5f9;border:1px solid var(--brd);overflow:hidden}
+  .bar{height:100%}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <div>
+        <h1>{{ window.name }}</h1>
+        <div class="sub small">
+          {{ window.session }} • {{ window.term }} • {{ window.exam_type }}
+          {% if window.created_at %} • {{ window.created_at|localtime|date:"M d, H:i" }}{% endif %}
+        </div>
+      </div>
+      <span class="badge
+        {% if window.status == 'open' %}b-open
+        {% elif window.status == 'published' %}b-pub
+        {% elif window.status == 'locked' %}b-lock
+        {% else %}b-closed{% endif %}">
+        {{ window.get_status_display }}
+      </span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Actions / Class results -->
+    <div class="cardx">
+      <div class="hd">Actions</div>
+      <div class="bd">
+
+        {% if can_enter %}
+          <a href="{{ entry_url }}" class="btnx primary"><i class="bi bi-pencil-square"></i> Enter / Update marks</a>
+        {% endif %}
+
+        {% if can_results %}
+          <div class="mt-3 mb-1 muted small">Class broadsheets</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for c in class_result_links %}
+              <a class="btnx soft" href="{{ c.url }}"><i class="bi bi-table"></i> {{ c.name }}</a>
+            {% empty %}
+              <span class="muted small">No classes with results yet.</span>
+            {% endfor %}
+          </div>
+        {% elif not can_enter %}
+          <div class="muted small">No actions available.</div>
+        {% endif %}
+
+        <hr class="my-3">
+
+        <div class="listy">
+          <div class="rowy"><div>Open from</div><div><b>{{ window.open_from|default:"—" }}</b></div></div>
+          <div class="rowy"><div>Open to</div><div><b>{{ window.open_to|default:"—" }}</b></div></div>
+          <div class="rowy"><div>Weighting</div><div><b>{{ window.weighting|default:"—" }}</b></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress (counts only; simple bars) -->
+    <div class="cardx">
+      <div class="hd">My progress</div>
+      <div class="bd">
+        {% with total=progress.draft|add:progress.submitted|add:progress.approved|add:progress.rejected %}
+          <div class="mb-2 small">Draft: <b>{{ progress.draft|default:0 }}</b></div>
+          <div class="progress mb-2">
+            <div class="bar" style="width:{% if total %}{% widthratio progress.draft total 100 %}{% else %}0{% endif %}%;background:#e5e7eb"></div>
+          </div>
+
+          <div class="mb-2 small">Submitted: <b>{{ progress.submitted|default:0 }}</b></div>
+          <div class="progress mb-2">
+            <div class="bar" style="width:{% if total %}{% widthratio progress.submitted total 100 %}{% else %}0{% endif %}%;background:#fde68a"></div>
+          </div>
+
+          <div class="mb-2 small">Approved: <b>{{ progress.approved|default:0 }}</b></div>
+          <div class="progress mb-2">
+            <div class="bar" style="width:{% if total %}{% widthratio progress.approved total 100 %}{% else %}0{% endif %}%;background:#bbf7d0"></div>
+          </div>
+
+          <div class="mb-2 small">Rejected: <b>{{ progress.rejected|default:0 }}</b></div>
+          <div class="progress">
+            <div class="bar" style="width:{% if total %}{% widthratio progress.rejected total 100 %}{% else %}0{% endif %}%;background:#fecaca"></div>
+          </div>
+
+          {% if not total %}
+            <div class="muted small mt-2">No entries yet.</div>
+          {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Classes (secondary list; links guarded by status & data existence) -->
+  <div class="cardx mt-3">
+    <div class="hd">Classes in this window (yours)</div>
+    <div class="bd">
+      {% if classes %}
+        <ul class="list-group">
+          {% for c in classes %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ c.name }}</span>
+              <div>
+                {% if can_results and c.id in classes_with_results_ids %}
+                  <a class="btnx soft" href="{% url 'teachers:teacher_class_results' window.id c.id %}">
+                    <i class="bi bi-table"></i> Results
+                  </a>
+                {% else %}
+                  <span class="muted small">No results</span>
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="muted">No relevant classes.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

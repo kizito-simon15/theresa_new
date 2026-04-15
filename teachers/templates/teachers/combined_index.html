@@ -1,0 +1,368 @@
+{% extends "teachers/teacher_base.html" %}
+{% load static %}
+{% block title %}Teacher • Combined Results{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+:root{
+  --ink:#0f172a; --mut:#64748b; --paper:#fff; --wash:#f8fafc; --brd:#e5e7eb;
+  --brand:#2563eb; --indigo:#4f46e5; --ok:#16a34a; --warn:#f59e0b;
+  --xs:.78rem; --sm:.88rem; --md:.96rem;
+}
+.muted{color:var(--mut)!important}
+
+.tci-shell{
+  color:var(--ink);
+  font-family:Inter,Helvetica,Arial,sans-serif;
+}
+html[data-theme="dark"] .tci-shell{
+  --ink:#e5e7eb; --mut:#94a3b8; --paper:#0f172a; --wash:#111827; --brd:rgba(255,255,255,.10);
+}
+
+.hero{
+  background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 40%, #2563eb 100%);
+  color:#fff;border-radius:16px;box-shadow:0 8px 20px rgba(2,6,23,.22);padding:12px 14px
+}
+.hero h1{margin:0;font-weight:900;font-size:1.15rem}
+.hero .sub{font-size:.82rem;opacity:.9}
+.hero .links{display:flex;gap:.5rem;flex-wrap:wrap}
+.btnx{
+  display:inline-flex;gap:.4rem;align-items:center;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.12);backdrop-filter:blur(6px);color:#fff;
+  padding:.46rem .72rem;border-radius:12px;font-weight:800;text-decoration:none
+}
+.btnx.brand{background:linear-gradient(135deg,#2563eb,#3b82f6);border-color:transparent}
+.btnx.soft {background:rgba(255,255,255,.14)}
+
+.cardx{
+  background:var(--paper);border:1px solid var(--brd);border-radius:16px;box-shadow:0 10px 22px rgba(2,6,23,.06)
+}
+.cardx .head{
+  padding:10px 12px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap
+}
+.cardx .body{padding:12px}
+
+.filterbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.search{
+  display:flex;align-items:center;gap:.5rem;border:1px solid var(--brd);background:#fff;border-radius:12px;padding:.5rem .7rem;min-width:280px
+}
+html[data-theme="dark"] .search{background:#111827}
+.search input{
+  border:none;outline:none;width:220px;background:transparent;color:var(--ink)
+}
+.pill{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--brd);border-radius:999px;padding:.25rem .6rem;font-size:.78rem}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chip{
+  display:inline-flex;gap:.5rem;align-items:center;border:1px solid #dbeafe;background:#eef2ff;color:#1e40af;
+  padding:.35rem .6rem;border-radius:999px;font-size:.78rem;font-weight:800
+}
+
+.toggle{
+  display:inline-flex;align-items:center;gap:.35rem;border:1.5px solid var(--brd);border-radius:999px;overflow:hidden
+}
+.toggle a{
+  padding:.42rem .7rem;text-decoration:none;font-weight:800;color:var(--ink)
+}
+.toggle a.active{
+  background:#eef2ff;border-left:1px solid #dbeafe;border-right:1px solid #dbeafe;color:#1e40af
+}
+
+.stack{display:grid;gap:12px}
+.classes{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.cls{
+  grid-column:span 3;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--brd);border-radius:16px;background:var(--paper);
+  position:relative;color:inherit;text-decoration:none;transition:.16s ease transform,.2s ease box-shadow
+}
+.cls:hover{box-shadow:0 10px 22px rgba(2,6,23,.10);transform:translateY(-1px)}
+@media(max-width:1200px){.cls{grid-column:span 4}}
+@media(max-width:900px){ .cls{grid-column:span 6}}
+@media(max-width:560px){ .cls{grid-column:span 12}}
+
+.cls-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#eef2ff;color:#1e3a8a}
+.title{font-weight:900}
+.meta{color:#64748b;font-size:.86rem}
+.avg{margin-left:auto;display:flex;align-items:center;gap:6px}
+.avg b{font-size:1rem}
+
+.win-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.win-badge{
+  display:inline-flex;align-items:center;gap:.35rem;padding:.22rem .5rem;border-radius:999px;border:1px solid var(--brd);font-size:.72rem
+}
+.win-badge.et{background:#eef2ff;border-color:#dbeafe;color:#1e40af;font-weight:800}
+.win-badge.flag{background:#dcfce7;border-color:#86efac;color:#065f46;font-weight:900}
+
+.tablex{width:100%;border-collapse:separate;border-spacing:0 6px}
+.tablex thead th{font-size:.74rem;color:#475569;font-weight:800;padding:6px}
+.tablex tbody tr{background:#f8fafc}
+.tablex td{
+  padding:10px 12px;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd);font-size:.86rem;background:var(--paper);color:var(--ink)
+}
+.tablex td:first-child{border-left:1px solid var(--brd);border-top-left-radius:10px;border-bottom-left-radius:10px}
+.tablex td:last-child{border-right:1px solid var(--brd);border-top-right-radius:10px;border-bottom-right-radius:10px}
+.tablex .go{
+  display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--brd);border-radius:10px;padding:.38rem .6rem;text-decoration:none;font-weight:800
+}
+
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin:10px 0;
+}
+.summary-box{
+  border:1px solid var(--brd);
+  background:var(--wash);
+  padding:10px 12px;
+  border-radius:12px;
+}
+.summary-label{
+  font-size:10px;
+  font-weight:800;
+  color:var(--mut);
+  text-transform:uppercase;
+  margin-bottom:4px;
+  letter-spacing:.4px;
+}
+.summary-value{
+  font-size:16px;
+  font-weight:800;
+  color:var(--ink);
+  line-height:1.15;
+}
+
+@media (max-width:900px){
+  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .summary-grid{grid-template-columns:1fr}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2 tci-shell">
+
+  <section class="hero mb-3">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1><i class="bi bi-diagram-3 me-1"></i> Combined Results</h1>
+        <div class="sub">Cross-window broadsheets for your visible classes • {{ session|default:"—" }} • {{ term|default:"—" }}</div>
+      </div>
+      <div class="links">
+        <a class="btnx soft" href="{% url 'teachers:teacher_dashboard' %}"><i class="bi bi-house"></i> Dashboard</a>
+        <a class="btnx" href="{{ back_url }}"><i class="bi bi-card-checklist"></i> Results Index</a>
+        <a class="btnx brand" href="{% url 'teachers:teacher_windows' %}"><i class="bi bi-calendar3"></i> Windows</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="summary-grid">
+    <div class="summary-box">
+      <div class="summary-label">Active Schemes</div>
+      <div class="summary-value">{{ total_schemes }}</div>
+    </div>
+    <div class="summary-box">
+      <div class="summary-label">Visible Classes</div>
+      <div class="summary-value">{{ total_classes }}</div>
+    </div>
+    <div class="summary-box">
+      <div class="summary-label">Browsable Rows</div>
+      <div class="summary-value">{{ total_rows }}</div>
+    </div>
+    <div class="summary-box">
+      <div class="summary-label">Current Context</div>
+      <div class="summary-value">
+        {% if session %}{{ session }}{% else %}—{% endif %}
+        {% if term %} • {{ term }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <section class="cardx mb-2">
+    <div class="body filterbar">
+      <div class="search">
+        <i class="bi bi-search"></i>
+        <input id="q" type="text" value="{{ q }}" placeholder="Search class / scheme / exam type…">
+        <span class="pill" id="qCount">—</span>
+      </div>
+
+      <div class="chips">
+        {% if schemes %}
+          <span class="chip"><i class="bi bi-layers"></i> Active schemes: {{ schemes|length }}</span>
+        {% else %}
+          <span class="chip"><i class="bi bi-exclamation-triangle"></i> No active schemes</span>
+        {% endif %}
+        {% if session %}<span class="chip"><i class="bi bi-calendar2-week"></i> {{ session }}</span>{% endif %}
+        {% if term %}<span class="chip"><i class="bi bi-calendar2-event"></i> {{ term }}</span>{% endif %}
+      </div>
+
+      <span class="ms-auto"></span>
+      <div class="toggle" role="tablist" aria-label="View">
+        <a id="viewCards" class="active" href="#" role="tab" aria-selected="true"><i class="bi bi-grid-3x3-gap"></i> Cards</a>
+        <a id="viewTable" href="#" role="tab" aria-selected="false"><i class="bi bi-table"></i> Table</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack" id="cardsWrap">
+    {% if groups %}
+      {% for g in groups %}
+      {% with sch=g.scheme %}
+      <div class="cardx group"
+           data-scheme="{{ sch.name|default:sch.target_exam_type.name|escape }}"
+           data-et="{{ sch.target_exam_type.name|escape }}">
+        <div class="head">
+          <div class="win-head">
+            <span class="win-badge et"><i class="bi bi-tag"></i> {{ sch.target_exam_type.name }}</span>
+            <span class="win-badge"><i class="bi bi-puzzle"></i> {{ sch.name|default:sch.target_exam_type.name }}</span>
+            {% if sch.student_class %}<span class="win-badge flag"><i class="bi bi-people"></i> {{ sch.student_class.name }}</span>{% endif %}
+            {% if sch.prefer_same_term %}<span class="win-badge flag"><i class="bi bi-flag"></i> Same term</span>{% endif %}
+            {% if sch.require_all_components %}<span class="win-badge flag"><i class="bi bi-shield-check"></i> Require all</span>{% endif %}
+          </div>
+          <small class="muted">{{ g.classes_count }} class{{ g.classes_count|pluralize }}</small>
+        </div>
+        <div class="body">
+          <div class="classes">
+            {% for row in g.class_rows %}
+            <a class="cls"
+               href="{{ row.view_url }}"
+               data-class="{{ row.class_name|escape }}">
+              <span class="cls-icon"><i class="bi bi-collection"></i></span>
+              <div>
+                <div class="title">{{ row.class_name }}</div>
+                <div class="meta">
+                  {% if row.count %}<i class="bi bi-check2-circle"></i> {{ row.count }} entries
+                  {% else %}<i class="bi bi-dash-circle"></i> no data{% endif %}
+                </div>
+              </div>
+              <div class="avg">
+                <i class="bi bi-diagram-3"></i><b>{{ sch.components.count }}</b><small class="muted">comps</small>
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endwith %}
+      {% endfor %}
+    {% else %}
+      <div class="cardx"><div class="body"><div class="muted"><i class="bi bi-inbox"></i> No active combined schemes for your classes.</div></div></div>
+    {% endif %}
+  </section>
+
+  <section id="tableWrap" class="cardx mt-2" style="display:none">
+    <div class="body">
+      <table class="tablex" id="tbl">
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Scheme</th>
+            <th>Exam Type</th>
+            <th class="text-end">Entries</th>
+            <th style="width:160px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for g in groups %}
+            {% with sch=g.scheme %}
+              {% for row in g.class_rows %}
+                <tr data-class="{{ row.class_name|escape }}"
+                    data-scheme="{{ sch.name|default:sch.target_exam_type.name|escape }}"
+                    data-et="{{ sch.target_exam_type.name|escape }}">
+                  <td><b>{{ row.class_name }}</b></td>
+                  <td>{{ sch.name|default:sch.target_exam_type.name }}</td>
+                  <td>{{ sch.target_exam_type.name }}</td>
+                  <td class="text-end">{{ row.count }}</td>
+                  <td class="text-end">
+                    <a class="go" href="{{ row.view_url }}"><i class="bi bi-eye"></i> Open combined</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endwith %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const q = document.getElementById('q');
+  const cardsWrap = document.getElementById('cardsWrap');
+  const tableWrap = document.getElementById('tableWrap');
+  const count = document.getElementById('qCount');
+  const viewCards = document.getElementById('viewCards');
+  const viewTable = document.getElementById('viewTable');
+
+  function setView(which){
+    const cardsOn = which === 'cards';
+    cardsWrap.style.display = cardsOn ? '' : 'none';
+    tableWrap.style.display = cardsOn ? 'none' : '';
+    viewCards.classList.toggle('active', cardsOn);
+    viewCards.setAttribute('aria-selected', cardsOn ? 'true':'false');
+    viewTable.classList.toggle('active', !cardsOn);
+    viewTable.setAttribute('aria-selected', !cardsOn ? 'true':'false');
+  }
+  viewCards?.addEventListener('click', e=>{e.preventDefault(); setView('cards');});
+  viewTable?.addEventListener('click', e=>{e.preventDefault(); setView('table');});
+  setView('cards');
+
+  (function orderGroups(){
+    if(!cardsWrap) return;
+    const groups = [...cardsWrap.querySelectorAll('.group')];
+    groups.sort((a,b)=>{
+      const an=(a.dataset.scheme||'').toLowerCase();
+      const bn=(b.dataset.scheme||'').toLowerCase();
+      return an.localeCompare(bn);
+    }).forEach(g=>cardsWrap.appendChild(g));
+  })();
+
+  (function orderTable(){
+    const tbody = document.querySelector('#tableWrap tbody'); if(!tbody) return;
+    const rows = [...tbody.querySelectorAll('tr')];
+    rows.sort((a,b)=>{
+      const as=(a.dataset.scheme||'').toLowerCase();
+      const bs=(b.dataset.scheme||'').toLowerCase();
+      if(as!==bs) return as.localeCompare(bs);
+      return (a.dataset.class||'').localeCompare(b.dataset.class||'');
+    }).forEach(r=>tbody.appendChild(r));
+  })();
+
+  function applyFilter(){
+    const t = (q.value||'').toLowerCase().trim();
+    let classVisible = 0;
+
+    cardsWrap?.querySelectorAll('.group').forEach(g=>{
+      const sch = (g.dataset.scheme||'').toLowerCase();
+      const et  = (g.dataset.et||'').toLowerCase();
+      let any = false;
+      g.querySelectorAll('.cls').forEach(c=>{
+        const cls = (c.dataset.class||'').toLowerCase();
+        const ok = !t || cls.includes(t) || sch.includes(t) || et.includes(t);
+        c.style.display = ok ? '' : 'none';
+        if(ok){ any = true; classVisible++; }
+      });
+      g.style.display = any ? '' : 'none';
+    });
+
+    document.querySelectorAll('#tableWrap tbody tr').forEach(r=>{
+      const cls=(r.dataset.class||'').toLowerCase();
+      const sch=(r.dataset.scheme||'').toLowerCase();
+      const et =(r.dataset.et||'').toLowerCase();
+      const ok = !t || cls.includes(t) || sch.includes(t) || et.includes(t);
+      r.style.display = ok ? '' : 'none';
+    });
+
+    count.textContent = (classVisible||0) + ' class' + (classVisible===1?'':'es');
+  }
+
+  q?.addEventListener('input', applyFilter);
+  applyFilter();
+})();
+</script>
+{% endblock %}

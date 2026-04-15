@@ -1,0 +1,575 @@
+{% extends "parents/base.html" %}
+{% block title %}Detail ya Result{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pr-page{
+    display:grid;
+    gap:12px;
+    padding:0;
+    margin:0;
+  }
+
+  .pr-card{
+    border:1px solid var(--pp-line);
+    border-radius:24px;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.07), transparent 24%),
+      linear-gradient(180deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:var(--pp-shadow);
+    overflow:hidden;
+    padding:0;
+  }
+
+  .pr-hero{
+    position:relative;
+    min-height:150px;
+    padding:0;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at top right, rgba(255,255,255,.14), transparent 22%),
+      radial-gradient(circle at bottom left, rgba(255,255,255,.10), transparent 26%),
+      linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    color:#fff;
+  }
+
+  .pr-hero-inner{
+    padding:16px;
+  }
+
+  .pr-hero h2{
+    margin:0;
+    font-size:21px;
+    line-height:1.05;
+    font-weight:950;
+    letter-spacing:-.03em;
+    color:#fff;
+  }
+
+  .pr-hero p{
+    margin:8px 0 0;
+    color:rgba(255,255,255,.92);
+    font-size:12px;
+    font-weight:750;
+    line-height:1.7;
+  }
+
+  .pr-hero-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:12px;
+  }
+
+  .pr-hero-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    min-height:38px;
+    padding:0 12px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    font-size:11px;
+    font-weight:900;
+    backdrop-filter:blur(8px);
+  }
+
+  .pr-head{
+    padding:0;
+    margin:0;
+    border-bottom:1px solid var(--pp-line);
+    background:linear-gradient(180deg, rgba(99,102,241,.06), transparent);
+  }
+
+  .pr-head-inner{
+    padding:14px 16px;
+  }
+
+  .pr-head h3{
+    margin:0;
+    font-size:15px;
+    font-weight:950;
+    line-height:1.15;
+    color:var(--pp-text);
+    letter-spacing:-.02em;
+  }
+
+  .pr-head small{
+    display:block;
+    margin-top:5px;
+    color:var(--pp-muted);
+    font-size:11px;
+    font-weight:750;
+    line-height:1.6;
+  }
+
+  .pr-body{
+    padding:0;
+    margin:0;
+  }
+
+  .pr-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+    padding:12px;
+  }
+
+  .pr-box{
+    border:1px solid var(--pp-line);
+    background:linear-gradient(180deg,var(--pp-card),var(--pp-card-2));
+    border-radius:18px;
+    padding:14px 10px;
+    text-align:center;
+    box-shadow:0 8px 20px rgba(15,23,42,.04);
+  }
+
+  .pr-box strong{
+    display:block;
+    font-size:18px;
+    line-height:1;
+    font-weight:950;
+    color:var(--pp-text);
+    margin-bottom:5px;
+  }
+
+  .pr-box span{
+    display:block;
+    color:var(--pp-muted);
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+  }
+
+  .pr-position{
+    margin:0 12px 12px;
+    padding:12px 13px;
+    border-radius:16px;
+    border:1px solid rgba(239,68,68,.15);
+    background:linear-gradient(180deg, rgba(239,68,68,.06), rgba(239,68,68,.03));
+    color:var(--pp-text);
+    font-size:12px;
+    line-height:1.72;
+    font-weight:850;
+  }
+
+  .pr-position strong{
+    color:#b91c1c;
+    font-weight:950;
+  }
+
+  .pr-note{
+    margin:0 12px 12px;
+    padding:12px 13px;
+    border-radius:16px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    color:var(--pp-muted);
+    font-size:12px;
+    font-weight:750;
+    line-height:1.72;
+  }
+
+  .pr-table-wrap{
+    width:100%;
+    overflow-x:auto;
+    padding:12px;
+  }
+
+  .pr-table-wrap::-webkit-scrollbar{
+    height:8px;
+  }
+
+  .pr-table-wrap::-webkit-scrollbar-thumb{
+    background:rgba(100,116,139,.32);
+    border-radius:999px;
+  }
+
+  .pr-table{
+    width:100%;
+    min-width:860px;
+    border-collapse:separate;
+    border-spacing:0;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    border-radius:18px;
+    overflow:hidden;
+  }
+
+  .pr-table thead th{
+    position:sticky;
+    top:0;
+    z-index:1;
+    background:linear-gradient(180deg,var(--pp-card-2),var(--pp-card));
+    color:var(--pp-muted);
+    font-size:10px;
+    font-weight:950;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    text-align:left;
+    padding:12px 10px;
+    border-bottom:1px solid var(--pp-line);
+    white-space:nowrap;
+  }
+
+  .pr-table tbody td{
+    padding:12px 10px;
+    border-bottom:1px solid var(--pp-line);
+    vertical-align:top;
+    color:var(--pp-text);
+    font-size:12px;
+    font-weight:800;
+    line-height:1.65;
+  }
+
+  .pr-table tbody tr:last-child td{
+    border-bottom:none;
+  }
+
+  .pr-subject{
+    font-weight:950;
+    color:var(--pp-text);
+    font-size:13px;
+    line-height:1.4;
+  }
+
+  .pr-status{
+    color:var(--pp-muted);
+    font-size:11px;
+    font-weight:750;
+    margin-top:3px;
+  }
+
+  .pr-grade{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:42px;
+    min-height:32px;
+    padding:0 10px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:950;
+    color:#1d4ed8;
+    border:1px solid #c7d2fe;
+    background:#eef2ff;
+    white-space:nowrap;
+  }
+
+  .pr-score{
+    font-weight:950;
+    color:var(--pp-text);
+  }
+
+  .pr-point{
+    display:inline-flex;
+    align-items:center;
+    min-height:28px;
+    padding:0 10px;
+    border-radius:999px;
+    border:1px solid #fed7aa;
+    background:#ffedd5;
+    color:#9a3412;
+    font-size:10px;
+    font-weight:950;
+    white-space:nowrap;
+  }
+
+  .pr-teachers{
+    display:grid;
+    gap:6px;
+  }
+
+  .pr-teacher{
+    padding:8px 10px;
+    border-radius:14px;
+    border:1px dashed var(--pp-line);
+    background:color-mix(in srgb, var(--pp-card) 92%, transparent);
+  }
+
+  .pr-teacher-name{
+    font-size:11px;
+    font-weight:900;
+    color:var(--pp-text);
+    line-height:1.55;
+  }
+
+  .pr-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+
+  .pr-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    min-height:34px;
+    padding:0 11px;
+    border-radius:999px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    font-size:10px;
+    font-weight:900;
+    color:var(--pp-text);
+    white-space:nowrap;
+  }
+
+  .pr-btn.is-blue{color:#2563eb}
+  .pr-btn.is-green{color:#16a34a}
+  .pr-btn.is-orange{color:#b45309}
+
+  .pr-bottom{
+    padding:12px;
+    border-top:1px solid var(--pp-line);
+  }
+
+  .pr-nav{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .pr-nav a{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    min-height:40px;
+    padding:0 14px;
+    border-radius:999px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    font-size:11px;
+    font-weight:900;
+    color:var(--pp-text);
+  }
+
+  @media (max-width: 768px){
+    .pr-summary-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pr-page">
+
+  <section class="pr-card pr-hero">
+    <div class="pr-hero-inner">
+      <h2>{{ student }}</h2>
+      <p>
+        {{ window.name|default:window.exam_type }}<br>
+        {{ window.session|default:"—" }} • {{ window.term|default:"—" }}
+      </p>
+
+      <div class="pr-hero-actions">
+        <a href="{{ history_url }}" class="pr-hero-btn">
+          <i class="bi bi-clock-history"></i>
+          Historia
+        </a>
+        <a href="{{ messages_url }}" class="pr-hero-btn">
+          <i class="bi bi-chat-left-text"></i>
+          Ujumbe
+        </a>
+        {% if challenge_create_url %}
+        <a href="{{ challenge_create_url }}?window={{ aggregate.window_id }}" class="pr-hero-btn">
+          <i class="bi bi-shield-exclamation"></i>
+          Challenge
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="pr-card">
+    <div class="pr-head">
+      <div class="pr-head-inner">
+        <h3>Muhtasari wa jumla</h3>
+        <small>Average, grade, position na statistics za ufaulu wa result hii.</small>
+      </div>
+    </div>
+
+    <div class="pr-body">
+      <div class="pr-summary-grid">
+        <div class="pr-box">
+          <strong>{{ summary.average|default:"-"|floatformat:1 }}</strong>
+          <span>Average</span>
+        </div>
+        <div class="pr-box">
+          <strong>{{ summary.letter|default:"-" }}</strong>
+          <span>Grade</span>
+        </div>
+        <div class="pr-box">
+          <strong>{{ summary.position|default:"—" }}</strong>
+          <span>Position</span>
+        </div>
+        <div class="pr-box">
+          <strong>{{ summary.subject_count|default:"-" }}</strong>
+          <span>Subjects</span>
+        </div>
+        <div class="pr-box">
+          <strong>{{ summary.passed_count|default:"0" }}</strong>
+          <span>Passed</span>
+        </div>
+        <div class="pr-box">
+          <strong>{{ summary.failed_count|default:"0" }}</strong>
+          <span>Failed</span>
+        </div>
+      </div>
+
+      {% if summary.position %}
+      <div class="pr-position">
+        Amekuwa wa
+        <strong>{{ summary.position }}</strong>
+        {% if summary.class_total %}
+          kati ya wanafunzi
+          <strong>{{ summary.class_total }}</strong>
+          katika darasa lao.
+        {% else %}
+          katika nafasi hiyo kwenye darasa lao.
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div class="pr-note">
+        <strong style="color:var(--pp-text);">Remark:</strong>
+        {{ summary.remark|default:"—" }}
+      </div>
+    </div>
+  </section>
+
+  <section class="pr-card">
+    <div class="pr-head">
+      <div class="pr-head-inner">
+        <h3>Matokeo ya kila somo</h3>
+        <small>Matokeo yako yapo kwenye table moja iliyo safi na rahisi kufuatilia.</small>
+      </div>
+    </div>
+
+    <div class="pr-body">
+      <div class="pr-table-wrap">
+        <table class="pr-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Somo</th>
+              <th>Score</th>
+              <th>Grade</th>
+              <th>Points</th>
+              <th>Status</th>
+              <th>Teacher</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in subject_rows %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+
+              <td>
+                <div class="pr-subject">{{ row.subject_name }}</div>
+              </td>
+
+              <td>
+                <span class="pr-score">{{ row.score|default:"-" }}</span>
+              </td>
+
+              <td>
+                <span class="pr-grade">{{ row.letter|default:"-" }}</span>
+              </td>
+
+              <td>
+                <span class="pr-point">{{ row.points|default:"-" }}</span>
+              </td>
+
+              <td>
+                <div class="pr-status">{{ row.status }}</div>
+              </td>
+
+              <td>
+                {% if row.teacher_links %}
+                  <div class="pr-teachers">
+                    {% for teacher in row.teacher_links %}
+                      <div class="pr-teacher">
+                        <div class="pr-teacher-name">{{ teacher.teacher_name }}</div>
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  <div class="pr-status">Teacher info haipo</div>
+                {% endif %}
+              </td>
+
+              <td>
+                <div class="pr-actions">
+                  {% if row.teacher_links %}
+                    {% for teacher in row.teacher_links %}
+                      {% if teacher.chat_create_url %}
+                      <a href="{{ teacher.chat_create_url }}" class="pr-btn is-green">
+                        <i class="bi bi-chat-dots"></i>
+                        Chat
+                      </a>
+                      {% endif %}
+                    {% endfor %}
+                  {% else %}
+                    <a href="{{ messages_url }}" class="pr-btn is-blue">
+                      <i class="bi bi-chat-left-text"></i>
+                      Ujumbe
+                    </a>
+                  {% endif %}
+
+                  {% if challenge_create_url %}
+                  <a href="{{ challenge_create_url }}?window={{ aggregate.window_id }}&subject={{ row.subject_id }}" class="pr-btn is-orange">
+                    <i class="bi bi-shield-exclamation"></i>
+                    Challenge
+                  </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8" style="text-align:center;color:var(--pp-muted);font-weight:800;padding:18px;">
+                Hakuna subject results zilizopatikana kwa sasa.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pr-bottom">
+      <div class="pr-nav">
+        <div>
+          {% if older_url %}
+          <a href="{{ older_url }}">
+            <i class="bi bi-arrow-left"></i>
+            Result ya nyuma
+          </a>
+          {% endif %}
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="{{ history_url }}">
+            <i class="bi bi-clock-history"></i>
+            Historia
+          </a>
+          {% if newer_url %}
+          <a href="{{ newer_url }}">
+            Result mpya zaidi
+            <i class="bi bi-arrow-right"></i>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,754 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}{{ mobile_title|default:"Chats" }}{% endblock %}
+{% block page_kicker %}Realtime chats{% endblock %}
+{% block page_title %}Chats / Threads{% endblock %}
+{% block page_subtitle %}Mazungumzo ya shule na private chats za wazazi kwa muonekano wa kisasa{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pp-page-head{display:none}
+
+  .wa-shell{display:grid;gap:1rem}
+
+  .wa-hero,
+  .wa-toolbar,
+  .wa-chat-card,
+  .wa-parent-card,
+  .wa-empty,
+  .wa-quick-actions{
+    background:var(--pp-surface, #ffffff);
+    border:1px solid var(--pp-line);
+    box-shadow:var(--pp-shadow-sm);
+  }
+
+  .wa-hero{
+    border-radius:28px;
+    padding:1rem;
+    display:grid;
+    gap:.9rem;
+    background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.95));
+  }
+
+  html[data-theme="midnight"] .wa-hero,
+  html[data-theme="midnight"] .wa-toolbar,
+  html[data-theme="midnight"] .wa-chat-card,
+  html[data-theme="midnight"] .wa-parent-card,
+  html[data-theme="midnight"] .wa-empty,
+  html[data-theme="midnight"] .wa-quick-actions{
+    background:linear-gradient(180deg, rgba(12,24,36,.96), rgba(12,24,36,.92));
+  }
+
+  .wa-hero-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .wa-hero-main{
+    display:flex;
+    align-items:flex-start;
+    gap:.9rem;
+    min-width:0;
+  }
+
+  .wa-hero-icon{
+    width:58px;
+    height:58px;
+    border-radius:20px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1.08rem;
+    flex:0 0 auto;
+    background:linear-gradient(135deg,#16a34a,#10b981);
+    box-shadow:0 18px 30px rgba(34,197,94,.18);
+  }
+
+  .wa-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    min-height:30px;
+    padding:0 .76rem;
+    border-radius:999px;
+    background:rgba(34,197,94,.08);
+    border:1px solid rgba(34,197,94,.16);
+    color:#15803d;
+    font-size:.64rem;
+    font-weight:850;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+  }
+
+  html[data-theme="midnight"] .wa-kicker{
+    color:#86efac;
+    background:rgba(34,197,94,.14);
+    border-color:rgba(34,197,94,.24);
+  }
+
+  .wa-title{
+    margin:.6rem 0 0;
+    font-size:clamp(1.35rem,2vw,2rem);
+    line-height:.96;
+    font-weight:930;
+    letter-spacing:-.05em;
+    color:var(--pp-text);
+  }
+
+  .wa-subtitle{
+    margin:.42rem 0 0;
+    max-width:70ch;
+    font-size:.81rem;
+    line-height:1.72;
+    font-weight:620;
+    color:var(--pp-muted);
+  }
+
+  .wa-actions{
+    display:flex;
+    align-items:center;
+    gap:.55rem;
+    flex-wrap:wrap;
+  }
+
+  .wa-btn{
+    min-height:40px;
+    padding:0 .96rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.5rem;
+    text-decoration:none;
+    font-size:.73rem;
+    font-weight:820;
+    transition:.18s ease;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.98);
+    color:var(--pp-text);
+  }
+
+  html[data-theme="midnight"] .wa-btn{background:rgba(16,31,44,.88)}
+  .wa-btn.primary{
+    color:#fff;
+    border-color:transparent;
+    background:linear-gradient(135deg,#16a34a,#10b981);
+    box-shadow:0 14px 24px rgba(34,197,94,.2);
+  }
+
+  .wa-stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:.7rem;
+  }
+
+  .wa-stat{
+    padding:.82rem .88rem;
+    border-radius:20px;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.92);
+  }
+
+  html[data-theme="midnight"] .wa-stat{background:rgba(16,31,44,.82)}
+  .wa-stat small{
+    display:block;
+    font-size:.58rem;
+    line-height:1.4;
+    font-weight:820;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--pp-muted);
+  }
+
+  .wa-stat strong{
+    display:block;
+    margin-top:.34rem;
+    font-size:1rem;
+    line-height:1.1;
+    font-weight:900;
+    color:var(--pp-text);
+  }
+
+  .wa-toolbar{
+    border-radius:24px;
+    padding:.88rem;
+    display:flex;
+    align-items:center;
+    gap:.65rem;
+    flex-wrap:wrap;
+  }
+
+  .wa-search{
+    flex:1 1 260px;
+    min-height:48px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    gap:.72rem;
+    padding:0 .95rem;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.96);
+  }
+
+  html[data-theme="midnight"] .wa-search{background:rgba(16,31,44,.84)}
+  .wa-search i{color:var(--pp-muted)}
+
+  .wa-search input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:.79rem;
+    font-weight:650;
+  }
+
+  .wa-filter-row{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    flex-wrap:wrap;
+  }
+
+  .wa-filter{
+    min-height:36px;
+    padding:0 .82rem;
+    border-radius:999px;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.96);
+    color:var(--pp-muted);
+    font-size:.67rem;
+    font-weight:820;
+    display:inline-flex;
+    align-items:center;
+    gap:.42rem;
+    cursor:pointer;
+    transition:.18s ease;
+  }
+
+  html[data-theme="midnight"] .wa-filter{background:rgba(16,31,44,.84)}
+  .wa-filter.is-active{
+    color:#fff;
+    border-color:transparent;
+    background:linear-gradient(135deg,#16a34a,#10b981);
+  }
+
+  .wa-chat-list{
+    display:grid;
+    gap:.82rem;
+  }
+
+  .wa-chat-card{
+    border-radius:24px;
+    padding:.9rem;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:.86rem;
+    align-items:center;
+    transition:.18s ease;
+    position:relative;
+  }
+
+  .wa-chat-card:hover{transform:translateY(-1px)}
+  .wa-chat-card.is-unread{
+    border-color:rgba(34,197,94,.22);
+    box-shadow:0 0 0 1px rgba(34,197,94,.08), 0 18px 34px rgba(15,23,42,.04);
+  }
+
+  .wa-chat-card.is-unread::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:14px;
+    bottom:14px;
+    width:4px;
+    border-radius:999px;
+    background:linear-gradient(180deg,#16a34a,#10b981);
+  }
+
+  .wa-avatar{
+    width:54px;
+    height:54px;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1rem;
+    font-weight:860;
+    background:linear-gradient(135deg,#16a34a,#10b981);
+    box-shadow:0 16px 26px rgba(34,197,94,.16);
+    flex:0 0 auto;
+  }
+
+  .wa-avatar.private{background:linear-gradient(135deg,#0ea5e9,#14b8a6)}
+  .wa-avatar.challenge{background:linear-gradient(135deg,#ef4444,#f97316)}
+  .wa-avatar.school{background:linear-gradient(135deg,#16a34a,#10b981)}
+
+  .wa-chat-main{min-width:0}
+
+  .wa-chat-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:.7rem;
+  }
+
+  .wa-chat-title{
+    margin:0;
+    font-size:.84rem;
+    line-height:1.28;
+    font-weight:860;
+    color:var(--pp-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .wa-chat-time{
+    flex:0 0 auto;
+    font-size:.64rem;
+    line-height:1.4;
+    font-weight:780;
+    color:var(--pp-muted);
+    white-space:nowrap;
+  }
+
+  .wa-chat-preview{
+    margin-top:.26rem;
+    font-size:.72rem;
+    line-height:1.68;
+    font-weight:620;
+    color:var(--pp-muted);
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+    min-width:0;
+  }
+
+  .wa-chat-preview-text{
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+
+  .wa-dot{
+    width:7px;
+    height:7px;
+    border-radius:999px;
+    background:#16a34a;
+    flex:0 0 auto;
+  }
+
+  .wa-chat-meta{
+    margin-top:.54rem;
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+    flex-wrap:wrap;
+  }
+
+  .wa-pill{
+    min-height:26px;
+    padding:0 .7rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.38rem;
+    font-size:.61rem;
+    font-weight:820;
+    border:1px solid var(--pp-line);
+    background:rgba(255,255,255,.95);
+    color:var(--pp-text);
+  }
+
+  html[data-theme="midnight"] .wa-pill{background:rgba(16,31,44,.84)}
+
+  .wa-chat-side{
+    min-width:86px;
+    display:grid;
+    justify-items:end;
+    gap:.5rem;
+  }
+
+  .wa-badge{
+    min-width:24px;
+    height:24px;
+    padding:0 6px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:.63rem;
+    font-weight:840;
+    color:#fff;
+    background:linear-gradient(135deg,#16a34a,#10b981);
+    box-shadow:0 12px 18px rgba(34,197,94,.18);
+  }
+
+  .wa-open{
+    min-height:36px;
+    padding:0 .9rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.42rem;
+    text-decoration:none;
+    color:#fff;
+    font-size:.68rem;
+    font-weight:820;
+    background:linear-gradient(135deg,#16a34a,#10b981);
+    box-shadow:0 14px 24px rgba(34,197,94,.18);
+  }
+
+  .wa-section-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .wa-section-title{
+    margin:0;
+    font-size:.92rem;
+    line-height:1.1;
+    font-weight:860;
+    color:var(--pp-text);
+  }
+
+  .wa-section-sub{
+    margin:.22rem 0 0;
+    font-size:.72rem;
+    line-height:1.68;
+    font-weight:620;
+    color:var(--pp-muted);
+  }
+
+  .wa-parents{
+    display:grid;
+    gap:.82rem;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .wa-parent-card{
+    border-radius:24px;
+    padding:.92rem;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:.82rem;
+    align-items:center;
+    transition:.18s ease;
+  }
+
+  .wa-parent-card:hover{transform:translateY(-1px)}
+
+  .wa-parent-avatar{
+    width:48px;
+    height:48px;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:.88rem;
+    font-weight:840;
+    background:linear-gradient(135deg,#8b5cf6,#6366f1);
+    box-shadow:0 14px 24px rgba(99,102,241,.16);
+  }
+
+  .wa-parent-main{min-width:0}
+
+  .wa-parent-name{
+    font-size:.77rem;
+    line-height:1.3;
+    font-weight:840;
+    color:var(--pp-text);
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+
+  .wa-parent-sub{
+    margin-top:.22rem;
+    font-size:.67rem;
+    line-height:1.62;
+    font-weight:620;
+    color:var(--pp-muted);
+  }
+
+  .wa-parent-link{
+    min-height:36px;
+    padding:0 .84rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.42rem;
+    text-decoration:none;
+    background:rgba(255,255,255,.95);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    font-size:.67rem;
+    font-weight:820;
+  }
+
+  html[data-theme="midnight"] .wa-parent-link{background:rgba(16,31,44,.84)}
+
+  .wa-quick-actions{
+    border-radius:24px;
+    padding:.95rem;
+    display:flex;
+    align-items:center;
+    gap:.65rem;
+    flex-wrap:wrap;
+  }
+
+  .wa-empty{
+    border-radius:26px;
+    padding:1.7rem 1rem;
+    text-align:center;
+  }
+
+  .wa-empty-icon{
+    width:72px;
+    height:72px;
+    margin:0 auto 1rem;
+    border-radius:24px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1.35rem;
+    background:linear-gradient(135deg,#16a34a,#10b981);
+    box-shadow:0 18px 30px rgba(34,197,94,.18);
+  }
+
+  .wa-empty h3{
+    margin:0;
+    font-size:1.12rem;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:-.04em;
+    color:var(--pp-text);
+  }
+
+  .wa-empty p{
+    margin:.72rem 0 0;
+    font-size:.8rem;
+    line-height:1.78;
+    font-weight:620;
+    color:var(--pp-muted);
+  }
+
+  @media (max-width: 920px){
+    .wa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .wa-parents{grid-template-columns:1fr}
+  }
+
+  @media (max-width: 560px){
+    .wa-hero,.wa-toolbar,.wa-chat-card,.wa-parent-card,.wa-empty,.wa-quick-actions{border-radius:22px}
+    .wa-hero,.wa-toolbar,.wa-quick-actions{padding:.88rem}
+    .wa-stats{grid-template-columns:1fr}
+    .wa-actions{width:100%}
+    .wa-actions .wa-btn{flex:1 1 auto}
+    .wa-chat-card{grid-template-columns:auto minmax(0,1fr)}
+    .wa-chat-side{grid-column:2;justify-items:start;min-width:0}
+    .wa-parent-card{grid-template-columns:auto minmax(0,1fr)}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wa-shell">
+  <section class="wa-hero">
+    <div class="wa-hero-top">
+      <div class="wa-hero-main">
+        <div class="wa-hero-icon"><i class="fa-solid fa-comments"></i></div>
+        <div>
+          <div class="wa-kicker"><i class="fa-solid fa-wave-square"></i><span>Chats workspace</span></div>
+          <h1 class="wa-title">{{ mobile_title|default:student_name|default:"Chat rooms" }}</h1>
+          <p class="wa-subtitle">{{ mobile_subtitle|default:"Private chats za shule na wazazi wengine" }}</p>
+        </div>
+      </div>
+
+      <div class="wa-actions">
+        {% if messages_url %}
+          <a href="{{ messages_url }}" class="wa-btn"><i class="fa-solid fa-arrow-left"></i><span>Messages hub</span></a>
+        {% endif %}
+        {% if school_chat_create_url %}
+          <a href="{{ school_chat_create_url }}" class="wa-btn primary"><i class="fa-solid fa-plus"></i><span>New school chat</span></a>
+        {% endif %}
+        {% if parent_chat_create_url %}
+          <a href="{{ parent_chat_create_url }}" class="wa-btn"><i class="fa-solid fa-user-group"></i><span>New parent chat</span></a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="wa-stats">
+      <div class="wa-stat">
+        <small>Total chats</small>
+        <strong>{{ room_cards|length }}</strong>
+      </div>
+      <div class="wa-stat">
+        <small>Student</small>
+        <strong>{{ student_name|default:student|default:"General" }}</strong>
+      </div>
+      <div class="wa-stat">
+        <small>Private starts</small>
+        <strong>{{ available_parents|length }}</strong>
+      </div>
+      <div class="wa-stat">
+        <small>Mode</small>
+        <strong>Realtime</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="wa-toolbar">
+    <label class="wa-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="waSearchInput" placeholder="Search chat by title or last message...">
+    </label>
+
+    <div class="wa-filter-row">
+      <button type="button" class="wa-filter is-active" data-filter="all"><i class="fa-solid fa-table-cells"></i><span>All</span></button>
+      <button type="button" class="wa-filter" data-filter="school"><i class="fa-solid fa-school"></i><span>School</span></button>
+      <button type="button" class="wa-filter" data-filter="private"><i class="fa-solid fa-user-group"></i><span>Private</span></button>
+      <button type="button" class="wa-filter" data-filter="challenge"><i class="fa-solid fa-shield-halved"></i><span>Challenge</span></button>
+      <button type="button" class="wa-filter" data-filter="unread"><i class="fa-solid fa-circle-dot"></i><span>Unread</span></button>
+    </div>
+  </section>
+
+  <section class="wa-chat-list" id="waChatList">
+    {% for item in room_cards %}
+      {% with room=item.room %}
+      <article
+        class="wa-chat-card {% if item.unread_count %}is-unread{% endif %}"
+        data-filter="{% if room.room_type == 'parent_parent_private' %}private{% elif room.room_type == 'challenge' or room.room_type == 'support' %}challenge{% else %}school{% endif %}"
+        data-unread="{% if item.unread_count %}1{% else %}0{% endif %}"
+        data-search="{{ item.title|default:''|lower }} {{ item.last_message_preview|default:''|lower }} {{ item.room_type|default:''|lower }} {{ item.route_target|default:''|lower }}"
+      >
+        <div class="wa-avatar {% if room.room_type == 'parent_parent_private' %}private{% elif room.room_type == 'challenge' or room.room_type == 'support' %}challenge{% else %}school{% endif %}">
+          {{ item.title|default:'C'|slice:':1'|upper }}
+        </div>
+
+        <div class="wa-chat-main">
+          <div class="wa-chat-top">
+            <h3 class="wa-chat-title">{{ item.title|default:"Conversation" }}</h3>
+            <div class="wa-chat-time">{{ item.last_message_at|date:"d M • H:i" }}</div>
+          </div>
+
+          <div class="wa-chat-preview">
+            {% if item.unread_count %}<span class="wa-dot"></span>{% endif %}
+            <div class="wa-chat-preview-text">{{ item.last_message_preview|default:"Open conversation to continue chatting." }}</div>
+          </div>
+
+          <div class="wa-chat-meta">
+            <span class="wa-pill"><i class="fa-solid fa-layer-group"></i><span>{{ item.room_type|default:room.room_type|default:"Chat" }}</span></span>
+            {% if item.route_target %}
+              <span class="wa-pill"><i class="fa-solid fa-location-arrow"></i><span>{{ item.route_target }}</span></span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="wa-chat-side">
+          {% if item.unread_count %}
+            <div class="wa-badge">{{ item.unread_count }}</div>
+          {% endif %}
+          {% if item.detail_url %}
+            <a href="{{ item.detail_url }}" class="wa-open"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>Open</span></a>
+          {% endif %}
+        </div>
+      </article>
+      {% endwith %}
+    {% empty %}
+      <div class="wa-empty">
+        <div class="wa-empty-icon"><i class="fa-solid fa-comments"></i></div>
+        <h3>Hakuna chat rooms bado</h3>
+        <p>Anza school chat au private parent chat.</p>
+      </div>
+    {% endfor %}
+  </section>
+
+  <section class="wa-section-head">
+    <div>
+      <h2 class="wa-section-title">Available parents</h2>
+      <p class="wa-section-sub">Chagua mzazi mmoja kuanzisha private chat haraka.</p>
+    </div>
+  </section>
+
+  <section class="wa-parents">
+    {% for parent_item in available_parents %}
+      <article class="wa-parent-card">
+        <div class="wa-parent-avatar">{{ parent_item|default:'P'|slice:':1'|upper }}</div>
+        <div class="wa-parent-main">
+          <div class="wa-parent-name">{{ parent_item }}</div>
+          <div class="wa-parent-sub">Private parent room candidate</div>
+        </div>
+        {% if parent_chat_create_url %}
+          <a href="{{ parent_chat_create_url }}?target_parent={{ parent_item.id }}" class="wa-parent-link"><i class="fa-solid fa-paper-plane"></i><span>Start chat</span></a>
+        {% endif %}
+      </article>
+    {% empty %}
+      <div class="wa-empty">
+        <div class="wa-empty-icon"><i class="fa-solid fa-user-group"></i></div>
+        <h3>Hakuna wazazi wa kuonyesha</h3>
+        <p>Bado hakuna available parents kwa sasa kwa mwanafunzi huyu.</p>
+      </div>
+    {% endfor %}
+  </section>
+
+  <section class="wa-quick-actions">
+    {% if school_chat_create_url %}
+      <a href="{{ school_chat_create_url }}" class="wa-btn primary"><i class="fa-solid fa-school"></i><span>New school chat</span></a>
+    {% endif %}
+    {% if parent_chat_create_url %}
+      <a href="{{ parent_chat_create_url }}" class="wa-btn"><i class="fa-solid fa-people-group"></i><span>New parent chat</span></a>
+    {% endif %}
+    {% if messages_url %}
+      <a href="{{ messages_url }}" class="wa-btn"><i class="fa-solid fa-inbox"></i><span>Messages hub</span></a>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const searchInput = document.getElementById('waSearchInput');
+  const filters = Array.from(document.querySelectorAll('[data-filter]'));
+  const cards = Array.from(document.querySelectorAll('.wa-chat-card'));
+  let activeFilter = 'all';
+
+  function apply(){
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    cards.forEach((card) => {
+      const type = card.dataset.filter || 'all';
+      const unread = card.dataset.unread === '1';
+      const hay = card.dataset.search || '';
+      let ok = activeFilter === 'all' || activeFilter === type;
+      if (activeFilter === 'unread') ok = unread;
+      if (q && !hay.includes(q)) ok = false;
+      card.style.display = ok ? '' : 'none';
+    });
+  }
+
+  filters.forEach((btn) => {
+    btn.addEventListener('click', function(){
+      filters.forEach((x) => x.classList.remove('is-active'));
+      this.classList.add('is-active');
+      activeFilter = this.dataset.filter || 'all';
+      apply();
+    });
+  });
+
+  searchInput?.addEventListener('input', apply);
+  apply();
+})();
+</script>
+{% endblock %}

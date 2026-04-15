@@ -1,0 +1,166 @@
+{% extends "headteacher/base.html" %}
+{% block title %}{{ form.instance.pk|yesno:"Edit Event,Add New Event" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
+
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --accent: #4f46e5;
+  --accent2: #6366f1;
+  --bdr: #e2e8f0;
+  --radius: 18px;
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  font-family: 'Inter', sans-serif;
+  color: var(--ink);
+}
+
+.header {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white;
+  padding: 1.3rem 1rem 1rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.header h2 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.actions a,
+.actions button {
+  padding: 0.55rem 1.2rem;
+  font-weight: 600;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.btn-ghost {
+  background: #f1f5f9;
+  color: var(--ink);
+  border: 1px solid var(--bdr);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+}
+
+.container {
+  padding: 0;
+  margin: 0;
+}
+
+form.card {
+  background: var(--card);
+  box-shadow: var(--shadow);
+  padding: 1.4rem 1rem;
+  margin: 1rem 0;
+  border-top: 4px solid var(--accent);
+  border-radius: 0;
+}
+
+form .field-group {
+  margin-bottom: 1rem;
+}
+
+form label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+  display: block;
+  color: var(--muted);
+}
+
+form input,
+form textarea,
+form select {
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.92rem;
+  border-radius: 12px;
+  border: 1px solid var(--bdr);
+}
+
+textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.error {
+  color: #dc2626;
+  font-size: 0.82rem;
+  margin-top: 0.3rem;
+}
+
+.faded {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+
+@media(min-width: 600px) {
+  form.card {
+    padding: 1.6rem 1.8rem;
+    margin: 2rem auto;
+    max-width: 620px;
+    border-radius: var(--radius);
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+  <h2>{{ form.instance.pk|yesno:"Edit Event,Add New Event" }}</h2>
+  <div class="actions">
+    <a href="{% url 'headteacher:headteacher_event_list' %}" class="btn-ghost">View Events</a>
+    <a href="{% url 'headteacher:headteacher_event_list' %}" class="btn-ghost">Back</a>
+    <button type="submit" form="event-form" class="btn-primary">Save</button>
+  </div>
+</div>
+
+<div class="container">
+  <form id="event-form" method="post" class="card" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="error">{{ form.non_field_errors|join:", " }}</div>
+    {% endif %}
+
+    {% for f in form.visible_fields %}
+      <div class="field-group">
+        <label for="{{ f.id_for_label }}">{{ f.label }}</label>
+        {{ f }}
+        {% if f.help_text %}<div class="faded">{{ f.help_text }}</div>{% endif %}
+        {% if f.errors %}<div class="error">{{ f.errors|join:", " }}</div>{% endif %}
+      </div>
+    {% endfor %}
+  </form>
+</div>
+{% endblock %}

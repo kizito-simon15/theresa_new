@@ -1,0 +1,653 @@
+{% extends "academic/base.html" %}
+{% load static %}
+
+{% block title %}Assign Subjects{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .atf-shell{
+    --atf-text:#0f172a;
+    --atf-muted:#64748b;
+    --atf-line:#e2e8f0;
+    --atf-soft:#f8fafc;
+    --atf-soft-blue:#eef2ff;
+    --atf-soft-green:#ecfdf5;
+    --atf-soft-red:#fef2f2;
+    --atf-blue:#1d4ed8;
+    --atf-green:#15803d;
+    --atf-red:#b91c1c;
+    --atf-shadow:0 12px 28px rgba(15,23,42,.06);
+    --atf-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--atf-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .atf-shell{
+    --atf-text:#e5e7eb;
+    --atf-muted:#94a3b8;
+    --atf-line:rgba(255,255,255,.10);
+    --atf-soft:#111827;
+    --atf-soft-blue:#172036;
+    --atf-soft-green:#0f1f17;
+    --atf-soft-red:#261313;
+    --atf-shadow:0 16px 34px rgba(0,0,0,.28);
+    --atf-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .atf-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--atf-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+    color:#fff;
+    padding:16px 18px;
+    margin-bottom:10px;
+  }
+
+  .atf-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .atf-hero-title{
+    font-size:22px;
+    font-weight:800;
+    line-height:1.1;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .atf-hero-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .atf-hero-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .atf-btn{
+    border-radius:999px !important;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+  }
+
+  .atf-hero-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.5rem .85rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.4rem;
+  }
+
+  .atf-hero-btn-soft{
+    color:#eff6ff !important;
+    border:1px solid rgba(255,255,255,.22) !important;
+    background:rgba(255,255,255,.08) !important;
+  }
+
+  .atf-hero-btn-blue{
+    color:#fff !important;
+    border:none !important;
+    background:linear-gradient(135deg,#2563eb,#3b82f6) !important;
+  }
+
+  .atf-alert{
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:10px;
+    font-size:12px;
+    border:1px solid #fecaca;
+    background:#fee2e2;
+    color:#991b1b;
+  }
+
+  .atf-card{
+    border:1px solid var(--atf-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--atf-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .atf-card{
+    background:#0f172a;
+  }
+
+  .atf-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:11px 14px;
+    border-bottom:1px solid var(--atf-line);
+    background:var(--atf-soft);
+  }
+
+  .atf-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--atf-text);
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .atf-card-head span{
+    font-size:10px;
+    color:var(--atf-muted);
+    font-weight:700;
+  }
+
+  .atf-card-body{
+    padding:12px;
+  }
+
+  .atf-form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 10px;
+  }
+
+  .atf-span-2{
+    grid-column:span 2;
+  }
+
+  .atf-field{
+    min-width:0;
+  }
+
+  .atf-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--atf-muted);
+    text-transform:uppercase;
+    margin-bottom:6px;
+    letter-spacing:.45px;
+  }
+
+  .atf-field input:not([type="checkbox"]):not([type="radio"]),
+  .atf-field select,
+  .atf-field textarea{
+    width:100%;
+    border-radius:14px !important;
+    border:1px solid var(--atf-line) !important;
+    background:#ffffff !important;
+    color:var(--atf-text) !important;
+    padding:.62rem .78rem !important;
+    min-height:44px !important;
+    font-size:.90rem !important;
+    font-weight:700 !important;
+    line-height:1.35 !important;
+    box-shadow:none !important;
+    outline:none !important;
+  }
+
+  html[data-theme="dark"] .atf-field input:not([type="checkbox"]):not([type="radio"]),
+  html[data-theme="dark"] .atf-field select,
+  html[data-theme="dark"] .atf-field textarea{
+    background:#111827 !important;
+    color:#e5e7eb !important;
+  }
+
+  .atf-field textarea{
+    min-height:96px !important;
+    resize:vertical;
+  }
+
+  .atf-check-wrap{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-height:44px;
+    padding:0 4px;
+  }
+
+  .atf-check-wrap input[type="checkbox"]{
+    width:18px;
+    height:18px;
+  }
+
+  .atf-error{
+    margin-top:5px;
+    font-size:11px;
+    color:var(--atf-red);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .atf-help{
+    margin-top:5px;
+    font-size:10px;
+    color:var(--atf-muted);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .atf-toolbar{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:10px;
+  }
+
+  .atf-search{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid var(--atf-line);
+    background:#fff;
+    border-radius:12px;
+    min-height:42px;
+    padding:0 12px;
+    min-width:260px;
+    flex:1 1 320px;
+  }
+
+  html[data-theme="dark"] .atf-search{
+    background:#111827;
+  }
+
+  .atf-search input{
+    border:none !important;
+    outline:none !important;
+    box-shadow:none !important;
+    background:transparent !important;
+    color:var(--atf-text) !important;
+    width:100%;
+    min-height:40px;
+    padding:0 !important;
+    font-weight:700;
+  }
+
+  .atf-mini-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .atf-mini-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    padding:7px 11px;
+    border-radius:999px;
+    border:1px solid var(--atf-line);
+    background:#fff;
+    color:var(--atf-text);
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+  }
+
+  html[data-theme="dark"] .atf-mini-btn{
+    background:#111827;
+  }
+
+  .atf-count-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:6px 10px;
+    border-radius:999px;
+    background:var(--atf-soft-blue);
+    border:1px solid #bfdbfe;
+    color:var(--atf-blue);
+    font-size:11px;
+    font-weight:800;
+  }
+
+  .atf-subjects-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:8px;
+  }
+
+  .atf-subject-item{
+    border:1px solid var(--atf-line);
+    border-radius:12px;
+    background:var(--atf-soft);
+    padding:8px 10px;
+  }
+
+  .atf-subject-item label{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    margin:0;
+    font-size:12px;
+    font-weight:700;
+    color:var(--atf-text);
+  }
+
+  .atf-subject-item input[type="checkbox"]{
+    width:18px;
+    height:18px;
+    margin-top:1px;
+  }
+
+  .atf-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  @media (max-width: 768px){
+    .atf-form-grid{
+      grid-template-columns:1fr;
+    }
+
+    .atf-span-2{
+      grid-column:span 1;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 atf-shell">
+
+  <section class="atf-hero">
+    <div class="atf-hero-row">
+      <div>
+        <h1 class="atf-hero-title">
+          <i class="bi bi-plus-circle me-1"></i> ASSIGN SUBJECTS
+        </h1>
+        <p class="atf-hero-sub">
+          Pick a staff member, choose class and subjects, then save the assignment.
+        </p>
+      </div>
+
+      <div class="atf-hero-actions">
+        <a class="btn atf-hero-btn atf-hero-btn-soft" href="{% url 'academic:manage-home' %}">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+        <a class="btn atf-hero-btn atf-hero-btn-blue" href="{% url 'academic:assign-list' %}">
+          <i class="bi bi-card-list"></i> Assignment list
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {% if form.non_field_errors %}
+    <div class="atf-alert">
+      {% for err in form.non_field_errors %}
+        <div>{{ err }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" novalidate id="assignForm">
+    {% csrf_token %}
+
+    <section class="atf-card">
+      <div class="atf-card-head">
+        <h3><i class="bi bi-ui-checks-grid"></i> Assignment Details</h3>
+        <span>Core information for the assignment</span>
+      </div>
+
+      <div class="atf-card-body">
+        <div class="atf-form-grid">
+          <div class="atf-field">
+            <label class="atf-label" for="{{ form.staff.id_for_label }}">Staff</label>
+            {{ form.staff }}
+            {% for e in form.staff.errors %}<div class="atf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="atf-field">
+            <label class="atf-label" for="{{ form.user.id_for_label }}">User (optional)</label>
+            {{ form.user }}
+            {% for e in form.user.errors %}<div class="atf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="atf-field">
+            <label class="atf-label" for="{{ form.student_class.id_for_label }}">Student Class</label>
+            {{ form.student_class }}
+            {% for e in form.student_class.errors %}<div class="atf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="atf-field">
+            <label class="atf-label" for="{{ form.role.id_for_label }}">Role</label>
+            {{ form.role }}
+            {% for e in form.role.errors %}<div class="atf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="atf-field">
+            <label class="atf-label" for="{{ form.session.id_for_label }}">Session</label>
+            {{ form.session }}
+            {% for e in form.session.errors %}<div class="atf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="atf-field">
+            <label class="atf-label" for="{{ form.term.id_for_label }}">Term</label>
+            {{ form.term }}
+            {% for e in form.term.errors %}<div class="atf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="atf-field">
+            <label class="atf-label" for="{{ form.valid_from.id_for_label }}">Valid From</label>
+            {{ form.valid_from }}
+            {% for e in form.valid_from.errors %}<div class="atf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="atf-field">
+            <label class="atf-label" for="{{ form.valid_to.id_for_label }}">Valid To</label>
+            {{ form.valid_to }}
+            {% for e in form.valid_to.errors %}<div class="atf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="atf-field">
+            <label class="atf-label">Active</label>
+            <div class="atf-check-wrap">
+              {{ form.active }}
+              <span>Enable this assignment immediately</span>
+            </div>
+            {% for e in form.active.errors %}<div class="atf-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="atf-field atf-span-2">
+            <label class="atf-label" for="{{ form.note.id_for_label }}">Note</label>
+            {{ form.note }}
+            {% for e in form.note.errors %}<div class="atf-error">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="atf-card">
+      <div class="atf-card-head">
+        <h3><i class="bi bi-journal-bookmark"></i> Subjects</h3>
+        <span>Choose one or more subjects for the selected class</span>
+      </div>
+
+      <div class="atf-card-body">
+        <div class="atf-toolbar">
+          <div class="atf-search">
+            <i class="bi bi-search"></i>
+            <input id="fltSubj" type="search" placeholder="Filter subjects…">
+          </div>
+
+          <div class="atf-mini-actions">
+            <button type="button" class="atf-mini-btn" id="btnSelectAll">
+              <i class="bi bi-check2-square"></i> Select all
+            </button>
+            <button type="button" class="atf-mini-btn" id="btnClearAll">
+              <i class="bi bi-x-circle"></i> Clear
+            </button>
+            <span class="atf-count-chip">
+              <i class="bi bi-check2-circle"></i>
+              <span id="selCount">0</span> selected
+            </span>
+          </div>
+        </div>
+
+        <div id="subjectsWrap" class="atf-subjects-grid">
+          {% for checkbox in form.subjects %}
+            <div class="atf-subject-item">
+              <label for="{{ checkbox.id_for_label }}">
+                {{ checkbox.tag }}
+                <span>{{ checkbox.choice_label }}</span>
+              </label>
+            </div>
+          {% empty %}
+            <div class="text-muted">No subjects available.</div>
+          {% endfor %}
+        </div>
+
+        {% for e in form.subjects.errors %}
+          <div class="atf-error mt-2">{{ e }}</div>
+        {% endfor %}
+
+        <div class="atf-help">
+          Subjects can reload automatically when you change the selected class.
+        </div>
+      </div>
+    </section>
+
+    <div class="atf-actions">
+      <button class="btn btn-primary atf-btn" type="submit">
+        <i class="bi bi-save2"></i> Save assignment
+      </button>
+      <a class="btn btn-outline-secondary atf-btn" href="{% url 'academic:assign-list' %}">
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const wrap = document.getElementById('subjectsWrap');
+  const q = document.getElementById('fltSubj');
+  const selCount = document.getElementById('selCount');
+  const classSelect = document.getElementById('{{ form.student_class.id_for_label }}');
+  const btnSelectAll = document.getElementById('btnSelectAll');
+  const btnClearAll = document.getElementById('btnClearAll');
+
+  function boxes(){
+    return wrap ? Array.from(wrap.querySelectorAll('input[type="checkbox"]')) : [];
+  }
+
+  function items(){
+    return wrap ? Array.from(wrap.querySelectorAll('.atf-subject-item')) : [];
+  }
+
+  function updateCount(){
+    if (!selCount) return;
+    selCount.textContent = boxes().filter(b => b.checked).length;
+  }
+
+  function filterSubjects(){
+    const needle = (q?.value || '').toLowerCase().trim();
+    items().forEach(item => {
+      const txt = (item.textContent || '').toLowerCase();
+      item.style.display = (!needle || txt.includes(needle)) ? '' : 'none';
+    });
+  }
+
+  function bindWrap(){
+    if (!wrap) return;
+    wrap.addEventListener('change', function(e){
+      if (e.target && e.target.type === 'checkbox'){
+        updateCount();
+      }
+    });
+  }
+
+  btnSelectAll?.addEventListener('click', function(){
+    boxes().forEach(b => {
+      if (b.closest('.atf-subject-item')?.style.display !== 'none') b.checked = true;
+    });
+    updateCount();
+  });
+
+  btnClearAll?.addEventListener('click', function(){
+    boxes().forEach(b => b.checked = false);
+    updateCount();
+  });
+
+  q?.addEventListener('input', filterSubjects);
+
+  async function reloadSubjects(){
+    if (!classSelect || !wrap) return;
+
+    const classId = classSelect.value || '';
+    const prevChecked = new Set(
+      boxes().filter(b => b.checked).map(b => String(b.value))
+    );
+
+    if (!classId){
+      updateCount();
+      return;
+    }
+
+    try{
+      wrap.innerHTML = '<div class="text-muted">Loading subjects...</div>';
+
+      const resp = await fetch("{% url 'academic:subjects-for-class' %}?class_id=" + encodeURIComponent(classId), {
+        headers: {'X-Requested-With': 'XMLHttpRequest'}
+      });
+
+      if (!resp.ok) throw new Error('Failed to load');
+
+      const data = await resp.json();
+      const results = data.results || [];
+
+      if (!results.length){
+        wrap.innerHTML = '<div class="text-muted">No subjects available for this class.</div>';
+        updateCount();
+        return;
+      }
+
+      wrap.innerHTML = results.map((item, index) => {
+        const id = 'id_subjects_dyn_' + item.id + '_' + index;
+        const checked = prevChecked.has(String(item.id)) ? 'checked' : '';
+        return `
+          <div class="atf-subject-item">
+            <label for="${id}">
+              <input type="checkbox" name="subjects" value="${item.id}" id="${id}" ${checked}>
+              <span>${item.name}</span>
+            </label>
+          </div>
+        `;
+      }).join('');
+
+      filterSubjects();
+      updateCount();
+    }catch(err){
+      wrap.innerHTML = '<div class="text-danger">Could not load subjects for this class.</div>';
+    }
+  }
+
+  classSelect?.addEventListener('change', reloadSubjects);
+
+  bindWrap();
+  updateCount();
+  filterSubjects();
+})();
+</script>
+{% endblock %}

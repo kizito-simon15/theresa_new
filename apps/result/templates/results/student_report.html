@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block extra_css %}{% include "results/_ui_assets.html" %}{% endblock %}
+{% block title %}Report • {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="r-report">
+  <div class="r-report-head">
+    <div class="r-report-brand">
+      <img src="{% static 'images/logo.jpg' %}" alt="Logo">
+      <div>
+        <h2>Victory School</h2>
+        <p>{{ session }} • {{ term }}{% if exam %} • {{ exam }}{% endif %}</p>
+      </div>
+    </div>
+    <div class="r-report-meta">
+      <div><strong>Student:</strong> {{ student.full_name }}</div>
+      <div><strong>Class:</strong> {{ student_class.name }}</div>
+      <div><strong>Admin No:</strong> {{ student.admin_number }}</div>
+    </div>
+  </div>
+
+  <div class="r-card r-mb p-0">
+    <div class="r-table-wrap">
+      <table class="r-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Subject</th>
+            <th class="ta-right">Test</th>
+            <th class="ta-right">Exam</th>
+            <th class="ta-right">Total</th>
+            <th class="ta-right">Grade</th>
+            <th>Remark</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in results %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ r.subject.name }}</td>
+            <td class="ta-right">{{ r.test_score|default:"-" }}</td>
+            <td class="ta-right">{{ r.exam_score|default:"-" }}</td>
+            <td class="ta-right">{{ r.total|default:"-" }}</td>
+            <td class="ta-right">{{ r.grade|default:"-" }}</td>
+            <td>{{ r.remark|default:"" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="4" class="ta-right">Totals</th>
+            <th class="ta-right">{{ totals.total }}</th>
+            <th class="ta-right">{{ totals.gpa }}</th>
+            <th></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="r-report-sign">
+    {% if signatures %}
+      {% for s in signatures %}
+        <div class="r-sign">
+          {% if s.signature_image %}<img src="{{ s.signature_image.url }}" alt="{{ s.name }}">{% endif %}
+          <div class="r-sign-name">{{ s.name }}<small>{{ s.title }}</small></div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <div class="r-printbar">
+    <button class="r-btn r-btn--ghost" onclick="window.print()">🖨️ Print</button>
+    <a class="r-btn r-btn--brand" href="{% url 'results:download_report' student.id %}?session={{ session.id }}&term={{ term.id }}&exam={{ exam.id }}">⬇️ PDF</a>
+  </div>
+</div>
+{% endblock %}

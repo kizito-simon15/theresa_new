@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Expenditure Report</title>
+  <style>
+    body{font-family:Arial,sans-serif;color:#111827;font-size:12px;margin:0}
+    .page{padding:22px}
+    h1,h2,h3{margin:0 0 8px}
+    .muted{color:#6b7280}
+    .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+    .box{border:1px solid #d1d5db;border-radius:12px;padding:10px}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{border:1px solid #d1d5db;padding:6px 8px;vertical-align:top}
+    th{background:#f3f4f6;text-align:left}
+    .right{text-align:right}
+  </style>
+</head>
+<body>
+<div class="page">
+  <h1>Expenditure Report</h1>
+  <div class="muted">Period: {{ label }} • Printed {{ printed_at|date:"d M Y H:i" }}</div>
+
+  <div class="summary">
+    <div class="box"><div class="muted">Grand total</div><div><strong>{{ grand_total|floatformat:2 }}</strong></div></div>
+    <div class="box"><div class="muted">Expense lines</div><div><strong>{{ total_exp|floatformat:2 }}</strong></div></div>
+    <div class="box"><div class="muted">Kitchen</div><div><strong>{{ total_kit|floatformat:2 }}</strong></div></div>
+    <div class="box"><div class="muted">Seasonal + processing</div><div><strong>{{ total_sea|add:total_proc|floatformat:2 }}</strong></div></div>
+  </div>
+
+  <h2>Category totals</h2>
+  <table>
+    <thead><tr><th>Category</th><th class="right">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Expense lines</td><td class="right">{{ total_exp|floatformat:2 }}</td></tr>
+      <tr><td>Kitchen</td><td class="right">{{ total_kit|floatformat:2 }}</td></tr>
+      <tr><td>Seasonal purchases</td><td class="right">{{ total_sea|floatformat:2 }}</td></tr>
+      <tr><td>Processing fees</td><td class="right">{{ total_proc|floatformat:2 }}</td></tr>
+      {% if total_leg %}<tr><td>Legacy</td><td class="right">{{ total_leg|floatformat:2 }}</td></tr>{% endif %}
+    </tbody>
+  </table>
+
+  <h2>Top budget lines</h2>
+  <table>
+    <thead><tr><th>Budget line</th><th class="right">Total</th></tr></thead>
+    <tbody>
+      {% for row in top_budget_lines %}
+        <tr><td>{{ row.sheet__budget_line__name|default:'—' }}</td><td class="right">{{ row.total|floatformat:2 }}</td></tr>
+      {% empty %}
+        <tr><td colspan="2">No rows</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>By budget</h2>
+  <table>
+    <thead><tr><th>Budget</th><th class="right">Total</th></tr></thead>
+    <tbody>
+      {% for row in by_budget_all %}
+        <tr><td>{{ row.budget }}</td><td class="right">{{ row.total|floatformat:2 }}</td></tr>
+      {% empty %}
+        <tr><td colspan="2">No budget totals</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Recent transactions</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Budget</th><th class="right">Amount</th></tr></thead>
+    <tbody>
+      {% for row in recent %}
+        <tr>
+          <td>{{ row.date|date:"d M Y" }}</td>
+          <td>{{ row.kind }}</td>
+          <td>{{ row.description }}</td>
+          <td>{{ row.budget }}</td>
+          <td class="right">{{ row.amount|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No transactions</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

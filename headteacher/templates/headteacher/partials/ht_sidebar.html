@@ -1,0 +1,148 @@
+{% load static %}
+{% with here=request.resolver_match.url_name|default:'' %}
+<!-- Victory Head-Teacher Sidebar -->
+<div class="vs-shell-ht" role="navigation" aria-label="Head-Teacher">
+  <div class="vs-header">
+    <span class="vs-brand">🎓 Elements SMS</span>
+    <button id="vsClose" class="vs-icon" aria-label="Close sidebar" type="button">❌</button>
+  </div>
+
+  <div class="vs-logo-wrap">
+    <img src="{% static 'img/lake.png' %}" alt="School logo" class="vs-logo" width="82" height="82" loading="lazy">
+  </div>
+
+  <nav class="vs-groups">
+    <!-- OVERVIEW -->
+    <div class="vs-group">
+      <div class="vs-group-title">Overview</div>
+
+      <a href="{% url 'headteacher:headteacher_dashboard' %}"
+         class="vs-item {% if here == 'headteacher_dashboard' %}active{% endif %}"
+         {% if here == 'headteacher_dashboard' %}aria-current="page"{% endif %} title="Dashboard">
+        <span>📊</span> <b>Dashboard</b>
+      </a>
+
+      <a href="{% url 'headteacher:headteacher_assign_term' %}"
+         class="vs-item {% if here == 'headteacher_assign_term' %}active{% endif %}"
+         {% if here == 'headteacher_assign_term' %}aria-current="page"{% endif %} title="Assign Term">
+        <span>🗓️</span> Assign Term
+      </a>
+
+      <a href="{% url 'headteacher:headteacher_event_list' %}"
+         class="vs-item {% if here == 'headteacher_event_list' %}active{% endif %}"
+         {% if here == 'headteacher_event_list' %}aria-current="page"{% endif %} title="Events">
+        <span>📅</span> Events
+      </a>
+    </div>
+
+    <!-- PEOPLE -->
+    <div class="vs-group">
+      <div class="vs-group-title">People</div>
+
+      <a href="{% url 'headteacher:headteacher_student_list' %}"
+         class="vs-item {% if here == 'headteacher_student_list' %}active{% endif %}"
+         {% if here == 'headteacher_student_list' %}aria-current="page"{% endif %} title="Students">
+        <span>🧑‍🎓</span> Pupils
+      </a>
+    </div>
+
+    <!-- TEACHING & RESULTS -->
+    <div class="vs-group">
+      <div class="vs-group-title">Teaching &amp; Results</div>
+
+      <a href="{% url 'headteacher:headteacher_assignments' %}"
+         class="vs-item {% if here == 'headteacher_assignments' %}active{% endif %}"
+         {% if here == 'headteacher_assignments' %}aria-current="page"{% endif %} title="My Assignments">
+        <span>📚</span> My Assignments
+      </a>
+
+      <a href="{% url 'headteacher:headteacher_results_entry_select' %}"
+         class="vs-item {% if here == 'headteacher_results_entry_select' %}active{% endif %}"
+         {% if here == 'headteacher_results_entry_select' %}aria-current="page"{% endif %} title="Enter / Update Marks">
+        <span>🧮</span> Enter / Update Marks
+      </a>
+
+      <a href="{% url 'headteacher:headteacher_results_windows' %}"
+         class="vs-item {% if here in 'headteacher_results_windows headteacher_results_window_detail' %}active{% endif %}"
+         title="Exam Windows">
+        <span>🪟</span> Exam Windows
+      </a>
+
+      <a href="{% url 'headteacher:headteacher_results_index' %}"
+         class="vs-item {% if here in 'headteacher_results_index headteacher_results_class' %}active{% endif %}"
+         title="Published Results">
+        <span>📊</span> Published Results
+      </a>
+
+      <a href="{% url 'headteacher:headteacher_results_combined_index' %}"
+         class="vs-item {% if here in 'headteacher_results_combined_index headteacher_results_combined_class' %}active{% endif %}"
+         title="Combined Broadsheets">
+        <span>🧩</span> Combined Broadsheets
+      </a>
+    </div>
+
+    <!-- COMMUNICATION -->
+    <div class="vs-group">
+      <div class="vs-group-title">Communication</div>
+
+      <a href="{% url 'headteacher:headteacher_sms_send' %}"
+         class="vs-item {% if here == 'headteacher_sms_send' %}active{% endif %}" title="Send SMS">
+        <span>✉️</span> Send SMS
+      </a>
+
+      <a href="{% url 'headteacher:headteacher_sms_history' %}"
+         class="vs-item {% if here == 'headteacher_sms_history' %}active{% endif %}" title="SMS History">
+        <span>🧾</span> SMS History
+      </a>
+
+      <a href="{% url 'headteacher:headteacher_sms_balance' %}"
+         class="vs-item {% if here == 'headteacher_sms_balance' %}active{% endif %}" title="SMS Balance">
+        <span>💳</span> SMS Balance
+      </a>
+    </div>
+
+    <!-- ACCOUNT -->
+    <div class="vs-group">
+      <div class="vs-group-title">Account</div>
+
+      <a href="{% url 'logout' %}" class="vs-item" title="Logout">
+        <span>🚪</span> Logout
+      </a>
+    </div>
+  </nav>
+</div>
+
+<style>
+:root{ --vs-blue:#2563eb; --vs-ink:#0f172a }
+.vs-shell-ht{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.vs-header{width:100%;height:var(--ht-h-topbar);padding:0 18px;display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid #e2e8f0;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.vs-brand{font-weight:800;font-size:14px;color:#0ea5e9;letter-spacing:.2px}
+.vs-icon{width:30px;height:30px;border:none;border-radius:50%;background:#ef4444;color:#fff;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.vs-logo-wrap{margin-top:14px}
+.vs-logo{width:82px;height:82px;border-radius:50%;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.vs-groups{display:flex;flex-direction:column;gap:18px;width:100%;padding:0 16px 24px}
+.vs-group{display:flex;flex-direction:column;gap:8px}
+.vs-group-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#9ca3af;padding:8px 10px;border-left:4px solid var(--vs-blue);background:rgba(37,99,235,.06);border-radius:6px}
+.vs-item{display:flex;align-items:center;gap:.6rem;margin:0;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;color:#f8fafc;text-decoration:none;background:linear-gradient(135deg,#334155,#0f172a);box-shadow:0 3px 8px rgba(0,0,0,.2);transition:transform .15s, box-shadow .15s, background .15s, outline-color .15s;outline:2px solid transparent}
+.vs-item:hover{transform:translateY(-2px);box-shadow:0 6px 12px rgba(0,0,0,.25);background:linear-gradient(135deg,#3b82f6,#1e293b)}
+.vs-item.active{outline:2px solid rgba(255,255,255,.6)}
+.vs-item span{width:22px;text-align:center}
+#htSidebar .vs-shell-ht{width:100%}
+#htSidebar{top:var(--ht-h-topbar)}
+body.dark .vs-header{background:#0b1220;border-color:#1f2a44;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+</style>
+
+<script>
+  // Close button -> toggle global sidebar
+  document.getElementById('vsClose')?.addEventListener('click', () => {
+    document.getElementById('sbToggle')?.click();
+  });
+  // Auto-close on mobile after any link click
+  (function(){
+    const links = document.querySelectorAll('#htSidebar .vs-item[href]');
+    links.forEach(a => a.addEventListener('click', () => {
+      if (window.innerWidth < 992) document.getElementById('sbToggle')?.click();
+    }));
+  })();
+</script>
+{% endwith %}

@@ -1,0 +1,116 @@
+{% load static %}
+{% with name=request.resolver_match.url_name|default:'' %}
+<div class="vs-shell">
+
+  <!-- circle logo only -->
+  <div class="vs-logo-wrap">
+    <img src="{% static 'img/school-logo.jpg' %}" alt="Logo" class="vs-logo">
+  </div>
+
+  <!-- groups -->
+  <nav class="vs-groups" role="navigation" aria-label="Secretary navigation">
+
+    <!-- SECRETARY APP -->
+    <div class="vs-group">
+      <div class="vs-group-title">Secretary App</div>
+
+      <a href="{% url 'secretary:secretary_dashboard' %}"
+         class="vs-item {% if name == 'secretary_dashboard' or name == 'dashboard' %}active{% endif %}">
+        <span class="ic">🏠</span>
+        <span class="txt">Home</span>
+        <span class="meta">Dashboard</span>
+      </a>
+    </div>
+
+    <!-- STUDENTS -->
+    <div class="vs-group">
+      <div class="vs-group-title">Students</div>
+
+      <a href="{% url 'secretary:secretary_student_list' %}"
+         class="vs-item {% if name == 'secretary_student_list' or name == 'secretary_student_detail' %}active{% endif %}">
+        <span class="ic">👩‍🎓</span>
+        <span class="txt">All Students</span>
+        <span class="meta">Read-only</span>
+      </a>
+    </div>
+
+    <!-- SMS / COMMUNICATIONS -->
+    <div class="vs-group">
+      <div class="vs-group-title">SMS & Communication</div>
+
+      <a href="{% url 'secretary:secretary_sms_send' %}"
+         class="vs-item {% if name == 'secretary_sms_send' %}active{% endif %}">
+        <span class="ic">✉️</span>
+        <span class="txt">Send SMS</span>
+        <span class="meta"></span>
+      </a>
+
+      <a href="{% url 'secretary:secretary_sms_history' %}"
+         class="vs-item {% if name == 'secretary_sms_history' %}active{% endif %}">
+        <span class="ic">📜</span>
+        <span class="txt">SMS History</span>
+        <span class="meta"></span>
+      </a>
+
+      <a href="{% url 'secretary:secretary_sms_balance' %}"
+         class="vs-item {% if name == 'secretary_sms_balance' %}active{% endif %}">
+        <span class="ic">💳</span>
+        <span class="txt">Credit Balance</span>
+        <span class="meta"></span>
+      </a>
+    </div>
+
+    <!-- ACCOUNT -->
+    <div class="vs-group">
+      <div class="vs-group-title">Account</div>
+
+      <a href="{% url 'logout' %}" class="vs-item">
+        <span class="ic">🚪</span>
+        <span class="txt">Logout</span>
+        <span class="meta"></span>
+      </a>
+    </div>
+
+  </nav>
+</div>
+
+<!-- styles -->
+<style>
+/* container */
+.vs-shell{display:flex;flex-direction:column;align-items:center;gap:1rem}
+
+/* logo */
+.vs-logo-wrap{margin-top:10px}
+.vs-logo{width:82px;height:82px;border-radius:50%;object-fit:cover;
+         box-shadow:0 4px 12px rgba(0,0,0,.25)}
+
+/* groups */
+.vs-groups{display:flex;flex-direction:column;gap:18px;width:100%;padding:0 16px 24px}
+.vs-group{display:flex;flex-direction:column;gap:8px}
+.vs-group-title{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;
+  color:#9ca3af;padding:8px 10px;border-left:4px solid #2563eb;background:rgba(37,99,235,.10);
+  border-radius:6px;
+}
+
+/* items laid out like: [icon] [label ..........] [meta] */
+.vs-item{
+  display:grid;grid-template-columns:24px 1fr auto;align-items:center;
+  gap:.6rem;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;
+  text-decoration:none;color:#f8fafc;background:linear-gradient(135deg,#334155,#0f172a);
+  box-shadow:0 3px 8px rgba(0,0,0,.2);
+  transition:transform .15s,box-shadow .15s,background .15s;
+}
+.vs-item:hover{transform:translateY(-2px);box-shadow:0 6px 12px rgba(0,0,0,.25);
+  background:linear-gradient(135deg,#60a5fa,#1e293b);}
+.vs-item.active{outline:2px solid rgba(255,255,255,.55)}
+.vs-item .ic{width:24px;text-align:center}
+.vs-item .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs-item .meta{font-size:11px;opacity:.85;color:#cbd5e1;padding-left:.5rem}
+
+/* compact on small screens */
+@media (max-width: 440px){
+  .vs-item{font-size:12.5px}
+}
+</style>
+{% endwith %}

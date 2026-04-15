@@ -1,0 +1,1076 @@
+{% extends "base.html" %}
+{% load humanize finance_tags %}
+
+{% block title %}Salary Ledger{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:
+    radial-gradient(1050px 620px at 0% -10%, rgba(79,70,229,.10), transparent 46%),
+    radial-gradient(780px 460px at 100% 0%, rgba(6,182,212,.08), transparent 46%),
+    linear-gradient(180deg,#f7f8fc 0%,#f4f6fb 100%);
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --card-soft-2:#f3f6fb;
+  --text:#0f172a;
+  --muted:#64748b;
+  --line:rgba(15,23,42,.10);
+  --line-2:rgba(148,163,184,.18);
+  --shadow:0 18px 40px rgba(15,23,42,.08);
+  --shadow-soft:0 10px 22px rgba(15,23,42,.06);
+
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --sky:#0ea5e9;
+  --cyan:#06b6d4;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+}
+
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+}
+
+.salary-wrap{
+  width:100%;
+  padding:10px 10px 18px;
+}
+.salary-shell{
+  max-width:1320px;
+  margin:0 auto;
+}
+
+/* topbar */
+.sal-topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:.8rem;
+  flex-wrap:wrap;
+  margin-bottom:.8rem;
+}
+.sal-brand{
+  display:flex;
+  gap:.72rem;
+  align-items:flex-start;
+  min-width:0;
+}
+.sal-mark{
+  width:48px;
+  height:48px;
+  border-radius:15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:1rem;
+  font-weight:900;
+  background:linear-gradient(135deg, rgba(79,70,229,.98), rgba(6,182,212,.98));
+  box-shadow:0 14px 28px rgba(79,70,229,.22);
+  flex:0 0 auto;
+}
+.sal-title{
+  margin:0;
+  font-size:1.5rem;
+  line-height:1.05;
+  font-weight:900;
+  letter-spacing:-.04em;
+}
+.sal-sub{
+  margin:.28rem 0 0;
+  color:var(--muted);
+  font-size:.9rem;
+  font-weight:600;
+}
+.sal-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+  margin-top:.5rem;
+}
+.sal-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:.3rem;
+  padding:.34rem .58rem;
+  border-radius:999px;
+  border:1px solid var(--line-2);
+  background:rgba(255,255,255,.88);
+  color:#334155;
+  font-size:.65rem;
+  font-weight:900;
+  letter-spacing:.03em;
+  box-shadow:var(--shadow-soft);
+}
+.sal-tag.primary{
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+  border-color:rgba(79,70,229,.18);
+}
+
+.sal-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.45rem;
+}
+.sal-btn{
+  appearance:none;
+  border:none;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.38rem;
+  padding:.72rem .92rem;
+  border-radius:999px;
+  font-size:.8rem;
+  font-weight:900;
+  line-height:1;
+  cursor:pointer;
+  transition:transform .12s ease, filter .12s ease;
+  box-shadow:var(--shadow-soft);
+}
+.sal-btn:hover{transform:translateY(-1px);filter:brightness(.98)}
+.sal-btn-primary{
+  color:#fff;
+  background:linear-gradient(135deg,var(--indigo),var(--violet));
+}
+.sal-btn-soft{
+  color:var(--text);
+  background:rgba(255,255,255,.94);
+  border:1px solid var(--line);
+}
+
+/* shared cards */
+.sal-card,
+.sal-chart-card,
+.sal-bucket{
+  background:rgba(255,255,255,.94);
+  border:1px solid rgba(255,255,255,.58);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);
+  overflow:hidden;
+}
+
+/* kpis */
+.sal-kpis{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:.7rem;
+  margin-bottom:.8rem;
+}
+.sal-kpi{
+  grid-column:span 12;
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+  padding:.82rem .86rem .8rem;
+  box-shadow:var(--shadow-soft);
+  overflow:hidden;
+}
+.sal-kpi::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:3px;
+  background:var(--indigo);
+}
+.sal-kpi.i::before{background:var(--indigo)}
+.sal-kpi.r::before{background:var(--rose)}
+.sal-kpi.e::before{background:var(--emerald)}
+.sal-kpi.p::before{background:var(--sky)}
+
+.sal-kpi small{
+  display:block;
+  margin-bottom:.26rem;
+  color:var(--muted);
+  font-size:.66rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.sal-kpi .v{
+  font-size:1.12rem;
+  line-height:1.02;
+  font-weight:900;
+  letter-spacing:-.03em;
+}
+.sal-kpi .hint{
+  margin-top:.28rem;
+  color:var(--muted);
+  font-size:.74rem;
+  font-weight:700;
+}
+.sal-kpi .pill{
+  position:absolute;
+  top:.62rem;
+  right:.62rem;
+  padding:.22rem .5rem;
+  border-radius:999px;
+  font-size:.56rem;
+  font-weight:900;
+  border:1px solid var(--line-2);
+  background:#fff;
+  color:#334155;
+}
+@media (min-width:720px){
+  .sal-kpi{grid-column:span 6}
+}
+@media (min-width:1100px){
+  .sal-kpi{grid-column:span 3}
+}
+
+/* filter */
+.sal-filter{margin-bottom:.8rem}
+.sal-card-inner{padding:.84rem}
+.sal-filter-grid{
+  display:grid;
+  gap:.68rem;
+  grid-template-columns:1.25fr .75fr .75fr auto;
+  align-items:end;
+}
+.sal-field{
+  display:flex;
+  flex-direction:column;
+  gap:.3rem;
+}
+.sal-field label{
+  font-size:.66rem;
+  font-weight:900;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  padding-left:.1rem;
+}
+.sal-input{
+  width:100%;
+  height:42px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--text);
+  padding:.7rem .82rem;
+  font-size:.86rem;
+  font-weight:700;
+  outline:none;
+  transition:.15s ease;
+}
+.sal-input:focus{
+  border-color:rgba(79,70,229,.42);
+  box-shadow:0 0 0 4px rgba(79,70,229,.10);
+}
+.sal-filter-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.45rem;
+}
+.sal-filter-tip{
+  margin-top:.55rem;
+  color:var(--muted);
+  font-size:.76rem;
+  font-weight:700;
+}
+@media (max-width:980px){
+  .sal-filter-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .sal-filter-grid{grid-template-columns:1fr}
+}
+
+/* charts */
+.sal-charts{
+  display:grid;
+  gap:.8rem;
+  grid-template-columns:1fr 1fr;
+  margin-bottom:.8rem;
+}
+.sal-chart-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:.65rem;
+  padding:.82rem .88rem .76rem;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.sal-chart-head h3{
+  margin:0;
+  font-size:.94rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.sal-chart-head p{
+  margin:.18rem 0 0;
+  color:var(--muted);
+  font-size:.76rem;
+  font-weight:700;
+}
+.sal-chart-body{padding:.75rem}
+.sal-chart-box{height:280px}
+.sal-chart-box canvas{
+  width:100% !important;
+  height:100% !important;
+}
+.sal-chart-empty{
+  display:grid;
+  place-items:center;
+  height:100%;
+  border:1px dashed rgba(15,23,42,.16);
+  border-radius:14px;
+  color:var(--muted);
+  font-size:.84rem;
+  font-weight:800;
+  background:rgba(248,250,252,.72);
+}
+@media (max-width:980px){
+  .sal-charts{grid-template-columns:1fr}
+}
+
+/* month bucket */
+.sal-bucket{
+  margin-bottom:.8rem;
+  border:1px solid var(--line);
+}
+.sal-bucket summary{
+  list-style:none;
+  cursor:pointer;
+  padding:.86rem .9rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.8rem;
+  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(248,250,252,.92));
+}
+.sal-bucket summary::-webkit-details-marker{display:none}
+.sal-bucket-left{
+  display:flex;
+  gap:.75rem;
+  align-items:flex-start;
+  min-width:0;
+}
+.sal-bucket-badge{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-weight:900;
+  font-size:.84rem;
+  background:linear-gradient(135deg,var(--indigo),var(--sky));
+  flex:0 0 auto;
+}
+.sal-bucket-title{
+  margin:0;
+  font-size:.95rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.sal-bucket-meta{
+  margin-top:.22rem;
+  display:flex;
+  gap:.38rem;
+  flex-wrap:wrap;
+}
+.sal-bucket-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.3rem;
+  padding:.28rem .52rem;
+  border-radius:999px;
+  font-size:.64rem;
+  font-weight:900;
+  background:var(--card-soft);
+  border:1px solid var(--line);
+  color:#334155;
+}
+.sal-bucket-right{
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+}
+.sal-bucket-net{
+  text-align:right;
+}
+.sal-bucket-net small{
+  display:block;
+  color:var(--muted);
+  font-size:.64rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.sal-bucket-net strong{
+  display:block;
+  margin-top:.14rem;
+  font-size:.92rem;
+  font-weight:900;
+}
+.sal-chev{
+  width:34px;
+  height:34px;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--line);
+  background:#fff;
+  box-shadow:var(--shadow-soft);
+  transition:transform .18s ease;
+  font-size:.9rem;
+}
+.sal-bucket[open] .sal-chev{transform:rotate(180deg)}
+.sal-bucket-body{
+  padding:0 .86rem .86rem;
+}
+
+/* desktop table */
+.sal-table-wrap{
+  overflow:auto;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+.sal-table{
+  width:100%;
+  min-width:1040px;
+  border-collapse:separate;
+  border-spacing:0;
+  background:#fff;
+}
+.sal-table thead th{
+  position:sticky;
+  top:0;
+  z-index:1;
+  padding:.7rem .72rem;
+  background:#f3f6fb;
+  color:#475569;
+  font-size:.68rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+}
+.sal-table tbody td{
+  padding:.72rem .72rem;
+  border-bottom:1px solid rgba(15,23,42,.06);
+  font-size:.8rem;
+  font-weight:800;
+  white-space:nowrap;
+}
+.sal-table tbody tr:nth-child(even){background:#fcfdff}
+.sal-table tbody tr:hover{background:#f7f9ff}
+.sal-right{text-align:right}
+.sal-center{text-align:center}
+.sal-net{color:var(--emerald);font-weight:900}
+.sal-ded{color:var(--rose);font-weight:900}
+.sal-tax{color:#b45309;font-weight:900}
+.sal-staff{min-width:220px}
+.sal-staff strong{
+  display:block;
+  font-size:.84rem;
+}
+.sal-staff span{
+  display:block;
+  margin-top:.14rem;
+  color:var(--muted);
+  font-size:.72rem;
+  font-weight:700;
+}
+.sal-act{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.34rem;
+}
+.sal-icon{
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  text-decoration:none;
+  border:1px solid var(--line);
+  background:#fff;
+  box-shadow:0 6px 16px rgba(15,23,42,.06);
+  transition:transform .12s ease;
+}
+.sal-icon:hover{transform:translateY(-1px)}
+.sal-icon.view{color:var(--indigo)}
+.sal-icon.edit{color:var(--amber)}
+.sal-icon.del{color:var(--rose)}
+
+/* mobile cards */
+.sal-mobile-list{display:none}
+.sal-slip{
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#fff;
+  box-shadow:var(--shadow-soft);
+  overflow:hidden;
+}
+.sal-slip + .sal-slip{margin-top:.6rem}
+.sal-slip-head{
+  padding:.76rem;
+  display:flex;
+  justify-content:space-between;
+  gap:.65rem;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.sal-slip-head h4{
+  margin:0;
+  font-size:.88rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.sal-slip-head p{
+  margin:.18rem 0 0;
+  color:var(--muted);
+  font-size:.72rem;
+  font-weight:700;
+}
+.sal-slip-net{
+  text-align:right;
+}
+.sal-slip-net small{
+  display:block;
+  color:var(--muted);
+  font-size:.62rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.sal-slip-net strong{
+  display:block;
+  margin-top:.16rem;
+  font-size:.9rem;
+  color:var(--emerald);
+  font-weight:900;
+}
+.sal-slip-body{
+  padding:.74rem;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.55rem;
+}
+.sal-mini{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:.58rem .62rem;
+  background:var(--card-soft);
+}
+.sal-mini small{
+  display:block;
+  color:var(--muted);
+  font-size:.6rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:.14rem;
+}
+.sal-mini strong{
+  display:block;
+  font-size:.78rem;
+  font-weight:900;
+}
+.sal-slip-actions{
+  padding:.7rem;
+  border-top:1px solid var(--line);
+  display:flex;
+  gap:.45rem;
+  flex-wrap:wrap;
+}
+@media (max-width:900px){
+  .sal-table-wrap{display:none}
+  .sal-mobile-list{display:block}
+}
+@media (max-width:560px){
+  .sal-slip-body{grid-template-columns:1fr}
+  .sal-bucket-net{display:none}
+}
+
+/* empty */
+.sal-empty{
+  padding:.95rem;
+  border:1px dashed rgba(15,23,42,.18);
+  border-radius:14px;
+  color:var(--muted);
+  background:rgba(255,255,255,.72);
+  font-weight:800;
+  box-shadow:var(--shadow-soft);
+  font-size:.84rem;
+}
+
+/* mobile tightening */
+@media (max-width:640px){
+  .salary-wrap{padding:8px 8px 14px}
+  .sal-topbar{gap:.65rem;margin-bottom:.65rem}
+  .sal-brand{gap:.6rem}
+  .sal-mark{
+    width:42px;height:42px;border-radius:13px;font-size:.88rem;
+  }
+  .sal-title{font-size:1.18rem;line-height:1.06}
+  .sal-sub{font-size:.82rem}
+  .sal-tags{gap:.35rem;margin-top:.42rem}
+  .sal-tag{padding:.28rem .48rem;font-size:.58rem}
+  .sal-actions{width:100%;gap:.38rem}
+  .sal-btn{
+    flex:1 1 calc(50% - .38rem);
+    min-height:40px;
+    padding:.66rem .72rem;
+    font-size:.74rem;
+  }
+
+  .sal-kpis,
+  .sal-charts,
+  .sal-layout{
+    gap:.65rem;
+  }
+
+  .sal-card-inner,
+  .sal-chart-body,
+  .sal-bucket-body{
+    padding:.72rem;
+  }
+  .sal-chart-head,
+  .sal-bucket summary{
+    padding:.72rem .76rem;
+  }
+
+  .sal-kpi{
+    border-radius:14px;
+    padding:.72rem .74rem;
+  }
+  .sal-kpi .v{font-size:1rem}
+  .sal-kpi .hint{font-size:.7rem}
+
+  .sal-input{
+    height:40px;
+    border-radius:12px;
+    padding:.66rem .74rem;
+    font-size:.82rem;
+  }
+
+  .sal-chart-box{height:240px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="salary-wrap">
+  <div class="salary-shell">
+
+    <div class="sal-topbar">
+      <div class="sal-brand">
+        <div class="sal-mark">S</div>
+        <div>
+          <h1 class="sal-title">Salary Ledger</h1>
+          <p class="sal-sub">Manage salary slips, deductions, monthly payroll totals, and budget performance in one premium workspace.</p>
+          <div class="sal-tags">
+            <span class="sal-tag primary">PAYROLL DASHBOARD</span>
+            <span class="sal-tag">Compact mobile layout</span>
+            <span class="sal-tag">Grouped by month</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sal-actions">
+        <a href="{% url 'salary-invoice-create' %}" class="sal-btn sal-btn-primary">➕ New Slip</a>
+        <a href="{% url 'salary-approval-list' %}" class="sal-btn sal-btn-soft">✅ Approvals</a>
+      </div>
+    </div>
+
+    <div class="sal-kpis">
+      <div class="sal-kpi i">
+        <span class="pill">ALLOCATED</span>
+        <small>Total Allocation</small>
+        <div class="v" style="color:var(--indigo)">{{ budget_total_allocated|dec }}</div>
+        <div class="hint">Budget assigned for salary operations.</div>
+      </div>
+
+      <div class="sal-kpi r">
+        <span class="pill">USED</span>
+        <small>Total Used</small>
+        <div class="v" style="color:var(--rose)">{{ budget_total_used|dec }}</div>
+        <div class="hint">Total already consumed by salary slips.</div>
+      </div>
+
+      <div class="sal-kpi e">
+        <span class="pill">REMAINING</span>
+        <small>Available Balance</small>
+        <div class="v" style="color:{% if budget_total_remaining|lt:0 %}var(--rose){% else %}var(--emerald){% endif %}">
+          {{ budget_total_remaining|dec }}
+        </div>
+        <div class="hint">What remains in budget after payroll usage.</div>
+      </div>
+
+      <div class="sal-kpi p">
+        <span class="pill">P/L</span>
+        <small>Profit / Loss</small>
+        <div class="v" style="color:var(--sky)">{{ budget_profit_loss|dec }}</div>
+        <div class="hint">Quick planning indicator from the current filtered set.</div>
+      </div>
+    </div>
+
+    <div class="sal-card sal-filter">
+      <div class="sal-card-inner">
+        <form method="get">
+          <div class="sal-filter-grid">
+            <div class="sal-field">
+              <label for="q">Search Staff</label>
+              <input class="sal-input" id="q" type="text" name="q" placeholder="Type name / staff id..." value="{{ q }}">
+            </div>
+
+            <div class="sal-field">
+              <label for="from">From Month</label>
+              <input class="sal-input" id="from" type="month" name="from" value="{{ from_m }}">
+            </div>
+
+            <div class="sal-field">
+              <label for="to">To Month</label>
+              <input class="sal-input" id="to" type="month" name="to" value="{{ to_m }}">
+            </div>
+
+            <div class="sal-filter-actions">
+              <button class="sal-btn sal-btn-primary" type="submit">Apply</button>
+              {% if q or from_m or to_m %}
+                <a href="{% url 'salary-invoice-list' %}" class="sal-btn sal-btn-soft">Clear</a>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="sal-filter-tip">
+            Tip: use month range to focus on a payroll cycle, or search by staff name / staff id.
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="sal-charts">
+      <div class="sal-chart-card">
+        <div class="sal-chart-head">
+          <div>
+            <h3>Gross vs Net Salary</h3>
+            <p>Monthly comparison of total gross salary against total net salary.</p>
+          </div>
+          <span class="sal-tag">Bars</span>
+        </div>
+        <div class="sal-chart-body">
+          <div class="sal-chart-box" id="barWrap">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="sal-chart-card">
+        <div class="sal-chart-head">
+          <div>
+            <h3>Gross - Net Gap</h3>
+            <p>Shows how much is removed from gross pay across the loaded months.</p>
+          </div>
+          <span class="sal-tag">Line</span>
+        </div>
+        <div class="sal-chart-body">
+          <div class="sal-chart-box" id="gapWrap">
+            <canvas id="gapChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% for b in buckets %}
+      {% widthratio b.net_tot b.gross_tot 100 as pct %}
+      <details class="sal-bucket" {% if forloop.first %}open{% endif %}>
+        <summary>
+          <div class="sal-bucket-left">
+            <div class="sal-bucket-badge">{{ b.month|date:"M" }}</div>
+            <div>
+              <h3 class="sal-bucket-title">{{ b.month|date:"F Y" }}</h3>
+              <div class="sal-bucket-meta">
+                <span class="sal-bucket-chip">Gross {{ b.gross_tot|dec }}</span>
+                <span class="sal-bucket-chip">Net {{ b.net_tot|dec }}</span>
+                <span class="sal-bucket-chip">{{ pct|floatformat:0 }}% payout ratio</span>
+                <span class="sal-bucket-chip">{{ b.invoices|length }} slip{{ b.invoices|length|pluralize }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sal-bucket-right">
+            <div class="sal-bucket-net">
+              <small>Net Total</small>
+              <strong>{{ b.net_tot|dec }}</strong>
+            </div>
+            <div class="sal-chev">⌄</div>
+          </div>
+        </summary>
+
+        <div class="sal-bucket-body">
+
+          <div class="sal-table-wrap">
+            <table class="sal-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Staff</th>
+                  <th class="sal-right">Basic</th>
+                  <th class="sal-right">Taxable</th>
+                  <th class="sal-right">NSSF</th>
+                  <th class="sal-right">WCF</th>
+                  <th class="sal-right">HELSB</th>
+                  <th class="sal-right">PAYE</th>
+                  <th class="sal-right">Extra Ded.</th>
+                  <th class="sal-right">Net</th>
+                  <th class="sal-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for inv in b.invoices %}
+                  <tr>
+                    <td>{{ inv.staff.staff_id }}</td>
+                    <td class="sal-staff">
+                      <strong>{{ inv.staff.firstname }} {{ inv.staff.surname }}</strong>
+                      <span>{{ b.month|date:"F Y" }} payroll slip</span>
+                    </td>
+                    <td class="sal-right">{{ inv.basic_salary|dec }}</td>
+                    <td class="sal-right">{{ inv.taxable_gross|dec }}</td>
+                    <td class="sal-right sal-tax">{{ inv.nssf_amount|dec }}</td>
+                    <td class="sal-right sal-tax">{{ inv.wcf_amount|dec }}</td>
+                    <td class="sal-right sal-tax">{{ inv.helsb_amount|dec }}</td>
+                    <td class="sal-right sal-tax">{{ inv.paye_amount|dec }}</td>
+                    <td class="sal-right sal-ded">{{ inv.extra_ded_total|dec }}</td>
+                    <td class="sal-right sal-net">{{ inv.net_salary|dec }}</td>
+                    <td class="sal-center">
+                      <div class="sal-act">
+                        <a href="{% url 'salary-invoice-detail' inv.pk %}" class="sal-icon view" title="Detail">👁️</a>
+                        <a href="{% url 'salary-invoice-update' inv.pk %}" class="sal-icon edit" title="Edit">✏️</a>
+                        <a href="{% url 'salary-invoice-delete' inv.pk %}" class="sal-icon del" title="Delete" onclick="return confirm('Delete this slip?')">🗑️</a>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sal-mobile-list">
+            {% for inv in b.invoices %}
+              <div class="sal-slip">
+                <div class="sal-slip-head">
+                  <div>
+                    <h4>{{ inv.staff.firstname }} {{ inv.staff.surname }}</h4>
+                    <p>{{ inv.staff.staff_id }} • {{ b.month|date:"F Y" }}</p>
+                  </div>
+                  <div class="sal-slip-net">
+                    <small>Net Salary</small>
+                    <strong>{{ inv.net_salary|dec }}</strong>
+                  </div>
+                </div>
+
+                <div class="sal-slip-body">
+                  <div class="sal-mini">
+                    <small>Basic</small>
+                    <strong>{{ inv.basic_salary|dec }}</strong>
+                  </div>
+                  <div class="sal-mini">
+                    <small>Taxable</small>
+                    <strong>{{ inv.taxable_gross|dec }}</strong>
+                  </div>
+                  <div class="sal-mini">
+                    <small>NSSF</small>
+                    <strong class="sal-tax">{{ inv.nssf_amount|dec }}</strong>
+                  </div>
+                  <div class="sal-mini">
+                    <small>WCF</small>
+                    <strong class="sal-tax">{{ inv.wcf_amount|dec }}</strong>
+                  </div>
+                  <div class="sal-mini">
+                    <small>HELSB</small>
+                    <strong class="sal-tax">{{ inv.helsb_amount|dec }}</strong>
+                  </div>
+                  <div class="sal-mini">
+                    <small>PAYE</small>
+                    <strong class="sal-tax">{{ inv.paye_amount|dec }}</strong>
+                  </div>
+                  <div class="sal-mini">
+                    <small>Extra Ded.</small>
+                    <strong class="sal-ded">{{ inv.extra_ded_total|dec }}</strong>
+                  </div>
+                  <div class="sal-mini">
+                    <small>Net</small>
+                    <strong class="sal-net">{{ inv.net_salary|dec }}</strong>
+                  </div>
+                </div>
+
+                <div class="sal-slip-actions">
+                  <a href="{% url 'salary-invoice-detail' inv.pk %}" class="sal-btn sal-btn-soft">👁️ Detail</a>
+                  <a href="{% url 'salary-invoice-update' inv.pk %}" class="sal-btn sal-btn-soft">✏️ Edit</a>
+                  <a href="{% url 'salary-invoice-delete' inv.pk %}" class="sal-btn sal-btn-soft" onclick="return confirm('Delete this slip?')">🗑️ Delete</a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+        </div>
+      </details>
+    {% empty %}
+      <div class="sal-empty">No salary slips found for the selected filters.</div>
+    {% endfor %}
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+(function(){
+  const labels = {{ bar_labels|default:"[]"|safe }};
+  const gross = {{ bar_gross|default:"[]"|safe }};
+  const net = {{ bar_net|default:"[]"|safe }};
+
+  const comma = v => Number(v || 0).toLocaleString();
+  const hasSeries = Array.isArray(labels) && labels.length > 0;
+
+  function replaceWithEmpty(containerId, message){
+    const wrap = document.getElementById(containerId);
+    if(!wrap) return;
+    wrap.innerHTML = '<div class="sal-chart-empty">' + message + '</div>';
+  }
+
+  if(!hasSeries){
+    replaceWithEmpty("barWrap", "No chart data for the selected filters.");
+    replaceWithEmpty("gapWrap", "No chart data for the selected filters.");
+    return;
+  }
+
+  const barEl = document.getElementById("barChart");
+  if(barEl){
+    new Chart(barEl, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "Gross",
+            data: gross,
+            backgroundColor: "rgba(79,70,229,.88)",
+            borderRadius: 8,
+            maxBarThickness: 30
+          },
+          {
+            label: "Net",
+            data: net,
+            backgroundColor: "rgba(16,185,129,.88)",
+            borderRadius: 8,
+            maxBarThickness: 30
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              usePointStyle: true,
+              boxWidth: 10,
+              padding: 14,
+              font: { weight: "800" }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: ctx => `${ctx.dataset.label}: ${comma(ctx.parsed.y)}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: "#475569", font: { weight: "700" } }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: "rgba(148,163,184,.16)" },
+            ticks: {
+              color: "#64748b",
+              font: { weight: "700" },
+              callback: comma
+            }
+          }
+        }
+      }
+    });
+  }
+
+  const gapSeries = gross.map((g, i) => {
+    const gv = Number(g || 0);
+    const nv = Number((net && net[i]) || 0);
+    return Math.max(0, gv - nv);
+  });
+
+  const gapEl = document.getElementById("gapChart");
+  if(gapEl){
+    new Chart(gapEl, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Gross - Net Gap",
+          data: gapSeries,
+          borderColor: "rgba(14,165,233,1)",
+          backgroundColor: "rgba(14,165,233,.14)",
+          borderWidth: 3,
+          pointRadius: 4,
+          pointHoverRadius: 5,
+          fill: true,
+          tension: .34
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => `Gap: ${comma(ctx.parsed.y)}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: "#475569", font: { weight: "700" } }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: "rgba(148,163,184,.16)" },
+            ticks: {
+              color: "#64748b",
+              font: { weight: "700" },
+              callback: comma
+            }
+          }
+        }
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

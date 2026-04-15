@@ -1,0 +1,762 @@
+{% extends "base.html" %}
+{% load static humanize tz %}
+
+{% block title %}Results • Dashboard{% endblock %}
+
+{% block extra_css %}
+  {% include "results/_ui_assets.html" %}
+
+  <style>
+    :root{
+      --ink:#0f172a; --mut:#64748b; --paper:#ffffff; --soft:#f8fafc; --brd:#e5e7eb;
+      --brand:#2563eb; --accent:#4f46e5; --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+      --xs:.78rem; --sm:.88rem; --md:.96rem; --lg:1.08rem; --xl:1.22rem;
+      --ring:#e2e8f0; --ring-bg:#ffffff; --shadow:0 10px 24px rgba(2,6,23,.07);
+    }
+    html.dark{
+      --ink:#e5e7eb; --mut:#94a3b8; --paper:#020617; --soft:#020617; --brd:#1f2937;
+      --ring:#1f2937; --ring-bg:#020617; --shadow:0 8px 20px rgba(2,6,23,.45);
+    }
+
+    body{ color:var(--ink); background:#ffffff; }
+    .container-fluid{ max-width:1280px }
+
+    .muted{color:var(--mut)!important}
+    .t-xxs{font-size:.72rem}
+
+    .chip{
+      display:inline-flex;align-items:center;gap:.4rem;
+      padding:.3rem .6rem;border:1px solid var(--brd);
+      border-radius:999px;background:var(--soft);
+      font-size:var(--xs);
+    }
+
+    .ios-btn, .ios-icon{
+      display:inline-flex; align-items:center; gap:.45rem; text-decoration:none;
+      background:rgba(255,255,255,.12); color:inherit;
+      border:1px solid rgba(255,255,255,.24); border-radius:999px;
+      box-shadow:0 6px 18px rgba(2,6,23,.10), inset 0 1px 0 rgba(255,255,255,.35);
+      backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+      transition:transform .12s ease, box-shadow .12s ease;
+    }
+    .ios-btn{ padding:.44rem .72rem; font-weight:800 }
+    .ios-icon{ width:34px; height:34px; justify-content:center; }
+    .ios-btn:hover, .ios-icon:hover{ transform:translateY(-1px); box-shadow:0 8px 22px rgba(2,6,23,.16) }
+
+    .hero{
+      background:linear-gradient(135deg,#0b1220 0%, #1f348d 40%, #2563eb 100%);
+      color:#fff;border-radius:18px;box-shadow:0 12px 28px rgba(2,6,23,.22);
+      padding:14px 16px
+    }
+    .hero--open{
+      background:linear-gradient(135deg,#064e3b 0%, #16a34a 40%, #22c55e 100%);
+    }
+    .hero--closed{
+      background:linear-gradient(135deg,#111827 0%, #4b5563 40%, #6b7280 100%);
+    }
+    .hero--locked{
+      background:linear-gradient(135deg,#1e293b 0%, #4f46e5 40%, #7c3aed 100%);
+    }
+    .hero--published{
+      background:linear-gradient(135deg,#0f172a 0%, #1d4ed8 40%, #22c55e 100%);
+    }
+
+    .hero .title{
+      font-size:var(--xl);font-weight:900;letter-spacing:.2px;
+      margin:0;display:flex;align-items:center;gap:.5rem
+    }
+    .hero .title .dot{
+      width:10px;height:10px;border-radius:50%;
+      background:radial-gradient(circle at 35% 35%,#86efac,#16a34a 60%);
+      box-shadow:0 0 0 4px rgba(22,163,74,.28)
+    }
+    .hero .meta{font-size:var(--xs);opacity:.9}
+    .hero .pub{display:flex;flex-wrap:wrap;gap:.35rem}
+
+    .ring{display:flex;align-items:center;gap:.8rem}
+    .ring .pie{
+      --pct:0%;
+      --pie-color:#38bdf8;
+      width:68px;height:68px;border-radius:50%;
+      background:conic-gradient(var(--pie-color) var(--pct), rgba(255,255,255,.18) 0);
+      position:relative; box-shadow:0 8px 22px rgba(2,6,23,.18);
+    }
+    .ring .pie::after{
+      content:""; position:absolute; inset:7px; border-radius:50%; background:var(--ring-bg);
+      border:1px solid rgba(255,255,255,.28);
+    }
+    .ring .pie .label{
+      position:absolute; inset:0; display:grid; place-items:center; font-weight:900;
+      font-size:.92rem; color:#fff; z-index:2;
+    }
+
+    .kpi{
+      position:relative;background:linear-gradient(180deg,var(--paper),var(--soft));
+      border:1px solid var(--brd);border-radius:16px;
+      padding:14px;box-shadow:var(--shadow); overflow:hidden
+    }
+    .kpi .icon{
+      width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,#e0e7ff,#dbeafe); font-size:20px
+    }
+    .kpi .label{color:var(--mut);font-weight:800;letter-spacing:.2px;font-size:var(--xs)}
+    .kpi .value{font-size:1.25rem;font-weight:900;line-height:1}
+    .kpi .view{position:absolute; top:10px; right:10px; color:#0b1b3a}
+
+    .cardx{
+      background:var(--paper);
+      border:1px solid var(--brd);
+      border-radius:16px;
+      box-shadow:var(--shadow)
+    }
+    .cardx .head{
+      padding:10px 12px;border-bottom:1px solid var(--brd);
+      display:flex;align-items:center;justify-content:space-between;
+      gap:.6rem;flex-wrap:wrap
+    }
+    .cardx .head .ttl{font-weight:900;font-size:var(--sm)}
+    .cardx .body{padding:12px}
+
+    .action-center{padding:12px}
+    .action-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+    @media (max-width:1100px){.action-grid{grid-template-columns:repeat(6,1fr)}}
+    @media (max-width:640px){.action-grid{grid-template-columns:repeat(2,1fr)}}
+    .tile{
+      grid-column:span 4; position:relative; display:block; text-decoration:none;
+      padding:14px 12px; border-radius:18px; border:1px solid var(--brd);
+      background:linear-gradient(180deg,#ffffff,#f8fafc); box-shadow:0 10px 22px rgba(2,6,23,.05); color:inherit;
+      transition:transform .12s ease, box-shadow .12s ease;
+    }
+    .tile .t-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .tile .ic{
+      width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+      font-size:18px;color:#1e3a8a;background:#eef2ff
+    }
+    .tile .lbl{font-size:var(--xs);color:#64748b;font-weight:800}
+    .tile .big{font-weight:900}
+    .tile .foot{margin-top:8px;font-size:var(--xs);opacity:.95}
+    .tile:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(2,6,23,.08)}
+
+    .tile--brand{
+      background:linear-gradient(135deg,#2563eb 0%, #60a5fa 100%);
+      border-color:transparent;color:#fff
+    }
+    .tile--brand .ic{background:rgba(255,255,255,.15);color:#fff}
+    .tile--ok{
+      background:linear-gradient(135deg,#16a34a 0%, #22c55e 100%);
+      color:#fff;border-color:transparent
+    }
+    .tile--warn{
+      background:linear-gradient(135deg,#f59e0b 0%, #fb923c 100%);
+      color:#fff;border-color:transparent
+    }
+    .tile--danger{
+      background:linear-gradient(135deg,#ef4444 0%, #f97316 100%);
+      color:#fff;border-color:transparent
+    }
+    .tile [data-badge]{
+      position:absolute; top:10px; right:10px; font-size:11px;
+      border-radius:999px; padding:.12rem .44rem; background:#fff; border:1px solid var(--brd)
+    }
+    .tile--ok [data-badge]{background:#dcfce7;border-color:#bbf7d0}
+    .tile--warn [data-badge]{background:#fff7ed;border-color:#ffedd5}
+    .tile--danger [data-badge]{background:#fee2e2;border-color:#fecaca}
+
+    .pub-table td,.pub-table th{padding:.45rem .5rem;border-bottom:1px solid var(--brd)}
+    .pub-chip{
+      display:inline-flex;gap:.35rem;align-items:center;
+      background:#f8fafc;border:1px solid var(--brd);
+      padding:.2rem .5rem;border-radius:999px;font-size:11px
+    }
+
+    .timeline{display:flex;flex-direction:column;gap:8px}
+    .tl-item{display:flex;gap:8px}
+    .tl-dot{
+      width:8px;height:8px;border-radius:50%;
+      background:var(--brand);margin-top:7px;
+      box-shadow:0 0 0 3px rgba(37,99,235,.15)
+    }
+    .tl-card{flex:1;background:#f8fafc;border:1px solid var(--brd);border-radius:10px;padding:8px 10px}
+    .tl-title{font-weight:800;font-size:var(--sm)}
+    .tl-meta{font-size:var(--xs)}
+
+    .chart-box{height:220px}
+    @media (max-width:576px){ .chart-box{height:180px} }
+
+    .scheme-pill{
+      display:flex;gap:.6rem;align-items:center;
+      background:var(--soft);border:1px solid var(--brd);
+      border-radius:10px;padding:.55rem .65rem
+    }
+    .scheme-pill .meta{font-size:12px;color:#475569}
+
+    .theme-toggle{
+      display:inline-flex; gap:.4rem; align-items:center;
+      padding:.28rem .5rem; border-radius:999px;
+      border:1px solid rgba(255,255,255,.3);
+      background:rgba(255,255,255,.15); font-size:.8rem
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2" role="main">
+
+  <section class="hero mb-3" aria-label="Results overview">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="ring" aria-hidden="true" title="Overall approval progress">
+          <div class="pie" id="progressPie"><div class="label" id="progressLabel">0%</div></div>
+        </div>
+        <div>
+          <h2 class="title mb-1">
+            <span class="dot" aria-hidden="true"></span>
+            Results Dashboard
+          </h2>
+          <div class="meta">
+            {% if current_session %}Session: <strong>{{ current_session }}</strong>{% endif %}
+            {% if current_term %} • Term: <strong>{{ current_term }}</strong>{% endif %}
+            {% if current_exam %} • Exam: <strong>{{ current_exam }}</strong>{% endif %}
+          </div>
+
+          {% if published_windows %}
+          <div class="pub mt-2" aria-label="Recently published">
+            {% for w in published_windows|slice:":6" %}
+              <span class="pub-chip">
+                <i class="bi bi-patch-check-fill text-success"></i>
+                {{ w.window__exam_type__name }} • {{ w.window__name }}
+              </span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button class="theme-toggle" type="button" id="themeToggle" aria-label="Toggle theme">
+          <i class="bi bi-moon-stars"></i><span class="d-none d-sm-inline">Theme</span>
+        </button>
+
+        {% if exam_window %}
+          {% with st=exam_window.status %}
+          <span class="chip hero-chip" aria-label="Current window" data-window-status="{{ st }}">
+            {% if st == "open" %}
+              🟢 <strong>{{ exam_window.name }}</strong>
+              <span class="badge bg-success t-xxs ms-1 text-uppercase">Open</span>
+            {% elif st == "locked" %}
+              🔒 <strong>{{ exam_window.name }}</strong>
+              <span class="badge bg-warning t-xxs ms-1 text-uppercase">Locked</span>
+            {% elif st == "published" %}
+              📢 <strong>{{ exam_window.name }}</strong>
+              <span class="badge bg-primary t-xxs ms-1 text-uppercase">Published</span>
+            {% else %}
+              ⏸ <strong>{{ exam_window.name }}</strong>
+              <span class="badge bg-secondary t-xxs ms-1 text-uppercase">Closed</span>
+            {% endif %}
+          </span>
+          {% endwith %}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-2" aria-label="Key performance indicators">
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon" href="{% url 'result:assign-list' %}" title="View assignments">
+          <i class="bi bi-eye"></i>
+        </a>
+        <div class="icon" aria-hidden="true">👩‍🏫</div>
+        <div>
+          <div class="label">Assignments</div>
+          <div class="value">{{ assignments_count|default:0|intcomma }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon" href="{% url 'result:window-list' %}" title="View windows">
+          <i class="bi bi-eye"></i>
+        </a>
+        <div class="icon" aria-hidden="true">📚</div>
+        <div>
+          <div class="label">Active Subjects</div>
+          <div class="value">{{ open_subjects_count|default:0|intcomma }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon"
+           href="{% if is_master %}{% url 'result:moderation-queue' %}{% else %}{% url 'result:entry-select' %}{% endif %}"
+           title="View">
+          <i class="bi bi-eye"></i>
+        </a>
+        <div class="icon" aria-hidden="true">⏳</div>
+        <div>
+          <div class="label">Pending Entries</div>
+          <div class="value text-warning">{{ approval_count|default:0|intcomma }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon" href="{% url 'result:results-index' %}" title="View results">
+          <i class="bi bi-eye"></i>
+        </a>
+        <div class="icon" aria-hidden="true">✅</div>
+        <div>
+          <div class="label">Published Windows</div>
+          <div class="value text-success">{{ published_reports_count|default:0|intcomma }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cardx mt-2" aria-label="Action Center">
+    <div class="head">
+      <div class="ttl"><i class="bi bi-lightning-charge"></i> Action Center</div>
+      <small class="muted">Frequent actions for the current cycle</small>
+    </div>
+
+    <div class="action-center">
+      <div class="action-grid">
+
+        <a href="{% url 'result:results-index' %}"
+           class="tile"
+           data-key="pub"
+           data-variant="ok"
+           data-count="{{ published_reports_count|default:0 }}">
+          <div class="t-top">
+            <div class="ic"><i class="bi bi-bar-chart-steps"></i></div>
+            <div class="lbl">Go to</div>
+          </div>
+          <div class="big">Results</div>
+          <div class="foot">
+            {% if published_reports_count %}
+              <span data-badge>{{ published_reports_count }}</span>
+              Windows published
+            {% else %}
+              Broadsheets & approvals
+            {% endif %}
+          </div>
+        </a>
+
+        <a href="{% url 'result:combined-index' %}"
+           class="tile tile--brand"
+           data-key="combined"
+           data-variant="brand">
+          <div class="t-top">
+            <div class="ic"><i class="bi bi-diagram-3"></i></div>
+            <div class="lbl">Go to</div>
+          </div>
+          <div class="big">Combined</div>
+          <div class="foot">View combined class results</div>
+        </a>
+
+        {% if is_master %}
+          <a href="{% url 'result:moderation-queue' %}"
+             class="tile"
+             data-key="modq"
+             data-variant="warn"
+             data-count="{{ approval_count|default:0 }}">
+            <div class="t-top">
+              <div class="ic"><i class="bi bi-clipboard-check"></i></div>
+              <div class="lbl">Queue</div>
+            </div>
+            <div class="big">Moderation</div>
+            <div class="foot">
+              {% if approval_count %}
+                <span data-badge>{{ approval_count }}</span> Awaiting approval
+              {% else %}
+                No pending submissions
+              {% endif %}
+            </div>
+          </a>
+        {% else %}
+          <a href="{% url 'result:entry-select' %}" class="tile">
+            <div class="t-top">
+              <div class="ic"><i class="bi bi-pencil-square"></i></div>
+              <div class="lbl">Teacher</div>
+            </div>
+            <div class="big">Enter Scores</div>
+            <div class="foot">Pick window • class • subjects</div>
+          </a>
+        {% endif %}
+
+        {% if is_master %}
+          <a href="{{ rejected_url|default:'#' }}"
+             class="tile"
+             data-key="rejected"
+             data-variant="danger"
+             data-count="{{ rejected_count|default:0 }}">
+            <div class="t-top">
+              <div class="ic"><i class="bi bi-x-octagon"></i></div>
+              <div class="lbl">Needs fix</div>
+            </div>
+            <div class="big">Rejected</div>
+            <div class="foot">
+              {% if rejected_count %}
+                <span data-badge>{{ rejected_count }}</span> Entries
+              {% else %}
+                None
+              {% endif %}
+            </div>
+          </a>
+        {% endif %}
+
+        {% if is_master %}
+          <form method="post"
+                action="{% url 'result:window-toggle' %}"
+                class="tile"
+                aria-label="Toggle entry window">
+            {% csrf_token %}
+            <button type="submit" class="w-100 text-start" style="background:none;border:0">
+              <div class="t-top">
+                <div class="ic">
+                  <i class="bi {% if entry_is_open %}bi-lock-fill{% else %}bi-unlock{% endif %}"></i>
+                </div>
+                <div class="lbl">Window</div>
+              </div>
+              <div class="big">
+                {% if entry_is_open %}Close Entry{% else %}Open Entry{% endif %}
+              </div>
+              <div class="foot">
+                {% if exam_window %}
+                  {{ exam_window.name }}
+                {% else %}
+                  Create current window first
+                {% endif %}
+              </div>
+            </button>
+          </form>
+        {% endif %}
+
+        {% if can_publish and publish_post_url %}
+          <form method="post"
+                action="{{ publish_post_url }}"
+                class="tile"
+                data-key="publish"
+                data-variant="ok"
+                data-count="{{ approved_in_window|default:0 }}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="publish">
+            <button type="submit" class="w-100 text-start" style="background:none;border:0">
+              <div class="t-top">
+                <div class="ic"><i class="bi bi-megaphone"></i></div>
+                <div class="lbl">Release</div>
+              </div>
+              <div class="big">Publish</div>
+              <div class="foot">
+                <span data-badge>{{ approved_in_window|default:0 }}</span> Approved
+              </div>
+            </button>
+          </form>
+        {% endif %}
+
+        <a href="{% url 'result:window-list' %}" class="tile">
+          <div class="t-top">
+            <div class="ic"><i class="bi bi-calendar-week"></i></div>
+            <div class="lbl">Manage</div>
+          </div>
+          <div class="big">Exam Windows</div>
+          <div class="foot">Create • edit • status</div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-2 mt-2">
+    <div class="col-xl-5">
+      <div class="cardx h-100" aria-label="Published windows">
+        <div class="head">
+          <div class="ttl">✅ Published reports</div>
+          <small class="muted">Newest first</small>
+        </div>
+        <div class="body">
+          {% if published_windows %}
+            <div class="table-responsive">
+              <table class="table pub-table align-middle mb-0">
+                <thead class="small muted">
+                  <tr>
+                    <th>Exam</th>
+                    <th>Window</th>
+                    <th class="text-end">Students</th>
+                    <th class="text-end">Class Avg</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for w in published_windows|slice:":8" %}
+                    <tr>
+                      <td>
+                        <span class="pub-chip">
+                          <i class="bi bi-patch-check-fill text-success"></i>
+                          {{ w.window__exam_type__name }}
+                        </span>
+                      </td>
+                      <td>{{ w.window__name }}</td>
+                      <td class="text-end">{{ w.n|intcomma }}</td>
+                      <td class="text-end">{{ w.avg|default:0|floatformat:1 }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            {% if published_by_exam %}
+              <hr class="my-2">
+              <div class="small">
+                <span class="fw-bold">By exam type:</span>
+                {% for g in published_by_exam %}
+                  <span class="pub-chip">
+                    {{ g.exam }} • {{ g.count }}
+                    <span class="muted">(avg {{ g.avg }})</span>
+                  </span>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% else %}
+            <div class="muted">Nothing published yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3">
+      <div class="cardx h-100" aria-label="Recent activity">
+        <div class="head">
+          <div class="ttl">🕘 Recent activity</div>
+        </div>
+        <div class="body">
+          {% if recent_activity %}
+            <div class="timeline">
+              {% for r in recent_activity|slice:":4" %}
+              <div class="tl-item">
+                <div class="tl-dot" aria-hidden="true"></div>
+                <div class="tl-card">
+                  <div class="tl-title">{{ r.title }}</div>
+                  <div class="muted tl-meta">{{ r.meta }}</div>
+                  <div class="tl-meta">{{ r.time_ago }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="muted">No activity yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="cardx h-100" aria-label="Combined schemes">
+        <div class="head">
+          <div class="ttl">🧩 Cross-window schemes</div>
+        </div>
+        <div class="body">
+          {% if cw_schemes %}
+            <div class="d-flex flex-column gap-2">
+              {% for s in cw_schemes %}
+                <div class="scheme-pill">
+                  <div aria-hidden="true">📦</div>
+                  <div class="flex-grow-1">
+                    <div class="fw-bold">{{ s.name }}</div>
+                    <div class="meta">
+                      Target: {{ s.target_exam_type.name }}
+                      {% if s.student_class %}
+                        • {{ s.student_class.name }}
+                      {% else %}
+                        • all classes
+                      {% endif %}
+                    </div>
+                    <div class="meta">
+                      {% for c in s.components.all %}
+                        {{ c.source_exam_type.name }} ({{ c.weight_pct }}%){% if not forloop.last %}, {% endif %}
+                      {% endfor %}
+                    </div>
+                  </div>
+                  <a href="{% url 'result:combine-edit' s.id %}" class="ios-btn">
+                    <i class="bi bi-pencil"></i> Edit
+                  </a>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="muted">No schemes yet.</div>
+          {% endif %}
+
+          <hr class="my-2">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a class="ios-btn" href="{% url 'result:combine-create' %}">
+              <i class="bi bi-plus-circle"></i> Create scheme
+            </a>
+            <a class="ios-btn" href="{% url 'result:combine-list' %}">
+              <i class="bi bi-collection"></i> Manage
+            </a>
+            <span class="badge rounded-pill bg-light text-dark">
+              {{ cw_schemes|length|default:'0' }} active • {{ cw_total|default:'0' }} total
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-2 mt-2" aria-label="Charts">
+    <div class="col-lg-5">
+      <div class="cardx h-100">
+        <div class="head">
+          <div class="ttl">📌 Entry status</div>
+          <small class="muted">
+            Draft / Submitted / Approved / Rejected
+            {% if is_master %}
+              • <a class="ios-btn" href="{% url 'result:moderation-rejected' %}">
+                  <i class="bi bi-eye"></i> view rejected
+                </a>
+            {% endif %}
+          </small>
+        </div>
+        <div class="body">
+          <div class="chart-box">
+            <canvas id="homeStatusChart" aria-label="Entry status chart"></canvas>
+          </div>
+          <div class="row text-center mt-2 g-2 small">
+            <div class="col">Draft: <strong>{{ chart_status.draft|default:0 }}</strong></div>
+            <div class="col">Submitted: <strong>{{ chart_status.submitted|default:0 }}</strong></div>
+            <div class="col">Approved: <strong>{{ chart_status.approved|default:0 }}</strong></div>
+            <div class="col">Rejected: <strong>{{ chart_status.rejected|default:0 }}</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="cardx h-100">
+        <div class="head">
+          <div class="ttl">📚 Top subject averages</div>
+          <small class="muted">Max 6 • current window</small>
+        </div>
+        <div class="body">
+          {% if chart_subjects %}
+            <div class="chart-box">
+              <canvas id="homeAvgChart" aria-label="Top subject averages chart"></canvas>
+            </div>
+          {% else %}
+            <div class="muted small">No averages yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% if chart_status %}
+  {{ chart_status|json_script:"status-data" }}
+{% else %}
+  <script id="status-data" type="application/json">{}</script>
+{% endif %}
+
+{% if chart_subjects %}
+  {{ chart_subjects|json_script:"avg-data" }}
+{% else %}
+  <script id="avg-data" type="application/json">[]</script>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const key="ui::theme";
+  const html=document.documentElement;
+  const saved=localStorage.getItem(key);
+  if(saved==="dark"){ html.classList.add("dark"); }
+  document.getElementById("themeToggle")?.addEventListener("click",()=>{
+    html.classList.toggle("dark");
+    localStorage.setItem(key, html.classList.contains("dark")?"dark":"light");
+  });
+})();
+
+(function(){
+  const cls = { ok:"tile--ok", warn:"tile--warn", danger:"tile--danger", brand:"tile--brand" };
+  document.querySelectorAll(".tile[data-key]").forEach(t=>{
+    const key=t.dataset.key, v=t.dataset.variant||"", count=String(t.dataset.count||"0");
+    const store="dismiss::"+key; const seen=localStorage.getItem(store);
+    if(count!=="0" && seen!==count){ t.classList.add(cls[v]||""); }
+    t.addEventListener("click",()=>localStorage.setItem(store, count), {once:true});
+  });
+})();
+
+document.addEventListener("DOMContentLoaded", () => {
+  const sd = JSON.parse(document.getElementById("status-data")?.textContent || "{}");
+  const ad = JSON.parse(document.getElementById("avg-data")?.textContent || "[]");
+
+  const total = (sd.draft||0)+(sd.submitted||0)+(sd.approved||0)+(sd.rejected||0);
+  const pct = total ? Math.round((sd.approved||0) * 100 / total) : 0;
+  const pie = document.getElementById("progressPie");
+  const lab = document.getElementById("progressLabel");
+  if(pie){
+    pie.style.setProperty("--pct", pct+"%");
+    let col = "#94a3b8";
+    if (pct >= 80) col = "#22c55e";
+    else if (pct >= 50) col = "#eab308";
+    else if (pct > 0) col = "#ef4444";
+    pie.style.setProperty("--pie-color", col);
+  }
+  if(lab){ lab.textContent = (pct||0) + "%"; }
+
+  const hero = document.querySelector(".hero");
+  const chip = document.querySelector(".hero-chip[data-window-status]");
+  if(hero && chip){
+    const st = (chip.dataset.windowStatus || "").toLowerCase();
+    if(st){ hero.classList.add("hero--"+st); }
+  }
+
+  const sctx = document.getElementById("homeStatusChart");
+  if (sctx && window.Chart) {
+    new Chart(sctx, {
+      type: "doughnut",
+      data: {
+        labels: ["Draft","Submitted","Approved","Rejected"],
+        datasets: [{
+          data: [sd?.draft||0, sd?.submitted||0, sd?.approved||0, sd?.rejected||0],
+          backgroundColor: ["#94a3b8","#f59e0b","#22c55e","#ef4444"],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive:true,
+        cutout:"64%",
+        plugins:{legend:{position:"bottom"}},
+        layout:{padding:0}
+      }
+    });
+  }
+
+  const actx = document.getElementById("homeAvgChart");
+  if (actx && window.Chart && Array.isArray(ad) && ad.length) {
+    const top = ad.slice(0,6);
+    new Chart(actx, {
+      type: "bar",
+      data: {
+        labels: top.map(x=>x.label),
+        datasets: [{
+          label:"Average",
+          data: top.map(x=>x.value),
+          borderRadius:6,
+          barThickness:22
+        }]
+      },
+      options: {
+        responsive:true,
+        scales:{ y:{beginAtZero:true,max:100} },
+        plugins:{ legend:{ display:false } }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

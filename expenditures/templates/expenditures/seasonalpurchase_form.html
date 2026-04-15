@@ -1,0 +1,994 @@
+{# templates/expenditures/seasonalpurchase_form.html #}
+{% extends "base.html" %}
+{% load static humanize widget_tweaks %}
+
+{% block title %}
+  {% if form.instance.pk %}Edit Seasonal Purchase{% else %}Add Seasonal Purchase{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="spx-shell">
+
+  <style>
+  :root{
+    --spx-ink:#0f172a; --spx-mut:#64748b; --spx-line:#e2e8f0;
+    --spx-card:#ffffff; --spx-soft:#f8fafc; --spx-paper:#f3f6ff;
+    --spx-indigo:#4f46e5; --spx-cyan:#06b6d4; --spx-emerald:#10b981; --spx-rose:#ef4444;
+    --spx-shadow:0 18px 40px rgba(15,23,42,.14);
+    --spx-radius:22px;
+  }
+
+  .spx-shell{
+    max-width:1560px;
+    margin:1.15rem auto 2.2rem;
+    padding:0 .8rem;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Inter",sans-serif;
+    color:var(--spx-ink);
+  }
+
+  .spx-card{
+    background:var(--spx-card);
+    border-radius:var(--spx-radius);
+    box-shadow:var(--spx-shadow);
+    overflow:hidden;
+    opacity:0;
+    transform:translateY(24px);
+    transition:.35s ease;
+  }
+  .spx-card.show{ opacity:1; transform:translateY(0); }
+
+  .spx-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:1rem;
+    padding:1.05rem 1.3rem;
+    background:linear-gradient(135deg,#0f172a 0,#4f46e5 42%,#06b6d4 100%);
+    color:#e5edff;
+  }
+  .spx-title{
+    display:flex;
+    gap:.7rem;
+    align-items:flex-start;
+  }
+  .spx-ico{ font-size:1.55rem; line-height:1; }
+  .spx-title h1{
+    margin:0;
+    font-size:1.15rem;
+    font-weight:900;
+    letter-spacing:.01em;
+  }
+  .spx-title small{
+    display:block;
+    margin-top:.2rem;
+    font-size:.78rem;
+    opacity:.92;
+    max-width:760px;
+  }
+
+  .spx-actions{
+    text-align:right;
+    font-size:.78rem;
+  }
+  .spx-actions .meta{ opacity:.9; margin-bottom:.45rem; }
+  .spx-actions .btns{
+    display:flex;
+    gap:.35rem;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+  .spx-chip{
+    border:none;
+    border-radius:999px;
+    padding:.33rem .85rem;
+    font-size:.78rem;
+    font-weight:800;
+    cursor:pointer;
+    text-decoration:none;
+    background:rgba(15,23,42,.22);
+    color:#e5edff;
+    display:inline-flex;
+    align-items:center;
+    gap:.25rem;
+    transition:transform .12s,filter .12s;
+    white-space:nowrap;
+  }
+  .spx-chip.back{ background:#fb7185; color:#fff; }
+  .spx-chip:hover{ filter:brightness(.96); transform:translateY(-1px); }
+
+  .spx-body{ padding:1.15rem 1.25rem 1.35rem; background:var(--spx-paper); }
+
+  .spx-err-summary{
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    color:#991b1b;
+    border-radius:18px;
+    padding:.8rem .95rem;
+    margin:0 0 1rem;
+    font-size:.86rem;
+  }
+
+  /* layout: main + side */
+  .spx-layout{
+    display:grid;
+    grid-template-columns: minmax(520px, 1fr) 420px;
+    gap:1rem;
+    align-items:start;
+  }
+  @media (max-width:1100px){
+    .spx-layout{ grid-template-columns: 1fr; }
+  }
+
+  .spx-panel{
+    background:var(--spx-card);
+    border-radius:22px;
+    border:1px solid var(--spx-line);
+    box-shadow:0 10px 22px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+  .spx-panel-h{
+    padding:.9rem 1rem;
+    border-bottom:1px solid var(--spx-line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.6rem;
+    background:linear-gradient(180deg,#ffffff 0,#fbfdff 100%);
+  }
+  .spx-panel-h .ttl{
+    font-weight:900;
+    font-size:.92rem;
+    display:flex;
+    gap:.45rem;
+    align-items:center;
+  }
+  .spx-dot{
+    width:.62rem;height:.62rem;border-radius:50%;
+    background:var(--spx-indigo);
+    box-shadow:0 0 0 4px rgba(79,70,229,.12);
+  }
+  .spx-panel-b{ padding:1rem; }
+
+  /* fields */
+  .spx-grid{
+    display:grid;
+    grid-template-columns: repeat(2, minmax(240px, 1fr));
+    gap:.9rem;
+  }
+  @media (max-width:700px){
+    .spx-grid{ grid-template-columns:1fr; }
+  }
+
+  .spx-label{
+    font-size:.84rem;
+    font-weight:900;
+    color:#0f172a;
+    margin-bottom:.35rem;
+  }
+  .spx-hint{
+    margin-top:.25rem;
+    font-size:.76rem;
+    color:var(--spx-mut);
+    line-height:1.25rem;
+  }
+  .spx-err{
+    margin-top:.25rem;
+    font-size:.78rem;
+    color:#b91c1c;
+    line-height:1.15rem;
+  }
+
+  .spx-input, .spx-select, .spx-file, .spx-textarea{
+    width:100%;
+    border-radius:16px;
+    border:1px solid var(--spx-line);
+    background:#f9fafb;
+    padding:.55rem .8rem;
+    font-size:.92rem;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+  .spx-textarea{ min-height:92px; resize:vertical; border-radius:18px; }
+  .spx-input:focus, .spx-select:focus, .spx-file:focus, .spx-textarea:focus{
+    outline:none;
+    border-color:#6366f1;
+    box-shadow:0 0 0 3px rgba(99,102,241,.18);
+    background:#fff;
+  }
+  .spx-input-error{
+    border-color:#fb7185 !important;
+    box-shadow:0 0 0 3px rgba(251,113,133,.18) !important;
+    background:#fff1f2 !important;
+  }
+
+  /* pill radios (price basis) */
+  .spx-pill-row{
+    display:flex; flex-wrap:wrap; gap:.4rem;
+  }
+  .spx-pill-radio{ display:none; }
+  .spx-pill{
+    border-radius:999px;
+    padding:.38rem .9rem;
+    border:1px solid #6366f1;
+    font-size:.8rem;
+    font-weight:900;
+    cursor:pointer;
+    background:#f8fafc;
+    color:#4f46e5;
+    user-select:none;
+  }
+  .spx-pill-radio:checked + .spx-pill{
+    background:#4f46e5;
+    color:#eef2ff;
+  }
+
+  /* inline product */
+  .spx-inline{
+    margin-top:.55rem;
+    border-radius:18px;
+    border:1px dashed #c7d2fe;
+    background:#f8fafc;
+    padding:.7rem .75rem .8rem;
+  }
+  .spx-inline-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:.6rem;
+    font-size:.78rem;
+  }
+  .spx-badge{
+    display:inline-flex; align-items:center; gap:.35rem;
+    padding:.16rem .6rem;
+    border-radius:999px;
+    background:#eef2ff;
+    color:#4338ca;
+    font-weight:900;
+    font-size:.72rem;
+  }
+  .spx-linkbtn{
+    border:none; background:none; padding:0; margin:0;
+    color:#2563eb; font-weight:900; font-size:.78rem;
+    cursor:pointer; text-decoration:underline;
+  }
+  .spx-inline-grid{
+    margin-top:.65rem;
+    display:grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap:.6rem;
+    align-items:center;
+  }
+  @media (max-width:900px){ .spx-inline-grid{ grid-template-columns:1fr; } }
+  .spx-inline-check{
+    display:flex; align-items:center; gap:.45rem; font-size:.8rem; color:#0f172a;
+  }
+
+  /* side smart */
+  .spx-side{
+    position:sticky;
+    top:1rem;
+  }
+  @media (max-width:1100px){ .spx-side{ position:static; } }
+
+  .spx-list{ margin:.2rem 0 0; padding-left:1.05rem; color:#334155; font-size:.82rem; }
+  .spx-list li{ margin:.35rem 0; }
+  .spx-kv{
+    margin-top:.7rem;
+    padding:.7rem .75rem;
+    border-radius:18px;
+    border:1px solid var(--spx-line);
+    background:linear-gradient(180deg,#ffffff 0,#fbfdff 100%);
+  }
+  .spx-kv .k{ font-size:.72rem; color:var(--spx-mut); font-weight:800; }
+  .spx-kv .v{ margin-top:.15rem; font-size:.92rem; font-weight:900; color:#0f172a; }
+
+  .spx-total{
+    margin-top:.85rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    gap:.8rem;
+    padding:.85rem 1rem;
+    border-radius:22px;
+    border:1px solid var(--spx-line);
+    background:#fff;
+    box-shadow:0 10px 22px rgba(15,23,42,.06);
+  }
+  .spx-total .k{ font-size:.74rem; color:var(--spx-mut); font-weight:900; }
+  .spx-total .v{ font-size:1.15rem; font-weight:1000; color:var(--spx-rose); }
+
+  .spx-footer{
+    margin-top:1rem;
+    display:flex;
+    justify-content:flex-end;
+    gap:.55rem;
+    flex-wrap:wrap;
+  }
+  .spx-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.35rem;
+    border:none;
+    border-radius:999px;
+    padding:.55rem 1.2rem;
+    font-size:.88rem;
+    font-weight:1000;
+    cursor:pointer;
+    text-decoration:none;
+    color:#fff;
+    transition:transform .12s, filter .12s;
+  }
+  .spx-btn:hover{ filter:brightness(.96); transform:translateY(-1px); }
+  .spx-btn-save{ background:var(--spx-emerald); }
+  .spx-btn-cancel{ background:var(--spx-rose); }
+
+  .spx-hide{ display:none !important; }
+
+  /* ============================
+     ✅ ERROR TOAST (print errors)
+     ============================ */
+  .spx-toast{
+    position:fixed;
+    right:18px;
+    top:18px;
+    z-index:9999;
+    width:min(520px, calc(100vw - 36px));
+    background:#0f172a;
+    color:#e5edff;
+    border:1px solid rgba(148,163,184,.25);
+    border-radius:18px;
+    box-shadow:0 20px 50px rgba(15,23,42,.35);
+    overflow:hidden;
+    transform:translateY(-10px);
+    opacity:0;
+    pointer-events:none;
+    transition:.2s ease;
+  }
+  .spx-toast.show{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+  }
+  .spx-toast-h{
+    padding:.75rem .95rem;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.7rem;
+    background:linear-gradient(135deg, rgba(239,68,68,.25), rgba(79,70,229,.18));
+    border-bottom:1px solid rgba(148,163,184,.18);
+  }
+  .spx-toast-title{
+    font-weight:1000;
+    font-size:.88rem;
+    display:flex;
+    gap:.45rem;
+    align-items:center;
+  }
+  .spx-toast-close{
+    border:none;
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    border-radius:999px;
+    padding:.25rem .6rem;
+    font-weight:900;
+    cursor:pointer;
+  }
+  .spx-toast-b{
+    padding:.75rem .95rem .9rem;
+    font-size:.84rem;
+    color:#e2e8f0;
+  }
+  .spx-toast-b ul{
+    margin:.35rem 0 0;
+    padding-left:1.1rem;
+  }
+  .spx-toast-b li{ margin:.3rem 0; }
+  .spx-toast-note{
+    margin-top:.55rem;
+    font-size:.74rem;
+    color:rgba(226,232,240,.75);
+  }
+  </style>
+
+  {% if form.non_field_errors %}
+    <div class="spx-err-summary" role="alert">
+      {% for e in form.non_field_errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="spx-card" id="spx-card">
+    <div class="spx-head">
+      <div class="spx-title">
+        <div class="spx-ico">{% if form.instance.pk %}✏️{% else %}➕{% endif %}</div>
+        <div>
+          <h1>{% if form.instance.pk %}Edit Seasonal Purchase{% else %}Add Seasonal Purchase{% endif %}</h1>
+          <small>
+            ✅ Per BAG: jaza <b>bags_count</b> + <b>price</b> tu. <br>
+            ✅ Per KG: jaza <b>quantity (kg)</b> (au BAG + bag_weight/default).
+          </small>
+        </div>
+      </div>
+
+      <div class="spx-actions">
+        <div class="meta">
+          Today: {% now "d M Y" %}{% if session_label %} • Session: {{ session_label }}{% endif %}
+        </div>
+        <div class="btns">
+          <a href="{% url 'seasonalpurchase_list' %}" class="spx-chip">Purchases</a>
+          <a href="{% url 'seasonalproduct_list' %}" class="spx-chip">Products</a>
+          <a href="{% url 'seasonalpurchase_list' %}" id="spx-back" class="spx-chip back">← Back</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="spx-body">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="spx-layout">
+
+          <!-- MAIN -->
+          <div class="spx-panel">
+            <div class="spx-panel-h">
+              <div class="ttl"><span class="spx-dot"></span> Purchase details</div>
+            </div>
+
+            <div class="spx-panel-b">
+
+              <div class="spx-grid">
+
+                <div>
+                  <div class="spx-label">Budget envelope *</div>
+                  {{ form.budget|add_class:"spx-select" }}
+                  <div class="spx-hint">Chanzo cha fedha kinachogharamia manunuzi haya.</div>
+                  {% for e in form.budget.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div>
+                  <div class="spx-label">Purchase date *</div>
+                  {{ form.date|add_class:"spx-input" }}
+                  {% for e in form.date.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div style="grid-column:1/-1;">
+                  <div class="spx-label">Seasonal product *</div>
+                  {{ form.product|add_class:"spx-select" }}
+                  <div class="spx-hint">Chagua zao lililopo, au tumia “Inline product setup” kuunda jipya.</div>
+                  {% for e in form.product.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+
+                  <!-- INLINE NEW PRODUCT -->
+                  <div class="spx-inline">
+                    <div class="spx-inline-top">
+                      <span class="spx-badge">⚡ Inline product setup</span>
+                      <button type="button" class="spx-linkbtn" id="spx-inline-toggle">
+                        {% if form.new_product_name.value or form.new_product_unit.value or form.new_product_name.errors or form.new_product_unit.errors %}
+                          Hide
+                        {% else %}
+                          Add new product here
+                        {% endif %}
+                      </button>
+                    </div>
+
+                    <div id="spx-inline-block"
+                      style="{% if form.new_product_name.value or form.new_product_unit.value or form.new_product_name.errors or form.new_product_unit.errors %}display:block{% else %}display:none{% endif %}">
+                      <div class="spx-inline-grid">
+                        <div>
+                          {{ form.new_product_name|add_class:"spx-input" }}
+                          <div class="spx-hint">Mfano: Mahindi ya njano, Maharage mekundu…</div>
+                          {% for e in form.new_product_name.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div>
+                          {{ form.new_product_unit|add_class:"spx-input" }}
+                          <div class="spx-hint">Unit (kg, L, pcs...).</div>
+                          {% for e in form.new_product_unit.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="spx-inline-check">
+                          {{ form.new_product_processable }}
+                          <span>Processable</span>
+                          {% for e in form.new_product_processable.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                        </div>
+                      </div>
+
+                      {% if form.new_product_default_bag_weight_kg %}
+                      <div style="margin-top:.6rem;">
+                        <div class="spx-label" style="margin-bottom:.25rem;">Default bag weight (optional)</div>
+                        {{ form.new_product_default_bag_weight_kg|add_class:"spx-input" }}
+                        <div class="spx-hint">Hiari: Bag 1 = KG ngapi (itasaidia kwenye Per KG / processing).</div>
+                        {% for e in form.new_product_default_bag_weight_kg.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                      </div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="spx-label">Purchased as *</div>
+                  {{ form.purchase_unit|add_class:"spx-select" }}
+                  <div class="spx-hint">BAG kama ulinunua kwa magunia, KG kama kwa kilo.</div>
+                  {% for e in form.purchase_unit.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div>
+                  <div class="spx-label">Price basis *</div>
+                  <div class="spx-pill-row" role="group" aria-label="Price basis">
+                    {% with cur=form.price_basis.value|stringformat:"s" %}
+                      <input id="spx_basis_bag" class="spx-pill-radio" type="radio" name="price_basis" value="bag"
+                        {% if cur|lower == "bag" %}checked{% endif %}>
+                      <label for="spx_basis_bag" class="spx-pill">Per BAG</label>
+
+                      <input id="spx_basis_kg" class="spx-pill-radio" type="radio" name="price_basis" value="kg"
+                        {% if cur|lower == "kg" or not cur %}checked{% endif %}>
+                      <label for="spx_basis_kg" class="spx-pill">Per KG</label>
+                    {% endwith %}
+                  </div>
+                  {% for e in form.price_basis.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div id="wrap_bags">
+                  <div class="spx-label">Bags count *</div>
+                  {{ form.bags_count|add_class:"spx-input" }}
+                  <div class="spx-hint">Kwa Per BAG lazima ujaze idadi ya magunia.</div>
+                  {% for e in form.bags_count.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div id="wrap_bag_weight">
+                  <div class="spx-label">Bag weight (kg)</div>
+                  {{ form.bag_weight|add_class:"spx-input" }}
+                  <div class="spx-hint">
+                    ✅ Inahitajika zaidi kwenye <b>Per KG</b> (ikiwa unatumia BAG bila quantity).
+                    <br>Kwa <b>Per BAG</b> ni hiari tu (kwa future processing/stock).
+                  </div>
+                  {% for e in form.bag_weight.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div id="wrap_qty" style="grid-column:1/-1;">
+                  <div class="spx-label">Total quantity (KG)</div>
+                  {{ form.quantity|add_class:"spx-input" }}
+                  <div class="spx-hint">
+                    ✅ Hii inahitajika tu kwenye <b>Per KG</b>. <br>
+                    Kwa <b>Per BAG</b>, unaweza kuiacha (system itasave cost tu).
+                  </div>
+                  {% for e in form.quantity.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div>
+                  <div class="spx-label">Price per unit (TZS) *</div>
+                  {{ form.price_per_unit|add_class:"spx-input" }}
+                  <div class="spx-hint">Bei kwa <span id="spx_price_unit">KG</span> au BAG kulingana na basis.</div>
+                  {% for e in form.price_per_unit.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div>
+                  <div class="spx-label">Invoice file</div>
+                  {{ form.invoice_file|add_class:"spx-file" }}
+                  <div class="spx-hint">PDF/JPG (optional).</div>
+                  {% for e in form.invoice_file.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div style="grid-column:1/-1;">
+                  <div class="spx-label">Notes / remarks</div>
+                  {{ form.notes|add_class:"spx-textarea" }}
+                  {% for e in form.notes.errors %}<div class="spx-err">{{ e }}</div>{% endfor %}
+                </div>
+
+              </div>
+
+              <div class="spx-footer">
+                <button type="submit" class="spx-btn spx-btn-save">💾 Save</button>
+                <a href="{% url 'seasonalpurchase_list' %}" class="spx-btn spx-btn-cancel">✖ Cancel</a>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- SIDE -->
+          <div class="spx-side">
+
+            <div class="spx-panel">
+              <div class="spx-panel-h">
+                <div class="ttl"><span class="spx-dot" style="background:var(--spx-emerald)"></span> Smart checks</div>
+              </div>
+              <div class="spx-panel-b">
+                <ul class="spx-list" id="spx_checks">
+                  <li>—</li>
+                </ul>
+
+                <div class="spx-kv">
+                  <div class="k">Quick preview</div>
+                  <div class="v">
+                    Computed KG: <span id="spx_preview_kg">—</span><br>
+                    Used for cost: <span id="spx_preview_units">—</span><br>
+                    Status: <span id="spx_preview_status">—</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="spx-total">
+              <div>
+                <div class="k">Total cost (estimate)</div>
+                <div class="v" id="spx_total">—</div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function(){
+    var card = document.getElementById("spx-card");
+    if(card){ card.classList.add("show"); }
+
+    var elPurchaseUnit = document.getElementById("id_purchase_unit");
+    var elBags         = document.getElementById("id_bags_count");
+    var elBagWeight    = document.getElementById("id_bag_weight");
+    var elQty          = document.getElementById("id_quantity");
+    var elPrice        = document.getElementById("id_price_per_unit");
+
+    var wrapBagW = document.getElementById("wrap_bag_weight");
+    var wrapQty  = document.getElementById("wrap_qty");
+
+    var basisRadios = Array.from(document.querySelectorAll('input[name="price_basis"]'));
+    var priceUnit   = document.getElementById("spx_price_unit");
+    var totalEl     = document.getElementById("spx_total");
+
+    var checksEl    = document.getElementById("spx_checks");
+    var prevKg      = document.getElementById("spx_preview_kg");
+    var prevUnits   = document.getElementById("spx_preview_units");
+    var prevStatus  = document.getElementById("spx_preview_status");
+
+    function getBasis(){
+      var r = basisRadios.find(function(x){ return x.checked; });
+      return (r ? r.value : "kg").toLowerCase();
+    }
+    function getPurchaseUnit(){
+      return (elPurchaseUnit && elPurchaseUnit.value ? elPurchaseUnit.value : "KG").toUpperCase();
+    }
+    function fnum0(v){
+      return new Intl.NumberFormat(undefined,{maximumFractionDigits:0}).format(Math.round(v||0));
+    }
+    function fnum3(v){
+      return new Intl.NumberFormat(undefined,{minimumFractionDigits:3, maximumFractionDigits:3}).format((v||0));
+    }
+
+    function setHidden(el, hide){
+      if(!el) return;
+      if(hide) el.classList.add("spx-hide");
+      else el.classList.remove("spx-hide");
+    }
+
+    function setDisabledAndRequired(input, disabled, required){
+      if(!input) return;
+      input.disabled = !!disabled;
+      input.required = !!required;
+      if(disabled){
+        input.classList.remove("spx-input-error");
+      }
+    }
+
+    function calcComputedKg(){
+      var u = getPurchaseUnit();
+      var b = parseFloat(elBags && elBags.value || "0") || 0;
+      var w = parseFloat(elBagWeight && elBagWeight.value || "0") || 0;
+      var q = parseFloat(elQty && elQty.value || "0") || 0;
+
+      // If user already typed quantity, trust it
+      if(q > 0) return q;
+
+      // else compute only if BAG + weight
+      if(u === "BAG" && b > 0 && w > 0) return (b * w);
+
+      return 0;
+    }
+
+    function recalcUI(){
+      var basis = getBasis();     // bag | kg
+      var unit  = getPurchaseUnit();
+      var b     = parseFloat(elBags && elBags.value || "0") || 0;
+      var w     = parseFloat(elBagWeight && elBagWeight.value || "0") || 0;
+      var q     = parseFloat(elQty && elQty.value || "0") || 0;
+      var p     = parseFloat(elPrice && elPrice.value || "0") || 0;
+
+      // ===== Rules you asked =====
+      // Per BAG: hide bag_weight + quantity (no need)
+      if(basis === "bag"){
+        if(priceUnit) priceUnit.textContent = "BAG";
+
+        setHidden(wrapBagW, true);
+        setHidden(wrapQty,  true);
+
+        setDisabledAndRequired(elBagWeight, true, false);
+        setDisabledAndRequired(elQty,       true, false);
+
+      }else{
+        if(priceUnit) priceUnit.textContent = "KG";
+
+        // Per KG: quantity needed; show it always
+        setHidden(wrapQty, false);
+        setDisabledAndRequired(elQty, false, true);
+
+        // show bag_weight only if purchase unit = BAG (optional if quantity provided)
+        var showBW = (unit === "BAG");
+        setHidden(wrapBagW, !showBW);
+        setDisabledAndRequired(elBagWeight, !showBW, false);
+      }
+
+      // ===== Live estimate =====
+      var computedKg = calcComputedKg();
+      var costUnits = 0;
+      var total = 0;
+
+      if(basis === "bag"){
+        costUnits = b;
+        total = (b > 0 && p > 0) ? (b * p) : 0;
+      }else{
+        // per kg
+        costUnits = (q > 0) ? q : computedKg;
+        total = (costUnits > 0 && p > 0) ? (costUnits * p) : 0;
+      }
+
+      if(totalEl){
+        totalEl.textContent = total > 0 ? ("TZS " + fnum0(total)) : "—";
+      }
+
+      // ===== Smart checks / preview =====
+      var checks = [];
+      var status = "OK";
+
+      if(basis === "bag"){
+        checks.push("price_basis = Per BAG → mfumo unahitaji Bags count + Price per BAG tu.");
+        if(b <= 0) { status = "Need bags_count"; checks.push("⚠️ Weka bags_count."); }
+        if(p <= 0) { status = "Need price"; checks.push("⚠️ Weka price_per_unit."); }
+        checks.push("Bag weight / Total KG ni hiari (inaweza kuwekwa baadaye kwa processing).");
+      }else{
+        checks.push("price_basis = Per KG → mfumo unahitaji Quantity (KG) au BAG + bag_weight/default.");
+        if(p <= 0) { status = "Need price"; checks.push("⚠️ Weka price_per_unit."); }
+
+        if(q <= 0){
+          if(unit === "BAG"){
+            if(b <= 0) { status = "Need bags_count"; checks.push("⚠️ Weka bags_count."); }
+            if(w <= 0) { status = "Need bag_weight/default"; checks.push("⚠️ Weka bag_weight (au product iwe na default)."); }
+          }else{
+            status = "Need quantity(KG)";
+            checks.push("⚠️ Weka quantity (KG).");
+          }
+        }
+      }
+
+      if(checksEl){
+        checksEl.innerHTML = checks.map(function(x){ return "<li>"+x+"</li>"; }).join("");
+      }
+
+      if(prevKg){
+        prevKg.textContent = computedKg > 0 ? (fnum3(computedKg) + " kg") : "—";
+      }
+      if(prevUnits){
+        if(basis === "bag"){
+          prevUnits.textContent = (b > 0 ? (b + " bags") : "—");
+        }else{
+          prevUnits.textContent = (costUnits > 0 ? (fnum3(costUnits) + " kg") : "—");
+        }
+      }
+      if(prevStatus){
+        prevStatus.textContent = status;
+      }
+    }
+
+    // events
+    [elPurchaseUnit, elBags, elBagWeight, elQty, elPrice].forEach(function(el){
+      if(!el) return;
+      ["input","change"].forEach(function(ev){
+        el.addEventListener(ev, recalcUI);
+      });
+    });
+    basisRadios.forEach(function(r){
+      r.addEventListener("change", recalcUI);
+    });
+
+    // inline new product toggle
+    var toggle  = document.getElementById("spx-inline-toggle");
+    var block   = document.getElementById("spx-inline-block");
+    var npName  = document.getElementById("id_new_product_name");
+    var product = document.getElementById("id_product");
+
+    if(toggle && block){
+      toggle.addEventListener("click", function(e){
+        e.preventDefault();
+        var hidden = (block.style.display === "none" || block.style.display === "");
+        if(hidden){
+          block.style.display = "block";
+          toggle.textContent = "Hide";
+          if(product){ product.value = ""; }
+        }else{
+          block.style.display = "none";
+          toggle.textContent = "Add new product here";
+        }
+      });
+    }
+    if(npName && product){
+      npName.addEventListener("input", function(){
+        if(npName.value.trim()){
+          product.value = "";
+        }
+      });
+    }
+
+    // back button: use history if referrer exists
+    var back = document.getElementById("spx-back");
+    if(back){
+      back.addEventListener("click", function(e){
+        if(document.referrer){
+          e.preventDefault();
+          history.back();
+        }
+      });
+    }
+
+    // error highlighting (keep)
+    var errs = document.querySelectorAll(".spx-err");
+    errs.forEach(function(err){
+      var prev = err.previousElementSibling;
+      while(prev && !(prev.classList.contains("spx-input") || prev.classList.contains("spx-select") || prev.classList.contains("spx-file") || prev.classList.contains("spx-textarea"))){
+        prev = prev.previousElementSibling;
+      }
+      if(prev){ prev.classList.add("spx-input-error"); }
+    });
+
+    // ============================
+    // ✅ PRINT ERRORS (Toast + scroll + focus)
+    // ============================
+    function ensureToast(){
+      var t = document.getElementById("spxToast");
+      if(t) return t;
+
+      t = document.createElement("div");
+      t.id = "spxToast";
+      t.className = "spx-toast";
+      t.innerHTML = `
+        <div class="spx-toast-h">
+          <div class="spx-toast-title">⚠️ Tafadhali rekebisha makosa</div>
+          <button type="button" class="spx-toast-close" id="spxToastClose">X</button>
+        </div>
+        <div class="spx-toast-b">
+          <div id="spxToastMsg"></div>
+          <div class="spx-toast-note">Tip: rekebisha field zilizo na makosa kisha jaribu tena.</div>
+        </div>
+      `;
+      document.body.appendChild(t);
+
+      var closeBtn = document.getElementById("spxToastClose");
+      if(closeBtn){
+        closeBtn.addEventListener("click", function(){
+          t.classList.remove("show");
+        });
+      }
+
+      t._autoHide = function(){
+        clearTimeout(t._timer);
+        t._timer = setTimeout(function(){ t.classList.remove("show"); }, 8000);
+      };
+
+      return t;
+    }
+
+    function toastErrors(itemsHtml){
+      var t = ensureToast();
+      var box = document.getElementById("spxToastMsg");
+      if(box) box.innerHTML = itemsHtml;
+      t.classList.add("show");
+      if(t._autoHide) t._autoHide();
+    }
+
+    function findFieldInputFromErrorNode(errNode){
+      if(!errNode) return null;
+
+      // 1) search within same parent
+      var parent = errNode.parentElement;
+      if(parent){
+        var inp = parent.querySelector("input, select, textarea");
+        if(inp) return inp;
+      }
+
+      // 2) walk up and search
+      var p = errNode.parentElement;
+      for(var i=0;i<6 && p;i++){
+        var x = p.querySelector("input, select, textarea");
+        if(x) return x;
+        p = p.parentElement;
+      }
+      return null;
+    }
+
+    function collectErrors(){
+      var errors = [];
+
+      // non-field
+      var summary = document.querySelector(".spx-err-summary");
+      if(summary){
+        var txt = (summary.innerText || "").trim();
+        if(txt) errors.push({label:"General", msg:txt, el:summary});
+      }
+
+      // field errors
+      document.querySelectorAll(".spx-err").forEach(function(err){
+        var msg = (err.innerText || "").trim();
+        if(!msg) return;
+
+        var label = "";
+        var box = err.parentElement;
+        if(box){
+          var lbl = box.querySelector(".spx-label");
+          if(lbl) label = (lbl.innerText || "").trim();
+        }
+        if(!label) label = "Field";
+
+        var input = findFieldInputFromErrorNode(err);
+        errors.push({label:label, msg:msg, el:input || err});
+      });
+
+      return errors;
+    }
+
+    function scrollToFirstError(errors){
+      if(!errors || !errors.length) return;
+      var target = errors[0].el;
+      if(!target) return;
+
+      try{
+        target.scrollIntoView({behavior:"smooth", block:"center"});
+        if(typeof target.focus === "function"){
+          setTimeout(function(){ target.focus({preventScroll:true}); }, 250);
+        }
+      }catch(e){}
+    }
+
+    function renderErrorsToToast(errors){
+      if(!errors || !errors.length) return;
+
+      var html = "<ul>";
+      for(var i=0;i<errors.length;i++){
+        var e = errors[i];
+        html += "<li><b>"+(e.label || "Field")+":</b> "+(e.msg || "")+"</li>";
+        if(i === 9 && errors.length > 10){
+          html += "<li>… na makosa mengine "+(errors.length - 10)+"</li>";
+          break;
+        }
+      }
+      html += "</ul>";
+
+      toastErrors(html);
+    }
+
+    // show toast immediately if server returned errors
+    var initialErrors = collectErrors();
+    if(initialErrors.length){
+      renderErrorsToToast(initialErrors);
+      scrollToFirstError(initialErrors);
+    }
+
+    // also try show if submit happens and errors exist (after server reload it will show)
+    var formEl = document.querySelector("form[method='post']");
+    if(formEl){
+      formEl.addEventListener("submit", function(){
+        setTimeout(function(){
+          var errsNow = collectErrors();
+          if(errsNow.length){
+            renderErrorsToToast(errsNow);
+            scrollToFirstError(errsNow);
+          }
+        }, 50);
+      });
+    }
+
+    // init
+    recalcUI();
+  });
+  </script>
+
+</div>
+{% endblock %}

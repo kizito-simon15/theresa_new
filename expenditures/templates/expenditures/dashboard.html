@@ -1,0 +1,739 @@
+{# templates/expenditures/dashboard.html ####################################}
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Expenditure Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* brand accents */
+  --indigo:#4f46e5; --teal:#0d9488; --amber:#f59e0b; --rose:#e11d48;
+
+  /* LIGHT (default: maziwa) */
+  --page-bg:#f5f7ff;
+  --card-bg:#ffffff;
+  --card-bg-soft:#f9fafb;
+  --card-border:#e2e8f0;
+  --card-shadow:rgba(15,23,42,.10);
+
+  --text-main:#0f172a;
+  --text-muted:#64748b;
+
+  --table-head-bg:#e5e7eb;
+  --table-row-odd:#ffffff;
+  --table-row-even:#f9fafb;
+  --table-row-hover:#e0f2fe;
+
+  --border-soft:#e5e7eb;
+}
+
+/* DARK THEME OVERRIDES – applied when body.expdash-dark is set */
+body.expdash-dark{
+  --page-bg:radial-gradient(circle at top,#1e293b 0,#020617 52%);
+  --card-bg:#020617;
+  --card-bg-soft:#020617;
+  --card-border:#1f2937;
+  --card-shadow:rgba(15,23,42,.8);
+
+  --text-main:#e2e8f0;
+  --text-muted:#94a3b8;
+
+  --table-head-bg:rgba(15,23,42,1);
+  --table-row-odd:rgba(15,23,42,.55);
+  --table-row-even:rgba(15,23,42,.75);
+  --table-row-hover:rgba(30,64,175,.55);
+
+  --border-soft:rgba(51,65,85,1);
+}
+
+*,*:before,*:after{box-sizing:border-box}
+html,body{
+  margin:0;
+  background:var(--page-bg);
+  font:15px/1.45 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--text-main);
+}
+h3{margin:0 0 .6rem;font-size:1.05rem;font-weight:700;letter-spacing:-.2px}
+ul{margin:0;padding:0;list-style:none}
+small,.muted{color:var(--text-muted)}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Cards */
+.card{
+  background:var(--card-bg);
+  border-radius:14px;
+  padding:1.1rem 1.3rem;
+  border:1px solid var(--card-border);
+  box-shadow:0 12px 30px var(--card-shadow);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,opacity .18s ease;
+  opacity:0;
+  transform:translateY(20px) scale(.99);
+}
+.card.show{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.card:hover{
+  transform:translateY(-2px) scale(1.01);
+  border-color:rgba(129,140,248,.9);
+  box-shadow:0 18px 40px var(--card-shadow);
+}
+
+/* Tiles */
+.tiles{display:grid;gap:.9rem;margin-top:1.1rem}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  min-height:115px;color:#f9fafb;position:relative;overflow:hidden;
+}
+.tile h4{margin:0;font-size:1.5rem;font-weight:700}
+.tile span{font-size:.76rem;font-weight:600;opacity:.96}
+.tile small{font-size:.7rem;opacity:.9}
+.tile::after{
+  content:"";position:absolute;inset:auto -40%;height:140%;opacity:.25;
+  background:radial-gradient(circle at 5% 0%,rgba(248,250,252,.9),transparent 55%);
+  mix-blend-mode:screen;pointer-events:none;
+}
+.t-indigo{background:linear-gradient(135deg,#4f46e5,#312e81);}
+.t-teal  {background:linear-gradient(135deg,#14b8a6,#0f766e);}
+.t-amber {background:linear-gradient(135deg,#f59e0b,#b45309);}
+.t-rose  {background:linear-gradient(135deg,#fb7185,#9f1239);}
+
+/* Layout helpers */
+.section{margin-top:1.4rem}
+.flex{display:flex;flex-wrap:wrap;gap:1rem}
+.item50{flex:1 1 340px}
+
+/* Tables */
+.table{width:100%;border-collapse:collapse;font-size:.78rem}
+.table th,.table td{padding:.44rem .6rem;vertical-align:middle}
+.table thead{background:var(--table-head-bg);font-weight:600}
+.table thead th{color:#111827;text-transform:uppercase;letter-spacing:.04em;font-size:.7rem}
+body.expdash-dark .table thead th{color:#9ca3af;}
+.table tbody tr:nth-child(odd){background:var(--table-row-odd)}
+.table tbody tr:nth-child(even){background:var(--table-row-even)}
+.table tbody tr:hover{background:var(--table-row-hover)}
+.right{text-align:right}
+
+/* Badges */
+.badge{
+  display:inline-flex;align-items:center;gap:.25rem;
+  padding:.12rem .55rem;font-size:.68rem;font-weight:600;border-radius:9999px;color:#0b1120
+}
+.b-draft{background:#e0f2fe}
+.b-sub{background:#fef3c7}
+.b-app{background:#bbf7d0}
+.b-rej{background:#fee2e2}
+.b-pur{background:#e5e7eb}
+
+/* Alert */
+.alert{
+  background:linear-gradient(90deg,rgba(248,113,113,.11),rgba(248,113,113,.02));
+  border-left:4px solid var(--rose);
+  padding:.75rem 1.1rem;border-radius:14px;
+  font-size:.8rem;color:#b91c1c;margin-top:1.2rem;
+}
+body.expdash-dark .alert{color:#fecaca;}
+.alert strong{display:block;margin-bottom:.35rem}
+.alert-list{margin-top:.25rem}
+.alert-list li{padding:.12rem 0}
+
+/* Links / quick actions */
+.links{display:grid;gap:.75rem;margin-top:.8rem}
+@media(min-width:560px){.links{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}}
+.link{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:.4rem;padding:.55rem .85rem;border-radius:14px;
+  background:var(--card-bg-soft);
+  font-size:.78rem;font-weight:600;
+  border:1px solid var(--border-soft);
+  box-shadow:0 10px 24px rgba(15,23,42,.06);
+  text-decoration:none;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;
+}
+body.expdash-dark .link{
+  background:radial-gradient(circle at 0 0,#1d283a,#020617);
+  box-shadow:0 18px 35px rgba(15,23,42,.8);
+}
+.link span{font-size:.9rem}
+.link small{font-size:.7rem;color:var(--text-muted)}
+.link:hover{
+  transform:translateY(-2px) translateX(1px);
+  border-color:#6366f1;
+  box-shadow:0 18px 35px rgba(15,23,42,.14);
+}
+body.expdash-dark .link:hover{
+  box-shadow:0 22px 45px rgba(15,23,42,.95);
+}
+
+/* Filter bar */
+.filterbar{
+  display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.6rem;
+  padding:.45rem .55rem;border-radius:999px;
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  box-shadow:0 8px 24px rgba(15,23,42,.06);
+}
+.filterbar .fld{
+  display:flex;gap:.35rem;align-items:center;
+  background:var(--card-bg-soft);padding:.38rem .7rem;border-radius:999px;
+  border:1px solid var(--border-soft);
+}
+.filterbar label{font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+.filterbar select{
+  border:none;background:transparent;outline:none;
+  font:600 .86rem Inter;color:var(--text-main);
+}
+.filterbar select option{color:#0f172a}
+.btn{
+  border:none;border-radius:999px;padding:.48rem 1rem;
+  font:700 .8rem Inter;cursor:pointer;
+  display:inline-flex;align-items:center;gap:.3rem;
+}
+.btn-apply{
+  background:linear-gradient(120deg,#4f46e5,#0ea5e9);
+  color:#f9fafb;border:1px solid rgba(129,140,248,.8);
+}
+.btn-reset{
+  background:transparent;color:var(--text-main);border:1px solid var(--border-soft);
+}
+.btn:hover{filter:brightness(1.05)}
+.kpi-sub{font-size:.73rem;margin-top:.25rem;color:var(--text-muted)}
+
+/* Theme toggle */
+.theme-toggle{
+  width:32px;height:32px;border-radius:999px;
+  border:1px solid var(--border-soft);
+  background:var(--card-bg-soft);
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;margin-left:.4rem;
+  position:relative;overflow:hidden;
+}
+.theme-toggle span{
+  position:absolute;transition:opacity .18s ease,transform .18s ease;
+}
+.theme-toggle .icon-sun{opacity:1;transform:scale(1);}
+.theme-toggle .icon-moon{opacity:.25;transform:scale(.9);}
+body.expdash-dark .theme-toggle .icon-sun{opacity:.25;transform:scale(.9);}
+body.expdash-dark .theme-toggle .icon-moon{opacity:1;transform:scale(1);}
+
+/* Extra mini KPIs */
+.kpi-row{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:.25rem}
+.kpi-pill{
+  flex:1 1 140px;
+  padding:.55rem .7rem;border-radius:999px;
+  background:var(--card-bg-soft);
+  border:1px solid var(--border-soft);
+  font-size:.78rem;display:flex;flex-direction:column;gap:.18rem;
+}
+.kpi-pill span.label{font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi-pill span.value{font-size:.9rem;font-weight:600}
+
+/* Low stock */
+.low-wrap{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.6rem}
+.low-col{flex:1 1 260px}
+.low-list li{
+  padding:.22rem 0;font-size:.8rem;
+  display:flex;justify-content:space-between;gap:.5rem;
+}
+.low-name{font-weight:500}
+.low-meta{color:var(--text-muted);font-size:.72rem}
+
+/* Charts */
+canvas{user-select:none}
+
+/* Approvals table buttons */
+.approval-actions .btn{padding:.3rem .6rem;font-size:.72rem}
+.approval-actions form{display:inline}
+
+@media(max-width:640px){
+  .filterbar{border-radius:18px}
+  .theme-toggle{margin-left:0;}
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+Chart.register({id:"nodata",afterDraw(c){
+  const hasData=c.data.datasets.some(ds=>ds.data.some(v=>v));if(hasData)return;
+  const{ctx,chartArea:{left,top,width,height}}=c;
+  ctx.save();ctx.font="600 14px Inter";ctx.fillStyle="#cbd5e1";ctx.textAlign="center";
+  ctx.fillText("No data",left+width/2,top+height/2);ctx.restore();
+}});
+
+document.addEventListener("DOMContentLoaded",()=>{
+  // THEME toggle
+  const toggle = document.getElementById("themeToggle");
+  const applyTheme = (mode)=>{
+    const body = document.body;
+    if(mode === "dark"){
+      body.classList.add("expdash-dark");
+    }else{
+      body.classList.remove("expdash-dark");
+    }
+    if(toggle){ toggle.dataset.mode = mode; }
+  };
+  if(toggle){
+    let saved = null;
+    try { saved = localStorage.getItem("expDashTheme"); } catch(e){}
+    const initial = (saved === "dark" || saved === "light") ? saved : "light";
+    applyTheme(initial);
+    toggle.addEventListener("click",()=>{
+      const next = (toggle.dataset.mode === "dark") ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("expDashTheme", next); } catch(e){}
+    });
+  }
+
+  // card entrance animation
+  document.querySelectorAll(".card").forEach((c,i)=>setTimeout(()=>c.classList.add("show"),60*i));
+
+  const roll=(id,val)=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    val = Number(val) || 0;
+    let n=0,step=Math.max(1,Math.floor(val/60)||1);
+    (function tick(){
+      n+=step;
+      if(n>=val){el.textContent=Number(val).toLocaleString();return;}
+      el.textContent=n.toLocaleString();
+      requestAnimationFrame(tick);
+    })();
+  };
+
+  roll("alloc", {{ total_allocated|floatformat:0|default:0 }});
+  roll("spent", {{ spent_total|floatformat:0|default:0 }});
+  roll("rem"  , {{ remaining_all|floatformat:0|default:0 }});
+  roll("risk" , {{ budgets_red|length|default:0 }});
+
+  const labels = {{ chart_labels|safe }};
+  const exp    = {{ chart_exp|safe }};
+  const sea    = {{ chart_sea|safe }};
+  const kit    = {{ chart_kit|safe }};
+  const proc   = {{ chart_proc|safe }};
+
+  const ind="rgba(129,140,248,.9)", tel="rgba(45,212,191,.9)",
+        amb="rgba(251,191,36,.9)", ros="rgba(248,113,113,.9)";
+
+  // stacked bar: overall monthly spend
+  new Chart(document.getElementById("bar"),{
+    type:"bar",
+    data:{
+      labels:labels,
+      datasets:[
+        {label:"Expense lines",backgroundColor:ind,data:exp,stack:"stack0"},
+        {label:"Seasonal buys",backgroundColor:tel,data:sea,stack:"stack0"},
+        {label:"Kitchen buys" ,backgroundColor:amb,data:kit,stack:"stack0"},
+        {label:"Processing fee",backgroundColor:ros,data:proc,stack:"stack0"},
+      ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:"index",intersect:false},
+      scales:{
+        x:{stacked:true,grid:{display:false}},
+        y:{stacked:true,beginAtZero:true,grid:{color:"rgba(148,163,184,.6)"}}
+      },
+      plugins:{
+        legend:{position:"bottom",labels:{boxWidth:12,boxHeight:12,font:{size:11},color:"#1f2937"}},
+      }
+    }});
+
+  // donut: spent vs remaining
+  new Chart(document.getElementById("donut"),{
+    type:"doughnut",
+    data:{
+      labels:["Spent","Remaining"],
+      datasets:[{
+        data:[{{ spent_total|default:0 }},{{ remaining_all|default:0 }}],
+        backgroundColor:[ind,"rgba(148,163,184,.3)"],
+        borderWidth:0
+      }]
+    },
+    options:{
+      cutout:"70%",
+      plugins:{legend:{display:false}}
+    }
+  });
+
+  // Kitchen mixed: bar spend + line share %
+  const total = exp.map((_,i)=>(exp[i]||0)+(sea[i]||0)+(kit[i]||0)+(proc[i]||0));
+  const share = total.map((t,i)=>t>0 ? Math.round((kit[i]/t)*1000)/10 : 0); // one decimal
+
+  const ctxMixed=document.getElementById("kitchenMixed").getContext("2d");
+  new Chart(ctxMixed,{
+    data:{
+      labels:labels,
+      datasets:[
+        {type:"bar", label:"Kitchen Spend (TZS)", data:kit, backgroundColor:amb, yAxisID:"y"},
+        {type:"line",label:"Kitchen Share (%)", data:share, borderColor:"#0ea5e9",
+         borderWidth:2, tension:.3, fill:false, pointRadius:3, yAxisID:"y1"}
+      ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:"index",intersect:false},
+      scales:{
+        y :{beginAtZero:true, grid:{color:"rgba(148,163,184,.6)"}, title:{display:true,text:"TZS"}},
+        y1:{beginAtZero:true, position:"right", suggestedMax:100,
+            grid:{drawOnChartArea:false}, title:{display:true,text:"% of Total Spend"}}
+      },
+      plugins:{legend:{position:"bottom"}}
+    }
+  });
+});
+</script>
+{% endblock %}
+
+{% block content %}
+
+{# FILTER BAR + THEME TOGGLE #}
+<form class="filterbar" method="get" action="">
+  <div class="fld">
+    <label for="id_year">Year</label>
+    <select id="id_year" name="year" aria-label="Filter by year">
+      {% if year_options %}
+        {% for y in year_options %}
+          <option value="{{ y }}" {% if filter_year == y %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      {% else %}
+        <option value="{{ filter_year }}" selected>{{ filter_year }}</option>
+      {% endif %}
+    </select>
+  </div>
+
+  <div class="fld">
+    <label for="id_budget">Budget</label>
+    <select id="id_budget" name="budget" aria-label="Filter by budget">
+      <option value="">All</option>
+      {% for b in budgets_all %}
+        <option value="{{ b.id }}" {% if filter_budget == b.id|stringformat:"s" %}selected{% endif %}>
+          {{ b.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <button class="btn btn-apply" type="submit">
+    <span>Apply</span>
+  </button>
+  <a class="btn btn-reset" href="{% url 'expenditure_dashboard' %}">Reset</a>
+
+  <span class="muted" style="margin-left:.6rem;font-size:.75rem">
+    Updated {{ now|date:"j M Y, H:i" }}
+  </span>
+
+  <button type="button" id="themeToggle" class="theme-toggle" title="Toggle dark mode">
+    <span class="icon-sun">☀️</span>
+    <span class="icon-moon">🌙</span>
+  </button>
+</form>
+
+{# QUICK LINKS – TOP #}
+<div class="card section">
+  <h3>Quick Links</h3>
+  <div class="links">
+    <a class="link" href="{% url 'sheet_list' %}">
+      <span>📑 Expense Sheets</span><small>Browse, filter &amp; export</small>
+    </a>
+    <a class="link" href="{% url 'budgetline_list' %}">
+      <span>📁 Budget Lines</span><small>Manage envelopes</small>
+    </a>
+    <a class="link" href="{% url 'seasonalproduct_list' %}">
+      <span>🌾 Seasonal Products</span><small>Stock &amp; prices</small>
+    </a>
+    <a class="link" href="{% url 'processed_inventory' %}">
+      <span>🧪 Processed Inventory</span><small>Yield &amp; DOC</small>
+    </a>
+    <a class="link" href="{% url 'stock_dashboard' %}">
+      <span>📊 Stock-on-Hand</span><small>Raw &amp; processed view</small>
+    </a>
+    <a class="link" href="{% url 'kitchen_sheet_list' %}">
+      <span>🍽️ Kitchen Sheets</span><small>History &amp; analytics</small>
+    </a>
+    <a class="link" href="{% url 'kitchen_sheet_create' %}">
+      <span>➕ Add Kitchen Sheet</span><small>Capture new purchases</small>
+    </a>
+  </div>
+</div>
+
+{# KPI TILES #}
+<div class="tiles">
+  <div class="card tile t-indigo">
+    <div>
+      <span class="muted" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#e5e7eb">
+        Allocated
+      </span>
+      <h4 id="alloc">0</h4>
+      <div class="kpi-sub" style="color:#e5e7ebcc">Total envelope allocation</div>
+    </div>
+    <small>Budget year {{ filter_year }}</small>
+  </div>
+  <div class="card tile t-teal">
+    <div>
+      <span class="muted" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#e5e7eb">
+        Outflows
+      </span>
+      <h4 id="spent">0</h4>
+      <div class="kpi-sub" style="color:#e5e7ebcc">Expenses, seasonal, kitchen &amp; payroll</div>
+    </div>
+    <small>Live up to {{ now|date:"j M" }}</small>
+  </div>
+  <div class="card tile t-amber">
+    <div>
+      <span class="muted" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#111827">
+        Remaining
+      </span>
+      <h4 id="rem">0</h4>
+      <div class="kpi-sub" style="color:#111827cc">Space still available in envelopes</div>
+    </div>
+    <small>Watch the burn rate</small>
+  </div>
+  <div class="card tile t-rose">
+    <div>
+      <span class="muted" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#fee2e2">
+        Envelopes in Red
+      </span>
+      <h4 id="risk">0</h4>
+      <div class="kpi-sub" style="color:#fee2e2cc">Budgets already overspent</div>
+    </div>
+    <small>Focus here first</small>
+  </div>
+</div>
+
+{# OVERSHOOT / RISK MESSAGE #}
+<div class="card section">
+  <h3>Spend Insights</h3>
+  <div class="kpi-row">
+    <div class="kpi-pill">
+      <span class="label">Avg monthly spend</span>
+      <span class="value">{{ avg_monthly_spend|floatformat:0|intcomma }} TZS</span>
+    </div>
+    <div class="kpi-pill">
+      <span class="label">Burn rate</span>
+      <span class="value">{{ burn_rate_pct|floatformat:1 }}%</span>
+    </div>
+    <div class="kpi-pill">
+      <span class="label">Forecast EOY</span>
+      <span class="value">{{ forecast_eoy|floatformat:0|intcomma }} TZS</span>
+    </div>
+    <div class="kpi-pill">
+      <span class="label">Forecast overshoot</span>
+      <span class="value">
+        {% if forecast_overshoot > 0 %}
+          +{{ forecast_overshoot|floatformat:0|intcomma }} TZS
+        {% else %}
+          On track
+        {% endif %}
+      </span>
+    </div>
+  </div>
+
+  {% if anomalies %}
+    <div style="margin-top:.6rem;font-size:.78rem">
+      <span class="muted">Hot months (significantly above trend):</span>
+      <ul style="margin-top:.25rem">
+        {% for a in anomalies %}
+          <li>{{ a.label }} — {{ a.value|floatformat:0|intcomma }} TZS</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</div>
+
+{# OVERDRAWN ENVELOPES #}
+{% if budgets_red %}
+  <div class="alert">
+    <strong>⚠️ {{ budgets_red|length }} envelope{{ budgets_red|pluralize }} over-drawn</strong>
+    <ul class="alert-list">
+      {% for b in budgets_red %}
+        <li>
+          {{ b.name }} —
+          spent {{ b.spent|floatformat:0|intcomma }}
+          / allocated {{ b.allocated|floatformat:0|intcomma }} TZS
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+{# DONUT + TOP BUDGET LINES #}
+<div class="flex section">
+  <div class="card item50" style="display:flex;justify-content:center;align-items:center;height:230px">
+    <canvas id="donut" width="180" height="180" aria-label="Spent vs Remaining" role="img"></canvas>
+  </div>
+
+  <div class="card item50">
+    <h3>Top Budget Lines</h3>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Line</th>
+          <th class="right">TZS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in top_budget_lines %}
+          <tr>
+            <td>{{ row.sheet__budget_line__name }}</td>
+            <td class="right">{{ row.total|floatformat:0|intcomma }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="2">— no data yet —</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# SEASONAL + KITCHEN TOPS #}
+<div class="flex section">
+  <div class="card item50">
+    <h3>Top Seasonal Buys</h3>
+    <table class="table">
+      <thead>
+        <tr><th>Product</th><th class="right">TZS</th></tr>
+      </thead>
+      <tbody>
+        {% for p in top_seasonal %}
+          <tr>
+            <td>{{ p.product__name }}</td>
+            <td class="right">{{ p.total|floatformat:0|intcomma }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="2">— no seasonal purchases yet —</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card item50">
+    <h3>Top Kitchen Buys</h3>
+    <table class="table">
+      <thead>
+        <tr><th>Item</th><th class="right">TZS</th></tr>
+      </thead>
+      <tbody>
+        {% for k in top_kitchen %}
+          <tr>
+            <td>{{ k.item_name }}</td>
+            <td class="right">{{ k.total|floatformat:0|intcomma }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="2">— no kitchen purchases yet —</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# APPROVALS QUEUE #}
+<div class="card section">
+  <h3>Approvals Queue</h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Budget</th>
+        <th>Line</th>
+        <th class="right">Total</th>
+        <th>Submitted</th>
+        <th>By</th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in approvals %}
+        <tr>
+          <td><a href="{% url 'sheet_detail' s.id %}">#{{ s.id }}</a></td>
+          <td>{{ s.budget.name }}</td>
+          <td>{{ s.budget_line.name }}</td>
+          <td class="right">
+            {{ s.total|floatformat:0|intcomma }}
+          </td>
+          <td>{{ s.submitted_at|date:"d M, H:i" }}</td>
+          <td>
+            {% if s.created_by %}
+              {{ s.created_by.get_full_name|default:s.created_by.username }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td class="right approval-actions">
+            {% if perms.expenditures.can_approve_sheet %}
+              <form method="post" action="{% url 'sheet_approve' s.id %}">{% csrf_token %}
+                <button class="btn btn-apply" title="Approve">Approve</button>
+              </form>
+              <form method="post" action="{% url 'sheet_reject' s.id %}">{% csrf_token %}
+                <button class="btn btn-reset" title="Reject">Reject</button>
+              </form>
+            {% else %}
+              <span class="muted">No approval rights</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7">No submissions waiting.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{# MONTHLY BAR #}
+<div class="card section" style="height:310px">
+  <h3>
+    {{ filter_year }} Monthly Spend
+    {% if selected_budget %} — {{ selected_budget.name }}{% endif %}
+  </h3>
+  <canvas id="bar" aria-label="Monthly spend by category" role="img"></canvas>
+</div>
+
+{# KITCHEN ANALYSIS (MIXED) #}
+<div class="card section" style="height:320px">
+  <h3>Kitchen Analysis — Spend &amp; Share</h3>
+  <canvas id="kitchenMixed" aria-label="Kitchen spend and share" role="img"></canvas>
+</div>
+
+{# INVENTORY / LOW STOCK #}
+{% if low_stock_count %}
+  <div class="card section">
+    <h3>Inventory Watch — Low Stock</h3>
+    <p class="muted" style="font-size:.78rem">
+      {{ low_stock_count }} item{{ low_stock_count|pluralize }} below {{ min_stock }} units
+      (raw &amp; processed).
+    </p>
+    <div class="low-wrap">
+      <div class="low-col">
+        <h4 style="margin:0 0 .35rem;font-size:.9rem">Seasonal products</h4>
+        <ul class="low-list">
+          {% for s in low_raw %}
+            <li>
+              <span class="low-name">{{ s.name }}</span>
+              <span class="low-meta">{{ s.kg_remaining|floatformat:1 }} {{ s.unit }}</span>
+            </li>
+          {% empty %}
+            <li><span class="low-meta">No seasonal items below threshold.</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="low-col">
+        <h4 style="margin:0 0 .35rem;font-size:.9rem">Processed products</h4>
+        <ul class="low-list">
+          {% for p in low_processed %}
+            <li>
+              <span class="low-name">{{ p.name }}</span>
+              <span class="low-meta">{{ p.qty_balance|floatformat:1 }} {{ p.unit }}</span>
+            </li>
+          {% empty %}
+            <li><span class="low-meta">No processed items below threshold.</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+{% endblock %}

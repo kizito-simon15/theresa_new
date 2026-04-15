@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Stationery • Detail{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container-sm mt-3">
+
+  <div class="hdr-grad d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2>✏️ {{ stationery.name }}</h2>
+    <a href="{% url 'stationery_list' %}" class="btn btn-ghost btn-pill">Back</a>
+  </div>
+
+  <div class="card mt-3 row g-3 p-3">
+    <div class="col-md-4"><strong>Quantity:</strong> {{ stationery.quantity }} {{ stationery.type }}</div>
+    <div class="col-md-4"><strong>Date bought:</strong> {{ stationery.date_buyed }}</div>
+    <div class="col-md-4"><strong>Dept.:</strong> {{ stationery.office_department }}</div>
+    <div class="col-12"><strong>Description:</strong><br>{{ stationery.description|default:"—" }}</div>
+    <div class="col-12 text-end mt-2">
+      <a href="{% url 'stationery_update' stationery.id %}" class="btn btn-secondary btn-sm btn-pill">Edit</a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

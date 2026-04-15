@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Notifications{% endblock %}
+{% block extra_css %}
+<style>
+  .notif-grid{display:grid;gap:14px}
+  .notif-card{border-radius:20px;border:1px solid rgba(15,23,42,.08);background:rgba(255,255,255,.92);box-shadow:0 18px 40px rgba(15,23,42,.08);padding:16px}
+  [data-theme="dark"] .notif-card{background:rgba(15,23,42,.84);border-color:rgba(255,255,255,.10)}
+  .notif-card.unread{border-color:rgba(59,130,246,.35);box-shadow:0 18px 40px rgba(59,130,246,.10)}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+  <div>
+    <h2 class="mb-1">Notifications</h2>
+    <div class="text-muted small">Unread: {{ unread_count }} • Total: {{ total_count }}</div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn {% if current_state == 'all' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'notifications_list' %}">All</a>
+    <a class="btn {% if current_state == 'unread' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'notifications_list' %}?state=unread">Unread</a>
+    <a class="btn {% if current_state == 'read' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'notifications_list' %}?state=read">Read</a>
+    <button class="btn btn-outline" type="button" id="markAllReadBtn"><i class="bi bi-check2-all me-1"></i>Mark all read</button>
+  </div>
+</div>
+
+<div class="notif-grid">
+  {% for notification in notifications %}
+    <div class="notif-card {% if not notification.is_read %}unread{% endif %}" data-id="{{ notification.id }}">
+      <div class="d-flex justify-content-between gap-3 flex-wrap align-items-start">
+        <div>
+          <div class="fw-bold">{{ notification.title|default:'Notification' }}</div>
+          <div class="text-muted small mt-1">{{ notification.timestamp|naturaltime }}</div>
+        </div>
+        {% if not notification.is_read %}<span class="badge-soft info">Unread</span>{% else %}<span class="badge-soft">Read</span>{% endif %}
+      </div>
+      <div class="mt-3">{{ notification.message|linebreaksbr }}</div>
+      <div class="d-flex gap-2 flex-wrap mt-3">
+        {% if notification.url %}<a class="btn btn-outline btn-sm" href="{{ notification.url }}">Open linked item</a>{% endif %}
+        {% if not notification.is_read %}<button class="btn btn-primary btn-sm js-mark-read" type="button">Mark read</button>{% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <div class="notif-card text-center text-muted">No notifications found for this filter.</div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  function getCookie(name){const value=`; ${document.cookie}`;const parts=value.split(`; ${name}=`);if(parts.length===2) return parts.pop().split(';').shift();}
+  const csrftoken = getCookie('csrftoken');
+  document.querySelectorAll('.js-mark-read').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const card = btn.closest('[data-id]');
+      const id = card.dataset.id;
+      const url = "{% url 'notification_mark_read' 0 %}".replace('/0/', `/${id}/`);
+      const res = await fetch(url, {method:'POST', headers:{'X-CSRFToken': csrftoken}});
+      if(res.ok) location.reload();
+    });
+  });
+  document.getElementById('markAllReadBtn')?.addEventListener('click', async () => {
+    const res = await fetch("{% url 'notifications_mark_all_read' %}", {method:'POST', headers:{'X-CSRFToken': csrftoken}});
+    if(res.ok) location.reload();
+  });
+})();
+</script>
+{% endblock %}

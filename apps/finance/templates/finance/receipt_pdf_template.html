@@ -1,0 +1,113 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<title>Risiti {{ receipt.receipt_number }}</title>
+<style>
+@page      { size:A4; margin:18mm 16mm 20mm }
+html,body  { font:400 13px/1.6 "Inter",sans-serif; color:#111; }
+:root{ --blue:#29a5ff; --green:#16a34a; --carrot:#fb923c; --bdr:#d1d5db; }
+.wrapper{ max-width:780px; margin:0 auto; }
+.logo   { width:92px; height:92px; border-radius:50%; object-fit:cover; }
+.ttl    { margin:0; color:var(--blue); font:700 1.7rem/1 "Inter"; }
+.addr,.tag{ margin:0; font-size:11.5px; opacity:.85 }
+.divider{ height:4px; border-radius:2px;
+          background:linear-gradient(90deg,var(--blue),var(--green) 55%,var(--carrot) 95%);
+          margin:20px 0; }
+.table{ width:100%; border-collapse:collapse; font-size:12.5px }
+.table th{ width:140px; text-align:left; font-weight:600; padding:4px 10px 4px 0 }
+.table td{ padding:4px 0 }
+.pay-method{ color:var(--carrot); font-weight:600 }
+.box-amt{ margin:22px 0 14px; padding:15px 18px; background:#ecfdf5;
+          border-left:6px solid var(--green); border-radius:12px;
+          display:flex; justify-content:space-between; align-items:center }
+.big     { font-size:1.9rem; font-weight:700; color:var(--green) }
+.banks   { font-size:11.4px; margin:4px 0 18px; }
+.banks li{ margin:2px 0 }
+.badge{ display:inline-block; padding:3px 8px; border-radius:8px;
+        font-size:10px; font-weight:600; color:#fff }
+.badge.paid{ background:var(--green) }  .badge.bal{ background:var(--carrot) }
+.sig{ margin-top:64px; text-align:center }
+.sig .line{ width:64%; height:1px; background:#000; margin:0 auto 6px }
+footer{ margin-top:38px; border-top:1px dashed var(--bdr); padding-top:12px;
+        text-align:center; font-size:11px; opacity:.78 }
+@media print{ body{ background:#fff } .wrapper{ border:none; } }
+</style>
+</head>
+<body>
+<section class="wrapper">
+
+<!-- HEADER -->
+<table style="width:100%">
+<tr>
+<td style="width:100px">
+  <img src="{% static 'images/logo.jpg' %}" class="logo" alt="Logo">
+</td>
+<td>
+  <h1 class="ttl">Victory Pre&nbsp;&amp;&nbsp;Primary School</h1>
+  <p class="tag">“Together we make a difference”</p>
+  <p class="addr">📞 +255 768 100 035 &nbsp;•&nbsp; S.L.P 52&nbsp;Biharamulo — Kagera</p>
+  <p class="addr">🌐 www.victory.ac.tz</p>
+</td>
+</tr>
+</table>
+
+<div class="divider"></div>
+
+<!-- RECEIPT META -->
+<table class="table">
+  <tr><th>Namba ya Risiti</th><td>{{ receipt.receipt_number }}</td></tr>
+  <tr><th>Tarehe ya Malipo</th><td>{{ receipt.date_paid|date:"d F Y" }}</td></tr>
+  <tr><th>Njia ya Malipo</th><td class="pay-method">{{ receipt.get_payment_method_display }}</td></tr>
+  {% if receipt.transaction_reference %}
+    <tr><th>Kumbukumbu</th><td>{{ receipt.transaction_reference }}</td></tr>
+  {% endif %}
+</table>
+
+<!-- STUDENT / INVOICE -->
+<table class="table" style="margin-top:18px">
+  <tr><th>Mwanafunzi</th><td>{{ receipt.invoice.student }}</td></tr>
+  <tr><th>Darsa</th><td>{{ receipt.invoice.class_for }}</td></tr>
+  <tr><th>Kipindi</th><td>{{ receipt.invoice.session }}</td></tr>
+  <tr><th>Muhula</th><td>{{ receipt.invoice.installment }}</td></tr>
+  <tr><th>Namba ya Ankara</th><td>{{ receipt.invoice.invoice_number }}</td></tr>
+</table>
+
+<!-- AMOUNT BOX -->
+<div class="box-amt">
+  <span>Tumepokea:</span>
+  <span class="big">{{ receipt.amount_paid|floatformat:2|intcomma }} TZS</span>
+</div>
+
+<!-- BANK DETAILS -->
+<ul class="banks">
+  <li><strong>NMB:</strong> 31706600290 — Victory Skills &amp; Talents Development Agency</li>
+  <li><strong>CRDB:</strong> 0150725750700 — Victory Primary School</li>
+  <li><strong>M-Pesa Paybill #:</strong> 123456 (Ref : Namba ya Usajili)</li>
+</ul>
+
+<!-- BALANCE -->
+{% with bal=receipt.invoice.balance %}
+  {% if bal > 0 %}
+    <p>Jumla ya deni linalobaki:
+       <span class="badge bal">{{ bal|floatformat:2|intcomma }} TZS</span></p>
+  {% else %}
+    <p>Jumla ya deni linalobaki:
+       <span class="badge paid">IMELIPWA KAMILI</span></p>
+  {% endif %}
+{% endwith %}
+
+{% if receipt.comment %}
+  <p style="margin-top:10px"><strong>Maelezo:</strong> {{ receipt.comment }}</p>
+{% endif %}
+
+<!-- SIGNATURE -->
+<div class="sig"><div class="line"></div>Sahihi ya Mhasibu</div>
+
+<footer>
+  Risiti imetolewa — Victory School MIS • {{ now|date:"d F Y • H:i" }}
+</footer>
+</section>
+</body>
+</html>

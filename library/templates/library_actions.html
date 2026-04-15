@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Library • Quick Actions{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 center-page">
+
+  <div class="hdr-grad text-center p-4 mb-4">
+    <h2 class="mb-1">📚 Library Management</h2>
+    <p class="opacity-75">Choose an action</p>
+  </div>
+
+  <div class="action-grid">
+    <a href="{% url 'add_book' %}"          class="action-card">➕ New&nbsp;Book</a>
+    <a href="{% url 'view_available_books' %}" class="action-card">📖 Available&nbsp;Books</a>
+    <a href="{% url 'issue_new_book' %}"    class="action-card">👩‍🎓 Issue to Student</a>
+    <a href="{% url 'issued_students' %}"   class="action-card">🧾 Student Issues</a>
+    <a href="{% url 'issue_new_staff' %}"   class="action-card">👩‍🏫 Issue to Staff</a>
+    <a href="{% url 'issued_staffs' %}"     class="action-card">🧾 Staff Issues</a>
+  </div>
+
+</div>
+{% endblock %}

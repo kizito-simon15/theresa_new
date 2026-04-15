@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Upload Photo{% endblock %}
+
+{% block breadcrumb %}
+  <div class="crumb">
+    <a href="{% url 'content:staff_dashboard' %}">
+      <i class="bi bi-grid-1x2 me-1"></i>Content
+    </a>
+    <i class="bi bi-chevron-right"></i>
+    <a href="{% url 'content:staff_album_list' %}">Albums</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>Upload Photo</span>
+  </div>
+{% endblock %}
+
+{% block page_title %}Upload Photo{% endblock %}
+{% block page_subtitle %}Add a new image to an existing album or create a new album on the fly.{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn-outline" href="{% url 'content:staff_album_list' %}">
+    <i class="bi bi-arrow-left me-1"></i> Back to Albums
+  </a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .photo-shell{
+    display:grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(320px, .85fr);
+    gap:16px;
+  }
+  @media (max-width: 1199.98px){
+    .photo-shell{grid-template-columns:1fr;}
+  }
+
+  .app-panel{
+    border:1px solid var(--border);
+    border-radius:22px;
+    background:var(--surface-2);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .panel-hd{
+    padding:1rem 1.1rem;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+  }
+  .panel-bd{padding:1rem 1.1rem;}
+  .section-title{font-weight:900; letter-spacing:-.02em; margin:0;}
+  .section-sub{color:var(--muted); font-size:.9rem;}
+  .field-errors{margin-top:.35rem; color:#dc3545; font-size:.86rem;}
+
+  .preview-card{
+    border-radius:24px;
+    overflow:hidden;
+    border:1px solid rgba(2,6,23,.08);
+    background:var(--paper);
+    box-shadow:var(--shadow);
+  }
+  .preview-card img{
+    width:100%;
+    aspect-ratio: 4/3;
+    object-fit:cover;
+    display:block;
+  }
+  .preview-placeholder{
+    width:100%;
+    aspect-ratio: 4/3;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:2rem;
+    color:#94a3b8;
+    background:linear-gradient(135deg, rgba(2,6,23,.18), rgba(2,6,23,.05));
+  }
+  .preview-meta{padding:1rem;}
+  .hidden{display:none !important;}
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate id="photoForm">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="photo-shell">
+    <div>
+      <div class="app-panel mb-3">
+        <div class="panel-hd">
+          <div>
+            <p class="section-title">Photo Details</p>
+            <div class="section-sub">Upload image, choose album, and control visibility.</div>
+          </div>
+          <span class="badge-soft info"><i class="bi bi-camera"></i> Upload</span>
+        </div>
+        <div class="panel-bd">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.album.id_for_label }}">Existing Album</label>
+              {{ form.album }}
+              {% if form.album.help_text %}<div class="text-muted small mt-1">{{ form.album.help_text }}</div>{% endif %}
+              {% if form.album.errors %}<div class="field-errors">{{ form.album.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.new_album.id_for_label }}">New Album</label>
+              {{ form.new_album }}
+              {% if form.new_album.errors %}<div class="field-errors">{{ form.new_album.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6" id="newCategoryWrap">
+              <label class="form-label fw-semibold" for="{{ form.new_category.id_for_label }}">New Album Category</label>
+              {{ form.new_category }}
+              {% if form.new_category.errors %}<div class="field-errors">{{ form.new_category.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.image.id_for_label }}">Image</label>
+              {{ form.image }}
+              {% if form.image.errors %}<div class="field-errors">{{ form.image.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="{{ form.caption.id_for_label }}">Caption</label>
+              {{ form.caption }}
+              {% if form.caption.errors %}<div class="field-errors">{{ form.caption.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-3">
+              <label class="d-flex align-items-center gap-2">
+                {{ form.featured }}
+                <span>Featured</span>
+              </label>
+              <label class="d-flex align-items-center gap-2">
+                {{ form.is_public }}
+                <span>Public</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" type="submit">
+          <i class="bi bi-cloud-arrow-up me-1"></i> Upload Photo
+        </button>
+        <a class="btn btn-outline" href="{% url 'content:staff_album_list' %}">Cancel</a>
+      </div>
+    </div>
+
+    <div>
+      <div class="app-panel">
+        <div class="panel-hd">
+          <div>
+            <p class="section-title">Live Preview</p>
+            <div class="section-sub">Quick visual confirmation before upload.</div>
+          </div>
+        </div>
+        <div class="panel-bd">
+          <div class="preview-card">
+            <img id="photoPreviewImage" src="" alt="" class="hidden">
+            <div class="preview-placeholder" id="photoPreviewPlaceholder">
+              <i class="bi bi-image"></i>
+            </div>
+            <div class="preview-meta">
+              <div class="fw-bold" id="photoPreviewCaption">Photo caption preview</div>
+              <div class="text-muted small mt-1" id="photoPreviewAlbum">Album info will appear here.</div>
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                <span class="badge-soft warn hidden" id="photoPreviewFeatured">
+                  <i class="bi bi-star-fill"></i> Featured
+                </span>
+                <span class="badge-soft ok hidden" id="photoPreviewPublic">
+                  <i class="bi bi-globe"></i> Public
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function(){
+    const albumEl = document.getElementById('{{ form.album.id_for_label }}');
+    const newAlbumEl = document.getElementById('{{ form.new_album.id_for_label }}');
+    const newCategoryWrap = document.getElementById('newCategoryWrap');
+    const imageEl = document.getElementById('{{ form.image.id_for_label }}');
+    const captionEl = document.getElementById('{{ form.caption.id_for_label }}');
+    const featuredEl = document.getElementById('{{ form.featured.id_for_label }}');
+    const publicEl = document.getElementById('{{ form.is_public.id_for_label }}');
+
+    const previewImage = document.getElementById('photoPreviewImage');
+    const previewPlaceholder = document.getElementById('photoPreviewPlaceholder');
+    const previewCaption = document.getElementById('photoPreviewCaption');
+    const previewAlbum = document.getElementById('photoPreviewAlbum');
+    const previewFeatured = document.getElementById('photoPreviewFeatured');
+    const previewPublic = document.getElementById('photoPreviewPublic');
+
+    function updateAlbumMode(){
+      const hasSelectedAlbum = !!(albumEl?.value || '').trim();
+      if (hasSelectedAlbum) {
+        newAlbumEl.value = '';
+        newCategoryWrap.classList.add('hidden');
+      } else {
+        newCategoryWrap.classList.remove('hidden');
+      }
+    }
+
+    function updatePhotoPreview(){
+      previewCaption.textContent = (captionEl?.value || '').trim() || 'Photo caption preview';
+
+      const selectedAlbumText = albumEl?.selectedOptions?.[0]?.text?.trim() || '';
+      const newAlbumText = (newAlbumEl?.value || '').trim();
+
+      if (selectedAlbumText && albumEl.value) {
+        previewAlbum.textContent = `Album: ${selectedAlbumText}`;
+      } else if (newAlbumText) {
+        previewAlbum.textContent = `New album: ${newAlbumText}`;
+      } else {
+        previewAlbum.textContent = 'Album info will appear here.';
+      }
+
+      previewFeatured.classList.toggle('hidden', !featuredEl?.checked);
+      previewPublic.classList.toggle('hidden', !publicEl?.checked);
+    }
+
+    function updateImagePreview(){
+      const file = imageEl?.files?.[0];
+      if (!file) {
+        previewImage.classList.add('hidden');
+        previewPlaceholder.classList.remove('hidden');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e){
+        previewImage.src = e.target.result;
+        previewImage.classList.remove('hidden');
+        previewPlaceholder.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    [albumEl, newAlbumEl, captionEl, featuredEl, publicEl].forEach(el => {
+      if (!el) return;
+      el.addEventListener('input', function(){
+        updateAlbumMode();
+        updatePhotoPreview();
+      });
+      el.addEventListener('change', function(){
+        updateAlbumMode();
+        updatePhotoPreview();
+      });
+    });
+
+    if (imageEl) imageEl.addEventListener('change', updateImagePreview);
+
+    updateAlbumMode();
+    updatePhotoPreview();
+    updateImagePreview();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,512 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}Salary Approvals • Bursor{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+.sapl{
+  --indigo:#4f46e5; --violet:#7c3aed; --cyan:#06b6d4; --sky:#0ea5e9;
+  --emerald:#10b981; --amber:#f59e0b; --rose:#ef4444; --slate:#64748b; --text:#0f172a;
+  --page-bg:
+      radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+      #f6f7fb;
+  --card:#ffffff; --card-soft:#f8fafc; --line:rgba(15,23,42,.09); --line-soft:rgba(148,163,184,.18);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+
+  background:var(--page-bg); border-radius:18px; padding:14px; color:var(--text);
+  font:13px/1.42 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.sapl *, .sapl *::before, .sapl *::after{box-sizing:border-box}
+.sapl a{color:inherit;text-decoration:none}
+.sapl .muted{color:var(--slate)}
+.sapl .shell{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:14px}
+
+/* top */
+.sapl .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sapl .brand{display:flex;gap:10px;align-items:flex-start}
+.sapl .mark{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;
+  box-shadow:0 16px 35px rgba(79,70,229,.24);
+}
+.sapl .headline h2{margin:0;font-size:16px;font-weight:900;letter-spacing:-.2px}
+.sapl .headline .sub{margin-top:3px;color:var(--slate);font-size:11.5px;font-weight:700}
+.sapl .headline .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sapl .mini-chip{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card-soft);
+  color:#334155;padding:5px 10px;border-radius:999px;font-size:10.5px;font-weight:900;
+}
+.sapl .mini-chip.primary{
+  border-color:rgba(79,70,229,.20);background:rgba(79,70,229,.08);color:var(--indigo);
+}
+.sapl .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sapl .btnx{
+  border:none;border-radius:999px;padding:8px 11px;font:900 11px Inter,sans-serif;display:inline-flex;
+  align-items:center;gap:6px;cursor:pointer;border:1px solid transparent;white-space:nowrap;
+  transition:transform .12s ease, filter .12s ease, border-color .12s ease;
+}
+.sapl .btnx:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.sapl .btnx-primary{
+  background:linear-gradient(120deg, rgba(79,70,229,.96), rgba(6,182,212,.96));color:#fff;
+  border-color:rgba(79,70,229,.28);
+}
+.sapl .btnx-soft{background:var(--card-soft);color:var(--text);border-color:var(--line)}
+.sapl .btnx-emerald{
+  background:linear-gradient(120deg, rgba(16,185,129,.96), rgba(5,150,105,.96));color:#fff;
+  border-color:rgba(16,185,129,.28);
+}
+.sapl .btnx-rose{
+  background:linear-gradient(120deg, rgba(239,68,68,.96), rgba(190,24,93,.96));color:#fff;
+  border-color:rgba(239,68,68,.28);
+}
+
+/* kpis */
+.sapl .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:980px){.sapl .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.sapl .kpis{grid-template-columns:1fr}}
+.sapl .kpi{
+  position:relative;background:linear-gradient(180deg,#fff,#fbfcff);border:1px solid var(--line);
+  border-radius:16px;padding:10px 11px;
+}
+.sapl .kpi small{
+  display:block;color:var(--slate);font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;
+}
+.sapl .kpi .v{font-size:15px;font-weight:900;letter-spacing:-.2px;line-height:1.15}
+.sapl .kpi .tag{
+  position:absolute;right:10px;top:10px;padding:3px 7px;border-radius:999px;font-size:9px;font-weight:900;
+  border:1px solid var(--line-soft);background:#fff;
+}
+.sapl .tag.i{color:var(--indigo);border-color:rgba(79,70,229,.22)}
+.sapl .tag.g{color:var(--emerald);border-color:rgba(16,185,129,.22)}
+.sapl .tag.r{color:var(--rose);border-color:rgba(239,68,68,.22)}
+.sapl .tag.a{color:var(--amber);border-color:rgba(245,158,11,.22)}
+.sapl .kpi .note{margin-top:4px;color:var(--slate);font-size:10.5px;font-weight:700}
+
+/* filters */
+.sapl .filterbar{
+  margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;padding:11px;border-radius:16px;
+  background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px rgba(15,23,42,.05);
+}
+.sapl .fld{display:flex;flex-direction:column;gap:4px}
+.sapl .fld label{
+  font-size:10px;font-weight:900;color:var(--slate);letter-spacing:.10em;text-transform:uppercase;margin-left:8px;
+}
+.sapl .fld input,.sapl .fld select{
+  border:1px solid var(--line);background:var(--card-soft);border-radius:999px;padding:8px 11px;outline:none;
+  font:800 12px Inter,sans-serif;color:var(--text);min-width:150px;
+}
+.sapl .fld.search input{min-width:240px}
+.sapl .fld input:focus,.sapl .fld select:focus{
+  border-color:var(--indigo);box-shadow:0 0 0 4px rgba(79,70,229,.12);
+}
+
+/* table */
+.sapl .table-card{margin-top:12px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+.sapl .table-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:11px 13px;
+  border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.sapl .table-head .t-title{font-size:13px;font-weight:900}
+.sapl .table-head .t-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--slate);font-size:11px;font-weight:800}
+.sapl .table-wrap{overflow:auto;background:var(--card-soft)}
+.sapl table{width:100%;border-collapse:collapse;font-size:12px;min-width:1180px}
+.sapl th,.sapl td{padding:9px 10px;vertical-align:middle;border-bottom:1px solid rgba(148,163,184,.14)}
+.sapl thead{background:rgba(15,23,42,.04)}
+.sapl thead th{
+  color:var(--text);text-transform:uppercase;font-size:10px;letter-spacing:.10em;font-weight:900;position:sticky;top:0;z-index:1;
+}
+.sapl tbody tr:nth-child(odd){background:#fff}
+.sapl tbody tr:nth-child(even){background:#fbfdff}
+.sapl tbody tr:hover{background:rgba(6,182,212,.08)}
+.sapl .right{text-align:right}
+.sapl .person-title{font-weight:900}
+.sapl .person-sub{margin-top:2px;color:var(--slate);font-size:10.5px;font-weight:700}
+.sapl .money{font-weight:900;color:var(--emerald)}
+.sapl .badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:900;border:1px solid var(--line-soft);
+}
+.sapl .badge.pending{background:rgba(245,158,11,.10);color:#92400e;border-color:rgba(245,158,11,.20)}
+.sapl .badge.approved{background:rgba(16,185,129,.10);color:#166534;border-color:rgba(16,185,129,.20)}
+.sapl .badge.rejected{background:rgba(239,68,68,.10);color:#9f1239;border-color:rgba(239,68,68,.20)}
+.sapl .act{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.sapl .inline-form{display:inline}
+.sapl .icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:999px;
+  background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.18);color:var(--text);text-decoration:none;font-size:13px;
+}
+.sapl .quick{
+  border:none;border-radius:999px;padding:6px 10px;font:900 10px Inter,sans-serif;cursor:pointer;
+}
+.sapl .quick.approve{background:rgba(16,185,129,.12);color:#166534;border:1px solid rgba(16,185,129,.20)}
+.sapl .quick.reject{background:rgba(239,68,68,.12);color:#9f1239;border:1px solid rgba(239,68,68,.20)}
+.sapl .bulkbar{
+  display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  padding:10px 13px;border-top:1px solid var(--line);background:#fbfcff;
+}
+.sapl .bulk-note{color:var(--slate);font-size:11px;font-weight:800}
+
+/* pager */
+.sapl .pager{
+  margin-top:12px;color:var(--slate);font-size:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;
+}
+.sapl .pager a,.sapl .pager span.p{
+  border:1px solid var(--line);padding:7px 11px;border-radius:999px;text-decoration:none;background:var(--card);font-weight:800;
+}
+.sapl .pager a{color:var(--text)}
+.sapl .pager .p.current{
+  background:linear-gradient(120deg, rgba(79,70,229,.95), rgba(6,182,212,.95));color:#fff;border-color:transparent;
+}
+.sapl .pager-meta{
+  width:100%;text-align:center;color:var(--slate);font-size:11px;font-weight:700;margin-top:2px;
+}
+
+@media(max-width:860px){
+  .sapl table{min-width:0}
+  .sapl thead{display:none}
+  .sapl table,.sapl tbody,.sapl tr,.sapl td{display:block;width:100%}
+  .sapl tr{
+    background:#fff;border:1px solid var(--line);border-radius:16px;margin:10px;overflow:hidden;box-shadow:0 8px 22px rgba(15,23,42,.05);
+  }
+  .sapl td{border-bottom:1px solid rgba(148,163,184,.14)}
+  .sapl td:last-child{border-bottom:none}
+  .sapl td::before{
+    content:attr(data-label);display:block;font-size:10px;font-weight:900;color:var(--slate);
+    letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;
+  }
+  .sapl .right{text-align:left}
+  .sapl .act{justify-content:flex-start}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sapl">
+  <div class="shell">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">A</div>
+        <div class="headline">
+          <h2>✅ Salary Approvals</h2>
+          <div class="sub">Review, approve, or reject salary slip approvals from the bursor desk.</div>
+          <div class="meta">
+            <span class="mini-chip primary">BURSOR APPROVAL DESK</span>
+            <span class="mini-chip">Salary slips</span>
+            <span class="mini-chip">Pending • Approved • Rejected</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="{% url 'bursor:bursor_salaryinvoice_list' %}" class="btnx btnx-soft">💼 Salary Invoices</a>
+        <a href="{% url 'bursor:bursor_dashboard' %}" class="btnx btnx-soft">🏠 Dashboard</a>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <span class="tag a">PENDING</span>
+        <small>Pending approvals</small>
+        <div class="v" id="kpiPending" style="color:var(--amber)">{{ pending_count|default:0|intcomma }}</div>
+        <div class="note">Waiting for action.</div>
+      </div>
+      <div class="kpi">
+        <span class="tag g">APPROVED</span>
+        <small>Approved</small>
+        <div class="v" id="kpiApproved" style="color:var(--emerald)">{{ approved_count|default:0|intcomma }}</div>
+        <div class="note">Already accepted.</div>
+      </div>
+      <div class="kpi">
+        <span class="tag r">REJECTED</span>
+        <small>Rejected</small>
+        <div class="v" id="kpiRejected" style="color:var(--rose)">{{ rejected_count|default:0|intcomma }}</div>
+        <div class="note">Returned / declined.</div>
+      </div>
+      <div class="kpi">
+        <span class="tag i">TOTAL</span>
+        <small>Total approvals</small>
+        <div class="v" id="kpiTotal" style="color:var(--indigo)">{{ total_count|default:0|intcomma }}</div>
+        <div class="note">Current filtered set or live stats.</div>
+      </div>
+    </div>
+
+    <form method="get" id="filterForm" class="filterbar">
+      <div class="fld search">
+        <label for="q">Search</label>
+        <input id="q" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Staff / month / approver">
+      </div>
+
+      <div class="fld">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="">All statuses</option>
+          <option value="pending" {% if request.GET.status == "pending" %}selected{% endif %}>Pending</option>
+          <option value="approved" {% if request.GET.status == "approved" %}selected{% endif %}>Approved</option>
+          <option value="rejected" {% if request.GET.status == "rejected" %}selected{% endif %}>Rejected</option>
+        </select>
+      </div>
+
+      <div class="fld">
+        <label for="month">Month</label>
+        <input id="month" type="month" name="month" value="{{ request.GET.month|default:'' }}">
+      </div>
+
+      {% if request.GET.q or request.GET.status or request.GET.month %}
+      <div class="fld">
+        <label>&nbsp;</label>
+        <a href="{% url 'bursor:bursor_salaryapproval_list' %}" class="btnx btnx-soft">✖ Clear</a>
+      </div>
+      {% endif %}
+    </form>
+
+    <div class="table-card">
+      <div class="table-head">
+        <div class="t-title">📋 Approval queue</div>
+        <div class="t-meta">
+          {% if page_obj %}
+            <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            <span>•</span>
+            <span>{{ page_obj.paginator.count }} total rows</span>
+          {% else %}
+            <span>Salary approval records</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <form method="post" action="{% url 'bursor:bursor_salaryapproval_bulk' %}" id="bulkForm">
+        {% csrf_token %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:44px"><input type="checkbox" id="selAll" aria-label="Select all"></th>
+                <th>#</th>
+                <th>Staff / Slip</th>
+                <th>Month</th>
+                <th>Approver</th>
+                <th class="right">Net Amount</th>
+                <th>Status</th>
+                <th>Decided</th>
+                <th style="text-align:center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% with rows=approvals|default:object_list %}
+                {% for row in rows %}
+                  {% with inv=row.invoice %}
+                  <tr>
+                    <td data-label="Select">
+                      {% if row.status|lower == "pending" %}
+                        <input type="checkbox" name="ids" value="{{ row.pk }}">
+                      {% endif %}
+                    </td>
+
+                    <td data-label="#" class="muted">
+                      {% if page_obj %}
+                        {{ forloop.counter0|add:page_obj.start_index }}
+                      {% else %}
+                        {{ forloop.counter }}
+                      {% endif %}
+                    </td>
+
+                    <td data-label="Staff / Slip">
+                      <div class="person-title">
+                        {{ inv.staff|default:inv.employee|default:"Salary Slip" }}
+                      </div>
+                      <div class="person-sub">
+                        {% if inv.pk %}Slip #{{ inv.pk }}{% endif %}
+                        {% if inv.budget %} • {{ inv.budget }}{% endif %}
+                      </div>
+                    </td>
+
+                    <td data-label="Month">
+                      {{ inv.month|date:"M Y"|default:inv.month|default:"—" }}
+                    </td>
+
+                    <td data-label="Approver">
+                      {{ row.approver|default:"—" }}
+                    </td>
+
+                    <td data-label="Net Amount" class="right money">
+                      {{ inv.net_amount|default:inv.net_pay|default:inv.amount|default:0|intcomma }} TZS
+                    </td>
+
+                    <td data-label="Status">
+                      {% if row.status|lower == "pending" %}
+                        <span class="badge pending">PENDING</span>
+                      {% elif row.status|lower == "approved" %}
+                        <span class="badge approved">APPROVED</span>
+                      {% elif row.status|lower == "rejected" %}
+                        <span class="badge rejected">REJECTED</span>
+                      {% else %}
+                        <span class="badge">{{ row.status|default:"—"|upper }}</span>
+                      {% endif %}
+                    </td>
+
+                    <td data-label="Decided" class="muted">
+                      {{ row.decided_at|date:"d M Y H:i"|default:"—" }}
+                    </td>
+
+                    <td data-label="Actions">
+                      <div class="act">
+                        <a class="icon-btn" href="{% url 'bursor:bursor_salaryapproval_detail' row.pk %}" title="Detail">👁️</a>
+
+                        {% if inv.pk %}
+                          <a class="icon-btn" href="{% url 'bursor:bursor_salary_slip_view' inv.pk %}" title="Slip">📄</a>
+                        {% endif %}
+
+                        {% if row.status|lower == "pending" %}
+                          <form method="post" action="{% url 'bursor:bursor_salaryapproval_action' row.pk %}" class="inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="approve">
+                            <button type="submit" class="quick approve" title="Approve">Approve</button>
+                          </form>
+
+                          <form method="post" action="{% url 'bursor:bursor_salaryapproval_action' row.pk %}" class="inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="quick reject" title="Reject">Reject</button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                  {% endwith %}
+                {% empty %}
+                  <tr>
+                    <td colspan="9" style="padding:14px;color:var(--slate)">
+                      No salary approvals found.
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% endwith %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bulkbar">
+          <div class="bulk-note">Bulk action works on pending rows only.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="submit" name="action" value="approve" class="btnx btnx-emerald" id="bulkApprove" disabled>✅ Bulk Approve</button>
+            <button type="submit" name="action" value="reject" class="btnx btnx-rose" id="bulkReject" disabled>⛔ Bulk Reject</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+      <div class="pager">
+        {% if page_obj.has_previous %}
+          <a href="?page=1{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status|urlencode }}{% endif %}{% if request.GET.month %}&month={{ request.GET.month|urlencode }}{% endif %}">« First</a>
+          <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status|urlencode }}{% endif %}{% if request.GET.month %}&month={{ request.GET.month|urlencode }}{% endif %}">‹ Prev</a>
+        {% endif %}
+
+        <span class="p current">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status|urlencode }}{% endif %}{% if request.GET.month %}&month={{ request.GET.month|urlencode }}{% endif %}">Next ›</a>
+          <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status|urlencode }}{% endif %}{% if request.GET.month %}&month={{ request.GET.month|urlencode }}{% endif %}">Last »</a>
+        {% endif %}
+
+        <div class="pager-meta">
+          Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const form = document.getElementById('filterForm');
+  const q = document.getElementById('q');
+  const status = document.getElementById('status');
+  const month = document.getElementById('month');
+  const selAll = document.getElementById('selAll');
+  const bulkApprove = document.getElementById('bulkApprove');
+  const bulkReject = document.getElementById('bulkReject');
+
+  let timer = null;
+
+  function submitNow(){
+    if (!form) return;
+    if (typeof form.requestSubmit === "function") form.requestSubmit();
+    else form.submit();
+  }
+
+  function submitDebounced(ms=450){
+    clearTimeout(timer);
+    timer = setTimeout(submitNow, ms);
+  }
+
+  q?.addEventListener('input', () => submitDebounced(450));
+  q?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitNow();
+    }
+  });
+  [status, month].forEach(el => el?.addEventListener('change', submitNow));
+
+  function syncBulk(){
+    const boxes = [...document.querySelectorAll('input[name="ids"]')];
+    const checked = boxes.filter(cb => cb.checked);
+    if (selAll) selAll.checked = boxes.length > 0 && checked.length === boxes.length;
+    if (bulkApprove) bulkApprove.disabled = checked.length === 0;
+    if (bulkReject) bulkReject.disabled = checked.length === 0;
+  }
+
+  selAll?.addEventListener('change', (e) => {
+    document.querySelectorAll('input[name="ids"]').forEach(cb => cb.checked = e.target.checked);
+    syncBulk();
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.name === 'ids') syncBulk();
+  });
+
+  document.getElementById('bulkForm')?.addEventListener('submit', (e) => {
+    const btn = e.submitter;
+    const count = document.querySelectorAll('input[name="ids"]:checked').length;
+    if (!count) {
+      e.preventDefault();
+      return;
+    }
+    const action = btn?.value || 'process';
+    if (!confirm(`${action === 'approve' ? 'Approve' : 'Reject'} ${count} selected approval(s)?`)) {
+      e.preventDefault();
+    }
+  });
+
+  syncBulk();
+
+  fetch("{% url 'bursor:bursor_salaryapproval_stats' %}", {headers: {"X-Requested-With":"XMLHttpRequest"}})
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (!data) return;
+      const p = Number(data.pending || 0);
+      const a = Number(data.approved || 0);
+      const r = Number(data.rejected || 0);
+      const t = p + a + r;
+      const elP = document.getElementById('kpiPending');
+      const elA = document.getElementById('kpiApproved');
+      const elR = document.getElementById('kpiRejected');
+      const elT = document.getElementById('kpiTotal');
+      if (elP) elP.textContent = p.toLocaleString();
+      if (elA) elA.textContent = a.toLocaleString();
+      if (elR) elR.textContent = r.toLocaleString();
+      if (elT) elT.textContent = t.toLocaleString();
+    })
+    .catch(() => {});
+})();
+</script>
+{% endblock %}

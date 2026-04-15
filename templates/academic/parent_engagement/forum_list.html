@@ -1,0 +1,692 @@
+{% extends "academic/base.html" %}
+
+{% block title %}Forum Management{% endblock %}
+
+{% block extra_css %}
+<style>
+  .afl-page{
+    display:grid;
+    gap:24px;
+    width:100%;
+  }
+
+  .afl-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:28px 28px 26px;
+    background:
+      radial-gradient(circle at top right, rgba(59,130,246,.18), transparent 28%),
+      radial-gradient(circle at bottom left, rgba(99,102,241,.10), transparent 22%),
+      linear-gradient(135deg, #ffffff 0%, #f7fbff 46%, #f2f7ff 100%);
+    border:1px solid rgba(59,130,246,.10);
+    box-shadow:0 18px 45px rgba(15,23,42,.06);
+  }
+
+  .afl-hero::after{
+    content:"";
+    position:absolute;
+    right:-40px;
+    bottom:-40px;
+    width:180px;
+    height:180px;
+    border-radius:999px;
+    background:linear-gradient(135deg, rgba(37,99,235,.10), rgba(79,70,229,.07));
+    filter:blur(8px);
+    pointer-events:none;
+  }
+
+  .afl-hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .afl-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:34px;
+    padding:0 14px;
+    border-radius:999px;
+    background:#eef4ff;
+    color:#2563eb;
+    border:1px solid rgba(37,99,235,.10);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .afl-title{
+    margin:14px 0 0;
+    font-size:34px;
+    line-height:1.03;
+    letter-spacing:-.04em;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .afl-subtitle{
+    margin:10px 0 0;
+    max-width:70ch;
+    color:#475569;
+    font-size:14px;
+    line-height:1.8;
+    font-weight:500;
+  }
+
+  .afl-toolbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .afl-btn{
+    min-height:46px;
+    padding:0 16px;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    transition:.18s ease;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+
+  .afl-btn:hover{
+    transform:translateY(-1px);
+  }
+
+  .afl-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    box-shadow:0 14px 28px rgba(37,99,235,.18);
+  }
+
+  .afl-btn-soft{
+    background:#fff;
+    color:#0f172a;
+    border-color:#e2e8f0;
+    box-shadow:0 8px 22px rgba(15,23,42,.04);
+  }
+
+  .afl-filter-card{
+    border-radius:24px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    box-shadow:0 16px 38px rgba(15,23,42,.05);
+    padding:18px;
+  }
+
+  .afl-filter-form{
+    display:grid;
+    grid-template-columns:minmax(0,1.3fr) 180px auto;
+    gap:12px;
+    align-items:end;
+  }
+
+  .afl-field{
+    display:grid;
+    gap:8px;
+  }
+
+  .afl-label{
+    font-size:11px;
+    line-height:1.2;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+  }
+
+  .afl-input,
+  .afl-select{
+    width:100%;
+    min-height:46px;
+    border:1px solid #dbe4f0;
+    border-radius:16px;
+    background:#fff;
+    color:#0f172a;
+    padding:0 14px;
+    outline:none;
+    font-size:13px;
+    font-weight:700;
+    box-shadow:0 4px 16px rgba(15,23,42,.02);
+  }
+
+  .afl-input:focus,
+  .afl-select:focus{
+    border-color:#93c5fd;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .afl-filter-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .afl-stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:16px;
+  }
+
+  .afl-stat{
+    border-radius:24px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    box-shadow:0 16px 38px rgba(15,23,42,.05);
+    padding:20px;
+    display:grid;
+    gap:8px;
+  }
+
+  .afl-stat-label{
+    font-size:12px;
+    font-weight:800;
+    color:#64748b;
+    letter-spacing:.02em;
+  }
+
+  .afl-stat-value{
+    font-size:28px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:-.04em;
+    color:#0f172a;
+  }
+
+  .afl-stat-sub{
+    font-size:11px;
+    line-height:1.7;
+    color:#64748b;
+    font-weight:600;
+  }
+
+  .afl-card{
+    border-radius:28px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    box-shadow:0 16px 38px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+
+  .afl-card-head{
+    padding:22px 22px 0;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+
+  .afl-card-title{
+    margin:0;
+    font-size:19px;
+    line-height:1.12;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:-.02em;
+  }
+
+  .afl-card-sub{
+    margin:7px 0 0;
+    color:#64748b;
+    font-size:12px;
+    line-height:1.7;
+    font-weight:600;
+  }
+
+  .afl-card-body{
+    padding:22px;
+  }
+
+  .afl-grid{
+    display:grid;
+    gap:16px;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .afl-item{
+    border:1px solid #e5eef9;
+    border-radius:24px;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.06), transparent 22%),
+      linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    box-shadow:0 10px 24px rgba(15,23,42,.04);
+    padding:20px;
+    display:grid;
+    gap:16px;
+  }
+
+  .afl-item-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+  }
+
+  .afl-item-main{
+    min-width:0;
+    display:grid;
+    gap:8px;
+  }
+
+  .afl-item-title{
+    margin:0;
+    font-size:18px;
+    line-height:1.3;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:-.02em;
+  }
+
+  .afl-item-sub{
+    font-size:12px;
+    line-height:1.7;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .afl-status{
+    min-height:31px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-size:11px;
+    font-weight:900;
+    white-space:nowrap;
+    border:1px solid #dbe4f0;
+  }
+
+  .afl-status.active{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .afl-status.inactive{
+    color:#92400e;
+    background:#fef3c7;
+    border-color:#fde68a;
+  }
+
+  .afl-meta{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .afl-meta-box{
+    border:1px solid #e2e8f0;
+    background:#fff;
+    border-radius:18px;
+    padding:14px;
+  }
+
+  .afl-meta-label{
+    font-size:10px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#64748b;
+  }
+
+  .afl-meta-value{
+    margin-top:6px;
+    font-size:13px;
+    font-weight:800;
+    line-height:1.55;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  .afl-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .afl-badge{
+    min-height:31px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#fff;
+    border:1px solid #dbe4f0;
+    color:#334155;
+    font-size:11px;
+    font-weight:800;
+  }
+
+  .afl-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .afl-empty{
+    padding:34px 18px;
+    border:1px dashed #dbe4f0;
+    border-radius:24px;
+    text-align:center;
+    background:#f8fbff;
+    color:#64748b;
+    font-size:13px;
+    line-height:1.8;
+    font-weight:700;
+  }
+
+  .afl-pagination{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    padding-top:6px;
+    flex-wrap:wrap;
+  }
+
+  .afl-page-link,
+  .afl-page-current{
+    min-height:40px;
+    padding:0 14px;
+    border-radius:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:900;
+  }
+
+  .afl-page-link{
+    border:1px solid #dbe4f0;
+    background:#fff;
+    color:#0f172a;
+    text-decoration:none;
+  }
+
+  .afl-page-current{
+    border:1px solid #bfdbfe;
+    background:#eff6ff;
+    color:#2563eb;
+  }
+
+  @media (max-width: 992px){
+    .afl-filter-form{
+      grid-template-columns:1fr;
+    }
+
+    .afl-stats{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .afl-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 768px){
+    .afl-hero{
+      padding:20px;
+      border-radius:22px;
+    }
+
+    .afl-title{
+      font-size:26px;
+    }
+
+    .afl-card,
+    .afl-stat,
+    .afl-filter-card{
+      border-radius:22px;
+    }
+
+    .afl-card-head,
+    .afl-card-body{
+      padding-left:16px;
+      padding-right:16px;
+    }
+
+    .afl-stats{
+      grid-template-columns:1fr;
+    }
+
+    .afl-meta{
+      grid-template-columns:1fr;
+    }
+
+    .afl-actions .afl-btn,
+    .afl-filter-actions .afl-btn{
+      flex:1 1 auto;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="afl-page">
+
+  <section class="afl-hero">
+    <div class="afl-hero-top">
+      <div>
+        <div class="afl-kicker">
+          <i class="bi bi-people-fill"></i>
+          <span>Parent Engagement</span>
+        </div>
+
+        <h1 class="afl-title">Forum management</h1>
+        <p class="afl-subtitle">
+          Simamia forums zinazotumiwa na wazazi kujadili mada mbalimbali kwa darasa, somo, session au exam window husika.
+        </p>
+      </div>
+
+      <div class="afl-toolbar">
+        <a href="{{ create_url }}" class="afl-btn afl-btn-primary">
+          <i class="bi bi-plus-circle-fill"></i>
+          <span>Create forum</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="afl-filter-card">
+    <form method="get" class="afl-filter-form">
+      <div class="afl-field">
+        <label class="afl-label" for="id_q">Search</label>
+        <input
+          type="text"
+          name="q"
+          id="id_q"
+          value="{{ q|default:'' }}"
+          class="afl-input"
+          placeholder="Search by title, description, class or subject..."
+        >
+      </div>
+
+      <div class="afl-field">
+        <label class="afl-label" for="id_active">Status</label>
+        <select name="active" id="id_active" class="afl-select">
+          <option value="" {% if not active %}selected{% endif %}>All</option>
+          <option value="yes" {% if active == 'yes' %}selected{% endif %}>Active</option>
+          <option value="no" {% if active == 'no' %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+
+      <div class="afl-filter-actions">
+        <button type="submit" class="afl-btn afl-btn-primary">
+          <i class="bi bi-funnel-fill"></i>
+          <span>Apply</span>
+        </button>
+
+        <a href="{% url 'academic:parent-engagement-forums' %}" class="afl-btn afl-btn-soft">
+          <i class="bi bi-arrow-clockwise"></i>
+          <span>Reset</span>
+        </a>
+      </div>
+    </form>
+  </section>
+
+  <section class="afl-stats">
+    <article class="afl-stat">
+      <div class="afl-stat-label">Total forums</div>
+      <div class="afl-stat-value">{{ forums_on_page_count|default:0 }}</div>
+      <div class="afl-stat-sub">Forums zinazoonekana kwenye page hii.</div>
+    </article>
+
+    <article class="afl-stat">
+      <div class="afl-stat-label">Active forums</div>
+      <div class="afl-stat-value">{{ active_forums_on_page|default:0 }}</div>
+      <div class="afl-stat-sub">Forums zinazotumika kwa sasa kwenye list hii.</div>
+    </article>
+
+    <article class="afl-stat">
+      <div class="afl-stat-label">Visible topics</div>
+      <div class="afl-stat-value">{{ total_topics_on_page|default:0 }}</div>
+      <div class="afl-stat-sub">Jumla ya topics zilizohesabiwa kwenye page hii.</div>
+    </article>
+
+    <article class="afl-stat">
+      <div class="afl-stat-label">Moderated forums</div>
+      <div class="afl-stat-value">{{ moderated_forums_on_page|default:0 }}</div>
+      <div class="afl-stat-sub">Forums zenye moderator assigned.</div>
+    </article>
+  </section>
+
+  <section class="afl-card">
+    <div class="afl-card-head">
+      <div>
+        <h2 class="afl-card-title">Forums zote</h2>
+        <p class="afl-card-sub">
+          Fungua forum, hariri mipangilio yake, au kagua activity ya topics zake.
+        </p>
+      </div>
+    </div>
+
+    <div class="afl-card-body">
+      {% if forums %}
+        <div class="afl-grid">
+          {% for forum in forums %}
+            <article class="afl-item">
+              <div class="afl-item-top">
+                <div class="afl-item-main">
+                  <h3 class="afl-item-title">
+                    {% if forum.title %}
+                      {{ forum.title }}
+                    {% elif forum.student_class %}
+                      {{ forum.student_class }}
+                    {% else %}
+                      Forum ya Wazazi
+                    {% endif %}
+                    {% if forum.subject %} • {{ forum.subject }}{% endif %}
+                  </h3>
+
+                  <div class="afl-item-sub">
+                    {% if forum.description %}
+                      {{ forum.description|truncatechars:130 }}
+                    {% else %}
+                      Forum hii inatumika kwa mjadala wa wazazi na ushiriki wa shule.
+                    {% endif %}
+                  </div>
+                </div>
+
+                <span class="afl-status {% if forum.is_active %}active{% else %}inactive{% endif %}">
+                  <i class="bi {% if forum.is_active %}bi-check-circle-fill{% else %}bi-pause-circle-fill{% endif %}"></i>
+                  <span>{% if forum.is_active %}Active{% else %}Inactive{% endif %}</span>
+                </span>
+              </div>
+
+              <div class="afl-meta">
+                <div class="afl-meta-box">
+                  <div class="afl-meta-label">Session / Term</div>
+                  <div class="afl-meta-value">
+                    {{ forum.session|default:"—" }}<br>
+                    <span class="text-muted">{{ forum.term|default:"—" }}</span>
+                  </div>
+                </div>
+
+                <div class="afl-meta-box">
+                  <div class="afl-meta-label">Moderator</div>
+                  <div class="afl-meta-value">{{ forum.moderated_by|default:"—" }}</div>
+                </div>
+              </div>
+
+              <div class="afl-badges">
+                <span class="afl-badge">
+                  <i class="bi bi-chat-left-text"></i>
+                  <span>Topics {{ forum.topics_count|default:0 }}</span>
+                </span>
+
+                <span class="afl-badge">
+                  <i class="bi bi-mortarboard"></i>
+                  <span>{{ forum.student_class|default:"No class" }}</span>
+                </span>
+
+                <span class="afl-badge">
+                  <i class="bi bi-journal-text"></i>
+                  <span>{{ forum.subject|default:"No subject" }}</span>
+                </span>
+
+                {% if forum.exam_window %}
+                  <span class="afl-badge">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                    <span>{{ forum.exam_window }}</span>
+                  </span>
+                {% endif %}
+              </div>
+
+              <div class="afl-actions">
+                <a href="{% url 'academic:parent-engagement-forum-detail' forum.id %}" class="afl-btn afl-btn-primary">
+                  <i class="bi bi-box-arrow-up-right"></i>
+                  <span>Open</span>
+                </a>
+
+                <a href="{% url 'academic:parent-engagement-forum-update' forum.id %}" class="afl-btn afl-btn-soft">
+                  <i class="bi bi-pencil-square"></i>
+                  <span>Edit</span>
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+          <div class="afl-pagination">
+            {% if page_obj.has_previous %}
+              <a class="afl-page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if active %}&active={{ active }}{% endif %}">
+                <i class="bi bi-arrow-left"></i>
+                <span>Previous</span>
+              </a>
+            {% endif %}
+
+            <span class="afl-page-current">
+              Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+              <a class="afl-page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if active %}&active={{ active }}{% endif %}">
+                <span>Next</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="afl-empty">
+          Hakuna forum iliyotengenezwa bado. Bonyeza <strong>Create forum</strong> kuanzisha ya kwanza.
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

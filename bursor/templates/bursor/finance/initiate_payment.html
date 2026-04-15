@@ -1,0 +1,116 @@
+{% extends "bursor/bursor_base.html" %}
+{% load widget_tweaks humanize %}
+
+{% block title %}Initiate Payment • Bursor{% endblock %}
+
+{% block content %}
+<div class="bf-scope">
+  {% include "bursor/finance/_style_snippet.html" %}
+
+  <div class="container-xxl">
+    <div class="card card-ios">
+      <div class="card-header">
+        <div style="font-size:1.35rem">🏦</div>
+        <div>
+          <h2 class="mb-0">Initiate School Fees Payment</h2>
+          <div class="kicker">Confirm payment details (NMB or CRDB).</div>
+        </div>
+      </div>
+
+      <div class="p-3 p-md-4">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} mb-3" role="alert">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" id="paymentForm" novalidate>
+          {% csrf_token %}
+
+          <div class="grid grid-2">
+            <div class="col-span-2">
+              <label class="label"><i class="fas fa-user me-1"></i> Student Name</label>
+              <input type="text" class="form-control"
+                     value="{% if student %}{{ student.firstname }} {{ student.surname }}{% elif user.student %}{{ user.student.firstname }} {{ user.student.surname }}{% else %}—{% endif %}"
+                     disabled>
+            </div>
+
+            <div class="col-span-2">
+              <label class="label"><i class="fas fa-file-invoice me-1"></i> Invoice</label>
+              <select name="invoice" class="form-select" required>
+                <option value="">Select Invoice</option>
+                {% for invoice in invoices %}
+                  <option value="{{ invoice.id }}">
+                    {{ invoice.installment.name }} — {{ invoice.total_amount_expected|intcomma }} TZS
+                    (Balance: {{ invoice.balance|intcomma }})
+                  </option>
+                {% endfor %}
+              </select>
+              <small class="text-muted">Choose the invoice to pay.</small>
+            </div>
+
+            <div>
+              <label class="label"><i class="fas fa-money-bill-wave me-1"></i> Amount Paid</label>
+              <input type="number" name="amount_paid" class="form-control" id="id_amount_paid" required min="0" placeholder="e.g. 50000">
+              <small class="text-muted">Enter the amount paid (no commas).</small>
+            </div>
+
+            <div>
+              <label class="label"><i class="fas fa-calendar-alt me-1"></i> Date Paid</label>
+              <input type="date" name="date_paid" class="form-control" required>
+            </div>
+
+            <div>
+              <label class="label"><i class="fas fa-credit-card me-1"></i> Payment Method</label>
+              <select name="payment_method" class="form-select" required>
+                <option value="NMB_BANK">NMB Bank</option>
+                <option value="CRDB_BANK">CRDB Bank</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="label"><i class="fas fa-receipt me-1"></i> Transaction ID</label>
+              <input type="text" name="transaction_id" class="form-control" required placeholder="e.g. TXN123456789">
+            </div>
+
+            <div class="col-span-2">
+              <label class="label"><i class="fas fa-comment me-1"></i> Comment (Optional)</label>
+              <input type="text" name="comment" class="form-control" placeholder="Additional notes">
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-center mt-3">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-check me-1"></i> Confirm Payment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+(function(){
+  const amountField = document.getElementById('id_amount_paid');
+  if (!amountField) return;
+
+  function fmt(x){
+    if (!x) return '';
+    x = String(x).replace(/,/g,'');
+    return x.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  amountField.addEventListener('input', function(){
+    const start = this.selectionStart, end = this.selectionEnd;
+    const v = fmt(this.value);
+    this.value = v;
+    if (start != null && end != null) this.setSelectionRange(start, end);
+  });
+
+  document.getElementById('paymentForm')?.addEventListener('submit', function(){
+    amountField.value = amountField.value.replace(/,/g,'');
+  });
+})();
+</script>
+{% endblock %}
+{% endblock %}

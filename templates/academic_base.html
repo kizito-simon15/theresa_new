@@ -1,0 +1,217 @@
+{% extends "academic/base.html" %}
+{% load static humanize tz %}
+
+{% block title %}Academic • Home{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+/* … (same CSS as your Results HOME template) … */
+:root{
+  --ink:#0f172a; --mut:#64748b; --paper:#fff; --soft:#f8fafc; --brd:#e5e7eb;
+  --brand:#2563eb; --indigo:#4f46e5; --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+  --xs:.78rem; --sm:.88rem; --md:.96rem; --lg:1.08rem;
+}
+/* (keep the rest unchanged) */
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+
+  <!-- HERO (unchanged) -->
+  <section class="hero mb-3">
+    <!-- … -->
+  </section>
+
+  <!-- KPIs -->
+  <section class="row g-2">
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon" href="{% url 'academic:entry-select' %}" title="View"><i class="bi bi-eye"></i></a>
+        <div class="icon">👩‍🏫</div>
+        <div><div class="label">Assignments</div><div class="value">{{ assignments_count|default:0|intcomma }}</div></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon" href="{% url 'academic:window-list' %}" title="View"><i class="bi bi-eye"></i></a>
+        <div class="icon">📚</div>
+        <div><div class="label">Active Subjects</div><div class="value">{{ open_subjects_count|default:0|intcomma }}</div></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon" href="{% if is_master %}{% url 'academic:moderation-queue' %}{% else %}{% url 'academic:entry-select' %}{% endif %}" title="View"><i class="bi bi-eye"></i></a>
+        <div class="icon">⏳</div>
+        <div><div class="label">Pending Entries</div><div class="value text-warning">{{ approval_count|default:0|intcomma }}</div></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi h-100 d-flex align-items-center gap-3">
+        <a class="view ios-icon" href="{% url 'academic:results-index' %}" title="View"><i class="bi bi-eye"></i></a>
+        <div class="icon">✅</div>
+        <div><div class="label">Published Windows</div><div class="value text-success">{{ published_reports_count|default:0|intcomma }}</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTION CENTER -->
+  <section class="cardx mt-2">
+    <div class="head">
+      <div class="ttl"><i class="bi bi-lightning-charge"></i> Action Center</div>
+      <small class="muted">Frequent actions for the current cycle</small>
+    </div>
+    <div class="action-center">
+      <div class="action-grid">
+
+        <!-- Results -->
+        <a href="{% url 'academic:results-index' %}"
+           class="tile"
+           data-key="pub-{{ tile_keys.session_id|default:0 }}-{{ tile_keys.term_id|default:0 }}"
+           data-variant="ok"
+           data-count="{{ published_reports_count|default:0 }}">
+          <div class="t-top">
+            <div class="ic"><i class="bi bi-bar-chart-steps"></i></div>
+            <div class="lbl">Go to</div>
+          </div>
+          <div class="big">Results</div>
+          <div class="foot">
+            {% if published_reports_count %}
+              <span data-badge>{{ published_reports_count }}</span>
+              Windows published
+            {% else %}Broadsheets & approvals{% endif %}
+          </div>
+        </a>
+
+        <!-- Combined (smart) -->
+        {% if combine_quick %}
+          {% with s=combine_quick.0 c=combine_quick.1 %}
+          <a href="{% url 'academic:combine-class' s.id c.id %}"
+             class="tile tile--brand"
+             data-key="cw-quick-{{ tile_keys.session_id|default:0 }}-{{ tile_keys.term_id|default:0 }}">
+            <div class="t-top"><div class="ic"><i class="bi bi-diagram-3"></i></div><div class="lbl">Open</div></div>
+            <div class="big">Combined</div>
+            <div class="foot">{{ s.name }} • {{ c.name }}</div>
+          </a>
+          {% endwith %}
+        {% else %}
+          <a href="{% url 'academic:combine-list' %}"
+             class="tile"
+             data-key="cw-manage-{{ tile_keys.session_id|default:0 }}-{{ tile_keys.term_id|default:0 }}"
+             data-variant=""
+             data-count="{{ cw_active_count|default:0 }}">
+            <div class="t-top"><div class="ic"><i class="bi bi-diagram-3"></i></div><div class="lbl">Manage</div></div>
+            <div class="big">Combined</div>
+            <div class="foot">
+              {% if cw_active_count %}<span data-badge>{{ cw_active_count }}</span> Active schemes
+              {% else %}Create or edit schemes{% endif %}
+            </div>
+          </a>
+        {% endif %}
+
+        <!-- Moderation / Entry -->
+        {% if is_master %}
+          <a href="{% url 'academic:moderation-queue' %}"
+             class="tile"
+             data-key="modq-{{ tile_keys.window_id|default:0 }}"
+             data-variant="warn"
+             data-count="{{ approval_count|default:0 }}">
+            <div class="t-top"><div class="ic"><i class="bi bi-clipboard-check"></i></div><div class="lbl">Queue</div></div>
+            <div class="big">Moderation</div>
+            <div class="foot">
+              {% if approval_count %}
+                <span data-badge>{{ approval_count }}</span> Awaiting approval
+              {% else %}No pending submissions{% endif %}
+            </div>
+          </a>
+        {% else %}
+          <a href="{% url 'academic:entry-select' %}" class="tile">
+            <div class="t-top"><div class="ic"><i class="bi bi-pencil-square"></i></div><div class="lbl">Teacher</div></div>
+            <div class="big">Enter Scores</div>
+            <div class="foot">Pick window • class • subjects</div>
+          </a>
+        {% endif %}
+
+        <!-- Rejected -->
+        {% if is_master %}
+          <a href="{{ rejected_url|default_if_none:'#' }}"
+             class="tile"
+             data-key="rej-{{ tile_keys.window_id|default:0 }}"
+             data-variant="danger"
+             data-count="{{ rejected_count|default:0 }}">
+            <div class="t-top"><div class="ic"><i class="bi bi-x-octagon"></i></div><div class="lbl">Needs fix</div></div>
+            <div class="big">Rejected</div>
+            <div class="foot">
+              {% if rejected_count %}<span data-badge>{{ rejected_count }}</span> Entries
+              {% else %}None{% endif %}
+            </div>
+          </a>
+        {% endif %}
+
+        <!-- Open / Close window -->
+        {% if is_master %}
+          <form method="post" action="{% url 'academic:window-toggle' %}" class="tile">
+            {% csrf_token %}
+            <button type="submit" class="w-100 text-start" style="background:none;border:0">
+              <div class="t-top"><div class="ic"><i class="bi {% if entry_is_open %}bi-lock-fill{% else %}bi-unlock{% endif %}"></i></div><div class="lbl">Window</div></div>
+              <div class="big">{% if entry_is_open %}Close Entry{% else %}Open Entry{% endif %}</div>
+              <div class="foot">{% if exam_window %}{{ exam_window.name }}{% else %}Create current window first{% endif %}</div>
+            </button>
+          </form>
+        {% endif %}
+
+        <!-- Publish -->
+        {% if can_publish and publish_post_url %}
+          {# keep the same post URL, it comes from context; if you want, swap to academic URL in utils #}
+          <form method="post" action="{{ publish_post_url }}"
+                class="tile"
+                data-key="canpub-{{ tile_keys.window_id|default:0 }}"
+                data-variant="ok"
+                data-count="{{ approved_in_window|default:0 }}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="publish">
+            <button type="submit" class="w-100 text-start" style="background:none;border:0">
+              <div class="t-top"><div class="ic"><i class="bi bi-megaphone"></i></div><div class="lbl">Release</div></div>
+              <div class="big">Publish</div>
+              <div class="foot"><span data-badge>{{ approved_in_window }}</span> Approved</div>
+            </button>
+          </form>
+        {% endif %}
+
+        <!-- Approve All -->
+        {% if is_master and approve_window_url %}
+          <form method="post" action="{{ approve_window_url }}" class="tile tile--warn">
+            {% csrf_token %}
+            <button type="submit" class="w-100 text-start" style="background:none;border:0">
+              <div class="t-top"><div class="ic"><i class="bi bi-check2-all"></i></div><div class="lbl">Approve</div></div>
+              <div class="big">Approve All</div>
+              <div class="foot">Approve submitted in window</div>
+            </button>
+          </form>
+        {% endif %}
+
+        <!-- Manage windows -->
+        <a href="{% url 'academic:window-list' %}" class="tile">
+          <div class="t-top"><div class="ic"><i class="bi bi-calendar-week"></i></div><div class="lbl">Manage</div></div>
+          <div class="big">Exam Windows</div>
+          <div class="foot">Create • edit • status</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {# Published + Activity + Schemes + Charts blocks remain unchanged #}
+  {# (no URL changes inside those blocks except where 'result:' → 'academic:' was needed) #}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+/* same JS as original */
+</script>
+{% endblock %}

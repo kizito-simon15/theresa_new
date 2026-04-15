@@ -1,0 +1,689 @@
+{# templates/expenditures/sheet_detail.html #}
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Expense Sheet #{{ obj.id }}{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --brand:#4f46e5;
+  --brand-soft:#eef2ff;
+  --accent:#10b981;
+  --accent-soft:#ecfdf5;
+  --danger:#ef4444;
+  --warn:#f59e0b;
+  --ink:#020617;
+  --mut:#64748b;
+  --paper:#f3f4ff;
+  --card:#ffffff;
+  --line:#e2e8f0;
+  --radius-lg:22px;
+  --radius-md:16px;
+  --shadow-lg:0 22px 45px rgba(15,23,42,.16);
+  --shadow-md:0 10px 26px rgba(15,23,42,.1);
+}
+
+/* background kwa page hii tu */
+body{
+  background:radial-gradient(circle at top, #e0e7ff 0, #f9fafb 55%, #eef2ff 100%);
+}
+
+/* wrapper ifanye ipanuke kama list */
+.page-shell{
+  width:100%;
+  max-width:none;
+  margin:1rem 0 2.5rem;
+  padding:0 1.75rem 2.5rem;
+  box-sizing:border-box;
+}
+
+/* main card */
+.sheet-card{
+  background:var(--card);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);
+  padding:1.25rem 1.6rem 1.5rem;
+  opacity:0;
+  transform:translateY(32px);
+  transition:.5s cubic-bezier(.19,1,.22,1);
+}
+.sheet-card.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* header */
+.sheet-header{
+  display:flex;
+  justify-content:space-between;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding:.15rem 0 .75rem;
+  border-bottom:1px solid rgba(148,163,184,.35);
+}
+.sheet-header-main{
+  display:flex;
+  gap:.85rem;
+  align-items:center;
+}
+.sheet-icon{
+  width:40px;
+  height:40px;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at 10% 0, #a5b4fc 0, #4f46e5 40%, #1d4ed8 100%);
+  color:#eef2ff;
+  font-size:1.2rem;
+}
+.sheet-title h1{
+  margin:0;
+  font-size:1.25rem;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:#0f172a;
+  font-weight:800;
+}
+.sheet-title-sub{
+  margin-top:.1rem;
+  font-size:.78rem;
+  color:var(--mut);
+}
+
+.sheet-header-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.3rem .5rem;
+  margin-top:.35rem;
+}
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+  padding:.18rem .6rem;
+  border-radius:999px;
+  font-size:.74rem;
+  font-weight:600;
+  background:#eef2ff;
+  color:#1f2937;
+}
+.chip span.label{opacity:.7;}
+.chip strong{font-weight:800;}
+.chip-total{
+  background:var(--accent-soft);
+  color:#166534;
+}
+.chip-id{
+  background:#0f172a;
+  color:#e5e7eb;
+}
+.chip-status{
+  background:#f9fafb;
+}
+
+/* status pill na tick icon */
+.status-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.28rem;
+  padding:.18rem .62rem;
+  border-radius:999px;
+  font-size:.75rem;
+  font-weight:700;
+}
+.status-draft{
+  background:#e0f2fe;
+  color:#0369a1;
+}
+.status-submitted{
+  background:#fef9c3;
+  color:#92400e;
+}
+.status-approved{
+  background:#dcfce7;
+  color:#166534;
+}
+.status-rejected{
+  background:#fee2e2;
+  color:#991b1b;
+}
+.status-purchased{
+  background:var(--accent-soft);
+  color:#166534;
+  border:1px solid rgba(22,163,74,.45);
+}
+.status-icon{
+  width:16px;
+  height:16px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.status-icon-check{
+  background:#22c55e;
+  box-shadow:0 0 0 2px #bbf7d0;
+}
+.status-icon-check svg{
+  width:10px;
+  height:10px;
+  fill:none;
+  stroke:#ecfdf5;
+  stroke-width:2;
+}
+
+/* header actions */
+.sheet-header-actions{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:.45rem;
+}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.35rem;
+  padding:.45rem .95rem;
+  border-radius:999px;
+  border:none;
+  font-size:.8rem;
+  font-weight:700;
+  cursor:pointer;
+  text-decoration:none;
+  transition:.12s;
+}
+.btn:hover{
+  filter:brightness(.96);
+  transform:translateY(-1px);
+}
+.btn:focus{
+  outline:none;
+  box-shadow:0 0 0 2px rgba(96,165,250,.55);
+}
+.btn-back{
+  background:#e2e8f0;
+  color:#0f172a;
+}
+.btn-pdf{
+  background:#020617;
+  color:#f9fafb;
+}
+.btn-primary{
+  background:var(--brand);
+  color:#eef2ff;
+}
+.btn-warn{
+  background:var(--warn);
+  color:#451a03;
+}
+.btn-ok{
+  background:var(--accent);
+  color:#ecfdf5;
+}
+.btn-danger{
+  background:var(--danger);
+  color:#fef2f2;
+}
+.btn-xs{
+  padding:.32rem .8rem;
+  font-size:.76rem;
+}
+
+.header-note{
+  font-size:.72rem;
+  color:var(--mut);
+}
+
+/* summary grid */
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:.7rem;
+  margin:1rem 0 .2rem;
+}
+.summary-card{
+  background:linear-gradient(135deg,#ffffff 0,#f9fafb 45%,#eff6ff 100%);
+  border-radius:var(--radius-md);
+  padding:.6rem .8rem;
+  border:1px solid rgba(148,163,184,.4);
+  box-shadow:var(--shadow-md);
+}
+.summary-label{
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:#6b7280;
+}
+.summary-value{
+  margin-top:.18rem;
+  font-size:.9rem;
+  font-weight:700;
+  color:#0f172a;
+}
+.summary-sub{
+  margin-top:.12rem;
+  font-size:.75rem;
+  color:var(--mut);
+}
+
+/* workflow timeline */
+.workflow{
+  margin:.4rem 0 .8rem;
+  padding:.55rem .8rem;
+  border-radius:var(--radius-md);
+  background:#f8fafc;
+  border:1px dashed #d1d5db;
+  font-size:.75rem;
+  color:var(--mut);
+}
+.workflow-steps{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem .9rem;
+}
+.step{
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+}
+.step-dot{
+  width:18px;
+  height:18px;
+  border-radius:999px;
+  background:#e5e7eb;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:.65rem;
+}
+.step-dot.active{
+  background:#4f46e5;
+  color:#eef2ff;
+}
+.step-label{
+  font-weight:600;
+  color:#0f172a;
+}
+.step-meta{
+  font-size:.72rem;
+}
+
+/* table */
+.table-wrap{
+  margin-top:.4rem;
+  overflow-x:auto;
+}
+.sheet-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:.82rem;
+}
+.sheet-table thead{
+  background:#f3f4f6;
+}
+.sheet-table th,
+.sheet-table td{
+  padding:.5rem .6rem;
+  border-bottom:1px solid var(--line);
+  vertical-align:top;
+}
+.sheet-table th{
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:#6b7280;
+}
+.sheet-table td.right,
+.sheet-table th.right{
+  text-align:right;
+}
+.sheet-table tbody tr:nth-child(odd){
+  background:#fdfdfd;
+}
+.sheet-table tbody tr:hover{
+  background:#eef2ff;
+}
+.item-meta{
+  font-size:.75rem;
+  color:var(--mut);
+  margin-top:.1rem;
+}
+.item-attach{
+  font-size:.74rem;
+  margin-top:.08rem;
+}
+.item-attach a{
+  color:#4b5563;
+  text-decoration:none;
+}
+.item-attach a:hover{
+  text-decoration:underline;
+}
+.table-foot{
+  font-weight:700;
+}
+
+/* notes */
+.notes-box{
+  margin-top:.9rem;
+  padding:.8rem 1rem;
+  border-radius:var(--radius-md);
+  background:#fefce8;
+  border:1px solid #facc15;
+  font-size:.8rem;
+  color:#422006;
+}
+
+/* footer actions */
+.footer-actions{
+  margin-top:1.1rem;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.45rem;
+}
+
+/* responsive */
+@media (max-width:1024px){
+  .page-shell{padding:0 1rem 2.5rem;}
+  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:640px){
+  .sheet-header{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  .sheet-header-actions{
+    align-items:flex-start;
+  }
+  .summary-grid{grid-template-columns:repeat(1,minmax(0,1fr));}
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const card = document.querySelector(".sheet-card");
+  if (card) card.classList.add("show");
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+  <div class="sheet-card">
+
+    {# ───────── HEADER ───────── #}
+    <div class="sheet-header">
+      <div class="sheet-header-main">
+        <div class="sheet-icon">🧾</div>
+        <div class="sheet-title">
+          <h1>Expense Sheet</h1>
+          <div class="sheet-title-sub">
+            Detailed view of request &amp; purchases for this sheet.
+          </div>
+          <div class="sheet-header-chips">
+            <span class="chip chip-id"><span class="label">ID</span> #{{ obj.id }}</span>
+            <span class="chip chip-total">
+              <span class="label">Total</span>
+              <strong>{{ obj.total_cost|floatformat:0|intcomma }} TZS</strong>
+            </span>
+            <span class="chip">
+              <span class="label">Created</span>
+              {{ obj.created|date:"d M Y" }}
+            </span>
+            <span class="chip chip-status">
+              <span class="label">Status</span>
+              <span class="status-pill
+                {% if obj.status == 10 %}status-draft
+                {% elif obj.status == 20 %}status-submitted
+                {% elif obj.status == 30 %}status-approved
+                {% elif obj.status == 40 %}status-rejected
+                {% elif obj.status == 50 %}status-purchased{% endif %}
+              ">
+                {% if obj.status == 50 %}
+                  <span class="status-icon status-icon-check">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4 8.5 6.8 11 12 5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                {% endif %}
+                {{ obj.get_status_display }}
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-header-actions">
+        <div style="display:flex;gap:.35rem;flex-wrap:wrap;">
+          <a href="{% url 'sheet_pdf' obj.id %}" class="btn btn-pdf">🧾 PDF</a>
+          <a href="{% url 'sheet_list' %}" class="btn btn-back">← Back to sheets</a>
+        </div>
+        <div class="header-note">
+          Use the workflow buttons below to move this sheet through approval.
+        </div>
+      </div>
+    </div>
+
+    {# ───────── SUMMARY GRID ───────── #}
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">Budget</div>
+        <div class="summary-value">
+          {% if obj.budget %}
+            {{ obj.budget.name }}
+          {% else %}
+            <span style="color:var(--mut);font-weight:500;">No budget linked</span>
+          {% endif %}
+        </div>
+        <div class="summary-sub">
+          This sheet can later be attached to a specific budget line in finance.
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-label">Budget line</div>
+        <div class="summary-value">{{ obj.budget_line.name }}</div>
+        <div class="summary-sub">
+          Category of expense (e.g. stationery, fuel, maintenance, food...).
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-label">Created by</div>
+        <div class="summary-value">
+          {% if obj.created_by %}
+            {{ obj.created_by.get_full_name|default:obj.created_by.username }}
+          {% else %}
+            <span style="color:var(--mut);font-weight:500;">—</span>
+          {% endif %}
+        </div>
+        <div class="summary-sub">
+          On {{ obj.created|date:"d M Y H:i" }}
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-label">Lines &amp; totals</div>
+        <div class="summary-value">
+          {{ obj.line_count }} line{{ obj.line_count|pluralize }}
+        </div>
+        <div class="summary-sub">
+          Grand total:
+          <strong>{{ obj.total_cost|floatformat:0|intcomma }} TZS</strong>
+        </div>
+      </div>
+    </div>
+
+    {# ───────── WORKFLOW TIMELINE ───────── #}
+    <div class="workflow">
+      <div class="workflow-steps">
+        <div class="step">
+          <div class="step-dot active">1</div>
+          <div>
+            <div class="step-label">Draft</div>
+            <div class="step-meta">
+              Created {{ obj.created|date:"d M Y H:i" }}
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-dot {% if obj.submitted_at %}active{% endif %}">2</div>
+          <div>
+            <div class="step-label">Submitted</div>
+            <div class="step-meta">
+              {% if obj.submitted_at %}
+                {{ obj.submitted_at|date:"d M Y H:i" }}
+              {% else %}
+                Not yet submitted
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-dot {% if obj.approved_at %}active{% endif %}">3</div>
+          <div>
+            <div class="step-label">
+              {% if obj.status == 40 %}Rejected{% else %}Approved{% endif %}
+            </div>
+            <div class="step-meta">
+              {% if obj.approved_at %}
+                {{ obj.approved_at|date:"d M Y H:i" }}
+                {% if obj.approved_by %}
+                  by {{ obj.approved_by.get_full_name|default:obj.approved_by.username }}
+                {% endif %}
+              {% else %}
+                Waiting for review
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-dot {% if obj.purchased_at %}active{% endif %}">4</div>
+          <div>
+            <div class="step-label">Purchased</div>
+            <div class="step-meta">
+              {% if obj.purchased_at %}
+                {{ obj.purchased_at|date:"d M Y H:i" }}
+                {% if obj.purchased_by %}
+                  by {{ obj.purchased_by.get_full_name|default:obj.purchased_by.username }}
+                {% endif %}
+              {% else %}
+                Not yet marked as purchased
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ───────── LINES TABLE ───────── #}
+    <div class="table-wrap">
+      <table class="sheet-table">
+        <thead>
+          <tr>
+            <th style="width:90px;">Date</th>
+            <th>Item</th>
+            <th class="right" style="width:90px;">Qty</th>
+            <th style="width:80px;">Unit</th>
+            <th class="right" style="width:120px;">Price / unit</th>
+            <th class="right" style="width:130px;">Line total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in obj.lines.all %}
+            <tr>
+              <td>{{ l.date|date:"d M Y" }}</td>
+              <td>
+                <div>{{ l.item_name }}</div>
+                {% if l.description %}
+                  <div class="item-meta">{{ l.description }}</div>
+                {% endif %}
+                {% if l.attachment %}
+                  <div class="item-attach">
+                    <a href="{{ l.attachment.url }}" target="_blank" rel="noopener">
+                      📎 View attachment
+                    </a>
+                  </div>
+                {% endif %}
+              </td>
+              <td class="right">{{ l.quantity|floatformat:2 }}</td>
+              <td>{{ l.unit }}</td>
+              <td class="right">{{ l.price_per_unit|floatformat:0|intcomma }}</td>
+              <td class="right">{{ l.total_cost|floatformat:0|intcomma }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" style="text-align:center;color:var(--mut);padding:.9rem .6rem;">
+                No line items yet for this sheet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="table-foot">
+            <td colspan="5" class="right">TOTAL</td>
+            <td class="right">{{ obj.total_cost|floatformat:0|intcomma }} TZS</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    {# ───────── NOTES ───────── #}
+    {% if obj.notes %}
+      <div class="notes-box">
+        <strong>Notes:</strong> {{ obj.notes }}
+      </div>
+    {% endif %}
+
+    {# ───────── FOOTER ACTIONS ───────── #}
+    <div class="footer-actions">
+      {% if obj.status == 10 %}
+        <a href="{% url 'sheet_update' obj.pk %}" class="btn btn-primary">
+          ✏️ Edit draft
+        </a>
+        <form method="post" action="{% url 'sheet_submit' obj.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-warn">
+            📤 Submit for approval
+          </button>
+        </form>
+      {% endif %}
+
+      {% if obj.status == 20 and perms.expenditures.can_approve_expense_sheet %}
+        <form method="post" action="{% url 'sheet_approve' obj.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ok">
+            ✅ Approve
+          </button>
+        </form>
+        <form method="post" action="{% url 'sheet_reject' obj.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit"
+                  class="btn btn-danger"
+                  onclick="return confirm('Reject this sheet?');">
+            ❌ Reject
+          </button>
+        </form>
+      {% endif %}
+
+      {% if obj.status == 30 and perms.expenditures.can_mark_expense_purchased %}
+        <form method="post" action="{% url 'sheet_mark_purchased' obj.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ok btn-xs">
+            🛒 Mark purchased
+          </button>
+        </form>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

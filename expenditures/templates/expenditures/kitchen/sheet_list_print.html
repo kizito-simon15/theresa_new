@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kitchen Purchase Sheets</title>
+  <style>
+    body{font-family:Arial,sans-serif;color:#111827;margin:24px}
+    h1{margin:0 0 8px;font-size:24px} .muted{color:#6b7280;font-size:12px}
+    table{width:100%;border-collapse:collapse;margin-top:16px;font-size:12px}
+    th,td{border:1px solid #d1d5db;padding:8px 10px;text-align:left}
+    th{background:#f3f4f6} .right{text-align:right}
+    .summary{margin-top:12px;display:flex;gap:16px;flex-wrap:wrap}
+    .chip{padding:8px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fafafa}
+  </style>
+</head>
+<body>
+  <h1>Kitchen Purchase Sheets</h1>
+  <div class="muted">Printed at {{ now|date:"d M Y H:i" }}</div>
+  <div class="summary">
+    <div class="chip">Rows: {{ rows|length }}</div>
+    <div class="chip">Total spent: {{ total_spent|floatformat:2|intcomma }}</div>
+    <div class="chip">Filters: {{ filters.urlencode|default:'none' }}</div>
+  </div>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Date</th><th>Budget</th><th>Status</th><th>Created by</th><th class="right">Total</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.id }}</td>
+          <td>{{ row.date|date:"d M Y" }}</td>
+          <td>{{ row.budget|default:'—' }}</td>
+          <td>{{ row.get_status_display }}</td>
+          <td>{{ row.created_by|default:'—' }}</td>
+          <td class="right">{{ row.total_cost|floatformat:2|intcomma }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">No sheets found for the selected filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

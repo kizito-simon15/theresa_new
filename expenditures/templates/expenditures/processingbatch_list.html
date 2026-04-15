@@ -1,0 +1,416 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Processing Batches{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* ─────────────────────────────────────────────
+   Processing Batches List — Scoped Modern UI
+   ───────────────────────────────────────────── */
+.proc-batch{
+  --pri:#1e3a8a;
+  --pri2:#2563eb;
+  --bg:#f1f5f9;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --mut:#64748b;
+  --line:#e5e7eb;
+  --rad:18px;
+
+  --sky: deepskyblue;    /* visible inputs */
+  --ok:#10b981;
+  --warn:#f59e0b;
+  --danger:#ef4444;
+}
+
+.proc-batch, .proc-batch *{font-family:Inter,system-ui,sans-serif}
+.proc-batch{color:var(--ink)}
+
+.proc-batch .wrap{
+  max-width:1200px;
+  margin:0 auto;
+  padding: .85rem .9rem 1.25rem;
+}
+
+.proc-batch .card{
+  background:var(--card);
+  border-radius:var(--rad);
+  box-shadow:0 10px 28px rgba(2,6,23,.10);
+  border:1px solid rgba(148,163,184,.35);
+  overflow:hidden;
+}
+
+/* Header */
+.proc-batch .head{
+  background:linear-gradient(135deg,var(--pri),var(--pri2));
+  padding:1rem 1.15rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.75rem;
+  flex-wrap:wrap;
+}
+.proc-batch .title{
+  color:#fff;
+  margin:0;
+  font-weight:900;
+  letter-spacing:.2px;
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+  font-size:clamp(1.1rem, 3.6vw, 1.55rem);
+}
+.proc-batch .subtitle{
+  color:rgba(255,255,255,.85);
+  font-size:.86rem;
+  margin:.15rem 0 0;
+  font-weight:700;
+}
+
+.proc-batch .actions{
+  display:flex;
+  gap:.45rem;
+  flex-wrap:wrap;
+}
+
+.proc-batch .btn{
+  border:none;
+  border-radius:999px;
+  padding:.55rem 1rem;
+  font-weight:900;
+  font-size:.82rem;
+  cursor:pointer;
+  transition:.15s;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  box-shadow:0 8px 18px rgba(2,6,23,.12);
+}
+.proc-batch .btn:hover{filter:brightness(.95); transform:translateY(-1px)}
+.proc-batch .btn:active{transform:translateY(0)}
+
+.proc-batch .btn-dark{background:#111827;color:#fff}
+.proc-batch .btn-ghost{background:rgba(255,255,255,.18);color:#fff}
+.proc-batch .btn-ghost:hover{background:rgba(255,255,255,.26)}
+.proc-batch .btn-new{background:linear-gradient(135deg,#10b981,#22c55e);color:#fff}
+
+/* Filter bar */
+.proc-batch .bar{
+  padding:.9rem 1.15rem;
+  border-bottom:1px solid rgba(148,163,184,.22);
+  background:linear-gradient(180deg,#fff,#fff 55%, rgba(248,250,252,.7));
+}
+.proc-batch .filters{
+  display:flex;
+  gap:.6rem;
+  flex-wrap:wrap;
+  align-items:end;
+}
+.proc-batch .field{
+  min-width:220px;
+  flex:1;
+}
+.proc-batch label{
+  display:block;
+  font-size:.78rem;
+  font-weight:900;
+  margin:0 0 .25rem .25rem;
+  color:var(--sky);
+}
+.proc-batch input{
+  width:100%;
+  border:1px solid rgba(2,132,199,.35);
+  border-radius:999px;
+  padding:.52rem .95rem;
+  background:#fff;
+  color:var(--sky);
+  font-weight:800;
+  outline:none;
+  box-shadow:0 1px 0 rgba(2,6,23,.03);
+}
+.proc-batch input::placeholder{color:var(--sky);opacity:.95;font-weight:800}
+.proc-batch input:focus{
+  border-color:var(--sky);
+  box-shadow:0 0 0 4px rgba(0,191,255,.18);
+}
+
+.proc-batch .btn-apply{
+  background:#0ea5e9;
+  color:#fff;
+  border-radius:14px;
+  padding:.60rem 1.05rem;
+  box-shadow:0 10px 20px rgba(14,165,233,.18);
+}
+.proc-batch .btn-clear{
+  background:#f1f5f9;
+  color:#111827;
+  border:1px solid rgba(148,163,184,.35);
+  box-shadow:none;
+}
+
+/* Table */
+.proc-batch .body{padding: .9rem 1.15rem 1.15rem}
+.proc-batch .table-wrap{
+  overflow-x:auto;
+  border:1px solid rgba(148,163,184,.28);
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 10px 22px rgba(2,6,23,.05);
+}
+.proc-batch table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  min-width:1050px;
+  font-size:.86rem;
+}
+.proc-batch thead th{
+  background:linear-gradient(180deg,#ffffff,#f8fafc);
+  border-bottom:1px solid rgba(148,163,184,.28);
+  color:#0f172a;
+  font-weight:1000;
+  padding:.65rem .7rem;
+  text-align:left;
+  white-space:nowrap;
+}
+.proc-batch td{
+  padding:.65rem .7rem;
+  border-bottom:1px solid rgba(148,163,184,.22);
+  vertical-align:middle;
+}
+.proc-batch tbody tr:nth-child(odd){background:#fbfdff}
+.proc-batch tbody tr:hover{background:#eef2ff}
+.proc-batch .right{text-align:right}
+.proc-batch .nowrap{white-space:nowrap}
+
+/* badges */
+.proc-batch .badge{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.18rem .55rem;
+  border-radius:999px;
+  border:1px solid rgba(148,163,184,.35);
+  background:#fff;
+  font-weight:900;
+  font-size:.72rem;
+  line-height:1;
+}
+.proc-batch .b-raw{border-color:#bbf7d0;background:#ecfdf5;color:#065f46}
+.proc-batch .b-out{border-color:#c7d2fe;background:#eef2ff;color:#1e3a8a}
+.proc-batch .b-fee{border-color:#fde68a;background:#fffbeb;color:#92400e}
+
+/* actions */
+.proc-batch .act{
+  display:flex;
+  gap:.3rem;
+}
+.proc-batch .icon-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:32px;height:32px;
+  border-radius:999px;
+  background:#f1f5f9;
+  border:1px solid rgba(148,163,184,.30);
+  text-decoration:none;
+  transition:.12s;
+  font-size:.92rem;
+  color:#111827;
+}
+.proc-batch .icon-btn:hover{background:#e2e8f0;transform:translateY(-1px)}
+.proc-batch .icon-btn:active{transform:translateY(0)}
+
+/* empty state */
+.proc-batch .empty{
+  padding:1.2rem;
+  border:1px dashed rgba(148,163,184,.55);
+  border-radius:16px;
+  background:#fff;
+  text-align:center;
+}
+.proc-batch .empty h4{margin:.2rem 0 .35rem;font-weight:1000;color:#0f172a}
+.proc-batch .empty p{margin:0;color:#475569;font-weight:700}
+
+/* pagination */
+.proc-batch .pager{
+  margin-top:.85rem;
+  display:flex;
+  gap:.35rem;
+  flex-wrap:wrap;
+  align-items:center;
+  color:#475569;
+  font-size:.9rem;
+}
+.proc-batch .pager a, .proc-batch .pager span{
+  border:1px solid rgba(148,163,184,.35);
+  padding:.30rem .65rem;
+  border-radius:12px;
+  text-decoration:none;
+  background:#fff;
+}
+.proc-batch .pager a{color:#1f2937;font-weight:900}
+.proc-batch .pager .current{
+  background:var(--pri);
+  color:#fff;
+  border-color:var(--pri);
+  font-weight:1000;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="proc-batch">
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <div>
+          <h2 class="title">🏭 Processing Batches</h2>
+          <div class="subtitle">Rekodi za kuchakata (input → output) + gharama ya processing</div>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn-ghost" href="{% url 'expenditure_dashboard' %}">🏠 Expenditure Dashboard</a>
+          <a class="btn btn-ghost" href="{% url 'seasonalpurchase_list' %}">🌾 Seasonal Purchases</a>
+          <a class="btn btn-new" href="{% url 'processingbatch_create' %}">➕ New Batch</a>
+        </div>
+      </div>
+
+      <div class="bar">
+        <form method="get" class="filters">
+          <div class="field">
+            <label>Filter by Processed Product ID</label>
+            <input
+              name="product"
+              value="{{ request.GET.product }}"
+              placeholder="e.g. 12 (optional)"
+              inputmode="numeric"
+            />
+          </div>
+
+          <button class="btn btn-apply" type="submit">Apply</button>
+
+          {% if request.GET.product %}
+            <a class="btn btn-clear" href="{% url 'processingbatch_list' %}">Clear</a>
+          {% endif %}
+        </form>
+      </div>
+
+      <div class="body">
+        {% if rows %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Date</th>
+                  <th>Source Purchase</th>
+                  <th>Raw Product</th>
+                  <th class="right">Input</th>
+                  <th>Processed Product</th>
+                  <th class="right">Output</th>
+                  <th class="right">Fee</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for r in rows %}
+                  <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td class="nowrap">
+                      {{ r.date|date:"d M Y" }}
+                    </td>
+
+                    <td class="nowrap">
+                      {% if r.source_purchase %}
+                        <span class="badge b-raw" title="Source purchase">
+                          🧾 #{{ r.source_purchase.id }}
+                        </span>
+                        <span class="text-muted" style="color:#64748b;font-weight:800;">
+                          • {{ r.source_purchase.date|date:"d M" }}
+                        </span>
+                      {% else %}
+                        —
+                      {% endif %}
+                    </td>
+
+                    <td class="nowrap">
+                      {% if r.source_purchase and r.source_purchase.product %}
+                        {{ r.source_purchase.product.name }}
+                      {% else %}
+                        —
+                      {% endif %}
+                    </td>
+
+                    <td class="right nowrap">
+                      <span class="badge b-raw" title="Input quantity">
+                        {{ r.input_quantity|floatformat:3|intcomma }} {{ r.input_unit }}
+                      </span>
+                    </td>
+
+                    <td class="nowrap">
+                      {% if r.processed_product %}
+                        <span class="badge b-out">✅ {{ r.processed_product.name }}</span>
+                      {% else %}
+                        —
+                      {% endif %}
+                    </td>
+
+                    <td class="right nowrap">
+                      <span class="badge b-out" title="Output quantity">
+                        {{ r.output_quantity|floatformat:3|intcomma }} {{ r.output_unit }}
+                      </span>
+                    </td>
+
+                    <td class="right nowrap">
+                      <span class="badge b-fee" title="Processing fee">
+                        TZS {{ r.processing_fee|floatformat:0|intcomma }}
+                      </span>
+                    </td>
+
+                    <td class="act nowrap">
+                      <a class="icon-btn" href="{% url 'processingbatch_update' r.pk %}" title="Edit">✏️</a>
+                      <a class="icon-btn" href="{% url 'processingbatch_delete' r.pk %}" title="Delete">🗑️</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          {% if is_paginated %}
+            <div class="pager">
+              {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.product %}&product={{ request.GET.product }}{% endif %}">« Prev</a>
+              {% endif %}
+
+              <span class="current">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+              {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if request.GET.product %}&product={{ request.GET.product }}{% endif %}">Next »</a>
+              {% endif %}
+            </div>
+          {% endif %}
+
+        {% else %}
+          <div class="empty">
+            <h4>Hakuna processing batch bado</h4>
+            <p>Anza kwa kuongeza batch mpya ili uanze kufuatilia input/output na processing fee.</p>
+            <div style="margin-top:.8rem;display:flex;gap:.45rem;justify-content:center;flex-wrap:wrap">
+              <a class="btn btn-new" href="{% url 'processingbatch_create' %}">➕ Create First Batch</a>
+              <a class="btn btn-dark" href="{% url 'seasonalpurchase_list' %}">🌾 Back to Purchases</a>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

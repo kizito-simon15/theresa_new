@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block extra_css %}{% include "results/_ui_assets.html" %}{% endblock %}
+{% load static %}
+
+{% block title %}Add Card Details • {{ student }}{% endblock %}
+
+{% block content %}
+<div class="container px-3 px-lg-4">
+
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'result:cards-index' %}">Result Cards</a></li>
+      <li class="breadcrumb-item active">Edit Card • {{ window.name }} • {{ student }}</li>
+    </ol>
+  </nav>
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+      <div class="flex-grow-1">
+        <h5 class="mb-1">{{ student.full_name|default:student }}</h5>
+        <div class="text-muted small">
+          Window: <strong>{{ window.name }}</strong>
+          {% if student.current_class %} • Class: <strong>{{ student.current_class }}</strong>{% endif %}
+          {% if profile %} • Profile: <strong>{{ profile.name }}</strong>{% endif %}
+        </div>
+      </div>
+      <a class="btn btn-outline-primary" href="{% url 'result:result-card' window.id student.id %}" target="_blank">
+        <i class="bi bi-eye me-1"></i> Preview Card
+      </a>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <ul class="nav nav-pills mb-3">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-overview" type="button">Overview</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-notes" type="button">Notices</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-files" type="button">Attachments</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-traits" type="button">Tabia &amp; Kazi</button></li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- Overview (comments + school dates + promotion) -->
+      <div class="tab-pane fade show active" id="tab-overview">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-header fw-semibold">Staff & Comments</div>
+              <div class="card-body">
+                <div class="mb-3">
+                  <label class="form-label" for="id_class_teacher">Class Teacher</label>
+                  {{ form.class_teacher }}
+                  {% if form.class_teacher.errors %}<div class="invalid-feedback d-block">{{ form.class_teacher.errors|join:", " }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label" for="id_head_teacher">Head Teacher</label>
+                  {{ form.head_teacher }}
+                  {% if form.head_teacher.errors %}<div class="invalid-feedback d-block">{{ form.head_teacher.errors|join:", " }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label" for="id_class_teacher_comment">Class Teacher’s Comment</label>
+                  {{ form.class_teacher_comment }}
+                  {% if form.class_teacher_comment.errors %}<div class="invalid-feedback d-block">{{ form.class_teacher_comment.errors|join:", " }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label" for="id_head_teacher_comment">Head Teacher’s Comment</label>
+                  {{ form.head_teacher_comment }}
+                  {% if form.head_teacher_comment.errors %}<div class="invalid-feedback d-block">{{ form.head_teacher_comment.errors|join:", " }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label" for="id_promoted_to">Promoted To</label>
+                  {{ form.promoted_to }}
+                  {% if form.promoted_to.errors %}<div class="invalid-feedback d-block">{{ form.promoted_to.errors|join:", " }}</div>{% endif %}
+                </div>
+
+                {{ form.display_options }}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-header fw-semibold">School Dates (Holiday / Re-opening)</div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="id_closing_date">Closing Date</label>
+                    {{ form.closing_date }}
+                    {% if form.closing_date.errors %}<div class="invalid-feedback d-block">{{ form.closing_date.errors|join:", " }}</div>{% endif %}
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="id_reopening_date">Re-opening Date</label>
+                    {{ form.reopening_date }}
+                    {% if form.reopening_date.errors %}<div class="invalid-feedback d-block">{{ form.reopening_date.errors|join:", " }}</div>{% endif %}
+                  </div>
+                  <div class="col-md-12">
+                    <label class="form-label" for="id_next_term_begins">Next Term Begins</label>
+                    {{ form.next_term_begins }}
+                    {% if form.next_term_begins.errors %}<div class="invalid-feedback d-block">{{ form.next_term_begins.errors|join:", " }}</div>{% endif %}
+                  </div>
+                </div>
+                <!-- Finance & signatures intentionally removed (you’ll handwrite after print) -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notices -->
+      <div class="tab-pane fade" id="tab-notes">
+        {% include "results/partials/_notices_formset.html" with formset=notice_formset %}
+      </div>
+
+      <!-- Attachments -->
+      <div class="tab-pane fade" id="tab-files">
+        {% include "results/partials/_attachments_formset.html" with formset=attachment_formset %}
+      </div>
+
+      <!-- Tabia & Kazi -->
+      <div class="tab-pane fade" id="tab-traits">
+        {% include "results/partials/_traits_table.html" with formset=trait_formset %}
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+      <a class="btn btn-light" href="{% url 'result:card-extras-select' %}">
+        <i class="bi bi-arrow-left me-1"></i> Back
+      </a>
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check2-circle me-1"></i> Save Card Details
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Enhance selects with Select2 (IDs are Django defaults)
+  $(function () {
+    const selIds = ['#id_class_teacher', '#id_head_teacher'];
+    selIds.forEach(id => {
+      const $el = $(id);
+      if ($el.length) $el.attr('data-enhance', 'select2').select2({ width: '100%' });
+    });
+  });
+
+  // Enhance dates with Flatpickr
+  if (window.flatpickr) {
+    ['#id_closing_date', '#id_reopening_date', '#id_next_term_begins'].forEach(sel => {
+      const el = document.querySelector(sel);
+      if (el) flatpickr(el, { dateFormat: 'Y-m-d' });
+    });
+  }
+</script>
+{% endblock %}

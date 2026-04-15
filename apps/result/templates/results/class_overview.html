@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Results • Class Overview{% endblock %}
+{% block content %}
+{% include 'results/_ui_assets.html' %}
+
+<div class="ui">
+
+  <!-- Titlebar -->
+  <div class="header header--glass">
+    <div class="lh">
+      <span class="chip-icon"><i class="bi bi-trophy"></i></span>
+      <div>
+        <h1 class="gradient-title">Class Overview</h1>
+        <div class="kicker">Averages, rankings & subject breakdowns</div>
+      </div>
+    </div>
+    <div class="rh">
+      <a class="btn ghost" href="{% url 'results:export_class' %}?{{ request.GET.urlencode }}"><i class="bi bi-download"></i><span>Export</span></a>
+      <button class="btn ghost js-theme-toggle" type="button"><i class="bi bi-moon-stars"></i><span>Theme</span></button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card">
+    <div class="card-body">
+      <form method="get" class="form-row" id="fltForm" style="gap:10px;flex-wrap:wrap">
+        <label style="min-width:220px"><div>Session</div>{{ filter_form.session }}</label>
+        <label style="min-width:220px"><div>Term</div>{{ filter_form.term }}</label>
+        <label style="min-width:220px"><div>Exam</div>{{ filter_form.exam }}</label>
+        <label style="min-width:260px"><div>Class</div>{{ filter_form.student_class }}</label>
+
+        <div style="flex:1"></div>
+
+        <div class="ios-filter" style="min-width:280px">
+          <i class="bi bi-search"></i>
+          <input type="text" id="q" placeholder="Search student…">
+          <span class="pill pill--muted" id="countChip">—</span>
+        </div>
+        <button class="btn brand"><i class="bi bi-funnel"></i><span>Apply</span></button>
+        <a class="btn ghost" href="{% url 'results:class_overview' %}"><i class="bi bi-x-circle"></i><span>Reset</span></a>
+      </form>
+    </div>
+  </div>
+
+  <!-- Context chips -->
+  <div class="chips">
+    <span class="chip"><i class="bi bi-calendar3"></i> {{ session }}</span>
+    <span class="chip"><i class="bi bi-calendar2-week"></i> {{ term }}</span>
+    <span class="chip b"><i class="bi bi-patch-check"></i> {{ exam }}</span>
+    <span class="chip"><i class="bi bi-collection"></i> {{ student_class.name }}</span>
+  </div>
+
+  <!-- KPIs + Chart -->
+  <div class="grid kpis">
+    <div class="kpi"><div class="ico"><i class="bi bi-people"></i></div><div class="n" id="kStudents">0</div><div class="t">Students</div></div>
+    <div class="kpi"><div class="ico"><i class="bi bi-graph-up"></i></div><div class="n" id="kClassAvg">0.0</div><div class="t">Class Average</div></div>
+    <div class="kpi"><div class="ico"><i class="bi bi-trophy-fill"></i></div><div class="n" id="kTopAvg">0.0</div><div class="t">Top Average</div></div>
+    <div class="kpi"><div class="ico"><i class="bi bi-award"></i></div><div class="n" id="kTopName">—</div><div class="t">Top Student</div></div>
+  </div>
+
+  <!-- Chart: per-subject avg (computed from table) -->
+  <div class="card">
+    <div class="card-head">
+      <h3 class="title-sky"><i class="bi bi-bar-chart"></i> Subject averages</h3>
+      <small class="muted">Calculated from the table below</small>
+    </div>
+    <div class="card-body">
+      <div class="charts">
+        <div class="chart"><canvas id="subjectsChart" height="160"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-head">
+      <b>{{ student_class.name }}</b>
+      <small class="muted">• {{ session }} • {{ term }} • {{ exam }}</small>
+    </div>
+    <div class="card-body sticky-x">
+      <table class="table table-mini sticky" id="clsTable">
+        <thead>
+          <tr>
+            <th class="first">#</th>
+            <th>Student</th>
+            {% for s in subjects %}<th class="ta-right subj">{{ s.name }}</th>{% endfor %}
+            <th class="ta-right th-total">Total</th>
+            <th class="ta-right th-avg">Average</th>
+            <th class="ta-right">Position</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr class="tr">
+            <td class="first">{{ forloop.counter }}</td>
+            <td>
+              <a class="r-link" href="{% url 'results:student_report' row.student.id %}?session={{ session.id }}&term={{ term.id }}&exam={{ exam.id }}">
+                {{ row.student.full_name }}
+              </a>
+            </td>
+            {% for s in subjects %}
+              {% with val=row.subject_scores|get_item:s.id %}
+                <td class="ta-right" data-subj="{{ s.name }}" data-v="{{ val|default_if_none:'' }}">{{ val|default:"-" }}</td>
+              {% endwith %}
+            {% endfor %}
+            <td class="ta-right td-total" data-v="{{ row.total }}">{{ row.total }}</td>
+            <td class="ta-right td-avg" data-v="{{ row.avg }}">{{ row.avg }}</td>
+            <td class="ta-right">{{ row.position }}</td>
+          </tr>
+          {% empty %}
+          <tr class="tr"><td colspan="{{ subjects|length|add:5 }}">No data for selection.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const table = document.getElementById('clsTable');
+  const q = document.getElementById('q');
+  const countChip = document.getElementById('countChip');
+  const kStudents = document.getElementById('kStudents');
+  const kClassAvg = document.getElementById('kClassAvg');
+  const kTopAvg   = document.getElementById('kTopAvg');
+  const kTopName  = document.getElementById('kTopName');
+
+  if(!table) return;
+
+  function parse(n){ const x = parseFloat(String(n).replace(/[^\d.]/g,'')); return isNaN(x)?null:x; }
+
+  function recompute(){
+    const rows = Array.from(table.querySelectorAll('tbody tr.tr'));
+    const visible = rows.filter(r=>r.style.display!=='none');
+    countChip.textContent = visible.length + ' shown';
+
+    // class average / top
+    let sum=0, cnt=0, top=-1, topName='—';
+    visible.forEach(r=>{
+      const avg = parse(r.querySelector('.td-avg')?.dataset.v);
+      if(avg!=null){ sum+=avg; cnt++; if(avg>top){ top=avg; topName=r.querySelector('td:nth-child(2)')?.innerText.trim() || '—'; } }
+    });
+    kStudents.textContent = visible.length;
+    kClassAvg.textContent = (cnt? (sum/cnt).toFixed(1): '0.0');
+    kTopAvg.textContent = top>=0 ? top.toFixed(1) : '0.0';
+    kTopName.textContent = topName;
+
+    // per-subject averages
+    const subjHeads = Array.from(table.querySelectorAll('thead th.subj')).map(th=>th.textContent.trim());
+    const sums = subjHeads.map(()=>0); const ns = subjHeads.map(()=>0);
+    visible.forEach(r=>{
+      r.querySelectorAll('td[data-subj]').forEach((td, i)=>{
+        const v = parse(td.dataset.v);
+        if(v!=null){ sums[i]+=v; ns[i]++; }
+      });
+    });
+    const labels = subjHeads;
+    const values = sums.map((s,i)=> ns[i]? (s/ns[i]).toFixed(1): 0);
+
+    // chart
+    if(window.Chart){
+      if(window.__subjChart){ window.__subjChart.destroy(); }
+      const ctx = document.getElementById('subjectsChart');
+      window.__subjChart = new Chart(ctx, {
+        type:'bar',
+        data:{ labels, datasets:[{ data:values, borderRadius:6 }] },
+        options:{ scales:{ y:{ beginAtZero:true, max:100 } }, plugins:{ legend:{display:false} }, responsive:true, maintainAspectRatio:false }
+      });
+    }
+  }
+
+  // search
+  function applyFilter(){
+    const qv = (q.value||'').toLowerCase().trim();
+    const rows = table.querySelectorAll('tbody tr.tr');
+    rows.forEach(r=>{
+      const name = r.querySelector('td:nth-child(2)')?.innerText.toLowerCase() || '';
+      r.style.display = (!qv || name.includes(qv)) ? '' : 'none';
+    });
+    recompute();
+  }
+
+  q?.addEventListener('input', applyFilter);
+  recompute();
+})();
+</script>
+{% endblock %}

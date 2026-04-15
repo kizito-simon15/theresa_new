@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Library • Book{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+  <div class="hdr-grad d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2>📚 {{ form.instance.pk|yesno:"Edit Book,Add New Book" }}</h2>
+    <div class="d-flex gap-2">
+      <a href="{% url 'view_available_books' %}" class="btn btn-ghost btn-pill">View&nbsp;Books</a>
+      <a href="{% url 'library_action' %}"           class="btn btn-ghost btn-pill">Back</a>
+      <button type="submit" form="book-form" class="btn btn-primary btn-pill">Save</button>
+    </div>
+  </div>
+
+  <form id="book-form" method="post" class="card mt-3" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="tag tag-red mb-2">{{ form.non_field_errors|join:", " }}</div>
+    {% endif %}
+
+    <div class="row g-3">
+      {% for f in form.visible_fields %}
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ f.label }}</label>
+          {{ f }} {% if f.help_text %}<div class="faded">{{ f.help_text }}</div>{% endif %}
+          {% if f.errors %}<div class="tag tag-red mt-1">{{ f.errors|join:", " }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </form>
+
+  {% if message %}
+    <div class="alert alert-success mt-3">{{ message }}</div>
+  {% endif %}
+</div>
+{% endblock %}

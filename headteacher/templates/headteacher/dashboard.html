@@ -1,0 +1,135 @@
+{# headteacher/templates/headteacher/dashboard.html — v5 safe charts #}
+{% extends "headteacher/base.html" %}
+{% load humanize %}
+
+{% block title %}Dashboard • Overview{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root{--blue:#3b82f6;--green:#10b981;--orange:#f97316;--radius:18px;--sh:0 3px 12px rgba(0,0,0,.07)}
+  .hero{background:linear-gradient(135deg,#0f172a,#2563eb);border-radius:var(--radius);box-shadow:var(--sh)}
+  .summary-card{border:none;border-radius:var(--radius)}
+  .summary-card .count{font-size:1.5rem;font-weight:800}
+  .quick-btn{display:block;padding:.85rem;border:none;border-radius:var(--radius);font-weight:700;text-align:center;color:#fff;box-shadow:var(--sh);transition:.16s}
+  .quick-btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
+  .btn-stu{background:var(--blue)} .btn-staff{background:var(--green)} .btn-sms{background:var(--orange)}
+  canvas{max-height:240px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+  <!-- Hero -->
+  <div class="hero text-white p-3 mb-4">
+    <h2 class="fw-bold mb-1">📊 Dashboard Overview</h2>
+    <small>{{ school_name }}</small>
+  </div>
+
+  <!-- KPIs -->
+  <div class="row g-3">
+    {% for c in summary_cards %}
+      <div class="col-md-4 col-sm-6">
+        <div class="card summary-card text-center shadow-sm h-100">
+          <div class="card-body py-3">
+            <div class="text-muted small">{{ c.label }}</div>
+            <div class="count">{{ c.count|intcomma }}</div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Quick actions -->
+  <div class="row g-3 mt-3">
+    <div class="col-lg-4 col-sm-6"><a href="{% url 'headteacher:headteacher_student_list' %}" class="quick-btn btn-stu">🧑‍🎓 Manage Students</a></div>
+    <div class="col-lg-4 col-sm-6"><a href="{% url 'headteacher:headteacher_staff_list' %}"   class="quick-btn btn-staff">👥 Manage Staff</a></div>
+    <div class="col-lg-4 col-sm-6"><a href="{% url 'headteacher:headteacher_sms_send' %}"      class="quick-btn btn-sms">✉️ Send SMS</a></div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-3 mt-4">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header small fw-semibold bg-white">📈 New Admissions (12&nbsp;m)</div>
+        <div class="card-body p-2"><canvas id="cLine"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header small fw-semibold bg-white">👥 Gender Split</div>
+        <div class="card-body p-2"><canvas id="cPie"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header small fw-semibold bg-white">🏫 Students per Class</div>
+        <div class="card-body p-2"><canvas id="cBar"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header small fw-semibold bg-white">📅 Upcoming Events (30&nbsp;d)</div>
+        <div class="card-body p-2">
+          {% if upcoming_events %}
+            <ul class="list-group list-group-flush">
+              {% for e in upcoming_events %}
+              <li class="list-group-item d-flex justify-content-between">
+                <div><strong>{{ e.title }}</strong><br><small class="text-muted">{{ e.location }}</small></div>
+                <small class="text-end">{{ e.date|date:"D d M, H:i" }}<br><span class="text-muted">{{ e.session }} • {{ e.term }}</span></small>
+              </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <small class="text-muted">No upcoming events.</small>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(() => {
+  const months   = {{ months|safe }};
+  const admits   = {{ admit_vals|safe }};
+  const gLabels  = {{ gender_labels|safe }};
+  const gValues  = {{ gender_vals|safe }};
+  const clsLbl   = {{ class_labels|safe }};
+  const clsVal   = {{ class_vals|safe }};
+  const pal      = ["#3b82f6","#ef4444","#10b981","#8b5cf6","#f59e0b","#0ea5e9"];
+
+  /* Line – only when we have at least one admission */
+  if(admits.some(v => v > 0)){
+    new Chart(cLine,{
+      type:'line',
+      data:{labels:months,datasets:[{data:admits,label:'Admissions',borderColor:pal[0],backgroundColor:'rgba(59,130,246,.15)',tension:.3,fill:true,borderWidth:2}]},
+      options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}
+    });
+  }else{ cLine.parentElement.innerHTML='<small class="text-muted">No admission data.</small>'; }
+
+  /* Pie – need at least two non-zero slices */
+  if(gValues.filter(v=>v>0).length){
+    new Chart(cPie,{
+      type:'doughnut',
+      data:{labels:gLabels,datasets:[{data:gValues,backgroundColor:pal.slice(0,gLabels.length)}]},
+      options:{plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10}}}},cutout:'60%'}
+    });
+  }else{ cPie.parentElement.innerHTML='<small class="text-muted">No gender data.</small>'; }
+
+  /* Bar – show only if we have class counts */
+  if(clsVal.some(v=>v>0)){
+    new Chart(cBar,{
+      type:'bar',
+      data:{labels:clsLbl,datasets:[{data:clsVal,label:'Students',backgroundColor:clsLbl.map((_,i)=>pal[i%pal.length])}]},
+      options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}
+    });
+  }else{ cBar.parentElement.innerHTML='<small class="text-muted">No class distribution data.</small>'; }
+})();
+</script>
+{% endblock %}

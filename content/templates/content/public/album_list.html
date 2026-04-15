@@ -1,0 +1,339 @@
+{% extends "public/base_public.html" %}
+{% load humanize %}
+
+{% block title %}Gallery Albums{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* iPhone safe area */
+  .safe-x{
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right:max(12px, env(safe-area-inset-right));
+  }
+
+  /* HERO */
+  .gal-hero{
+    padding: clamp(14px, 2vw, 20px);
+    border-radius: 22px;
+    border: 1px solid rgba(2,6,23,.08);
+    background:
+      radial-gradient(900px 360px at 12% 0%, rgba(0,191,255,.12), transparent 60%),
+      radial-gradient(900px 360px at 92% 12%, rgba(20,184,166,.12), transparent 55%),
+      linear-gradient(135deg, rgba(255,255,255,.95) 0%, rgba(245,247,251,.95) 55%, rgba(238,242,255,.95) 120%);
+    box-shadow: 0 14px 40px rgba(15,23,42,.08);
+  }
+  [data-theme="dark"] .gal-hero{
+    border-color: rgba(255,255,255,.10);
+    background:
+      radial-gradient(900px 360px at 12% 0%, rgba(0,191,255,.10), transparent 60%),
+      radial-gradient(900px 360px at 92% 12%, rgba(20,184,166,.10), transparent 55%),
+      linear-gradient(135deg, rgba(11,18,32,.92) 0%, rgba(14,21,39,.92) 55%, rgba(9,14,26,.92) 120%);
+  }
+
+  .gal-breadcrumb{
+    display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;
+    color: rgba(100,116,139,.95);
+    font-weight:800;
+    font-size: .86rem;
+  }
+  [data-theme="dark"] .gal-breadcrumb{color: rgba(148,163,184,.95);}
+
+  .gal-title{
+    margin:.25rem 0 0;
+    font-weight: 950;
+    letter-spacing: -.02em;
+    line-height: 1.12;
+    font-size: clamp(20px, 2.6vw, 30px);
+  }
+  .gal-sub{
+    margin-top:.35rem;
+    color: rgba(100,116,139,.98);
+    font-weight: 750;
+    font-size: clamp(12px, 1.4vw, 14px);
+  }
+  [data-theme="dark"] .gal-sub{color: rgba(148,163,184,.95);}
+
+  /* Search */
+  .gal-search{position:relative; width: min(340px, 100%);}
+  .gal-search i{
+    position:absolute; left:12px; top:50%; transform:translateY(-50%);
+    color: rgba(100,116,139,.95);
+  }
+  .gal-search input{
+    width:100%;
+    border-radius:999px;
+    border:1px solid rgba(2,6,23,.12);
+    background: rgba(255,255,255,.72);
+    padding:.62rem .95rem .62rem 2.25rem;
+    outline:none;
+    font-weight:800;
+    font-size: .92rem;
+  }
+  [data-theme="dark"] .gal-search input{
+    background: rgba(255,255,255,.06);
+    border-color: rgba(255,255,255,.12);
+    color: rgba(226,232,240,.98);
+  }
+  .gal-search input:focus{
+    border-color: rgba(0,191,255,.45);
+    box-shadow: 0 0 0 .2rem rgba(0,191,255,.12);
+  }
+
+  /* Category chips */
+  .catbar{display:flex; gap:.5rem; flex-wrap:wrap; margin-top: 10px;}
+  .catbar a{
+    text-decoration:none;
+    padding:.5rem .78rem;
+    border-radius:999px;
+    border:1px solid rgba(2,6,23,.10);
+    background: rgba(255,255,255,.65);
+    color: rgba(15,23,42,.92);
+    font-weight: 900;
+    font-size: .82rem;
+    display:inline-flex; gap:.42rem; align-items:center;
+    transition: transform .12s ease, border-color .16s ease, background .16s ease;
+  }
+  [data-theme="dark"] .catbar a{
+    border-color: rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: rgba(226,232,240,.95);
+  }
+  .catbar a:hover{transform: translateY(-1px); border-color: rgba(0,191,255,.28);}
+  .catbar a.active{
+    background: linear-gradient(90deg, rgba(0,191,255,.18), rgba(20,184,166,.14));
+    border-color: rgba(0,191,255,.30);
+  }
+
+  /* Grid */
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .grid .it{grid-column: span 4;}
+  @media (max-width: 991.98px){ .grid .it{grid-column: span 6;} }
+  @media (max-width: 575.98px){ .grid .it{grid-column: span 12;} }
+
+  /* Card */
+  .album-card{
+    display:block;
+    text-decoration:none;
+    color:inherit;
+    border-radius: 20px;
+    overflow:hidden;
+    border:1px solid rgba(2,6,23,.08);
+    background: rgba(255,255,255,.92);
+    box-shadow: 0 12px 34px rgba(15,23,42,.10);
+    transition: transform .14s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  [data-theme="dark"] .album-card{
+    border-color: rgba(255,255,255,.10);
+    background: rgba(255,255,255,.04);
+  }
+  .album-card:hover{
+    transform: translateY(-2px);
+    border-color: rgba(0,191,255,.26);
+    box-shadow: 0 16px 46px rgba(15,23,42,.14);
+  }
+  @media (hover:none){
+    .album-card:hover{transform:none;}
+  }
+
+  .cover{
+    aspect-ratio: 16 / 10;
+    position:relative;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 22% 20%, rgba(0,191,255,.22), transparent 55%),
+      radial-gradient(circle at 85% 0%, rgba(20,184,166,.14), transparent 55%),
+      linear-gradient(135deg, rgba(2,6,23,.22), rgba(2,6,23,.06));
+  }
+  .cover img{width:100%;height:100%;object-fit:cover;display:block;}
+  .cover:after{
+    content:"";
+    position:absolute; inset:0;
+    background: linear-gradient(180deg, transparent 58%, rgba(0,0,0,.28));
+    pointer-events:none;
+  }
+
+  /* Title overlay on image (makes users know its an album cover) */
+  .cap{
+    position:absolute;
+    left:12px; right:12px; bottom:12px;
+    display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
+    z-index:2;
+  }
+  .cap .name{
+    margin:0;
+    color:#fff;
+    font-weight: 950;
+    letter-spacing: -.02em;
+    font-size: 1.02rem;
+    text-shadow: 0 10px 30px rgba(0,0,0,.35);
+    display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .cap .count{
+    border-radius:999px;
+    padding:.42rem .68rem;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.34);
+    color:#fff;
+    font-weight: 900;
+    font-size: .80rem;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display:inline-flex; gap:.4rem; align-items:center;
+    white-space:nowrap;
+  }
+
+  /* Meta */
+  .meta{
+    padding: .85rem .95rem 1rem;
+  }
+  .line2{
+    display:flex;
+    gap:.5rem;
+    flex-wrap:wrap;
+    align-items:center;
+    color: rgba(100,116,139,.95);
+    font-weight: 800;
+    font-size: .86rem;
+  }
+  [data-theme="dark"] .line2{color: rgba(148,163,184,.95);}
+
+  .tag{
+    border-radius:999px;
+    padding:.38rem .62rem;
+    border:1px solid rgba(2,6,23,.10);
+    background: rgba(255,255,255,.60);
+    font-weight: 900;
+    font-size: .80rem;
+    color: rgba(15,23,42,.92);
+    display:inline-flex; gap:.4rem; align-items:center;
+  }
+  [data-theme="dark"] .tag{
+    border-color: rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: rgba(226,232,240,.95);
+  }
+
+  .empty-card{
+    grid-column: span 12;
+    border-radius: 20px;
+    border:1px solid rgba(2,6,23,.08);
+    background: rgba(255,255,255,.75);
+    box-shadow: 0 12px 34px rgba(15,23,42,.08);
+    padding: 18px;
+    text-align:center;
+  }
+  [data-theme="dark"] .empty-card{
+    border-color: rgba(255,255,255,.10);
+    background: rgba(255,255,255,.04);
+  }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section pt-4">
+  <div class="container-xxl safe-x">
+
+    <!-- HERO -->
+    <div class="gal-hero" data-aos="fade-up">
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+
+        <div>
+          <div class="gal-breadcrumb">
+            <span><i class="bi bi-house-door me-1"></i> Home</span>
+            <span class="opacity-50">/</span>
+            <span><i class="bi bi-images me-1"></i> Gallery</span>
+          </div>
+
+          <h1 class="gal-title">Gallery Albums</h1>
+          <div class="gal-sub">Browse albums by category — clean, fast, modern.</div>
+
+          <div class="catbar">
+            <a href="{% url 'content:album_list' %}" class="{% if not current_category %}active{% endif %}">
+              <i class="bi bi-grid-3x3-gap"></i> All
+            </a>
+            {% for c in categories %}
+              <a href="{% url 'content:album_list_by_category' c.slug %}"
+                 class="{% if current_category and current_category.slug == c.slug %}active{% endif %}">
+                <i class="bi bi-tag"></i> {{ c.name }}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="gal-search">
+          <i class="bi bi-search"></i>
+          <input id="albumSearch" type="search" placeholder="Search albums...">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- GRID -->
+    <div class="grid" id="albumGrid" data-aos="fade-up">
+      {% for album in object_list %}
+        <div class="it album-item"
+             data-search="{{ album.name }} {% if album.category %}{{ album.category.name }}{% endif %}">
+
+          <a class="album-card" href="{% url 'content:photo_list' album.slug %}">
+            <div class="cover">
+              {% if album.cover %}
+                <img src="{{ album.cover.url }}" alt="{{ album.name }}" loading="lazy" decoding="async">
+              {% else %}
+                {# No cover yet: show clean gradient only (NO camera icon) #}
+              {% endif %}
+
+              <div class="cap">
+                <p class="name">{{ album.name|default:"Album" }}</p>
+                <span class="count"><i class="bi bi-images"></i> {{ album.photo_count|default:0 }}</span>
+              </div>
+            </div>
+
+            <div class="meta">
+              <div class="line2">
+                {% if album.category %}
+                  <span class="tag"><i class="bi bi-folder2-open"></i> {{ album.category.name }}</span>
+                {% endif %}
+                <span><i class="bi bi-calendar-event me-1"></i>{{ album.created|date:"d M Y" }}</span>
+              </div>
+            </div>
+          </a>
+
+        </div>
+      {% empty %}
+        <div class="empty-card">
+          <div style="font-size:30px">📸</div>
+          <div class="fw-bold">No albums yet</div>
+          <div class="text-muted small">Albums will appear here when published for public viewing.</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% include "content/partials/pagination.html" %}
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function(){
+    const input = document.getElementById('albumSearch');
+    const grid = document.getElementById('albumGrid');
+    if(!input || !grid) return;
+
+    input.addEventListener('input', ()=>{
+      const q = input.value.trim().toLowerCase();
+      grid.querySelectorAll('.album-item').forEach(el=>{
+        const hay = (el.dataset.search || '').toLowerCase();
+        el.style.display = (!q || hay.includes(q)) ? '' : 'none';
+      });
+    });
+  })();
+</script>
+{% endblock %}

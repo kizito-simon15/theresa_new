@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block extra_css %}{% include "results/_ui_assets.html" %}{% endblock %}
+{% block title %}Add Card Details{% endblock %}
+{% block content %}
+<div class="container-xxl py-4">
+  <h1 class="h4 fw-bold mb-3">📝 Add / Edit Card Details</h1>
+  <form method="post" class="card border-0 shadow-sm p-3">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Exam Window</label>
+        <select name="window" class="form-select" required>
+          <option value="">— choose —</option>
+          {% for w in windows %}
+            <option value="{{ w.id }}">{{ w.name }} — {{ w.exam_type }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Student</label>
+        <select name="student" class="form-select" required>
+          {% for s in students %}
+            <option value="{{ s.id }}">{{ s.full_name|default:s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 d-flex align-items-end">
+        <button class="btn btn-primary w-100"><i class="bi bi-arrow-right-circle"></i> Continue</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

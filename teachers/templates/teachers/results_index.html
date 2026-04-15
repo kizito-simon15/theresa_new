@@ -1,0 +1,968 @@
+{% extends "teachers/teacher_base.html" %}
+{% load static %}
+{% block title %}Teacher • Results Index{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .tri-shell{
+    --tri-text:#0f172a;
+    --tri-muted:#64748b;
+    --tri-line:#e2e8f0;
+    --tri-soft:#f8fafc;
+    --tri-soft-blue:#eef2ff;
+    --tri-soft-green:#ecfdf5;
+    --tri-soft-orange:#fff7ed;
+    --tri-blue:#1d4ed8;
+    --tri-indigo:#4338ca;
+    --tri-cyan:#0891b2;
+    --tri-green:#15803d;
+    --tri-orange:#c2410c;
+    --tri-red:#b91c1c;
+    --tri-shadow:0 12px 28px rgba(15,23,42,.06);
+    --tri-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--tri-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .tri-shell{
+    --tri-text:#e5e7eb;
+    --tri-muted:#94a3b8;
+    --tri-line:rgba(255,255,255,.10);
+    --tri-soft:#111827;
+    --tri-soft-blue:#172036;
+    --tri-soft-green:#0f1f17;
+    --tri-soft-orange:#26180f;
+    --tri-shadow:0 16px 34px rgba(0,0,0,.28);
+    --tri-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .tri-btn{
+    border-radius:999px !important;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+  }
+
+  .tri-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--tri-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+    color:#fff;
+    padding:16px 18px;
+    margin-bottom:10px;
+  }
+
+  .tri-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .tri-hero-title{
+    font-size:22px;
+    font-weight:800;
+    line-height:1.1;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .tri-hero-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .tri-hero-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .tri-hero-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    font-size:10px;
+    font-weight:800;
+    border-radius:999px;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(8px);
+  }
+
+  .tri-hero-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .tri-hero-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.5rem .85rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.4rem;
+  }
+
+  .tri-hero-btn-soft{
+    color:#eff6ff !important;
+    border:1px solid rgba(255,255,255,.22) !important;
+    background:rgba(255,255,255,.08) !important;
+  }
+
+  .tri-hero-btn-green{
+    color:#fff !important;
+    border:none !important;
+    background:linear-gradient(135deg,#22c55e,#16a34a) !important;
+  }
+
+  .tri-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .tri-summary-box{
+    border:1px solid var(--tri-line);
+    background:var(--tri-soft);
+    padding:10px 12px;
+    border-radius:12px;
+    min-height:72px;
+    box-shadow:var(--tri-shadow);
+  }
+
+  .tri-summary-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--tri-muted);
+    text-transform:uppercase;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .tri-summary-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--tri-text);
+    line-height:1.15;
+  }
+
+  .tri-card{
+    border:1px solid var(--tri-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--tri-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .tri-card{
+    background:#0f172a;
+  }
+
+  .tri-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:11px 14px;
+    border-bottom:1px solid var(--tri-line);
+    background:var(--tri-soft);
+  }
+
+  .tri-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--tri-text);
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .tri-card-head span{
+    font-size:10px;
+    color:var(--tri-muted);
+    font-weight:700;
+  }
+
+  .tri-card-body{
+    padding:12px;
+  }
+
+  .tri-toolbar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:10px;
+    align-items:end;
+  }
+
+  .tri-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--tri-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .tri-input-wrap{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid var(--tri-line);
+    background:#fff;
+    border-radius:12px;
+    min-height:42px;
+    padding:0 12px;
+  }
+
+  html[data-theme="dark"] .tri-input-wrap{
+    background:#111827;
+  }
+
+  .tri-input-wrap input{
+    border:none !important;
+    outline:none !important;
+    box-shadow:none !important;
+    background:transparent !important;
+    color:var(--tri-text) !important;
+    width:100%;
+    min-height:40px;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .tri-toggle{
+    display:inline-flex;
+    align-items:center;
+    border:1px solid var(--tri-line);
+    background:#fff;
+    border-radius:999px;
+    padding:4px;
+    gap:4px;
+  }
+
+  html[data-theme="dark"] .tri-toggle{
+    background:#111827;
+  }
+
+  .tri-toggle a{
+    text-decoration:none;
+    padding:.45rem .8rem;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+    color:var(--tri-muted);
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+  }
+
+  .tri-toggle a.active{
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+  }
+
+  .tri-group-list{
+    display:grid;
+    gap:12px;
+  }
+
+  .tri-window-badges{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+
+  .tri-window-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid var(--tri-line);
+    background:#fff;
+    color:var(--tri-text);
+  }
+
+  html[data-theme="dark"] .tri-window-badge{
+    background:#111827;
+  }
+
+  .tri-window-badge-et{
+    color:#1d4ed8;
+    background:#eef2ff;
+    border-color:#c7d2fe;
+  }
+
+  .tri-window-badge-current{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .tri-class-grid{
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .tri-class-card{
+    grid-column:span 3;
+    border:1px solid var(--tri-line);
+    border-radius:16px;
+    background:#fff;
+    box-shadow:var(--tri-shadow);
+    padding:12px;
+    text-decoration:none;
+    color:inherit;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    position:relative;
+    transition:transform .16s ease, box-shadow .2s ease;
+  }
+
+  html[data-theme="dark"] .tri-class-card{
+    background:#111827;
+  }
+
+  .tri-class-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 16px 32px rgba(15,23,42,.10);
+  }
+
+  .tri-class-icon{
+    width:38px;
+    height:38px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:var(--tri-soft-blue);
+    color:var(--tri-blue);
+    flex:0 0 auto;
+  }
+
+  .tri-class-title{
+    font-size:14px;
+    font-weight:800;
+    color:var(--tri-text);
+    line-height:1.1;
+    margin-bottom:3px;
+  }
+
+  .tri-class-meta{
+    font-size:11px;
+    color:var(--tri-muted);
+    font-weight:700;
+  }
+
+  .tri-class-avg{
+    margin-left:auto;
+    text-align:right;
+  }
+
+  .tri-class-avg-num{
+    font-size:18px;
+    font-weight:800;
+    color:var(--tri-text);
+    line-height:1;
+  }
+
+  .tri-class-avg-lbl{
+    font-size:10px;
+    color:var(--tri-muted);
+    font-weight:700;
+    margin-top:4px;
+  }
+
+  .tri-live-dot{
+    position:absolute;
+    top:10px;
+    right:10px;
+    width:10px;
+    height:10px;
+    border-radius:999px;
+    background:radial-gradient(circle at 30% 30%,#86efac,#16a34a 60%);
+  }
+
+  .tri-live-dot::after{
+    content:"";
+    position:absolute;
+    inset:-5px;
+    border-radius:999px;
+    box-shadow:0 0 0 4px rgba(22,163,74,.18);
+  }
+
+  .tri-table-wrap{
+    overflow:auto;
+  }
+
+  .tri-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0 6px;
+  }
+
+  .tri-table thead th{
+    font-size:10px;
+    color:var(--tri-muted);
+    font-weight:800;
+    text-transform:uppercase;
+    padding:6px;
+    white-space:nowrap;
+  }
+
+  .tri-table tbody tr{
+    background:var(--tri-soft);
+  }
+
+  .tri-table td{
+    padding:10px 12px;
+    border-top:1px solid var(--tri-line);
+    border-bottom:1px solid var(--tri-line);
+    font-size:12px;
+    color:var(--tri-text);
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .tri-table td{
+    background:#111827;
+  }
+
+  .tri-table td:first-child{
+    border-left:1px solid var(--tri-line);
+    border-top-left-radius:10px;
+    border-bottom-left-radius:10px;
+  }
+
+  .tri-table td:last-child{
+    border-right:1px solid var(--tri-line);
+    border-top-right-radius:10px;
+    border-bottom-right-radius:10px;
+  }
+
+  .tri-go{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    border:1px solid var(--tri-line);
+    border-radius:10px;
+    padding:.4rem .7rem;
+    text-decoration:none;
+    font-weight:800;
+    color:var(--tri-text);
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .tri-go{
+    background:#111827;
+  }
+
+  .tri-go:hover{
+    box-shadow:0 8px 16px rgba(15,23,42,.08);
+  }
+
+  .tri-dot{
+    width:9px;
+    height:9px;
+    border-radius:999px;
+    background:#d1fae5;
+    border:1px solid #86efac;
+    display:inline-block;
+    margin-right:6px;
+  }
+
+  .tri-dot-live{
+    background:#16a34a;
+    border-color:#16a34a;
+    box-shadow:0 0 0 3px rgba(22,163,74,.18);
+  }
+
+  .tri-pending-grid{
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .tri-pending-card{
+    grid-column:span 4;
+    border:1px solid var(--tri-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--tri-shadow);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .tri-pending-card{
+    background:#111827;
+  }
+
+  .tri-pending-head{
+    padding:10px 12px;
+    border-bottom:1px solid var(--tri-line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    background:var(--tri-soft);
+  }
+
+  .tri-pending-title{
+    font-size:13px;
+    font-weight:800;
+    color:var(--tri-text);
+  }
+
+  .tri-chip-row{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+
+  .tri-chip{
+    display:inline-flex;
+    gap:.4rem;
+    align-items:center;
+    border:1px solid #dbeafe;
+    background:#eef2ff;
+    color:#1e40af;
+    padding:.35rem .6rem;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+  }
+
+  .tri-empty{
+    padding:18px;
+    text-align:center;
+    color:var(--tri-muted);
+    font-weight:700;
+  }
+
+  @media (max-width: 1200px){
+    .tri-summary-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .tri-class-card{
+      grid-column:span 4;
+    }
+  }
+
+  @media (max-width: 900px){
+    .tri-class-card{
+      grid-column:span 6;
+    }
+    .tri-pending-card{
+      grid-column:span 6;
+    }
+  }
+
+  @media (max-width: 768px){
+    .tri-toolbar{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 560px){
+    .tri-summary-grid{
+      grid-template-columns:1fr;
+    }
+    .tri-class-card,
+    .tri-pending-card{
+      grid-column:span 12;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 tri-shell">
+
+  <section class="tri-hero">
+    <div class="tri-hero-row">
+      <div>
+        <h1 class="tri-hero-title">
+          <i class="bi bi-card-checklist me-1"></i> My Published Results
+        </h1>
+        <p class="tri-hero-sub">
+          Browse published broadsheets for your teaching classes and class-teacher classes.
+        </p>
+
+        <div class="tri-hero-chip-row">
+          <span class="tri-hero-chip">
+            <i class="bi bi-window-sidebar"></i>
+            {% if exam_window %}Current: <strong>{{ exam_window.name }}</strong>{% else %}No current window{% endif %}
+          </span>
+          <span class="tri-hero-chip">
+            <i class="bi bi-check2-circle"></i>
+            Approved now: <strong>{{ approved_in_window }}</strong>
+          </span>
+          <span class="tri-hero-chip">
+            <i class="bi bi-collection"></i>
+            Published windows: <strong>{{ published_windows_count }}</strong>
+          </span>
+          <span class="tri-hero-chip">
+            <i class="bi bi-diagram-3"></i>
+            Combined schemes: <strong>{{ combined_schemes_count }}</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="tri-hero-actions">
+        <a class="btn tri-hero-btn tri-hero-btn-soft" href="{% url 'teachers:teacher_dashboard' %}">
+          <i class="bi bi-house"></i> Dashboard
+        </a>
+
+        <a class="btn tri-hero-btn tri-hero-btn-soft" href="{% url 'teachers:entry-rejected' %}">
+          <i class="bi bi-x-octagon"></i> Rejected
+        </a>
+
+        <a class="btn tri-hero-btn tri-hero-btn-soft" href="{{ combined_index_url }}">
+          <i class="bi bi-diagram-3"></i> Combined
+        </a>
+
+        <a class="btn tri-hero-btn tri-hero-btn-green" href="{% url 'teachers:entry-select' %}">
+          <i class="bi bi-pencil-square"></i> Enter Marks
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="tri-summary-grid">
+    <div class="tri-summary-box">
+      <div class="tri-summary-label">Current Window</div>
+      <div class="tri-summary-value">
+        {% if exam_window %}{{ exam_window.name }}{% else %}Not set{% endif %}
+      </div>
+    </div>
+    <div class="tri-summary-box">
+      <div class="tri-summary-label">Published Rows</div>
+      <div class="tri-summary-value">{{ published_class_rows_count }}</div>
+    </div>
+    <div class="tri-summary-box">
+      <div class="tri-summary-label">Visible Classes</div>
+      <div class="tri-summary-value">{{ visible_classes|length }}</div>
+    </div>
+    <div class="tri-summary-box">
+      <div class="tri-summary-label">Overall Average</div>
+      <div class="tri-summary-value">{{ overall_average|floatformat:1 }}</div>
+    </div>
+  </div>
+
+  <section class="tri-card">
+    <div class="tri-card-head">
+      <h3><i class="bi bi-search"></i> Search & View</h3>
+      <span>Search window, class or exam type</span>
+    </div>
+
+    <div class="tri-card-body">
+      <div class="tri-toolbar">
+        <div>
+          <label class="tri-label">Search class / window / exam type</label>
+          <div class="tri-input-wrap">
+            <i class="bi bi-search"></i>
+            <input id="q" type="text" value="{{ q }}" placeholder="Search class / window / exam type...">
+            <span id="qCount" class="small text-muted">—</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="tri-label">Display Mode</label>
+          <div class="tri-toggle" role="tablist" aria-label="View">
+            <a id="viewCards" class="active" href="#" role="tab" aria-selected="true">
+              <i class="bi bi-grid-3x3-gap"></i> Cards
+            </a>
+            <a id="viewTable" href="#" role="tab" aria-selected="false">
+              <i class="bi bi-table"></i> Table
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tri-group-list" id="cardsWrap">
+    {% if groups %}
+      {% for g in groups %}
+      <div class="tri-card group"
+           data-window="{{ g.window_name|escape }}"
+           data-et="{{ g.exam_type|escape }}"
+           data-current="{% if g.is_current %}1{% else %}0{% endif %}">
+        <div class="tri-card-head">
+          <div class="tri-window-badges">
+            <span class="tri-window-badge tri-window-badge-et">
+              <i class="bi bi-tag"></i> {{ g.exam_type }}
+            </span>
+
+            <span class="tri-window-badge {% if g.is_current %}tri-window-badge-current{% endif %}">
+              {% if g.is_current %}
+                <i class="bi bi-dot"></i> Current •
+              {% endif %}
+              {{ g.window_name }}
+            </span>
+
+            {% if g.session_name %}
+            <span class="tri-window-badge">
+              <i class="bi bi-calendar-event"></i> {{ g.session_name }}
+            </span>
+            {% endif %}
+
+            {% if g.term_name %}
+            <span class="tri-window-badge">
+              <i class="bi bi-calendar2-week"></i> {{ g.term_name }}
+            </span>
+            {% endif %}
+          </div>
+          <span>{{ g.classes|length }} class{{ g.classes|length|pluralize }}</span>
+        </div>
+
+        <div class="tri-card-body">
+          <div class="tri-class-grid">
+            {% for r in g.classes %}
+            <a class="tri-class-card cls"
+               href="{{ r.view_url }}"
+               data-class="{{ r.class_name|escape }}">
+              <span class="tri-class-icon"><i class="bi bi-collection"></i></span>
+
+              <div>
+                <div class="tri-class-title">{{ r.class_name }}</div>
+                <div class="tri-class-meta">
+                  <i class="bi bi-people"></i> {{ r.count }} students
+                </div>
+              </div>
+
+              <div class="tri-class-avg">
+                <div class="tri-class-avg-num">{{ r.avg|floatformat:1 }}</div>
+                <div class="tri-class-avg-lbl">avg</div>
+              </div>
+
+              {% if g.is_current %}
+                <i class="tri-live-dot" aria-label="Current window"></i>
+              {% endif %}
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <section class="tri-card">
+        <div class="tri-empty">
+          <i class="bi bi-inbox me-1"></i> Nothing published yet for your visible classes.
+        </div>
+      </section>
+    {% endif %}
+  </section>
+
+  <section id="tableWrap" class="tri-card mt-2" style="display:none">
+    <div class="tri-card-head">
+      <h3><i class="bi bi-table"></i> Published Results Table</h3>
+      <span>Teacher result links stay inside teacher workspace</span>
+    </div>
+
+    <div class="tri-card-body">
+      <div class="tri-table-wrap">
+        <table class="tri-table" id="tbl">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Exam Type</th>
+              <th>Window</th>
+              <th class="text-end">Students</th>
+              <th class="text-end">Average</th>
+              <th style="width:170px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for g in groups %}
+              {% for r in g.classes %}
+              <tr data-class="{{ r.class_name|escape }}"
+                  data-window="{{ g.window_name|escape }}"
+                  data-et="{{ g.exam_type|escape }}"
+                  data-current="{% if g.is_current %}1{% else %}0{% endif %}">
+                <td>
+                  {% if g.is_current %}
+                    <span class="tri-dot tri-dot-live"></span>
+                  {% else %}
+                    <span class="tri-dot"></span>
+                  {% endif %}
+                  <strong>{{ r.class_name }}</strong>
+                </td>
+                <td>{{ g.exam_type }}</td>
+                <td>{{ g.window_name }}</td>
+                <td class="text-end">{{ r.count }}</td>
+                <td class="text-end">{{ r.avg|floatformat:1 }}</td>
+                <td class="text-end">
+                  <a class="tri-go" href="{{ r.view_url }}">
+                    <i class="bi bi-eye"></i> View Broadsheet
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {% if pending_classes %}
+  <section class="tri-card mt-2">
+    <div class="tri-card-head">
+      <h3><i class="bi bi-hourglass-split"></i> Pending in Current Window</h3>
+      <span>Continue work from the current entry window</span>
+    </div>
+
+    <div class="tri-card-body">
+      <div class="tri-pending-grid">
+        {% for s in pending_classes %}
+        <div class="tri-pending-card">
+          <div class="tri-pending-head">
+            <div class="tri-pending-title">
+              <i class="bi bi-collection me-1"></i> {{ s.class_name }}
+            </div>
+            <span class="tri-window-badge tri-window-badge-current">
+              <i class="bi bi-dot"></i> Current
+            </span>
+          </div>
+
+          <div class="p-3">
+            <div class="tri-chip-row mb-3">
+              {% if s.submitted %}
+              <span class="tri-chip"><i class="bi bi-upload"></i> {{ s.submitted }} submitted</span>
+              {% endif %}
+              {% if s.approved %}
+              <span class="tri-chip"><i class="bi bi-check2-circle"></i> {{ s.approved }} approved</span>
+              {% endif %}
+              {% if s.rejected %}
+              <span class="tri-chip"><i class="bi bi-x-octagon"></i> {{ s.rejected }} rejected</span>
+              {% endif %}
+              {% if s.draft %}
+              <span class="tri-chip"><i class="bi bi-pencil-square"></i> {{ s.draft }} draft</span>
+              {% endif %}
+            </div>
+
+            <a href="{{ s.entry_url }}" class="btn btn-primary tri-btn">
+              <i class="bi bi-box-arrow-up-right"></i> Open Entry Page
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const q = document.getElementById('q');
+  const cardsWrap = document.getElementById('cardsWrap');
+  const tableWrap = document.getElementById('tableWrap');
+  const count = document.getElementById('qCount');
+  const viewCards = document.getElementById('viewCards');
+  const viewTable = document.getElementById('viewTable');
+
+  (function orderGroups(){
+    if(!cardsWrap) return;
+    const groups = [...cardsWrap.querySelectorAll('.group')];
+    const currents = groups.filter(g => g.dataset.current === '1');
+    const others = groups.filter(g => g.dataset.current !== '1');
+    [...currents, ...others].forEach(g => cardsWrap.appendChild(g));
+  })();
+
+  (function orderTable(){
+    const tbody = document.querySelector('#tableWrap tbody');
+    if(!tbody) return;
+    const rows = [...tbody.querySelectorAll('tr')];
+    rows.sort((a,b)=>{
+      const ca = (b.dataset.current === '1') - (a.dataset.current === '1');
+      if(ca !== 0) return ca;
+      return (a.dataset.class || '').localeCompare(b.dataset.class || '');
+    }).forEach(r => tbody.appendChild(r));
+  })();
+
+  function setView(which){
+    const cardsOn = which === 'cards';
+    cardsWrap.style.display = cardsOn ? '' : 'none';
+    tableWrap.style.display = cardsOn ? 'none' : '';
+    viewCards.classList.toggle('active', cardsOn);
+    viewCards.setAttribute('aria-selected', cardsOn ? 'true' : 'false');
+    viewTable.classList.toggle('active', !cardsOn);
+    viewTable.setAttribute('aria-selected', !cardsOn ? 'true' : 'false');
+  }
+
+  viewCards?.addEventListener('click', e => {
+    e.preventDefault();
+    setView('cards');
+  });
+
+  viewTable?.addEventListener('click', e => {
+    e.preventDefault();
+    setView('table');
+  });
+
+  setView('cards');
+
+  function applyFilter(){
+    const t = (q.value || '').toLowerCase().trim();
+    let classVisible = 0;
+
+    cardsWrap?.querySelectorAll('.group').forEach(g => {
+      const win = (g.dataset.window || '').toLowerCase();
+      const et = (g.dataset.et || '').toLowerCase();
+      let any = false;
+
+      g.querySelectorAll('.cls').forEach(c => {
+        const cls = (c.dataset.class || '').toLowerCase();
+        const ok = !t || cls.includes(t) || win.includes(t) || et.includes(t);
+        c.style.display = ok ? '' : 'none';
+        if(ok){
+          any = true;
+          classVisible++;
+        }
+      });
+
+      g.style.display = any ? '' : 'none';
+    });
+
+    document.querySelectorAll('#tableWrap tbody tr').forEach(r => {
+      const cls = (r.dataset.class || '').toLowerCase();
+      const win = (r.dataset.window || '').toLowerCase();
+      const et = (r.dataset.et || '').toLowerCase();
+      const ok = !t || cls.includes(t) || win.includes(t) || et.includes(t);
+      r.style.display = ok ? '' : 'none';
+    });
+
+    count.textContent = (classVisible || 0) + ' class' + (classVisible === 1 ? '' : 'es');
+  }
+
+  q?.addEventListener('input', applyFilter);
+  applyFilter();
+})();
+</script>
+{% endblock %}

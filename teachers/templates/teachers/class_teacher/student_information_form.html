@@ -1,0 +1,884 @@
+{% extends "teachers/teacher_base.html" %}
+{% load humanize %}
+
+{% block title %}{{ student_name }} • Student Information{% endblock %}
+{% block page_title %}{{ student_name }}{% endblock %}
+{% block page_subtitle %}
+Class teacher report, behaviour grading, school calendar dates and student information form.
+{% endblock %}
+
+{% block page_actions %}
+<a href="{{ back_url|default:'#' }}" class="btn btn-outline">
+  <i class="bi bi-arrow-left me-1"></i> Back to Class List
+</a>
+<a href="{% url 'teachers:class_teacher_overview' %}" class="btn btn-primary">
+  <i class="bi bi-journal-richtext me-1"></i> Class Teacher Dashboard
+</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ctf-shell{
+    display:flex;
+    flex-direction:column;
+    gap:1rem;
+  }
+
+  .ctf-hero{
+    position:relative;
+    overflow:hidden;
+    border:1px solid var(--tr-line);
+    border-radius:24px;
+    padding:1.15rem 1.2rem;
+    background:
+      radial-gradient(circle at 8% 16%, rgba(37,99,235,.16), transparent 26%),
+      radial-gradient(circle at 88% 18%, rgba(16,185,129,.12), transparent 22%),
+      linear-gradient(135deg, rgba(37,99,235,.08), rgba(79,70,229,.05), rgba(16,185,129,.05));
+    box-shadow:var(--tr-shadow-sm);
+  }
+
+  .ctf-hero-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);
+    gap:1rem;
+    align-items:start;
+  }
+
+  .ctf-hero-title{
+    margin:0;
+    font-size:1.45rem;
+    font-weight:900;
+    line-height:1.05;
+    letter-spacing:-.02em;
+    color:var(--tr-text);
+  }
+
+  .ctf-hero-sub{
+    margin-top:.35rem;
+    color:var(--tr-muted);
+    max-width:760px;
+  }
+
+  .ctf-chip-row{
+    display:flex;
+    gap:.55rem;
+    flex-wrap:wrap;
+    margin-top:.9rem;
+  }
+
+  .ctf-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.42rem;
+    padding:.4rem .72rem;
+    border-radius:999px;
+    font-size:.82rem;
+    font-weight:800;
+    border:1px solid var(--tr-line);
+    background:rgba(148,163,184,.06);
+    color:var(--tr-text);
+  }
+
+  .ctf-chip.ok{
+    background:rgba(16,185,129,.10);
+    color:#059669;
+    border-color:rgba(16,185,129,.18);
+  }
+
+  .ctf-chip.warn{
+    background:rgba(245,158,11,.10);
+    color:#d97706;
+    border-color:rgba(245,158,11,.18);
+  }
+
+  .ctf-chip.info{
+    background:rgba(37,99,235,.10);
+    color:#2563eb;
+    border-color:rgba(37,99,235,.18);
+  }
+
+  .ctf-layout{
+    display:grid;
+    grid-template-columns:minmax(0, 1.28fr) minmax(320px, .72fr);
+    gap:1rem;
+  }
+
+  .ctf-main{
+    display:flex;
+    flex-direction:column;
+    gap:1rem;
+  }
+
+  .ctf-side{
+    display:flex;
+    flex-direction:column;
+    gap:1rem;
+  }
+
+  .ctf-card{
+    border:1px solid var(--tr-line);
+    border-radius:22px;
+    background:var(--tr-surface);
+    box-shadow:var(--tr-shadow-sm);
+    overflow:hidden;
+  }
+
+  .ctf-head{
+    padding:1rem 1.1rem;
+    border-bottom:1px solid var(--tr-line);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .ctf-title{
+    font-size:1rem;
+    font-weight:900;
+    color:var(--tr-text);
+    line-height:1.1;
+  }
+
+  .ctf-sub{
+    color:var(--tr-muted);
+    font-size:.85rem;
+    margin-top:.15rem;
+  }
+
+  .ctf-body{
+    padding:1.1rem;
+  }
+
+  .ctf-grid{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    gap:1rem;
+  }
+
+  .ctf-col-3{grid-column:span 3}
+  .ctf-col-4{grid-column:span 4}
+  .ctf-col-6{grid-column:span 6}
+  .ctf-col-12{grid-column:span 12}
+
+  .ctf-field label{
+    display:block;
+    margin-bottom:.45rem;
+    font-weight:800;
+    color:var(--tr-text);
+    font-size:.9rem;
+  }
+
+  .ctf-field input,
+  .ctf-field select,
+  .ctf-field textarea{
+    width:100%;
+    border-radius:16px !important;
+  }
+
+  .ctf-field textarea{
+    min-height:110px;
+    resize:vertical;
+  }
+
+  .ctf-help{
+    margin-top:.35rem;
+    color:var(--tr-muted);
+    font-size:.78rem;
+  }
+
+  .ctf-errors{
+    margin-top:.45rem;
+    color:#dc2626;
+    font-size:.8rem;
+    font-weight:800;
+  }
+
+  .ctf-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem;
+  }
+
+  .ctf-status{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    padding:.36rem .64rem;
+    border-radius:999px;
+    font-size:.78rem;
+    font-weight:800;
+    border:1px solid transparent;
+  }
+
+  .ctf-status.draft{
+    background:rgba(245,158,11,.10);
+    color:#d97706;
+    border-color:rgba(245,158,11,.18);
+  }
+
+  .ctf-status.submitted{
+    background:rgba(14,165,233,.10);
+    color:#0284c7;
+    border-color:rgba(14,165,233,.18);
+  }
+
+  .ctf-status.final{
+    background:rgba(16,185,129,.10);
+    color:#059669;
+    border-color:rgba(16,185,129,.18);
+  }
+
+  .ctf-panel-note{
+    border:1px dashed var(--tr-line);
+    border-radius:18px;
+    padding:.9rem 1rem;
+    background:rgba(148,163,184,.04);
+    color:var(--tr-muted);
+    font-size:.84rem;
+  }
+
+  .ctf-student-box{
+    border:1px solid var(--tr-line);
+    border-radius:18px;
+    padding:1rem;
+    background:linear-gradient(180deg, rgba(37,99,235,.05), transparent);
+  }
+
+  .ctf-student-name{
+    font-size:1.15rem;
+    font-weight:900;
+    color:var(--tr-text);
+    line-height:1.08;
+  }
+
+  .ctf-student-sub{
+    margin-top:.2rem;
+    color:var(--tr-muted);
+  }
+
+  .ctf-mini{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:.75rem;
+    margin-top:1rem;
+  }
+
+  .ctf-mini-box{
+    border:1px solid var(--tr-line);
+    border-radius:16px;
+    padding:.85rem;
+    background:rgba(148,163,184,.05);
+  }
+
+  .ctf-mini-box .lbl{
+    color:var(--tr-muted);
+    font-size:.74rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-weight:800;
+  }
+
+  .ctf-mini-box .val{
+    margin-top:.35rem;
+    color:var(--tr-text);
+    font-size:1rem;
+    font-weight:900;
+    line-height:1.1;
+  }
+
+  .ctf-list{
+    display:flex;
+    flex-direction:column;
+    gap:.65rem;
+  }
+
+  .ctf-list-item{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:.8rem;
+    padding:.75rem .82rem;
+    border:1px solid var(--tr-line);
+    border-radius:16px;
+    background:rgba(148,163,184,.05);
+  }
+
+  .ctf-list-item .left{
+    min-width:0;
+  }
+
+  .ctf-list-item .name{
+    font-weight:800;
+    color:var(--tr-text);
+    line-height:1.12;
+  }
+
+  .ctf-list-item .meta{
+    color:var(--tr-muted);
+    font-size:.82rem;
+    margin-top:.15rem;
+  }
+
+  .ctf-score{
+    font-weight:900;
+    color:var(--tr-text);
+    white-space:nowrap;
+  }
+
+  .ctf-actions{
+    display:flex;
+    gap:.7rem;
+    flex-wrap:wrap;
+    padding-top:1rem;
+    border-top:1px solid var(--tr-line);
+    margin-top:1rem;
+  }
+
+  .ctf-section-title{
+    font-size:.86rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-weight:900;
+    color:var(--tr-muted);
+    margin:0 0 .85rem;
+  }
+
+  .ctf-lock-box{
+    border:1px solid rgba(239,68,68,.18);
+    background:rgba(239,68,68,.06);
+    color:#b91c1c;
+    border-radius:16px;
+    padding:.9rem 1rem;
+    font-weight:800;
+  }
+
+  @media (max-width:1100px){
+    .ctf-layout,
+    .ctf-hero-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width:767.98px){
+    .ctf-col-3,
+    .ctf-col-4,
+    .ctf-col-6{
+      grid-column:span 12;
+    }
+    .ctf-mini{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ctf-shell">
+
+  <section class="ctf-hero">
+    <div class="ctf-hero-grid">
+      <div>
+        <h2 class="ctf-hero-title">
+          <i class="bi bi-person-vcard me-2"></i>{{ student_name }}
+        </h2>
+        <div class="ctf-hero-sub">
+          Complete behaviour grading, teacher remarks, promotion recommendation, and school calendar details for this student.
+        </div>
+
+        <div class="ctf-chip-row">
+          {% if student.registration_number %}
+            <span class="ctf-chip info">
+              <i class="bi bi-upc-scan"></i> {{ student.registration_number }}
+            </span>
+          {% endif %}
+          {% if student_class %}
+            <span class="ctf-chip">
+              <i class="bi bi-mortarboard"></i> {{ student_class.name }}
+            </span>
+          {% endif %}
+          {% if current_session %}
+            <span class="ctf-chip">
+              <i class="bi bi-calendar3"></i> {{ current_session }}
+            </span>
+          {% endif %}
+          {% if current_term %}
+            <span class="ctf-chip">
+              <i class="bi bi-diagram-3"></i> {{ current_term }}
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="ctf-badges">
+        {% with st=report.status|default:"draft" %}
+          {% if st == "submitted" %}
+            <span class="ctf-status submitted">
+              <i class="bi bi-send-check"></i> Submitted
+            </span>
+          {% elif st == "locked" or st == "approved" or st == "finalized" %}
+            <span class="ctf-status final">
+              <i class="bi bi-patch-check"></i> Finalized
+            </span>
+          {% else %}
+            <span class="ctf-status draft">
+              <i class="bi bi-pencil-square"></i> Draft
+            </span>
+          {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </section>
+
+  <div class="ctf-layout">
+
+    <div class="ctf-main">
+
+      <section class="ctf-card">
+        <div class="ctf-head">
+          <div>
+            <div class="ctf-title">Student Information Form</div>
+            <div class="ctf-sub">Fill all required ratings, dates and remarks before submitting.</div>
+          </div>
+        </div>
+
+        <div class="ctf-body">
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger mb-3">
+              {% for err in form.non_field_errors %}
+                <div>{{ err }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% for hidden in form.hidden_fields %}
+              {{ hidden }}
+            {% endfor %}
+
+            {% with st=report.status|default:"draft" %}
+              {% if st == "locked" or st == "approved" or st == "finalized" %}
+                <div class="ctf-lock-box mb-3">
+                  <i class="bi bi-lock me-2"></i>
+                  This report is finalized and can no longer be edited.
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <div class="ctf-grid">
+
+              <div class="ctf-col-12">
+                <h3 class="ctf-section-title">Behaviour / Rating Section</h3>
+              </div>
+
+              {% if form.discipline %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.discipline.id_for_label }}">Discipline</label>
+                {{ form.discipline }}
+                {% if form.discipline.help_text %}<div class="ctf-help">{{ form.discipline.help_text }}</div>{% endif %}
+                {% if form.discipline.errors %}<div class="ctf-errors">{{ form.discipline.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.punctuality %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.punctuality.id_for_label }}">Punctuality</label>
+                {{ form.punctuality }}
+                {% if form.punctuality.help_text %}<div class="ctf-help">{{ form.punctuality.help_text }}</div>{% endif %}
+                {% if form.punctuality.errors %}<div class="ctf-errors">{{ form.punctuality.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.conduct %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.conduct.id_for_label }}">Conduct</label>
+                {{ form.conduct }}
+                {% if form.conduct.help_text %}<div class="ctf-help">{{ form.conduct.help_text }}</div>{% endif %}
+                {% if form.conduct.errors %}<div class="ctf-errors">{{ form.conduct.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.academic_commitment %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.academic_commitment.id_for_label }}">Academic Commitment</label>
+                {{ form.academic_commitment }}
+                {% if form.academic_commitment.help_text %}<div class="ctf-help">{{ form.academic_commitment.help_text }}</div>{% endif %}
+                {% if form.academic_commitment.errors %}<div class="ctf-errors">{{ form.academic_commitment.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.cleanliness %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.cleanliness.id_for_label }}">Cleanliness</label>
+                {{ form.cleanliness }}
+                {% if form.cleanliness.help_text %}<div class="ctf-help">{{ form.cleanliness.help_text }}</div>{% endif %}
+                {% if form.cleanliness.errors %}<div class="ctf-errors">{{ form.cleanliness.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.participation_in_class %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.participation_in_class.id_for_label }}">Participation in Class</label>
+                {{ form.participation_in_class }}
+                {% if form.participation_in_class.help_text %}<div class="ctf-help">{{ form.participation_in_class.help_text }}</div>{% endif %}
+                {% if form.participation_in_class.errors %}<div class="ctf-errors">{{ form.participation_in_class.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.games_and_sports %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.games_and_sports.id_for_label }}">Games and Sports</label>
+                {{ form.games_and_sports }}
+                {% if form.games_and_sports.help_text %}<div class="ctf-help">{{ form.games_and_sports.help_text }}</div>{% endif %}
+                {% if form.games_and_sports.errors %}<div class="ctf-errors">{{ form.games_and_sports.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.sports %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.sports.id_for_label }}">Sports</label>
+                {{ form.sports }}
+                {% if form.sports.help_text %}<div class="ctf-help">{{ form.sports.help_text }}</div>{% endif %}
+                {% if form.sports.errors %}<div class="ctf-errors">{{ form.sports.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.club_and_service %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.club_and_service.id_for_label }}">Club / Service / Leadership</label>
+                {{ form.club_and_service }}
+                {% if form.club_and_service.help_text %}<div class="ctf-help">{{ form.club_and_service.help_text }}</div>{% endif %}
+                {% if form.club_and_service.errors %}<div class="ctf-errors">{{ form.club_and_service.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.care_of_property %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.care_of_property.id_for_label }}">Care of Property</label>
+                {{ form.care_of_property }}
+                {% if form.care_of_property.help_text %}<div class="ctf-help">{{ form.care_of_property.help_text }}</div>{% endif %}
+                {% if form.care_of_property.errors %}<div class="ctf-errors">{{ form.care_of_property.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.collaborations %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.collaborations.id_for_label }}">Collaboration</label>
+                {{ form.collaborations }}
+                {% if form.collaborations.help_text %}<div class="ctf-help">{{ form.collaborations.help_text }}</div>{% endif %}
+                {% if form.collaborations.errors %}<div class="ctf-errors">{{ form.collaborations.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.health_note %}
+              <div class="ctf-col-12 ctf-field">
+                <label for="{{ form.health_note.id_for_label }}">Health Note</label>
+                {{ form.health_note }}
+                {% if form.health_note.help_text %}<div class="ctf-help">{{ form.health_note.help_text }}</div>{% endif %}
+                {% if form.health_note.errors %}<div class="ctf-errors">{{ form.health_note.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              <div class="ctf-col-12">
+                <h3 class="ctf-section-title">School Calendar / Reporting Dates</h3>
+              </div>
+
+              {% if form.closing_date %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.closing_date.id_for_label }}">Closing Date</label>
+                {{ form.closing_date }}
+                {% if form.closing_date.help_text %}<div class="ctf-help">{{ form.closing_date.help_text }}</div>{% endif %}
+                {% if form.closing_date.errors %}<div class="ctf-errors">{{ form.closing_date.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.date_of_closing %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.date_of_closing.id_for_label }}">Closing Date</label>
+                {{ form.date_of_closing }}
+                {% if form.date_of_closing.help_text %}<div class="ctf-help">{{ form.date_of_closing.help_text }}</div>{% endif %}
+                {% if form.date_of_closing.errors %}<div class="ctf-errors">{{ form.date_of_closing.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.reopening_date %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.reopening_date.id_for_label }}">Re-opening Date</label>
+                {{ form.reopening_date }}
+                {% if form.reopening_date.help_text %}<div class="ctf-help">{{ form.reopening_date.help_text }}</div>{% endif %}
+                {% if form.reopening_date.errors %}<div class="ctf-errors">{{ form.reopening_date.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.date_of_opening %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.date_of_opening.id_for_label }}">Re-opening Date</label>
+                {{ form.date_of_opening }}
+                {% if form.date_of_opening.help_text %}<div class="ctf-help">{{ form.date_of_opening.help_text }}</div>{% endif %}
+                {% if form.date_of_opening.errors %}<div class="ctf-errors">{{ form.date_of_opening.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.next_term_begins %}
+              <div class="ctf-col-4 ctf-field">
+                <label for="{{ form.next_term_begins.id_for_label }}">Next Term Begins</label>
+                {{ form.next_term_begins }}
+                {% if form.next_term_begins.help_text %}<div class="ctf-help">{{ form.next_term_begins.help_text }}</div>{% endif %}
+                {% if form.next_term_begins.errors %}<div class="ctf-errors">{{ form.next_term_begins.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.school_calendar_note %}
+              <div class="ctf-col-12 ctf-field">
+                <label for="{{ form.school_calendar_note.id_for_label }}">Calendar Note</label>
+                {{ form.school_calendar_note }}
+                {% if form.school_calendar_note.help_text %}<div class="ctf-help">{{ form.school_calendar_note.help_text }}</div>{% endif %}
+                {% if form.school_calendar_note.errors %}<div class="ctf-errors">{{ form.school_calendar_note.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.note %}
+              <div class="ctf-col-12 ctf-field">
+                <label for="{{ form.note.id_for_label }}">Note</label>
+                {{ form.note }}
+                {% if form.note.help_text %}<div class="ctf-help">{{ form.note.help_text }}</div>{% endif %}
+                {% if form.note.errors %}<div class="ctf-errors">{{ form.note.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              <div class="ctf-col-12">
+                <h3 class="ctf-section-title">Teacher Comments / Guidance</h3>
+              </div>
+
+              {% if form.class_teacher_remark %}
+              <div class="ctf-col-12 ctf-field">
+                <label for="{{ form.class_teacher_remark.id_for_label }}">Class Teacher Remark</label>
+                {{ form.class_teacher_remark }}
+                {% if form.class_teacher_remark.help_text %}<div class="ctf-help">{{ form.class_teacher_remark.help_text }}</div>{% endif %}
+                {% if form.class_teacher_remark.errors %}<div class="ctf-errors">{{ form.class_teacher_remark.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.teacher_comments %}
+              <div class="ctf-col-12 ctf-field">
+                <label for="{{ form.teacher_comments.id_for_label }}">Teacher Comments</label>
+                {{ form.teacher_comments }}
+                {% if form.teacher_comments.help_text %}<div class="ctf-help">{{ form.teacher_comments.help_text }}</div>{% endif %}
+                {% if form.teacher_comments.errors %}<div class="ctf-errors">{{ form.teacher_comments.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.parent_guidance %}
+              <div class="ctf-col-12 ctf-field">
+                <label for="{{ form.parent_guidance.id_for_label }}">Guidance to Parent / Guardian</label>
+                {{ form.parent_guidance }}
+                {% if form.parent_guidance.help_text %}<div class="ctf-help">{{ form.parent_guidance.help_text }}</div>{% endif %}
+                {% if form.parent_guidance.errors %}<div class="ctf-errors">{{ form.parent_guidance.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.head_comments %}
+              <div class="ctf-col-12 ctf-field">
+                <label for="{{ form.head_comments.id_for_label }}">Head Comments</label>
+                {{ form.head_comments }}
+                {% if form.head_comments.help_text %}<div class="ctf-help">{{ form.head_comments.help_text }}</div>{% endif %}
+                {% if form.head_comments.errors %}<div class="ctf-errors">{{ form.head_comments.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.academic_answers %}
+              <div class="ctf-col-12 ctf-field">
+                <label for="{{ form.academic_answers.id_for_label }}">Academic Notes</label>
+                {{ form.academic_answers }}
+                {% if form.academic_answers.help_text %}<div class="ctf-help">{{ form.academic_answers.help_text }}</div>{% endif %}
+                {% if form.academic_answers.errors %}<div class="ctf-errors">{{ form.academic_answers.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.next_term_target %}
+              <div class="ctf-col-12 ctf-field">
+                <label for="{{ form.next_term_target.id_for_label }}">Target for Next Term</label>
+                {{ form.next_term_target }}
+                {% if form.next_term_target.help_text %}<div class="ctf-help">{{ form.next_term_target.help_text }}</div>{% endif %}
+                {% if form.next_term_target.errors %}<div class="ctf-errors">{{ form.next_term_target.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              <div class="ctf-col-12">
+                <h3 class="ctf-section-title">Promotion / Workflow</h3>
+              </div>
+
+              {% if form.promoted_to %}
+              <div class="ctf-col-6 ctf-field">
+                <label for="{{ form.promoted_to.id_for_label }}">Recommended / Promoted To</label>
+                {{ form.promoted_to }}
+                {% if form.promoted_to.help_text %}<div class="ctf-help">{{ form.promoted_to.help_text }}</div>{% endif %}
+                {% if form.promoted_to.errors %}<div class="ctf-errors">{{ form.promoted_to.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+              {% if form.status %}
+              <div class="ctf-col-6 ctf-field">
+                <label for="{{ form.status.id_for_label }}">Form Status</label>
+                {{ form.status }}
+                {% if form.status.help_text %}<div class="ctf-help">{{ form.status.help_text }}</div>{% endif %}
+                {% if form.status.errors %}<div class="ctf-errors">{{ form.status.errors|join:", " }}</div>{% endif %}
+              </div>
+              {% endif %}
+
+            </div>
+
+            <div class="ctf-actions">
+              {% with st=report.status|default:"draft" %}
+                {% if st != "locked" and st != "approved" and st != "finalized" %}
+                  <button type="submit" name="action" value="save" class="btn btn-outline">
+                    <i class="bi bi-save me-1"></i> Save Draft
+                  </button>
+
+                  <button type="submit" name="action" value="submit" class="btn btn-primary">
+                    <i class="bi bi-check2-circle me-1"></i> Submit
+                  </button>
+                {% else %}
+                  <span class="badge-soft danger">
+                    <i class="bi bi-lock"></i> This report is finalized
+                  </span>
+                {% endif %}
+              {% endwith %}
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="ctf-side">
+
+      <section class="ctf-card">
+        <div class="ctf-head">
+          <div>
+            <div class="ctf-title">Student Snapshot</div>
+            <div class="ctf-sub">Quick academic and reporting context.</div>
+          </div>
+        </div>
+
+        <div class="ctf-body">
+          <div class="ctf-student-box">
+            <div class="ctf-student-name">{{ student_name }}</div>
+            <div class="ctf-student-sub">{{ student_class.name }}</div>
+
+            <div class="ctf-mini">
+              <div class="ctf-mini-box">
+                <div class="lbl">Session</div>
+                <div class="val">{{ current_session|default:"—" }}</div>
+              </div>
+              <div class="ctf-mini-box">
+                <div class="lbl">Term</div>
+                <div class="val">{{ current_term|default:"—" }}</div>
+              </div>
+              <div class="ctf-mini-box">
+                <div class="lbl">Average</div>
+                <div class="val">{{ result_snapshot.average|default:"0.00" }}</div>
+              </div>
+              <div class="ctf-mini-box">
+                <div class="lbl">Letter</div>
+                <div class="val">{{ result_snapshot.letter|default:"—" }}</div>
+              </div>
+              <div class="ctf-mini-box">
+                <div class="lbl">Position</div>
+                <div class="val">{{ result_snapshot.position|default:"—" }}</div>
+              </div>
+              <div class="ctf-mini-box">
+                <div class="lbl">Window</div>
+                <div class="val">{{ report.exam_window.name|default:"—" }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ctf-card">
+        <div class="ctf-head">
+          <div>
+            <div class="ctf-title">Report Meta</div>
+            <div class="ctf-sub">Tracking and workflow information.</div>
+          </div>
+        </div>
+
+        <div class="ctf-body">
+          <div class="ctf-list">
+            <div class="ctf-list-item">
+              <div class="left">
+                <div class="name">Current Status</div>
+                <div class="meta">Workflow stage for this report</div>
+              </div>
+              <div class="ctf-score">{{ report.status|default:"draft"|title }}</div>
+            </div>
+
+            <div class="ctf-list-item">
+              <div class="left">
+                <div class="name">Last Updated</div>
+                <div class="meta">Most recent save time</div>
+              </div>
+              <div class="ctf-score">{{ report.updated_at|naturaltime|default:"—" }}</div>
+            </div>
+
+            {% if report.submitted_at %}
+            <div class="ctf-list-item">
+              <div class="left">
+                <div class="name">Submitted At</div>
+                <div class="meta">When teacher submitted the report</div>
+              </div>
+              <div class="ctf-score">{{ report.submitted_at|date:"d M Y H:i" }}</div>
+            </div>
+            {% endif %}
+
+            {% if report.locked_at %}
+            <div class="ctf-list-item">
+              <div class="left">
+                <div class="name">Finalized At</div>
+                <div class="meta">When this report was locked/finalized</div>
+              </div>
+              <div class="ctf-score">{{ report.locked_at|date:"d M Y H:i" }}</div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <section class="ctf-card">
+        <div class="ctf-head">
+          <div>
+            <div class="ctf-title">Subject Summary</div>
+            <div class="ctf-sub">Latest available result snapshot for this student.</div>
+          </div>
+        </div>
+
+        <div class="ctf-body">
+          {% if result_snapshot.subjects %}
+            <div class="ctf-list">
+              {% for row in result_snapshot.subjects %}
+              <div class="ctf-list-item">
+                <div class="left">
+                  <div class="name">{{ row.subject.name }}</div>
+                  <div class="meta">Letter: {{ row.letter|default:"—" }}</div>
+                </div>
+                <div class="ctf-score">{{ row.score }}</div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="ctf-panel-note">
+              <i class="bi bi-info-circle me-1"></i>
+              No subject snapshot found yet for this student.
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+    </aside>
+
+  </div>
+</div>
+{% endblock %}

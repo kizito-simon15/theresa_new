@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Library • Update Book{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container-md mt-3">
+
+  <div class="hdr-grad d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2>📕 Update Book</h2>
+    <a href="{% url 'view_available_books' %}" class="btn btn-ghost btn-pill">List</a>
+  </div>
+
+  <form method="post" class="card mt-3 row g-3">
+    {% csrf_token %}
+    {% include "partials/form_errors.html" with form=form %}
+
+    <div class="col-md-6"><label class="form-label fw-semibold">Name</label>{{ form.book_name }}</div>
+    <div class="col-md-3"><label class="form-label fw-semibold">Qty</label>{{ form.quantity }}</div>
+    <div class="col-md-3"><label class="form-label fw-semibold">Category</label>{{ form.category }}</div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Author</label>{{ form.author }}</div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Date bought</label>{{ form.date_buyed }}</div>
+    <div class="col-12"><label class="form-label fw-semibold">Description</label>{{ form.description }}</div>
+    <div class="col-12"><label class="form-label fw-semibold">Class</label>{{ form.class }}</div>
+
+    <div class="col-12 text-center mt-3">
+      <button type="submit" class="btn btn-success btn-pill px-4">Update</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,805 @@
+{% extends "academic/base.html" %}
+{% load static %}
+
+{% block title %}Teaching Assignments{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .atl-shell{
+    --atl-text:#0f172a;
+    --atl-muted:#64748b;
+    --atl-line:#e2e8f0;
+    --atl-soft:#f8fafc;
+    --atl-soft-blue:#eef2ff;
+    --atl-soft-green:#ecfdf5;
+    --atl-soft-orange:#fff7ed;
+    --atl-soft-red:#fef2f2;
+    --atl-blue:#1d4ed8;
+    --atl-indigo:#4338ca;
+    --atl-cyan:#0891b2;
+    --atl-green:#15803d;
+    --atl-orange:#c2410c;
+    --atl-red:#b91c1c;
+    --atl-shadow:0 12px 28px rgba(15,23,42,.06);
+    --atl-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--atl-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .atl-shell{
+    --atl-text:#e5e7eb;
+    --atl-muted:#94a3b8;
+    --atl-line:rgba(255,255,255,.10);
+    --atl-soft:#111827;
+    --atl-soft-blue:#172036;
+    --atl-soft-green:#0f1f17;
+    --atl-soft-orange:#26180f;
+    --atl-soft-red:#261313;
+    --atl-shadow:0 16px 34px rgba(0,0,0,.28);
+    --atl-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .atl-btn{
+    border-radius:999px !important;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+  }
+
+  .atl-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--atl-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+    color:#fff;
+    padding:16px 18px;
+    margin-bottom:10px;
+  }
+
+  .atl-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .atl-hero-title{
+    font-size:22px;
+    font-weight:800;
+    line-height:1.1;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .atl-hero-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .atl-hero-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .atl-hero-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    font-size:10px;
+    font-weight:800;
+    border-radius:999px;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(8px);
+  }
+
+  .atl-hero-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .atl-hero-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.5rem .85rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.4rem;
+  }
+
+  .atl-hero-btn-soft{
+    color:#eff6ff !important;
+    border:1px solid rgba(255,255,255,.22) !important;
+    background:rgba(255,255,255,.08) !important;
+  }
+
+  .atl-hero-btn-blue{
+    color:#fff !important;
+    border:none !important;
+    background:linear-gradient(135deg,#2563eb,#3b82f6) !important;
+  }
+
+  .atl-hero-btn-green{
+    color:#fff !important;
+    border:none !important;
+    background:linear-gradient(135deg,#22c55e,#16a34a) !important;
+  }
+
+  .atl-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .atl-summary-box{
+    border:1px solid var(--atl-line);
+    background:var(--atl-soft);
+    padding:10px 12px;
+    border-radius:12px;
+    min-height:72px;
+    box-shadow:var(--atl-shadow);
+  }
+
+  .atl-summary-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--atl-muted);
+    text-transform:uppercase;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .atl-summary-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--atl-text);
+    line-height:1.15;
+  }
+
+  .atl-card{
+    border:1px solid var(--atl-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--atl-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .atl-card{
+    background:#0f172a;
+  }
+
+  .atl-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:11px 14px;
+    border-bottom:1px solid var(--atl-line);
+    background:var(--atl-soft);
+  }
+
+  .atl-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--atl-text);
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .atl-card-head span{
+    font-size:10px;
+    color:var(--atl-muted);
+    font-weight:700;
+  }
+
+  .atl-card-body{
+    padding:12px;
+  }
+
+  .atl-filter-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr)) minmax(240px,1fr) auto auto;
+    gap:10px;
+    align-items:end;
+  }
+
+  .atl-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--atl-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .atl-field input,
+  .atl-field select{
+    width:100%;
+    border:1px solid var(--atl-line) !important;
+    background:#fff !important;
+    color:var(--atl-text) !important;
+    border-radius:12px !important;
+    min-height:42px !important;
+    padding:.55rem .8rem !important;
+    box-shadow:none !important;
+    outline:none !important;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  html[data-theme="dark"] .atl-field input,
+  html[data-theme="dark"] .atl-field select{
+    background:#111827 !important;
+  }
+
+  .atl-icon-input{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid var(--atl-line);
+    background:#fff;
+    border-radius:12px;
+    min-height:42px;
+    padding:0 12px;
+  }
+
+  html[data-theme="dark"] .atl-icon-input{
+    background:#111827;
+  }
+
+  .atl-icon-input input{
+    border:none !important;
+    outline:none !important;
+    box-shadow:none !important;
+    background:transparent !important;
+    color:var(--atl-text) !important;
+    width:100%;
+    min-height:40px;
+    padding:0 !important;
+  }
+
+  .atl-table-wrap{
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .atl-table{
+    width:100%;
+    min-width:980px;
+    border-collapse:separate;
+    border-spacing:0;
+  }
+
+  .atl-table thead th{
+    background:var(--atl-soft);
+    border-bottom:1px solid var(--atl-line);
+    padding:10px 12px;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--atl-muted);
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .atl-table tbody td{
+    border-bottom:1px solid var(--atl-line);
+    padding:12px;
+    vertical-align:top;
+    color:var(--atl-text);
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .atl-table tbody td{
+    background:#0f172a;
+  }
+
+  .atl-table tbody tr:hover td{
+    background:#f8fbff;
+  }
+
+  html[data-theme="dark"] .atl-table tbody tr:hover td{
+    background:#111827;
+  }
+
+  .atl-staff-name{
+    font-weight:800;
+    color:var(--atl-text);
+    margin-bottom:2px;
+  }
+
+  .atl-user-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:3px 8px;
+    border-radius:999px;
+    background:var(--atl-soft-blue);
+    color:var(--atl-blue);
+    border:1px solid #bfdbfe;
+    font-size:10px;
+    font-weight:800;
+  }
+
+  .atl-class-block{
+    padding:10px;
+    border:1px solid var(--atl-line);
+    border-radius:12px;
+    background:var(--atl-soft);
+    margin-bottom:8px;
+  }
+
+  .atl-class-title{
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+    font-size:12px;
+    font-weight:800;
+    color:var(--atl-text);
+    margin-bottom:8px;
+  }
+
+  .atl-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+
+  .atl-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 9px;
+    border-radius:999px;
+    border:1px solid var(--atl-line);
+    background:#fff;
+    color:var(--atl-text);
+    font-size:11px;
+    font-weight:700;
+  }
+
+  html[data-theme="dark"] .atl-chip{
+    background:#111827;
+  }
+
+  .atl-chip-active{
+    background:var(--atl-soft-green);
+    border-color:#bbf7d0;
+    color:var(--atl-green);
+  }
+
+  .atl-chip-inactive{
+    background:var(--atl-soft-red);
+    border-color:#fecaca;
+    color:var(--atl-red);
+  }
+
+  .atl-delete-link{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:22px;
+    height:22px;
+    border-radius:999px;
+    text-decoration:none;
+    background:rgba(185,28,28,.08);
+    color:var(--atl-red);
+  }
+
+  .atl-action-row{
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .atl-link-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    padding:6px 10px;
+    border-radius:999px;
+    text-decoration:none;
+    font-size:11px;
+    font-weight:800;
+    border:1px solid var(--atl-line);
+    color:var(--atl-text);
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .atl-link-btn{
+    background:#111827;
+  }
+
+  .atl-empty{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px;
+    border:1px dashed var(--atl-line);
+    border-radius:12px;
+    color:var(--atl-muted);
+    background:var(--atl-soft);
+  }
+
+  @media (max-width: 1200px){
+    .atl-summary-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .atl-filter-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 640px){
+    .atl-summary-grid,
+    .atl-filter-grid{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 atl-shell">
+
+  <section class="atl-hero">
+    <div class="atl-hero-row">
+      <div>
+        <h1 class="atl-hero-title">
+          <i class="bi bi-diagram-2 me-1"></i> TEACHING ASSIGNMENTS
+        </h1>
+        <p class="atl-hero-sub">
+          One row per staff member • classes grouped • subjects shown as chips
+        </p>
+
+        <div class="atl-hero-chip-row">
+          <span class="atl-hero-chip">
+            <i class="bi bi-people"></i>
+            Staff groups: <strong id="heroVisibleCount">—</strong>
+          </span>
+          <span class="atl-hero-chip">
+            <i class="bi bi-mortarboard"></i>
+            Classes: <strong>{{ classes|length }}</strong>
+          </span>
+          <span class="atl-hero-chip">
+            <i class="bi bi-journal-bookmark"></i>
+            Subjects: <strong>{{ subjects|length }}</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="atl-hero-actions">
+        <a class="btn atl-hero-btn atl-hero-btn-soft" href="{% url 'academic:manage-home' %}">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+        <a class="btn atl-hero-btn atl-hero-btn-blue" href="{% url 'academic:assign-bulk' %}">
+          <i class="bi bi-list-check"></i> Bulk add
+        </a>
+        <a class="btn atl-hero-btn atl-hero-btn-green" href="{% url 'academic:assign-create' %}">
+          <i class="bi bi-plus-circle"></i> New assignment
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="atl-summary-grid">
+    <div class="atl-summary-box">
+      <div class="atl-summary-label">Assignments</div>
+      <div class="atl-summary-value">{{ assignments|length }}</div>
+    </div>
+    <div class="atl-summary-box">
+      <div class="atl-summary-label">Classes</div>
+      <div class="atl-summary-value">{{ classes|length }}</div>
+    </div>
+    <div class="atl-summary-box">
+      <div class="atl-summary-label">Subjects</div>
+      <div class="atl-summary-value">{{ subjects|length }}</div>
+    </div>
+    <div class="atl-summary-box">
+      <div class="atl-summary-label">Visible staff</div>
+      <div class="atl-summary-value" id="visCount">—</div>
+    </div>
+  </div>
+
+  <section class="atl-card">
+    <div class="atl-card-head">
+      <h3><i class="bi bi-funnel"></i> Filters & Search</h3>
+      <span>Use server filters and quick client search together</span>
+    </div>
+    <div class="atl-card-body">
+      <form method="get" id="flt">
+        <div class="atl-filter-grid">
+          <div class="atl-field">
+            <label class="atl-label" for="fltClass">Class</label>
+            <select name="class" id="fltClass">
+              <option value="">All classes</option>
+              {% for c in classes %}
+                <option value="{{ c.id }}" {% if request.GET.class == c.id|stringformat:'s' %}selected{% endif %}>
+                  {{ c.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="atl-field">
+            <label class="atl-label" for="fltSubject">Subject</label>
+            <select name="subject" id="fltSubject">
+              <option value="">All subjects</option>
+              {% for s in subjects %}
+                <option value="{{ s.id }}" {% if request.GET.subject == s.id|stringformat:'s' %}selected{% endif %}>
+                  {{ s.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="atl-field">
+            <label class="atl-label" for="fltActive">Active</label>
+            <select name="active" id="fltActive">
+              <option value="">All</option>
+              <option value="true" {% if request.GET.active == 'true' %}selected{% endif %}>Active</option>
+              <option value="false" {% if request.GET.active == 'false' %}selected{% endif %}>Inactive</option>
+            </select>
+          </div>
+
+          <div class="atl-field">
+            <label class="atl-label" for="q">Quick search</label>
+            <div class="atl-icon-input">
+              <i class="bi bi-search"></i>
+              <input type="search"
+                     id="q"
+                     placeholder="Search staff / user / class / subject..."
+                     autocomplete="off"
+                     aria-label="Quick search">
+            </div>
+          </div>
+
+          <div>
+            <button class="btn btn-outline-primary atl-btn w-100" type="submit">
+              <i class="bi bi-funnel"></i> Server filter
+            </button>
+          </div>
+
+          <div>
+            <a class="btn btn-outline-secondary atl-btn w-100" href="{% url 'academic:assign-list' %}">
+              <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="atl-card">
+    <div class="atl-card-head">
+      <h3><i class="bi bi-table"></i> All Assignments</h3>
+      <span>Grouped by staff, then class, then subject</span>
+    </div>
+
+    <div class="atl-card-body">
+      <div class="atl-table-wrap">
+        <table class="atl-table">
+          <thead>
+            <tr>
+              <th>Staff</th>
+              <th>User</th>
+              <th>Classes & Subjects</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="rows">
+            {% regroup assignments by staff as by_staff %}
+            {% for sgrp in by_staff %}
+              {% with a0=sgrp.list.0 %}
+              <tr class="staff-row"
+                  data-staff="{{ sgrp.grouper|escape }}"
+                  data-user="{% if a0.user %}{{ a0.user.username|escape }}{% else %}-{% endif %}"
+                  data-classes="{% for a in sgrp.list %}{{ a.student_class.name|escape }} {% endfor %}"
+                  data-subjects="{% for a in sgrp.list %}{{ a.subject.name|escape }} {% endfor %}">
+                <td>
+                  <div class="atl-staff-name">{{ sgrp.grouper }}</div>
+                </td>
+
+                <td>
+                  {% if a0.user %}
+                    <span class="atl-user-tag">
+                      <i class="bi bi-person-circle"></i> {{ a0.user.username }}
+                    </span>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+
+                <td>
+                  {% regroup sgrp.list by student_class as by_class %}
+                  {% for cgrp in by_class %}
+                    <div class="atl-class-block">
+                      <div class="atl-class-title">
+                        <i class="bi bi-mortarboard"></i> {{ cgrp.grouper.name }}
+                      </div>
+
+                      <div class="atl-chip-row">
+                        {% for a in cgrp.list %}
+                          <span class="atl-chip {% if a.active %}atl-chip-active{% else %}atl-chip-inactive{% endif %}">
+                            {% if a.active %}
+                              <i class="bi bi-check2-circle"></i>
+                            {% else %}
+                              <i class="bi bi-slash-circle"></i>
+                            {% endif %}
+                            {{ a.subject.name }}
+
+                            <a href="{% url 'academic:assign-delete' a.id %}"
+                               class="atl-delete-link"
+                               title="Delete {{ a.subject.name }} ({{ cgrp.grouper.name }})"
+                               onclick="return confirm('Delete assignment for &quot;{{ a.subject.name|escapejs }}&quot; in {{ cgrp.grouper.name|escapejs }}?');">
+                              <i class="bi bi-trash3-fill"></i>
+                            </a>
+                          </span>
+                        {% endfor %}
+                      </div>
+                    </div>
+                  {% endfor %}
+                </td>
+
+                <td class="text-end">
+                  <div class="atl-action-row">
+                    <a class="atl-link-btn" href="{% url 'academic:assign-create' %}">
+                      <i class="bi bi-plus-circle"></i> Add
+                    </a>
+                    <a class="atl-link-btn" href="{% url 'academic:assign-bulk' %}">
+                      <i class="bi bi-list-check"></i> Bulk add
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% endwith %}
+            {% empty %}
+              <tr>
+                <td colspan="4">
+                  <div class="atl-empty">
+                    <i class="bi bi-inbox"></i>
+                    <div>
+                      <div class="fw-bold">No assignments yet</div>
+                      <div class="small">Create the first teaching assignment to get started.</div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div id="noResults" class="atl-card" style="display:none">
+    <div class="atl-card-body">
+      <div class="atl-empty">
+        <i class="bi bi-search"></i>
+        <div>
+          <div class="fw-bold">No matching staff</div>
+          <div class="small">Try clearing quick search or adjusting filters.</div>
+        </div>
+        <div class="ms-auto d-flex gap-2 flex-wrap">
+          <a class="btn btn-outline-secondary atl-btn" href="{% url 'academic:assign-list' %}">
+            <i class="bi bi-arrow-counterclockwise"></i> Reset
+          </a>
+          <a class="btn btn-primary atl-btn" href="{% url 'academic:assign-create' %}">
+            <i class="bi bi-plus-circle"></i> New
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const $ = (s, ctx=document)=>ctx.querySelector(s);
+  const $$ = (s, ctx=document)=>Array.from(ctx.querySelectorAll(s));
+
+  const q         = $('#q');
+  const selClass  = $('#fltClass');
+  const selSubj   = $('#fltSubject');
+  const selActive = $('#fltActive');
+
+  const rows      = $$('#rows tr.staff-row');
+  const visCount  = $('#visCount');
+  const heroCount = $('#heroVisibleCount');
+  const noRes     = $('#noResults');
+
+  q?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') e.preventDefault();
+  });
+
+  const show = (el, on) => {
+    if (!el) return;
+    el.style.display = on ? '' : 'none';
+  };
+
+  function rowHasActive(row, wantActive){
+    const chips = row.querySelectorAll('[class*="atl-chip-"]');
+    for (const c of chips){
+      const isActive = c.classList.contains('atl-chip-active');
+      if (isActive === wantActive) return true;
+    }
+    return false;
+  }
+
+  function filter(){
+    const needle     = (q?.value || '').toLowerCase().trim();
+    const className  = selClass?.selectedIndex > 0 ? selClass.options[selClass.selectedIndex].text.toLowerCase() : '';
+    const subjName   = selSubj?.selectedIndex > 0 ? selSubj.options[selSubj.selectedIndex].text.toLowerCase() : '';
+    const activePref = selActive?.value || '';
+
+    let visible = 0;
+
+    rows.forEach(r => {
+      const hay = (
+        (r.dataset.staff || '') + ' ' +
+        (r.dataset.user || '') + ' ' +
+        (r.dataset.classes || '') + ' ' +
+        (r.dataset.subjects || '')
+      ).toLowerCase();
+
+      let ok = !needle || hay.includes(needle);
+
+      if (ok && className) ok = (r.dataset.classes || '').toLowerCase().includes(className);
+      if (ok && subjName) ok = (r.dataset.subjects || '').toLowerCase().includes(subjName);
+      if (ok && activePref === 'true') ok = rowHasActive(r, true);
+      if (ok && activePref === 'false') ok = rowHasActive(r, false);
+
+      show(r, ok);
+      if (ok) visible++;
+    });
+
+    if (visCount) visCount.textContent = visible;
+    if (heroCount) heroCount.textContent = visible;
+    show(noRes, visible === 0);
+  }
+
+  const deb = (fn, ms=120) => {
+    let t;
+    return (...a) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...a), ms);
+    };
+  };
+
+  const run = deb(filter, 120);
+
+  q?.addEventListener('input', run);
+  selClass?.addEventListener('change', run);
+  selSubj?.addEventListener('change', run);
+  selActive?.addEventListener('change', run);
+
+  filter();
+})();
+</script>
+{% endblock %}

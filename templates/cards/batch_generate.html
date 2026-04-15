@@ -1,0 +1,510 @@
+{# templates/cards/batch_generate.html #}
+{% extends "base.html" %}
+
+{% block title %}Generate Cards • {{ batch.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --gen-primary:#1e3a8a;
+  --gen-accent:#d97706;
+  --gen-success:#16a34a;
+  --gen-warning:#eab308;
+  --gen-muted:#6b7280;
+  --gen-muted-soft:#9ca3af;
+  --gen-border:#e5e7eb;
+  --gen-bg:#f3f4f6;
+  --gen-card-bg:#ffffff;
+  --gen-shadow-soft:0 10px 25px rgba(15,23,42,.12);
+}
+
+/* PAGE WIDTH – wider so it uses most of the viewport */
+.gen-page{
+  width:100%;
+  max-width:1200px;          /* was 960px */
+  margin:0 auto;
+  padding:0 1.25rem;         /* small horizontal breathing room */
+}
+
+/* HERO */
+.gen-hero{
+  background:linear-gradient(135deg,var(--gen-primary),var(--gen-accent));
+  color:#fff;
+  border-radius:0 0 18px 18px;
+  padding:1.1rem 1.4rem 1rem;
+  box-shadow:0 12px 30px rgba(15,23,42,.28);
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:.75rem;
+}
+.gen-hero-title{
+  font-size:clamp(1.4rem,4vw,1.8rem);
+  font-weight:700;
+  margin-bottom:.15rem;
+}
+.gen-hero-sub{
+  font-size:.86rem;
+  opacity:.94;
+}
+.gen-hero-badge{
+  border-radius:999px;
+  padding:.25rem .7rem;
+  background:rgba(15,23,42,.18);
+  font-size:.75rem;
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+}
+
+/* KPI STRIP */
+.gen-kpi-section{
+  background:#f9fafb;
+  padding:1rem 0 1.1rem;
+}
+.gen-kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:.9rem;
+}
+.gen-kpi-card{
+  background:#ffffff;
+  border-radius:15px;
+  padding:.85rem 1.1rem;
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+  box-shadow:0 6px 18px rgba(15,23,42,.08);
+  border:1px solid var(--gen-border);
+}
+.gen-kpi-icon{
+  width:40px;
+  height:40px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.25rem;
+  background:#eff6ff;
+}
+.gen-kpi-body{flex:1;min-width:0;}
+.gen-kpi-label{
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--gen-muted);
+}
+.gen-kpi-value{
+  font-size:1.4rem;
+  font-weight:800;
+  color:#111827;
+}
+.gen-kpi-sub{
+  font-size:.78rem;
+  color:var(--gen-muted-soft);
+}
+.gen-kpi-progress{
+  margin-top:.3rem;
+  border-radius:999px;
+  height:.4rem;
+  background:#e5e7eb;
+  overflow:hidden;
+}
+.gen-kpi-progress-bar{
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#22c55e,#38bdf8);
+}
+
+/* MAIN CARD */
+.gen-card{
+  background:var(--gen-card-bg);
+  border-radius:18px;
+  box-shadow:var(--gen-shadow-soft);
+  border:1px solid var(--gen-border);
+  padding:1rem 1.4rem 1.1rem;
+}
+.gen-card-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:.7rem;
+  margin-bottom:.8rem;
+}
+.gen-card-title{
+  font-size:.8rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  color:var(--gen-muted-soft);
+  font-weight:700;
+}
+.gen-card-sub{
+  font-size:.8rem;
+  color:var(--gen-muted);
+}
+
+.gen-pill{
+  border-radius:999px;
+  padding:.18rem .7rem;
+  font-size:.75rem;
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  background:#eff6ff;
+  border:1px solid #bfdbfe;
+  color:var(--gen-primary);
+}
+
+/* layout */
+.gen-row{
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);
+  gap:1rem;
+}
+@media(max-width:768px){
+  .gen-row{grid-template-columns:1fr;}
+}
+
+/* switches side */
+.gen-switch-block{
+  margin-bottom:.55rem;
+}
+.gen-switch-label{
+  font-size:.8rem;
+  font-weight:600;
+}
+.gen-switch-help{
+  font-size:.76rem;
+  color:var(--gen-muted-soft);
+}
+
+/* select side */
+.gen-select-label{
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--gen-muted);
+  font-weight:600;
+  margin-bottom:.15rem;
+}
+.gen-select-toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.5rem;
+  margin-bottom:.25rem;
+  flex-wrap:wrap;
+}
+.gen-select-tools{
+  display:flex;
+  gap:.4rem;
+  flex-wrap:wrap;
+}
+.gen-small-btn{
+  border-radius:999px;
+  border:1px solid var(--gen-border);
+  background:#f9fafb;
+  font-size:.75rem;
+  padding:.15rem .55rem;
+  color:var(--gen-muted);
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+}
+.gen-small-btn:hover{
+  background:#e5e7eb;
+  color:#111827;
+}
+.gen-select-progress{
+  font-size:.75rem;
+  color:var(--gen-muted-soft);
+}
+.gen-select-progress strong{
+  color:#111827;
+}
+
+.gen-select-box select{
+  width:100%;
+  min-height:230px;
+  font-size:.8rem;
+  border-radius:12px;
+  border:1px solid var(--gen-border);
+  padding:.4rem .6rem;
+}
+
+/* footer */
+.gen-footer{
+  margin-top:.8rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.75rem;
+  flex-wrap:wrap;
+}
+.gen-footer-note{
+  font-size:.75rem;
+  color:var(--gen-muted-soft);
+}
+.gen-btn-primary{
+  border-radius:25px;
+  font-weight:600;
+  background:var(--gen-primary);
+  border:none;
+  color:#fff;
+  font-size:.85rem;
+  padding:.55rem 1.5rem;
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  box-shadow:0 10px 25px rgba(37,99,235,.35);
+  transition:background .18s,transform .18s,box-shadow .18s;
+}
+.gen-btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 14px 30px rgba(15,23,42,.2);
+  filter:brightness(1.03);
+}
+</style>
+{% endblock extra_css %}
+
+{% block content %}
+<div class="gen-page py-3 py-md-4">
+
+  {# HERO #}
+  <div class="gen-hero mb-3">
+    <div>
+      <div class="gen-hero-title">Generate result cards</div>
+      <div class="gen-hero-sub">
+        {{ batch.session }} • {{ batch.term }} • {{ batch.student_class }} • {{ batch.exam_type }}
+      </div>
+      <div class="mt-1">
+        <span class="gen-hero-badge">
+          <i class="bi bi-layout-text-sidebar-reverse"></i>
+          Template: {{ batch.template.name }}
+        </span>
+      </div>
+    </div>
+    <div class="text-end">
+      <a href="{% url 'result:card-batch-detail' batch.pk %}"
+         class="btn btn-sm btn-outline-light rounded-pill">
+        <i class="bi bi-arrow-left me-1"></i> Back to batch
+      </a>
+    </div>
+  </div>
+
+  {# KPIs #}
+  <div class="gen-kpi-section mb-2">
+    <div class="gen-kpi-grid">
+      <div class="gen-kpi-card">
+        <div class="gen-kpi-icon">👨‍🎓</div>
+        <div class="gen-kpi-body">
+          <div class="gen-kpi-label">Total students</div>
+          <div class="gen-kpi-value">{{ total_students|default:0 }}</div>
+          <div class="gen-kpi-sub">In this class and batch</div>
+        </div>
+      </div>
+      <div class="gen-kpi-card">
+        <div class="gen-kpi-icon">📄</div>
+        <div class="gen-kpi-body">
+          <div class="gen-kpi-label">Already have cards</div>
+          <div class="gen-kpi-value text-success">{{ generated_students|default:0 }}</div>
+          <div class="gen-kpi-progress">
+            <div class="gen-kpi-progress-bar"
+                 style="width:{% if total_students %}{% widthratio generated_students total_students 100 %}{% else %}0{% endif %}%;"></div>
+          </div>
+          <div class="gen-kpi-sub">
+            {% if total_students %}
+              {% widthratio generated_students total_students 100 %}% of students
+            {% else %}
+              0% of students
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="gen-kpi-card">
+        <div class="gen-kpi-icon">🕒</div>
+        <div class="gen-kpi-body">
+          <div class="gen-kpi-label">No card yet</div>
+          <div class="gen-kpi-value text-warning">{{ remaining_students|default:0 }}</div>
+          <div class="gen-kpi-sub">
+            The selection list below shows only these students.
+          </div>
+        </div>
+      </div>
+      <div class="gen-kpi-card">
+        <div class="gen-kpi-icon">✅</div>
+        <div class="gen-kpi-body">
+          <div class="gen-kpi-label">Selected now</div>
+          <div class="gen-kpi-value">
+            <span id="gen-selected-count">0</span>
+          </div>
+          <div class="gen-kpi-sub">
+            Out of {{ remaining_students|default:0 }} students without a card
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# MAIN FORM #}
+  <div class="gen-card">
+    <div class="gen-card-header">
+      <div>
+        <div class="gen-card-title">Generation options</div>
+        <div class="gen-card-sub">
+          New cards will be linked to <code>ResultAggregate</code> and
+          <code>StudentInfos</code> records will be created automatically when missing.
+        </div>
+      </div>
+      <div>
+        <span class="gen-pill">
+          <i class="bi bi-shield-check"></i>
+          System keeps data safe
+        </span>
+      </div>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger small mb-3">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="gen-row">
+        {# LEFT: switches #}
+        <div>
+          <div class="gen-switch-block mb-3">
+            <div class="form-check form-switch mb-1">
+              {{ form.include_existing }}
+              <label class="form-check-label gen-switch-label">
+                {{ form.include_existing.label }}
+              </label>
+            </div>
+            <div class="gen-switch-help">
+              When off, students who already have a card
+              <strong>will be skipped</strong>. Turn it on if you want to update existing cards.
+            </div>
+          </div>
+
+          <div class="gen-switch-block mb-3">
+            <div class="form-check form-switch mb-1">
+              {{ form.include_printed }}
+              <label class="form-check-label gen-switch-label">
+                {{ form.include_printed.label }}
+              </label>
+            </div>
+            <div class="gen-switch-help">
+              When off, cards that are already <strong>marked as printed</strong>
+              will not be touched.
+            </div>
+          </div>
+
+          <div class="gen-switch-block">
+            <div class="form-check form-switch mb-1">
+              {{ form.overwrite_snapshots }}
+              <label class="form-check-label gen-switch-label">
+                {{ form.overwrite_snapshots.label }}
+              </label>
+            </div>
+            <div class="gen-switch-help">
+              When on, averages and class positions will be refreshed
+              from the latest stored aggregates.
+            </div>
+          </div>
+        </div>
+
+        {# RIGHT: select box + tools #}
+        <div>
+          <label class="gen-select-label">
+            {{ form.only_for_students.label }}
+          </label>
+
+          <div class="gen-select-toolbar">
+            <div class="gen-select-tools">
+              <button id="gen-select-all" class="gen-small-btn">
+                <i class="bi bi-check2-all"></i> Select all remaining
+              </button>
+              <button id="gen-clear-all" class="gen-small-btn">
+                <i class="bi bi-x-circle"></i> Clear selection
+              </button>
+            </div>
+            <div class="gen-select-progress">
+              Remaining without card:
+              <strong>{{ remaining_students|default:0 }}</strong>
+            </div>
+          </div>
+
+          <div class="gen-select-box mb-1">
+            {{ form.only_for_students }}
+          </div>
+
+          <div class="form-text small text-muted">
+            <strong>Tip:</strong> The list shows <u>only students who do not yet
+            have a card in this batch</u>.  
+            If you leave this box empty, the system will use all students in the class
+            (according to the options on the left).
+          </div>
+          {% for err in form.only_for_students.errors %}
+            <div class="text-danger small mt-1">{{ err }}</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="gen-footer mt-3">
+        <div class="gen-footer-note">
+          <code>StudentInfos</code> records will be created automatically
+          whenever they are missing for a student.
+        </div>
+        <div>
+          <button type="submit" class="gen-btn-primary">
+            <i class="bi bi-stars"></i>
+            Run generation
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const selectEl = document.getElementById("id_only_for_students");
+  const selectedSpan = document.getElementById("gen-selected-count");
+  const btnAll = document.getElementById("gen-select-all");
+  const btnClear = document.getElementById("gen-clear-all");
+
+  function updateCount() {
+    if (!selectEl || !selectedSpan) return;
+    const count = Array.from(selectEl.options).filter(o => o.selected).length;
+    selectedSpan.textContent = count;
+  }
+
+  if (selectEl) {
+    selectEl.addEventListener("change", updateCount);
+    // initialise count
+    updateCount();
+  }
+
+  if (btnAll && selectEl) {
+    btnAll.addEventListener("click", function (e) {
+      e.preventDefault();
+      Array.from(selectEl.options).forEach(o => o.selected = true);
+      selectEl.dispatchEvent(new Event("change"));
+    });
+  }
+
+  if (btnClear && selectEl) {
+    btnClear.addEventListener("click", function (e) {
+      e.preventDefault();
+      Array.from(selectEl.options).forEach(o => o.selected = false);
+      selectEl.dispatchEvent(new Event("change"));
+    });
+  }
+})();
+</script>
+{% endblock extra_js %}

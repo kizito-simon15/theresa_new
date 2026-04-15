@@ -1,0 +1,14 @@
+{# templates/results/partials/_titlebar.html #}
+<div class="header header--glass">
+  <div class="lh">
+    <div class="chip-icon"><span style="font-size:20px;line-height:1">{{ icon|default:"📘" }}</span></div>
+    <div>
+      <h1 class="gradient-title">{{ title|default:"Untitled" }}</h1>
+      {% if subtitle %}<div class="kicker">{{ subtitle }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="rh">
+    {% block titlebar_actions %}{% endblock %}
+    <button type="button" class="btn ghost js-theme-toggle"><i class="bi bi-moon-stars"></i><span>Theme</span></button>
+  </div>
+</div>

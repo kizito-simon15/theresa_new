@@ -1,0 +1,563 @@
+{% with rm=request.resolver_match %}
+{% with current_name=rm.url_name|default_if_none:'' current_class_id=rm.kwargs.class_id|default_if_none:''|stringformat:'s' %}
+{% firstof teacher_name request.user.username "Teacher" as teacher_user_name %}
+
+<div class="tsb-shell">
+  <div class="tsb-head">
+    <div class="tsb-brand">
+      <div class="tsb-brand-mark">
+        <i class="bi bi-mortarboard-fill"></i>
+      </div>
+      <div class="tsb-brand-copy">
+        <div class="tsb-brand-title">Teachers Portal</div>
+        <div class="tsb-brand-subtitle">
+          {% if is_class_teacher %}
+            Teaching • results • class teacher workspace
+          {% else %}
+            Teaching • marks • results workspace
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="tp-sidebar-toggle d-lg-none"
+      id="tpSidebarClose"
+      data-no-spinner="1"
+      aria-label="Close sidebar">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="tsb-body tp-scrollbar">
+    <div class="tsb-profile-card">
+      <div class="tsb-avatar">
+        {% if staff and staff.passport_photo %}
+          <img src="{{ staff.passport_photo.url }}" alt="{{ teacher_user_name }}">
+        {% else %}
+          <span>{{ teacher_user_name|slice:':1'|upper }}</span>
+        {% endif %}
+      </div>
+
+      <div class="tsb-profile-copy min-w-0">
+        <div class="tsb-profile-name">{{ teacher_user_name }}</div>
+        <div class="tsb-profile-meta">
+          {% if is_class_teacher %}Class teacher{% else %}Teacher workspace{% endif %}
+        </div>
+
+        <div class="tsb-profile-tags">
+          {% if current_session %}
+            <span class="tsb-tag"><i class="bi bi-calendar3"></i>{{ current_session }}</span>
+          {% endif %}
+          {% if current_term %}
+            <span class="tsb-tag"><i class="bi bi-clock-history"></i>{{ current_term }}</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="tsb-section-card">
+      <div class="tsb-section-title">Main</div>
+      <div class="tsb-links">
+        <a href="{% url 'teachers:teacher_dashboard' %}" class="tsb-link {% if current_name == 'teacher_dashboard' or current_name == 'teacher_home' or current_name == 'home' %}is-active{% endif %}">
+          <span class="tsb-link-icon"><i class="bi bi-house-door"></i></span>
+          <span class="tsb-link-copy">
+            <span class="tsb-link-label">Dashboard</span>
+          </span>
+        </a>
+
+        <a href="{% url 'teachers:teacher_assignments' %}" class="tsb-link {% if current_name == 'teacher_assignments' %}is-active{% endif %}">
+          <span class="tsb-link-icon"><i class="bi bi-person-workspace"></i></span>
+          <span class="tsb-link-copy">
+            <span class="tsb-link-label">My Assignments</span>
+          </span>
+        </a>
+
+        <a href="{% url 'teachers:teacher_windows' %}" class="tsb-link {% if current_name == 'teacher_windows' or current_name == 'window-detail' %}is-active{% endif %}">
+          <span class="tsb-link-icon"><i class="bi bi-calendar3-event"></i></span>
+          <span class="tsb-link-copy">
+            <span class="tsb-link-label">Exam Windows</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div class="tsb-section-card">
+      <div class="tsb-section-title">Results</div>
+      <div class="tsb-links">
+        <a href="{% url 'teachers:results_index' %}" class="tsb-link {% if current_name == 'results_index' or current_name == 'teacher_class_results' or current_name == 'window_class_results' %}is-active{% endif %}">
+          <span class="tsb-link-icon"><i class="bi bi-bar-chart-line"></i></span>
+          <span class="tsb-link-copy">
+            <span class="tsb-link-label">View Results</span>
+          </span>
+        </a>
+
+        <a href="{% url 'teachers:combined_index' %}" class="tsb-link {% if current_name == 'combined_index' or current_name == 'teacher_combined_class' %}is-active{% endif %}">
+          <span class="tsb-link-icon"><i class="bi bi-diagram-3"></i></span>
+          <span class="tsb-link-copy">
+            <span class="tsb-link-label">Combined Results</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div class="tsb-section-card">
+      <div class="tsb-section-title">Entry</div>
+      <div class="tsb-links">
+        <a href="{% url 'teachers:entry-select' %}" class="tsb-link {% if current_name == 'entry-select' or current_name == 'entry-grid' %}is-active{% endif %}">
+          <span class="tsb-link-icon"><i class="bi bi-pencil-square"></i></span>
+          <span class="tsb-link-copy">
+            <span class="tsb-link-label">Enter Scores</span>
+          </span>
+        </a>
+
+        <a href="{% url 'teachers:entry-rejected' %}" class="tsb-link {% if current_name == 'entry-rejected' %}is-active{% endif %}">
+          <span class="tsb-link-icon"><i class="bi bi-x-octagon"></i></span>
+          <span class="tsb-link-copy">
+            <span class="tsb-link-label">Rejected Entries</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    {% if is_class_teacher %}
+    <div class="tsb-section-card">
+      <div class="tsb-section-title">Class Teacher</div>
+      <div class="tsb-links">
+        <a href="{% url 'teachers:class_teacher_overview' %}" class="tsb-link {% if current_name == 'class_teacher_overview' %}is-active{% endif %}">
+          <span class="tsb-link-icon"><i class="bi bi-journal-richtext"></i></span>
+          <span class="tsb-link-copy">
+            <span class="tsb-link-label">Overview</span>
+          </span>
+        </a>
+
+        {% for klass in class_teacher_classes %}
+          <a href="{% url 'teachers:class_teacher_students' klass.id %}" class="tsb-link {% if current_name == 'class_teacher_students' and current_class_id == klass.id|stringformat:'s' or current_name == 'class_teacher_student_information_edit' and current_class_id == klass.id|stringformat:'s' %}is-active{% endif %}">
+            <span class="tsb-link-icon"><i class="bi bi-people"></i></span>
+            <span class="tsb-link-copy">
+              <span class="tsb-link-label">{{ klass.name }}</span>
+              <span class="tsb-link-sub">Students & reports</span>
+            </span>
+          </a>
+        {% empty %}
+          <a href="{% url 'teachers:class_teacher_overview' %}" class="tsb-link">
+            <span class="tsb-link-icon"><i class="bi bi-journal-check"></i></span>
+            <span class="tsb-link-copy">
+              <span class="tsb-link-label">Class Teacher Area</span>
+
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="tsb-section-card">
+      <div class="tsb-section-title">Account</div>
+      <div class="tsb-links">
+        <a href="{% url 'teachers:teacher_profile' %}" class="tsb-link {% if current_name == 'teacher_profile' %}is-active{% endif %}">
+          <span class="tsb-link-icon"><i class="bi bi-person-circle"></i></span>
+          <span class="tsb-link-copy">
+            <span class="tsb-link-label">Profile</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div class="tsb-quick-card">
+      <div class="tsb-section-title">Quick info</div>
+      <div class="tsb-quick-grid">
+        <div class="tsb-quick-item">
+          <small>Session</small>
+          <strong>{{ current_session|default:"—" }}</strong>
+        </div>
+        <div class="tsb-quick-item">
+          <small>Term</small>
+          <strong>{{ current_term|default:"—" }}</strong>
+        </div>
+        <div class="tsb-quick-item">
+          <small>Exam</small>
+          <strong>{{ current_exam|default:"—" }}</strong>
+        </div>
+        <div class="tsb-quick-item">
+          <small>Class teacher</small>
+          <strong>{% if is_class_teacher %}Yes{% else %}No{% endif %}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="tsb-footer">
+      <button
+        type="button"
+        class="btn btn-tp-soft rounded-pill py-3 d-flex align-items-center justify-content-center gap-2"
+        id="tpThemeSidebarBtn"
+        data-no-spinner="1">
+        <i class="bi bi-palette"></i><span>Theme</span>
+      </button>
+
+      <form action="{% url 'logout' %}" method="post" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="btn tsb-logout-btn rounded-pill py-3 w-100 d-flex align-items-center justify-content-center gap-2">
+          <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tsb-shell{
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    color:var(--tp-text);
+  }
+
+  .tsb-head{
+    min-height:var(--tp-topbar-h);
+    padding:1rem 1rem .9rem;
+    border-bottom:1px solid var(--tp-line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+  }
+
+  .tsb-body{
+    flex:1 1 auto;
+    padding:1rem .9rem 1rem;
+    overflow:auto;
+    display:flex;
+    flex-direction:column;
+    gap:.95rem;
+  }
+
+  .tsb-brand{
+    display:flex;
+    align-items:center;
+    gap:.85rem;
+    min-width:0;
+  }
+
+  .tsb-brand-mark{
+    width:52px;
+    height:52px;
+    border-radius:18px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1.08rem;
+    background:var(--tp-brand-grad);
+    box-shadow:0 18px 26px rgba(14,165,233,.20);
+    position:relative;
+    overflow:hidden;
+    flex:0 0 auto;
+  }
+
+  .tsb-brand-mark::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg, rgba(255,255,255,.24), transparent 60%);
+  }
+
+  .tsb-brand-copy{min-width:0}
+  .tsb-brand-title{
+    font-family:var(--tp-font-heading);
+    font-size:1rem;
+    font-weight:800;
+    letter-spacing:-.03em;
+    line-height:1.08;
+    color:var(--tp-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .tsb-brand-subtitle{
+    margin-top:.26rem;
+    font-size:.72rem;
+    font-weight:650;
+    color:var(--tp-muted);
+    line-height:1.5;
+  }
+
+  .tsb-profile-card{
+    padding:1rem;
+    border-radius:24px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.52));
+    border:1px solid var(--tp-line);
+    box-shadow:var(--tp-shadow-soft);
+    display:flex;
+    align-items:flex-start;
+    gap:.9rem;
+  }
+
+  html[data-theme="midnight"] .tsb-profile-card{
+    background:linear-gradient(180deg, rgba(16,29,43,.92), rgba(16,29,43,.70));
+  }
+
+  .tsb-avatar{
+    width:54px;
+    height:54px;
+    border-radius:18px;
+    overflow:hidden;
+    flex:0 0 auto;
+    display:grid;
+    place-items:center;
+    background:var(--tp-brand-grad);
+    color:#fff;
+    font-weight:900;
+    font-size:1rem;
+    box-shadow:0 14px 24px rgba(14,165,233,.18);
+  }
+
+  .tsb-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+
+  .tsb-profile-copy{flex:1 1 auto;min-width:0}
+  .tsb-profile-name{
+    font-family:var(--tp-font-heading);
+    font-size:.94rem;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:var(--tp-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .tsb-profile-meta{
+    margin-top:.28rem;
+    font-size:.75rem;
+    font-weight:700;
+    color:var(--tp-muted);
+  }
+
+  .tsb-profile-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.4rem;
+    margin-top:.7rem;
+  }
+
+  .tsb-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    min-height:28px;
+    padding:0 .68rem;
+    border-radius:999px;
+    background:rgba(255,255,255,.72);
+    border:1px solid var(--tp-line);
+    color:var(--tp-text-2);
+    font-size:.66rem;
+    font-weight:800;
+    box-shadow:var(--tp-shadow-soft);
+  }
+
+  html[data-theme="midnight"] .tsb-tag{
+    background:rgba(255,255,255,.06);
+  }
+
+  .tsb-section-card,
+  .tsb-quick-card{
+    padding:.85rem;
+    border-radius:22px;
+    background:linear-gradient(180deg, var(--tp-card), var(--tp-card-soft));
+    border:1px solid var(--tp-line);
+    box-shadow:var(--tp-shadow-soft);
+  }
+
+  .tsb-section-title{
+    padding:0 .2rem;
+    margin-bottom:.55rem;
+    color:var(--tp-muted);
+    font-size:.68rem;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+  }
+
+  .tsb-links{
+    display:grid;
+    gap:.45rem;
+  }
+
+  .tsb-link{
+    min-height:62px;
+    display:flex;
+    align-items:center;
+    gap:.8rem;
+    padding:.8rem;
+    border-radius:18px;
+    border:1px solid transparent;
+    transition:.18s ease;
+    background:transparent;
+    color:var(--tp-text-2);
+  }
+
+  .tsb-link:hover{
+    background:linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.48));
+    border-color:var(--tp-line);
+    transform:translateY(-1px);
+    box-shadow:0 12px 24px rgba(2,8,23,.08);
+    color:var(--tp-text);
+  }
+
+  html[data-theme="midnight"] .tsb-link:hover{
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+  }
+
+  .tsb-link.is-active{
+    background:var(--tp-nav-active);
+    color:#fff;
+    border-color:transparent;
+    box-shadow:0 18px 30px rgba(14,165,233,.22);
+  }
+
+  .tsb-link-icon{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    background:linear-gradient(135deg, rgba(14,165,233,.14), rgba(20,184,166,.16));
+    color:var(--tp-primary);
+    border:1px solid color-mix(in srgb, var(--tp-primary) 18%, transparent);
+  }
+
+  .tsb-link.is-active .tsb-link-icon{
+    background:rgba(255,255,255,.18);
+    color:#fff;
+    border-color:rgba(255,255,255,.18);
+  }
+
+  .tsb-link-copy{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .tsb-link-label{
+    font-size:.84rem;
+    font-weight:800;
+    line-height:1.18;
+    letter-spacing:-.01em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .tsb-link-sub{
+    margin-top:.18rem;
+    font-size:.71rem;
+    line-height:1.45;
+    color:var(--tp-muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .tsb-link.is-active .tsb-link-sub{
+    color:rgba(255,255,255,.85);
+  }
+
+  .tsb-quick-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:.6rem;
+  }
+
+  .tsb-quick-item{
+    padding:.8rem .82rem;
+    border-radius:18px;
+    background:var(--tp-soft-grad);
+    border:1px solid color-mix(in srgb, var(--tp-primary) 12%, var(--tp-line));
+    box-shadow:var(--tp-shadow-soft);
+  }
+
+  .tsb-quick-item small{
+    display:block;
+    color:var(--tp-muted);
+    font-size:.62rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+  }
+
+  .tsb-quick-item strong{
+    display:block;
+    margin-top:.28rem;
+    font-family:var(--tp-font-heading);
+    font-size:.9rem;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:var(--tp-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .tsb-footer{
+    margin-top:auto;
+    display:grid;
+    gap:.55rem;
+    padding-top:.1rem;
+  }
+
+  .tsb-logout-btn{
+    color:#ef4444;
+    background:linear-gradient(180deg, rgba(239,68,68,.06), rgba(239,68,68,.02));
+    border:1px solid rgba(239,68,68,.28);
+    box-shadow:var(--tp-shadow-soft);
+  }
+
+  .tsb-logout-btn:hover,
+  .tsb-logout-btn:focus{
+    color:#dc2626;
+    background:linear-gradient(180deg, rgba(239,68,68,.10), rgba(239,68,68,.04));
+  }
+
+  body.tp-sidebar-collapsed .tsb-brand-copy,
+  body.tp-sidebar-collapsed .tsb-profile-copy,
+  body.tp-sidebar-collapsed .tsb-link-copy,
+  body.tp-sidebar-collapsed .tsb-section-title,
+  body.tp-sidebar-collapsed .tsb-quick-card,
+  body.tp-sidebar-collapsed .tsb-footer .btn span{
+    display:none !important;
+  }
+
+  body.tp-sidebar-collapsed .tsb-profile-card{
+    justify-content:center;
+    padding:.85rem;
+  }
+
+  body.tp-sidebar-collapsed .tsb-link{
+    justify-content:center;
+    padding-inline:.7rem;
+  }
+
+  body.tp-sidebar-collapsed .tsb-section-card{
+    padding:.65rem;
+  }
+
+  @media (max-width: 991.98px){
+    .tsb-body{
+      padding:.95rem .85rem 1rem;
+    }
+
+    .tsb-link-sub{
+      white-space:normal;
+    }
+  }
+</style>
+
+{% endwith %}
+{% endwith %}

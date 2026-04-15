@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Bulk Delete · Victory{% endblock %}
+
+{% block content %}
+<div class="container-xxl py-4">
+  <div class="v-card p-3 mb-3" style="background:linear-gradient(90deg,#0b3b9c 0%, #00bfff 65%, #14b8a6 100%);color:#fff">
+    <h3 class="mb-0 fw-bold">Bulk Delete</h3>
+    <div class="small opacity-75">You are about to delete multiple posts permanently.</div>
+  </div>
+
+  <div class="v-card p-3">
+    <p class="mb-2">The following IDs will be deleted:</p>
+    <code class="d-block mb-3">{{ ids|default:"(none)" }}</code>
+    <form method="post" action="{% url 'content:posts_bulk_delete' %}">
+      {% csrf_token %}
+      <input type="hidden" name="ids" value="{{ ids }}">
+      <div class="alert alert-danger small">This cannot be undone.</div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-danger"><i class="bi bi-trash3"></i> Delete</button>
+        <button class="btn btn-outline-secondary" type="button" onclick="history.back()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Confirm Delete{% endblock %}
+{% block extra_css %}{% include "corecode/_styles.html" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+  <section class="hero mb-3">
+    <div class="d-flex align-items-center justify-content-between">
+      <div><h2 class="t-title">Delete</h2><div class="t-sub">This action cannot be undone.</div></div>
+      <a href="javascript:history.back()" class="pill-btn pill-soft">← Back</a>
+    </div>
+  </section>
+
+  <div class="cardx">
+    <div class="head"><div class="ttl">Are you sure?</div></div>
+    <div class="body">
+      <p class="t-small muted mb-3">You are about to delete: <strong>{{ object }}</strong></p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="d-flex gap-2">
+          <button class="pill-btn pill-primary" type="submit">🗑️ Yes, delete</button>
+          <a class="pill-btn pill-outline" href="javascript:history.back()">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,206 @@
+{% extends "teachers/teacher_base.html" %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ——— Local-only styles (won’t affect other pages) ——— */
+:root{
+  --ink:#0f172a; --mut:#6b7280; --brd:#e6e8f0; --paper:#fff; --wash:#f8fafc;
+  --brand:#2563eb; --violet:#7c3aed; --sky:#0ea5e9; --ok:#16a34a; --warn:#f59e0b;
+}
+
+.tprof-card{background:var(--paper);border:1px solid var(--brd);border-radius:16px;box-shadow:0 8px 26px rgba(2,6,23,.06)}
+.tprof-muted{color:var(--mut)}
+.tprof-chip{display:inline-flex;align-items:center;gap:.4rem;border:1px solid #dbeafe;background:#eef2ff;color:#1e40af;padding:.28rem .6rem;border-radius:999px;font-weight:800;font-size:.78rem}
+
+.tprof-hero{
+  background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 42%, #2563eb 100%);
+  color:#fff;border-radius:16px;box-shadow:0 8px 26px rgba(2,6,23,.16)
+}
+.tprof-hero .name{font-weight:900;letter-spacing:.15px}
+.tprof-hero .kicker{opacity:.9}
+.tprof-quick a{border-radius:999px;padding:.38rem .7rem;font-weight:800}
+.tprof-quick .btn-outline-light{border-color:rgba(255,255,255,.55)}
+
+.tprof-avatar{position:relative;width:88px;height:88px;border-radius:18px;overflow:hidden}
+.tprof-ring{position:absolute;inset:-3px;border-radius:22px;background:conic-gradient(#22c55e,#84cc16,#22c55e);animation:tspin 2.2s linear infinite;filter:blur(1px)}
+.tprof-avatar img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:16px}
+@keyframes tspin{to{transform:rotate(1turn)}}
+
+.tprof-uploader{border:1.5px dashed #cbd5e1;border-radius:16px;background:linear-gradient(180deg,#f8fafc,#ffffff);padding:14px}
+.tprof-uploader .preview{width:180px;max-width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#0b1220;margin:0 auto 8px}
+.tprof-uploader .preview img{width:100%;height:100%;object-fit:cover}
+
+.tprof-tile{border:1px solid var(--brd);border-radius:12px;padding:12px;height:100%}
+.tprof-tile .k{font-size:.8rem;color:#6b7280}
+.tprof-tile .v{font-weight:900;color:var(--ink)}
+.tprof-stat{border-radius:14px;border:1px solid var(--brd);padding:14px;background:linear-gradient(180deg,#ffffff,#f8fafc)}
+.tprof-stat .n{font-weight:900;font-size:1.6rem}
+
+.tprof-window{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--brd);border-radius:12px;padding:10px 12px;background:#fff}
+.tprof-window .meta{font-size:.82rem;color:#6b7280}
+.tprof-window .badge{font-weight:800}
+
+@media (max-width: 480px){
+  .tprof-avatar{width:76px;height:76px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="row g-3">
+
+    <!-- HERO -->
+    <div class="col-12">
+      <div class="tprof-hero p-3 p-md-4">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+          <div class="tprof-avatar">
+            <span class="tprof-ring"></span>
+            {% if staff and staff.passport_photo %}
+              <img src="{{ staff.passport_photo.url }}" alt="Profile photo">
+            {% elif staff and staff.profile_picture %}
+              <img src="{{ staff.profile_picture.url }}" alt="Profile photo">
+            {% elif staff and staff.photo %}
+              <img src="{{ staff.photo.url }}" alt="Profile photo">
+            {% elif staff and staff.avatar %}
+              <img src="{{ staff.avatar.url }}" alt="Profile photo">
+            {% elif staff and staff.image %}
+              <img src="{{ staff.image.url }}" alt="Profile photo">
+            {% elif staff and staff.picture %}
+              <img src="{{ staff.picture.url }}" alt="Profile photo">
+            {% elif staff and staff.pic %}
+              <img src="{{ staff.pic.url }}" alt="Profile photo">
+            {% else %}
+              <img src="{% static 'images/avatar.png' %}" alt="Profile photo">
+            {% endif %}
+          </div>
+
+          <div class="flex-grow-1">
+            <div class="name h5 m-0">{{ user_obj.get_full_name|default:user_obj.username }}</div>
+            <div class="kicker small">
+              <span class="text-success fw-bold"><i class="bi bi-activity me-1"></i>Active</span>
+              {% if user_obj.last_login %} • last sign-in {{ user_obj.last_login|date:"d M Y, H:i" }}{% endif %}
+            </div>
+          </div>
+
+          <div class="tprof-quick d-flex gap-2 ms-auto">
+            <a class="btn btn-sm btn-outline-light" href="{% url 'password_change' %}">
+              <i class="bi bi-key-fill me-1"></i> Change password
+            </a>
+            <a class="btn btn-sm btn-light" href="{% url 'teachers:entry-select' %}">
+              <i class="bi bi-pencil-square me-1"></i> Enter scores
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEFT COLUMN -->
+    <div class="col-12 col-xl-5">
+      <div class="tprof-card p-3 p-md-4">
+        <h2 class="h6 mb-3">Account & profile</h2>
+
+        {% if profile_form %}
+        <form method="post" enctype="multipart/form-data" data-no-preload>
+          {% csrf_token %}
+          {% for field in profile_form %}
+          <div class="tprof-uploader mb-2">
+            <div class="preview"><img id="tprofPreview" src="{% if staff and staff.passport_photo %}{{ staff.passport_photo.url }}{% else %}{% static 'images/avatar.png' %}{% endif %}" alt=""></div>
+            <div class="text-center">
+              <label class="btn btn-primary btn-sm me-1">
+                <i class="bi bi-upload me-1"></i> Choose file
+                <input type="file" id="{{ field.id_for_label }}" name="{{ field.name }}" accept="image/*" class="d-none">
+              </label>
+              <button class="btn btn-success btn-sm" type="submit">
+                <i class="bi bi-check2-circle me-1"></i> Save photo
+              </button>
+            </div>
+            <div class="text-center small tprof-muted mt-1">PNG or JPG, up to 3MB.</div>
+            {% if field.errors %}<div class="text-danger small mt-2 text-center">{{ field.errors|striptags }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </form>
+        {% endif %}
+
+        {% if staff %}
+        <hr>
+        <div class="row g-2">
+          <div class="col-6"><div class="tprof-tile"><div class="k">Staff ID</div><div class="v">{{ staff.staff_id|default:"—" }}</div></div></div>
+          <div class="col-6"><div class="tprof-tile"><div class="k">Status</div><div class="v text-capitalize">{{ staff.current_status|default:"—" }}</div></div></div>
+          <div class="col-6"><div class="tprof-tile"><div class="k">Department</div><div class="v text-capitalize">{{ staff.department|default:"—" }}</div></div></div>
+          <div class="col-6"><div class="tprof-tile"><div class="k">Job title</div><div class="v">{{ staff.job_title|default:"—" }}</div></div></div>
+          <div class="col-6"><div class="tprof-tile"><div class="k">Mobile</div><div class="v">{{ staff.mobile_number|default:"—" }}</div></div></div>
+          <div class="col-6"><div class="tprof-tile"><div class="k">Joined</div><div class="v">{{ staff.date_of_admission|date:"M j, Y"|default:"—" }}</div></div></div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col-12 col-xl-7">
+      <div class="tprof-card p-3 p-md-4">
+        <div class="d-flex align-items-center justify-content-between">
+          <h2 class="h6 m-0">Teaching summary</h2>
+          <span class="tprof-chip"><i class="bi bi-mortarboard"></i> Active</span>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-6 col-md-4">
+            <div class="tprof-stat">
+              <div class="tprof-muted small">Classes</div>
+              <div class="n">{{ class_count|default:0 }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="tprof-stat">
+              <div class="tprof-muted small">Subjects</div>
+              <div class="n">{{ subject_count|default:0 }}</div>
+            </div>
+          </div>
+        </div>
+
+        <hr>
+        <div class="tprof-muted small mb-2">Recent published windows related to your classes</div>
+        {% if recent_windows %}
+          <div class="d-flex flex-column gap-2">
+            {% for w in recent_windows %}
+              <div class="tprof-window">
+                <div>
+                  <div class="fw-semibold">{{ w.name }}</div>
+                  <div class="meta">{{ w.session }} • {{ w.term }} • {{ w.exam_type }}</div>
+                </div>
+                <span class="badge text-bg-light border"><i class="bi bi-badge-check text-success me-1"></i>Published</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="tprof-muted small">No published windows yet.</div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  // Lightweight live preview for selected photo (no extra libs)
+  const input = document.querySelector('input[type="file"][accept^="image/"]');
+  const img   = document.getElementById('tprofPreview');
+  if(input && img){
+    input.addEventListener('change', () => {
+      const f = input.files && input.files[0];
+      if(!f || !/^image\//.test(f.type)) return;
+      const url = URL.createObjectURL(f);
+      img.src = url;
+      img.onload = () => URL.revokeObjectURL(url);
+    });
+  }
+})();
+</script>
+{% endblock %}

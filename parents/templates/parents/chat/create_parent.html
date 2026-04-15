@@ -1,0 +1,677 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}Fungua Private Parent Chat{% endblock %}
+{% block page_kicker %}Private parent chat{% endblock %}
+{% block page_title %}Private Parent Chat{% endblock %}
+{% block page_subtitle %}Anza mazungumzo binafsi kwa muonekano wa kisasa kama app ya social chat.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cp-page,
+  .cp-stack,
+  .cp-grid,
+  .cp-form-grid,
+  .cp-chip-row,
+  .cp-actions,
+  .cp-side-list,
+  .cp-note-list,
+  .cp-file-list{
+    display:grid;
+    gap:14px;
+  }
+
+  .cp-page{gap:18px}
+
+  .cp-surface{
+    background:linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.58));
+    border:1px solid var(--pp-line);
+    border-radius:26px;
+    box-shadow:0 14px 34px rgba(2,8,23,.06);
+    overflow:hidden;
+    backdrop-filter:blur(14px);
+  }
+  html[data-theme="midnight"] .cp-surface{
+    background:linear-gradient(180deg, rgba(12,24,36,.84), rgba(12,24,36,.72));
+  }
+
+  .cp-summary{
+    padding:16px;
+    display:grid;
+    gap:14px;
+    background:
+      radial-gradient(circle at top right, rgba(255,255,255,.14), transparent 28%),
+      linear-gradient(135deg, rgba(14,165,233,.08), rgba(16,185,129,.06));
+  }
+
+  .cp-summary-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .cp-summary-title{
+    margin:0;
+    font-size:.92rem;
+    line-height:1.16;
+    font-weight:740;
+    letter-spacing:-.025em;
+    color:var(--pp-text);
+  }
+
+  .cp-summary-sub{
+    margin:.24rem 0 0;
+    font-size:.7rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+    max-width:62ch;
+  }
+
+  .cp-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .cp-chip{
+    min-height:36px;
+    padding:0 .92rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    background:rgba(255,255,255,.82);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text-2);
+    font-size:.7rem;
+    font-weight:700;
+    text-decoration:none;
+  }
+  html[data-theme="midnight"] .cp-chip{background:rgba(16,31,44,.78)}
+  .cp-chip.is-primary{
+    color:#fff;
+    border-color:transparent;
+    background:var(--pp-nav-active);
+  }
+
+  .cp-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 320px;
+    gap:16px;
+    align-items:start;
+  }
+
+  .cp-card-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    padding:16px 16px 12px;
+    border-bottom:1px solid rgba(8,47,73,.08);
+  }
+
+  .cp-title{
+    margin:0;
+    font-size:.9rem;
+    line-height:1.16;
+    font-weight:740;
+    letter-spacing:-.025em;
+    color:var(--pp-text);
+  }
+
+  .cp-sub{
+    margin:.24rem 0 0;
+    font-size:.7rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .cp-link{
+    font-size:.68rem;
+    line-height:1.3;
+    font-weight:700;
+    color:var(--pp-primary);
+    text-decoration:none;
+    white-space:nowrap;
+  }
+
+  .cp-main-body{padding:16px}
+
+  .cp-composer{
+    padding:14px;
+    border-radius:24px;
+    background:rgba(255,255,255,.76);
+    border:1px solid rgba(8,47,73,.08);
+    display:grid;
+    gap:14px;
+  }
+  html[data-theme="midnight"] .cp-composer{background:rgba(16,31,44,.76)}
+
+  .cp-composer-top{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .cp-avatar{
+    width:48px;
+    height:48px;
+    border-radius:17px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1rem;
+    font-weight:760;
+    flex:0 0 auto;
+    background:var(--pp-brand-grad);
+    box-shadow:0 16px 24px rgba(14,165,233,.18);
+  }
+
+  .cp-composer-copy{min-width:0;flex:1 1 auto}
+
+  .cp-composer-name{
+    font-size:.82rem;
+    line-height:1.14;
+    font-weight:720;
+    color:var(--pp-text);
+  }
+
+  .cp-composer-meta{
+    margin-top:4px;
+    font-size:.68rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .cp-form{display:grid;gap:14px}
+
+  .cp-form-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .cp-field{display:grid;gap:8px}
+  .cp-field.is-full{grid-column:1 / -1}
+
+  .cp-label{
+    font-size:.68rem;
+    line-height:1.4;
+    font-weight:700;
+    color:var(--pp-text);
+    padding:0 4px;
+  }
+
+  .cp-input-shell{
+    border:1px solid var(--pp-line);
+    border-radius:20px;
+    background:rgba(255,255,255,.88);
+    padding:13px 14px;
+    transition:.18s ease;
+    box-shadow:0 8px 18px rgba(15,23,42,.03);
+  }
+  html[data-theme="midnight"] .cp-input-shell{background:rgba(16,31,44,.82)}
+  .cp-input-shell:focus-within{
+    border-color:color-mix(in srgb, var(--pp-primary) 45%, var(--pp-line));
+    box-shadow:0 0 0 4px rgba(37,99,235,.08);
+  }
+
+  .cp-input-shell input,
+  .cp-input-shell select,
+  .cp-input-shell textarea{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:.82rem;
+    font-weight:560;
+  }
+
+  .cp-input-shell textarea{
+    min-height:170px;
+    resize:vertical;
+    line-height:1.82;
+  }
+
+  .cp-help{
+    font-size:.66rem;
+    line-height:1.68;
+    font-weight:520;
+    color:var(--pp-muted);
+    padding:0 4px;
+  }
+
+  .cp-files{
+    display:grid;
+    gap:12px;
+    padding:14px;
+    border:1px dashed rgba(8,47,73,.14);
+    border-radius:22px;
+    background:linear-gradient(180deg, rgba(14,165,233,.04), transparent), rgba(255,255,255,.28);
+  }
+
+  .cp-files-title{
+    font-size:.74rem;
+    line-height:1.4;
+    font-weight:720;
+    color:var(--pp-text);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .cp-file-list{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .cp-file-item{
+    padding:13px;
+    border-radius:20px;
+    background:rgba(255,255,255,.78);
+    border:1px solid rgba(8,47,73,.08);
+    display:grid;
+    gap:8px;
+  }
+  html[data-theme="midnight"] .cp-file-item{background:rgba(16,31,44,.78)}
+  .cp-file-item.is-full{grid-column:1 / -1}
+
+  .cp-file-label{
+    font-size:.66rem;
+    line-height:1.4;
+    font-weight:700;
+    color:var(--pp-text);
+  }
+
+  .cp-file-note{
+    font-size:.64rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .cp-file-summary{
+    display:none;
+    padding:12px 14px;
+    border-radius:18px;
+    border:1px solid rgba(8,47,73,.08);
+    background:rgba(255,255,255,.78);
+    color:var(--pp-text);
+    font-size:.68rem;
+    font-weight:560;
+    line-height:1.7;
+    word-break:break-word;
+  }
+  html[data-theme="midnight"] .cp-file-summary{background:rgba(16,31,44,.78)}
+  .cp-file-summary.show{display:block}
+
+  .cp-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .cp-note-list{max-width:54ch;gap:6px}
+
+  .cp-note{
+    font-size:.66rem;
+    line-height:1.7;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .cp-btn-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .cp-btn{
+    min-height:44px;
+    padding:0 16px;
+    border:none;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    cursor:pointer;
+    text-decoration:none;
+    font-size:.72rem;
+    font-weight:700;
+    transition:.18s ease;
+  }
+  .cp-btn:hover{transform:translateY(-1px)}
+
+  .cp-btn-soft{
+    background:rgba(255,255,255,.86);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+  }
+  html[data-theme="midnight"] .cp-btn-soft{background:rgba(16,31,44,.86)}
+
+  .cp-btn-primary{
+    color:#fff;
+    background:var(--pp-nav-active);
+    box-shadow:0 14px 28px rgba(37,99,235,.2);
+  }
+
+  .cp-errors{display:grid;gap:8px}
+
+  .cp-error{
+    padding:11px 13px;
+    border-radius:16px;
+    border:1px solid rgba(239,68,68,.18);
+    background:rgba(239,68,68,.08);
+    color:#b91c1c;
+    font-size:.68rem;
+    font-weight:560;
+    line-height:1.65;
+  }
+
+  .cp-side{display:grid;gap:16px}
+
+  .cp-side-body{padding:16px;display:grid;gap:14px}
+
+  .cp-side-block{
+    padding:14px;
+    border-radius:22px;
+    border:1px solid rgba(8,47,73,.08);
+    background:rgba(255,255,255,.74);
+    display:grid;
+    gap:8px;
+  }
+  html[data-theme="midnight"] .cp-side-block{background:rgba(16,31,44,.74)}
+
+  .cp-side-label{
+    font-size:.62rem;
+    line-height:1.4;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--pp-muted);
+  }
+
+  .cp-side-value{
+    font-size:.76rem;
+    line-height:1.65;
+    font-weight:680;
+    color:var(--pp-text);
+  }
+
+  .cp-side-text{
+    font-size:.68rem;
+    line-height:1.72;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  @media (max-width: 991.98px){
+    .cp-layout{grid-template-columns:1fr}
+  }
+
+  @media (max-width: 760px){
+    .cp-form-grid,
+    .cp-file-list{grid-template-columns:1fr}
+    .cp-actions{align-items:stretch}
+    .cp-btn-row{width:100%;display:grid;grid-template-columns:1fr}
+    .cp-btn{width:100%}
+  }
+
+  @media (max-width: 430px){
+    .cp-summary,
+    .cp-main-body,
+    .cp-side-body{padding:14px}
+    .cp-surface{border-radius:24px}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cp-page">
+  <section class="cp-surface cp-summary">
+    <div class="cp-summary-head">
+      <div>
+        <h3 class="cp-summary-title">Private chat composer</h3>
+        <p class="cp-summary-sub">Hapa tumebakiza muonekano wa kisasa bila kurudia title ya juu. Header ya base ndiyo inabeba page title, huku ndani tunabeba context ya chat na form yenye clarity zaidi.</p>
+      </div>
+    </div>
+
+    <div class="cp-chip-row">
+      <span class="cp-chip is-primary"><i class="bi bi-chat-heart-fill"></i><span>Social chat style</span></span>
+      <span class="cp-chip"><i class="bi bi-shield-lock"></i><span>Private room</span></span>
+      <span class="cp-chip"><i class="bi bi-paperclip"></i><span>Attachments enabled</span></span>
+      {% if student_name %}<span class="cp-chip"><i class="bi bi-person-badge"></i><span>{{ student_name }}</span></span>{% endif %}
+    </div>
+  </section>
+
+  <div class="cp-layout">
+    <section class="cp-surface">
+      <div class="cp-card-head">
+        <div>
+          <h2 class="cp-title">Andika ujumbe wako</h2>
+          <p class="cp-sub">Muundo wa kisasa wa kuanzisha private parent chat bila layers nyingi za admin panel.</p>
+        </div>
+        {% if back_url %}<a href="{{ back_url }}" class="cp-link">rudi nyuma</a>{% endif %}
+      </div>
+
+      <div class="cp-main-body">
+        <div class="cp-composer">
+          <div class="cp-composer-top">
+            <div class="cp-avatar">{{ request.user.username|default:"P"|slice:":1"|upper }}</div>
+            <div class="cp-composer-copy">
+              <div class="cp-composer-name">{{ request.user.username|default:"Mzazi" }}</div>
+              <div class="cp-composer-meta">Andika kwa lugha ya kawaida, ya heshima, na iliyo wazi kama kwenye modern social chat app.</div>
+            </div>
+          </div>
+
+          {% if form.errors %}
+            <div class="cp-errors">
+              {% for field in form %}
+                {% for error in field.errors %}
+                  <div class="cp-error">{{ error }}</div>
+                {% endfor %}
+              {% endfor %}
+              {% for error in form.non_field_errors %}
+                <div class="cp-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <form method="post" enctype="multipart/form-data" class="cp-form" id="cpParentChatForm">
+            {% csrf_token %}
+
+            <div class="cp-form-grid">
+              {% if form.title %}
+                <div class="cp-field is-full">
+                  <label class="cp-label">{{ form.title.label }}</label>
+                  <div class="cp-input-shell">{{ form.title }}</div>
+                  <div class="cp-help">Mfano: Ushauri wa malezi, follow-up ya darasa, au mazungumzo ya kawaida ya wazazi.</div>
+                </div>
+              {% endif %}
+
+              {% if form.target_parent %}
+                <div class="cp-field">
+                  <label class="cp-label">{{ form.target_parent.label }}</label>
+                  <div class="cp-input-shell">{{ form.target_parent }}</div>
+                </div>
+              {% endif %}
+
+              {% if form.student %}
+                <div class="cp-field">
+                  <label class="cp-label">{{ form.student.label }}</label>
+                  <div class="cp-input-shell">{{ form.student }}</div>
+                </div>
+              {% endif %}
+
+              {% if form.body %}
+                <div class="cp-field is-full">
+                  <label class="cp-label">{{ form.body.label }}</label>
+                  <div class="cp-input-shell">{{ form.body }}</div>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="cp-files">
+              <div class="cp-files-title"><i class="bi bi-plus-circle"></i><span>Add media / files</span></div>
+
+              <div class="cp-file-list">
+                {% if form.voice_note %}
+                  <div class="cp-file-item">
+                    <label class="cp-file-label">{{ form.voice_note.label }}</label>
+                    {{ form.voice_note }}
+                    <div class="cp-file-note">Voice note ya maelezo mafupi.</div>
+                  </div>
+                {% endif %}
+
+                {% if form.image %}
+                  <div class="cp-file-item">
+                    <label class="cp-file-label">{{ form.image.label }}</label>
+                    {{ form.image }}
+                    <div class="cp-file-note">Picha ya kusaidia mazungumzo yako.</div>
+                  </div>
+                {% endif %}
+
+                {% if form.pdf_file %}
+                  <div class="cp-file-item">
+                    <label class="cp-file-label">{{ form.pdf_file.label }}</label>
+                    {{ form.pdf_file }}
+                    <div class="cp-file-note">PDF au doc ya kushare.</div>
+                  </div>
+                {% endif %}
+
+                {% if form.audio_file %}
+                  <div class="cp-file-item">
+                    <label class="cp-file-label">{{ form.audio_file.label }}</label>
+                    {{ form.audio_file }}
+                    <div class="cp-file-note">Audio ya ziada kama inahitajika.</div>
+                  </div>
+                {% endif %}
+
+                {% if form.attachment %}
+                  <div class="cp-file-item">
+                    <label class="cp-file-label">{{ form.attachment.label }}</label>
+                    {{ form.attachment }}
+                    <div class="cp-file-note">File nyingine inayoruhusiwa.</div>
+                  </div>
+                {% endif %}
+
+                {% if form.extra_attachments %}
+                  <div class="cp-file-item is-full">
+                    <label class="cp-file-label">{{ form.extra_attachments.label }}</label>
+                    {{ form.extra_attachments }}
+                    <div class="cp-file-note">Unaweza kuongeza files nyingi kwa pamoja.</div>
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="cp-file-summary" id="cpFileSummary"></div>
+            </div>
+
+            <div class="cp-actions">
+              <div class="cp-note-list">
+                <div class="cp-note">Chat hii ni private. Tumia lugha ya heshima, ya moja kwa moja, na yenye kujenga mawasiliano mazuri ya wazazi.</div>
+                <div class="cp-note">Epuka kuweka taarifa zisizoeleweka kwenye title na body. Ujumbe mfupi lakini ulio wazi hukaa vizuri zaidi.</div>
+              </div>
+
+              <div class="cp-btn-row">
+                {% if back_url %}
+                  <a href="{{ back_url }}" class="cp-btn cp-btn-soft"><i class="bi bi-arrow-left"></i><span>Rudi</span></a>
+                {% endif %}
+                <button type="submit" class="cp-btn cp-btn-primary"><i class="bi bi-send-fill"></i><span>Fungua private chat</span></button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <aside class="cp-side">
+      <section class="cp-surface">
+        <div class="cp-card-head">
+          <div>
+            <h2 class="cp-title">Chat guide</h2>
+            <p class="cp-sub">Muhtasari wa context na matumizi ya room hii ya private.</p>
+          </div>
+        </div>
+
+        <div class="cp-side-body">
+          <div class="cp-side-block">
+            <div class="cp-side-label">Chat type</div>
+            <div class="cp-side-value">Parent to parent private room</div>
+          </div>
+
+          <div class="cp-side-block">
+            <div class="cp-side-label">Student context</div>
+            <div class="cp-side-value">{% if student_name %}{{ student_name }}{% else %}Optional{% endif %}</div>
+          </div>
+
+          <div class="cp-side-block">
+            <div class="cp-side-label">Recommendation</div>
+            <div class="cp-side-text">Tumia kichwa na ujumbe unaoeleweka vizuri, hasa kama mazungumzo yanahusu mwanafunzi au darasa maalum.</div>
+          </div>
+
+          <div class="cp-side-block">
+            <div class="cp-side-label">Attachments</div>
+            <div class="cp-side-text">Voice notes, picha, PDF, audio na files nyingine zinaweza kuambatanishwa kama mfumo unaruhusu.</div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const form = document.getElementById('cpParentChatForm');
+  if (!form) return;
+
+  const textarea = form.querySelector('textarea');
+  const summary = document.getElementById('cpFileSummary');
+  const fileInputs = Array.from(form.querySelectorAll('input[type="file"]'));
+
+  function autoResize(){
+    if (!textarea) return;
+    textarea.style.height = '170px';
+    textarea.style.height = Math.max(170, textarea.scrollHeight) + 'px';
+  }
+
+  function updateSummary(){
+    if (!summary) return;
+    const names = [];
+    fileInputs.forEach(function(input){
+      if (!input.files || !input.files.length) return;
+      Array.from(input.files).forEach(function(file){ names.push(file.name); });
+    });
+
+    if (!names.length){
+      summary.classList.remove('show');
+      summary.textContent = '';
+      return;
+    }
+
+    summary.classList.add('show');
+    summary.textContent = 'Selected files: ' + names.join(', ');
+  }
+
+  if (textarea){
+    textarea.addEventListener('input', autoResize);
+    autoResize();
+  }
+
+  fileInputs.forEach(function(input){ input.addEventListener('change', updateSummary); });
+  updateSummary();
+})();
+</script>
+{% endblock %}

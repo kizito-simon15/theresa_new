@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete Issued Book{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+  <div class="hdr-grad p-4 text-center"><h2>🗑 Delete Issued Book</h2></div>
+
+  <div class="card mt-3 text-center">
+    <p class="mb-4">Remove this issued-book record?</p>
+    <form action="{% url 'delete_issued_book' issued_book.id %}" method="post" class="d-flex justify-content-center gap-3">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger btn-pill">Delete</button>
+      <a href="javascript:history.back()" class="btn btn-ghost btn-pill">Cancel</a>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

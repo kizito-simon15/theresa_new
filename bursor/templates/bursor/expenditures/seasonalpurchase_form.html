@@ -1,0 +1,626 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}
+  {% if object %}Edit Seasonal Purchase • Bursor{% else %}New Seasonal Purchase • Bursor{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.spf{
+  --i:#4f46e5;
+  --c:#06b6d4;
+  --g:#10b981;
+  --r:#ef4444;
+  --y:#f59e0b;
+  --b:#2563eb;
+  --s:#64748b;
+  --t:#0f172a;
+  --soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --bg:
+    radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+    radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+    #f6f7fb;
+  background:var(--bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--t);
+  font:13px/1.45 Inter,system-ui,sans-serif;
+}
+.spf *{box-sizing:border-box}
+.spf a{text-decoration:none;color:inherit}
+.spf .shell{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+.spf .top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.spf .brand{display:flex;gap:10px}
+.spf .mark{
+  width:44px;height:44px;border-radius:14px;
+  background:linear-gradient(135deg,var(--i),var(--c));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900
+}
+.spf h2{margin:0;font-size:18px;font-weight:900}
+.spf .sub{margin-top:4px;color:var(--s);font-size:12px;font-weight:700}
+.spf .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.spf .chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--soft);
+  padding:6px 10px;border-radius:999px;font-size:10.5px;font-weight:900
+}
+.spf .chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--i)
+}
+.spf .top-actions{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center
+}
+.spf .btnx{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:40px;padding:0 16px;width:auto!important;height:auto!important;
+  border-radius:12px!important;border:1px solid var(--line);
+  background:#fff;color:var(--t);font:800 12px Inter,system-ui,sans-serif;
+  white-space:nowrap;line-height:1;transition:.18s ease;cursor:pointer
+}
+.spf .btnx:hover{transform:translateY(-1px)}
+.spf .btnx.primary{
+  background:linear-gradient(120deg,var(--i),var(--c));
+  color:#fff;border-color:transparent
+}
+.spf .btnx.soft{background:#fff;color:var(--t)}
+.spf .btnx.green{background:rgba(16,185,129,.10);color:#047857;border-color:rgba(16,185,129,.18)}
+.spf .btnx.red{background:rgba(239,68,68,.10);color:#b91c1c;border-color:rgba(239,68,68,.18)}
+
+.spf .grid{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:1.4fr .8fr;
+  gap:12px
+}
+@media(max-width:1100px){
+  .spf .grid{grid-template-columns:1fr}
+}
+
+.spf .card{
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:#fff;
+  overflow:hidden
+}
+.spf .card-head{
+  display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:12px 14px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff)
+}
+.spf .card-head .t{font-size:13px;font-weight:900}
+.spf .card-head .m{color:var(--s);font-size:11px;font-weight:700}
+.spf .card-body{padding:14px}
+
+.spf .alert{
+  border:1px solid rgba(239,68,68,.16);
+  background:rgba(239,68,68,.06);
+  color:#991b1b;
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:12px;
+}
+.spf .alert ul{margin:8px 0 0 18px;padding:0}
+
+.spf .form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px
+}
+@media(max-width:760px){
+  .spf .form-grid{grid-template-columns:1fr}
+}
+.spf .field{display:flex;flex-direction:column;gap:6px}
+.spf .field.full{grid-column:1 / -1}
+.spf .field label{
+  font-size:11px;font-weight:900;color:var(--s);
+  text-transform:uppercase;letter-spacing:.05em
+}
+.spf .field input,
+.spf .field select,
+.spf .field textarea{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:14px;
+  padding:11px 13px;
+  font:800 13px Inter,system-ui,sans-serif;
+  color:var(--t);
+  outline:none;
+}
+.spf .field textarea{min-height:120px;resize:vertical}
+.spf .field input[type="file"]{padding:10px;background:#fff}
+.spf .field input:focus,
+.spf .field select:focus,
+.spf .field textarea:focus{
+  border-color:rgba(79,70,229,.35);
+  background:#fff;
+}
+.spf .help{color:var(--s);font-size:11px;font-weight:700}
+.spf .error{color:#b91c1c;font-size:11px;font-weight:800}
+
+.spf .stat{
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:16px;
+  padding:12px;
+  margin-bottom:10px
+}
+.spf .stat small{
+  display:block;color:var(--s);font-size:10px;font-weight:900;
+  text-transform:uppercase;margin-bottom:4px
+}
+.spf .stat .val{font-size:15px;font-weight:900}
+.spf .stat .subv{margin-top:4px;color:var(--s);font-size:11px;font-weight:700}
+
+.spf .note{
+  border:1px dashed rgba(79,70,229,.25);
+  background:rgba(79,70,229,.05);
+  color:#3730a3;
+  border-radius:16px;
+  padding:12px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.spf .section-gap{margin-top:14px}
+.spf .form-actions{
+  margin-top:14px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:flex-end
+}
+
+.spf .quick-form{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px
+}
+@media(max-width:760px){
+  .spf .quick-form{grid-template-columns:1fr}
+}
+.spf .quick-result{
+  margin-top:10px;
+  font-size:12px;
+  font-weight:800;
+}
+.spf .quick-result.ok{color:#047857}
+.spf .quick-result.err{color:#b91c1c}
+
+.spf .hidden{display:none!important}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="spf">
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">🌾</div>
+        <div>
+          <h2>{% if object %}Edit Seasonal Purchase{% else %}New Seasonal Purchase{% endif %}</h2>
+          <div class="sub">Record raw seasonal purchase with bag or kilogram pricing and keep the flow inside bursor.</div>
+          <div class="meta">
+            <span class="chip primary">{% if object %}EDIT MODE{% else %}CREATE MODE{% endif %}</span>
+            <span class="chip">Seasonal inventory</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="{% url 'bursor:bursor_seasonalpurchase_list' %}" class="btnx soft">← Back to List</a>
+        <a href="{% url 'bursor:bursor_seasonalproduct_list' %}" class="btnx soft">🌾 Products</a>
+        <a href="{% url 'bursor:bursor_processed_inventory' %}" class="btnx soft">📦 Processed</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="t">Purchase form</div>
+            <div class="m">Save raw purchase details and keep price/unit logic clear.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if form.non_field_errors %}
+            <div class="alert">
+              <strong>Fix the following first:</strong>
+              <ul>
+                {% for error in form.non_field_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+
+            {% for hidden in form.hidden_fields %}
+              {{ hidden }}
+            {% endfor %}
+
+            <div class="form-grid">
+              {% if form.product %}
+              <div class="field">
+                <label for="{{ form.product.id_for_label }}">Product</label>
+                {{ form.product }}
+                {% for error in form.product.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.budget %}
+              <div class="field">
+                <label for="{{ form.budget.id_for_label }}">Budget</label>
+                {{ form.budget }}
+                {% for error in form.budget.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.date %}
+              <div class="field">
+                <label for="{{ form.date.id_for_label }}">Date</label>
+                {{ form.date }}
+                {% if form.date.help_text %}<div class="help">{{ form.date.help_text }}</div>{% endif %}
+                {% for error in form.date.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.purchase_unit %}
+              <div class="field">
+                <label for="{{ form.purchase_unit.id_for_label }}">Purchase Unit</label>
+                {{ form.purchase_unit }}
+                <div class="help">Choose whether the purchase was recorded in KG or BAG.</div>
+                {% for error in form.purchase_unit.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.price_basis %}
+              <div class="field">
+                <label for="{{ form.price_basis.id_for_label }}">Price Basis</label>
+                {{ form.price_basis }}
+                <div class="help">Choose whether the entered price is per bag or per kg.</div>
+                {% for error in form.price_basis.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.bags_count %}
+              <div class="field">
+                <label for="{{ form.bags_count.id_for_label }}">Bags Count</label>
+                {{ form.bags_count }}
+                <div class="help">Needed for bag purchases and per-bag pricing.</div>
+                {% for error in form.bags_count.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.bag_weight %}
+              <div class="field" id="bagWeightWrap">
+                <label for="{{ form.bag_weight.id_for_label }}">Bag Weight (kg)</label>
+                {{ form.bag_weight }}
+                <div class="help">Optional if the product already has a default bag weight.</div>
+                {% for error in form.bag_weight.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.quantity %}
+              <div class="field" id="quantityWrap">
+                <label for="{{ form.quantity.id_for_label }}">Quantity (kg)</label>
+                {{ form.quantity }}
+                <div class="help">This remains the system’s kg truth for reports.</div>
+                {% for error in form.quantity.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.price_per_unit %}
+              <div class="field">
+                <label for="{{ form.price_per_unit.id_for_label }}">Price per Unit</label>
+                {{ form.price_per_unit }}
+                <div class="help">Required and must be greater than zero.</div>
+                {% for error in form.price_per_unit.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.invoice_file %}
+              <div class="field">
+                <label for="{{ form.invoice_file.id_for_label }}">Invoice / Attachment</label>
+                {{ form.invoice_file }}
+                {% if object and object.invoice_file %}
+                  <div class="help">Current file: {{ object.invoice_file.name }}</div>
+                {% endif %}
+                {% for error in form.invoice_file.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.notes %}
+              <div class="field full">
+                <label for="{{ form.notes.id_for_label }}">Notes</label>
+                {{ form.notes }}
+                {% for error in form.notes.errors %}<div class="error">{{ error }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% for field in form.visible_fields %}
+                {% if field.name != 'product' and field.name != 'budget' and field.name != 'date' and field.name != 'purchase_unit' and field.name != 'price_basis' and field.name != 'bags_count' and field.name != 'bag_weight' and field.name != 'quantity' and field.name != 'price_per_unit' and field.name != 'invoice_file' and field.name != 'notes' %}
+                  <div class="field {% if field.field.widget.input_type == 'textarea' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+
+            <div class="form-actions">
+              <a href="{% url 'bursor:bursor_seasonalpurchase_list' %}" class="btnx soft">Cancel</a>
+              <button type="submit" class="btnx primary">
+                {% if object %}💾 Update Purchase{% else %}💾 Save Purchase{% endif %}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="t">Live summary</div>
+              <div class="m">A quick view of the current purchase logic.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="stat">
+              <small>Mode</small>
+              <div class="val">{% if object %}Editing existing purchase{% else %}Creating new purchase{% endif %}</div>
+              <div class="subv">Form stays inside bursor flow after save.</div>
+            </div>
+
+            <div class="stat">
+              <small>Current cost</small>
+              <div class="val" id="liveTotal">
+                {% if object and object.total_cost %}
+                  {{ object.total_cost|intcomma }} TZS
+                {% else %}
+                  0 TZS
+                {% endif %}
+              </div>
+              <div class="subv">Live preview from quantity / bags × price.</div>
+            </div>
+
+            <div class="stat">
+              <small>Quantity preview</small>
+              <div class="val" id="liveQty">
+                {% if object and object.quantity %}
+                  {{ object.quantity|floatformat:3|intcomma }} kg
+                {% else %}
+                  0.000 kg
+                {% endif %}
+              </div>
+              <div class="subv">Computed from bag count × bag weight when relevant.</div>
+            </div>
+
+            <div class="note">
+              Per BAG requires bags count. Per KG requires kg information. When purchase unit is BAG and price basis is KG, bag weight or product default becomes important for computation.
+            </div>
+          </div>
+        </div>
+
+        <div class="card section-gap">
+          <div class="card-head">
+            <div>
+              <div class="t">Quick add product</div>
+              <div class="m">Add a missing seasonal product without leaving this page.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="quickProductForm" class="quick-form" onsubmit="return false;">
+              <div class="field">
+                <label for="qp_name">Product Name</label>
+                <input id="qp_name" type="text" placeholder="e.g. Mpunga">
+              </div>
+
+              <div class="field">
+                <label for="qp_unit">Unit</label>
+                <select id="qp_unit">
+                  <option value="kg">kg</option>
+                  <option value="bag">bag</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="qp_processable">Processable</label>
+                <select id="qp_processable">
+                  <option value="1">Yes</option>
+                  <option value="0">No</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="qp_bag_weight">Default Bag Weight (kg)</label>
+                <input id="qp_bag_weight" type="number" step="0.001" min="0" placeholder="Optional">
+              </div>
+
+              <div class="field full">
+                <button type="button" id="quickProductBtn" class="btnx green">➕ Add Product</button>
+              </div>
+            </form>
+
+            <div id="quickProductResult" class="quick-result hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const purchaseUnit = document.getElementById('{{ form.purchase_unit.id_for_label|default:"id_purchase_unit" }}');
+  const priceBasis = document.getElementById('{{ form.price_basis.id_for_label|default:"id_price_basis" }}');
+  const bagsCount = document.getElementById('{{ form.bags_count.id_for_label|default:"id_bags_count" }}');
+  const bagWeight = document.getElementById('{{ form.bag_weight.id_for_label|default:"id_bag_weight" }}');
+  const quantity = document.getElementById('{{ form.quantity.id_for_label|default:"id_quantity" }}');
+  const pricePerUnit = document.getElementById('{{ form.price_per_unit.id_for_label|default:"id_price_per_unit" }}');
+
+  const bagWeightWrap = document.getElementById('bagWeightWrap');
+  const quantityWrap = document.getElementById('quantityWrap');
+  const liveTotal = document.getElementById('liveTotal');
+  const liveQty = document.getElementById('liveQty');
+
+  function asNum(el) {
+    if (!el) return 0;
+    const v = parseFloat(el.value);
+    return Number.isFinite(v) ? v : 0;
+  }
+
+  function fmtNumber(v, digits) {
+    return Number(v || 0).toLocaleString(undefined, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+  }
+
+  function refreshVisibility() {
+    const pu = purchaseUnit ? String(purchaseUnit.value || '').toUpperCase() : '';
+    const pb = priceBasis ? String(priceBasis.value || '').toLowerCase() : '';
+
+    if (bagWeightWrap) {
+      const showBagWeight = pu === 'BAG';
+      bagWeightWrap.classList.toggle('hidden', !showBagWeight);
+    }
+
+    if (quantityWrap) {
+      const showQuantity = !(pb === 'bag');
+      quantityWrap.classList.toggle('hidden', !showQuantity);
+    }
+  }
+
+  function refreshPreview() {
+    const pu = purchaseUnit ? String(purchaseUnit.value || '').toUpperCase() : '';
+    const pb = priceBasis ? String(priceBasis.value || '').toLowerCase() : '';
+    const bags = asNum(bagsCount);
+    const bw = asNum(bagWeight);
+    let qty = asNum(quantity);
+    const price = asNum(pricePerUnit);
+
+    if (pu === 'BAG' && bags > 0 && bw > 0) {
+      qty = bags * bw;
+    }
+
+    let total = 0;
+    if (pb === 'bag') {
+      total = bags * price;
+    } else {
+      total = qty * price;
+    }
+
+    if (liveQty) liveQty.textContent = fmtNumber(qty, 3) + ' kg';
+    if (liveTotal) liveTotal.textContent = fmtNumber(total, 0) + ' TZS';
+  }
+
+  [purchaseUnit, priceBasis, bagsCount, bagWeight, quantity, pricePerUnit].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener('input', function () {
+      refreshVisibility();
+      refreshPreview();
+    });
+    el.addEventListener('change', function () {
+      refreshVisibility();
+      refreshPreview();
+    });
+  });
+
+  refreshVisibility();
+  refreshPreview();
+
+  const quickBtn = document.getElementById('quickProductBtn');
+  const quickResult = document.getElementById('quickProductResult');
+  const productSelect = document.getElementById('{{ form.product.id_for_label|default:"id_product" }}');
+  const quickUrl = "{{ product_quick_url|default:'' }}";
+
+  function showQuickResult(message, ok) {
+    if (!quickResult) return;
+    quickResult.textContent = message || '';
+    quickResult.classList.remove('hidden', 'ok', 'err');
+    quickResult.classList.add(ok ? 'ok' : 'err');
+  }
+
+  if (quickBtn && quickUrl) {
+    quickBtn.addEventListener('click', async function () {
+      const name = document.getElementById('qp_name')?.value?.trim() || '';
+      const unit = document.getElementById('qp_unit')?.value || 'kg';
+      const processable = document.getElementById('qp_processable')?.value || '1';
+      const defaultBagWeight = document.getElementById('qp_bag_weight')?.value?.trim() || '';
+
+      if (!name) {
+        showQuickResult('Weka jina la zao kwanza.', false);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('name', name);
+      formData.append('unit', unit);
+      formData.append('processable', processable);
+      if (defaultBagWeight) {
+        formData.append('default_bag_weight_kg', defaultBagWeight);
+      }
+
+      const csrf = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
+
+      try {
+        const res = await fetch(quickUrl, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest' },
+          body: formData
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          showQuickResult(data.error || 'Imeshindikana kuongeza zao.', false);
+          return;
+        }
+
+        if (productSelect && data.id && data.name) {
+          const exists = Array.from(productSelect.options).some(opt => String(opt.value) === String(data.id));
+          if (!exists) {
+            const opt = new Option(data.name, data.id, true, true);
+            productSelect.add(opt);
+          } else {
+            productSelect.value = String(data.id);
+          }
+          productSelect.dispatchEvent(new Event('change'));
+        }
+
+        document.getElementById('qp_name').value = '';
+        document.getElementById('qp_bag_weight').value = '';
+        showQuickResult(data.message || 'Zao limeongezwa.', true);
+      } catch (err) {
+        showQuickResult('Kuna hitilafu ya mtandao au server.', false);
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

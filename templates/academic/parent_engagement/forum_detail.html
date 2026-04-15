@@ -1,0 +1,605 @@
+{% extends "academic/base.html" %}
+
+{% block title %}Forum Detail{% endblock %}
+
+{% block extra_css %}
+<style>
+  .afd-page{
+    display:grid;
+    gap:24px;
+    width:100%;
+  }
+
+  .afd-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:28px 28px 26px;
+    background:
+      radial-gradient(circle at top right, rgba(59,130,246,.18), transparent 28%),
+      radial-gradient(circle at bottom left, rgba(99,102,241,.10), transparent 22%),
+      linear-gradient(135deg, #ffffff 0%, #f7fbff 46%, #f2f7ff 100%);
+    border:1px solid rgba(59,130,246,.10);
+    box-shadow:0 18px 45px rgba(15,23,42,.06);
+  }
+
+  .afd-hero::after{
+    content:"";
+    position:absolute;
+    right:-40px;
+    bottom:-40px;
+    width:180px;
+    height:180px;
+    border-radius:999px;
+    background:linear-gradient(135deg, rgba(37,99,235,.10), rgba(79,70,229,.07));
+    filter:blur(8px);
+    pointer-events:none;
+  }
+
+  .afd-hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .afd-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:34px;
+    padding:0 14px;
+    border-radius:999px;
+    background:#eef4ff;
+    color:#2563eb;
+    border:1px solid rgba(37,99,235,.10);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .afd-title{
+    margin:14px 0 0;
+    font-size:34px;
+    line-height:1.03;
+    letter-spacing:-.04em;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .afd-subtitle{
+    margin:10px 0 0;
+    max-width:75ch;
+    color:#475569;
+    font-size:14px;
+    line-height:1.8;
+    font-weight:500;
+  }
+
+  .afd-top-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .afd-btn{
+    min-height:44px;
+    padding:0 16px;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    transition:.18s ease;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+
+  .afd-btn:hover{
+    transform:translateY(-1px);
+  }
+
+  .afd-btn-soft{
+    background:#fff;
+    color:#0f172a;
+    border-color:#e2e8f0;
+    box-shadow:0 8px 22px rgba(15,23,42,.04);
+  }
+
+  .afd-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    box-shadow:0 14px 28px rgba(37,99,235,.18);
+  }
+
+  .afd-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);
+    gap:22px;
+    align-items:start;
+  }
+
+  .afd-card{
+    border-radius:28px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    box-shadow:0 16px 38px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+
+  .afd-card-head{
+    padding:22px 22px 0;
+  }
+
+  .afd-card-title{
+    margin:0;
+    font-size:19px;
+    line-height:1.12;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:-.02em;
+  }
+
+  .afd-card-sub{
+    margin:7px 0 0;
+    color:#64748b;
+    font-size:12px;
+    line-height:1.7;
+    font-weight:600;
+  }
+
+  .afd-card-body{
+    padding:22px;
+  }
+
+  .afd-summary{
+    display:grid;
+    gap:14px;
+  }
+
+  .afd-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .afd-badge{
+    min-height:32px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#fff;
+    border:1px solid #dbe4f0;
+    color:#334155;
+    font-size:11px;
+    font-weight:800;
+  }
+
+  .afd-badge.active{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .afd-badge.inactive{
+    color:#92400e;
+    background:#fef3c7;
+    border-color:#fde68a;
+  }
+
+  .afd-mini-grid{
+    display:grid;
+    gap:12px;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .afd-mini{
+    border:1px solid #e2e8f0;
+    background:#fff;
+    border-radius:20px;
+    padding:16px;
+  }
+
+  .afd-mini-label{
+    font-size:10px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#64748b;
+  }
+
+  .afd-mini-value{
+    margin-top:7px;
+    font-size:13px;
+    line-height:1.65;
+    font-weight:800;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  .afd-topics{
+    display:grid;
+    gap:14px;
+  }
+
+  .afd-topic{
+    border:1px solid #e5eef9;
+    border-radius:24px;
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.05), transparent 22%),
+      linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    box-shadow:0 10px 24px rgba(15,23,42,.04);
+    padding:18px;
+    display:grid;
+    gap:14px;
+  }
+
+  .afd-topic-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+  }
+
+  .afd-topic-main{
+    min-width:0;
+    display:grid;
+    gap:6px;
+  }
+
+  .afd-topic-title{
+    font-size:17px;
+    line-height:1.45;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:-.02em;
+    word-break:break-word;
+  }
+
+  .afd-topic-meta{
+    font-size:11px;
+    line-height:1.7;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .afd-topic-time{
+    min-height:30px;
+    padding:0 10px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid #dbe4f0;
+    color:#475569;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-size:11px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .afd-topic-body{
+    font-size:13px;
+    line-height:1.8;
+    color:#334155;
+    font-weight:600;
+    word-break:break-word;
+  }
+
+  .afd-topic-foot{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .afd-stats{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .afd-stat{
+    min-height:31px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#fff;
+    border:1px solid #dbe4f0;
+    color:#334155;
+    font-size:11px;
+    font-weight:800;
+  }
+
+  .afd-empty{
+    padding:36px 18px;
+    border:1px dashed #dbe4f0;
+    border-radius:24px;
+    text-align:center;
+    background:#f8fbff;
+    color:#64748b;
+    font-size:13px;
+    line-height:1.8;
+    font-weight:700;
+  }
+
+  .afd-pagination{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    padding-top:6px;
+    flex-wrap:wrap;
+  }
+
+  .afd-page-link,
+  .afd-page-current{
+    min-height:40px;
+    padding:0 14px;
+    border-radius:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:900;
+  }
+
+  .afd-page-link{
+    border:1px solid #dbe4f0;
+    background:#fff;
+    color:#0f172a;
+    text-decoration:none;
+  }
+
+  .afd-page-current{
+    border:1px solid #bfdbfe;
+    background:#eff6ff;
+    color:#2563eb;
+  }
+
+  @media (max-width: 1100px){
+    .afd-layout{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 768px){
+    .afd-hero{
+      padding:20px;
+      border-radius:22px;
+    }
+
+    .afd-title{
+      font-size:26px;
+    }
+
+    .afd-card{
+      border-radius:22px;
+    }
+
+    .afd-card-head,
+    .afd-card-body{
+      padding-left:16px;
+      padding-right:16px;
+    }
+
+    .afd-mini-grid{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="afd-page">
+
+  <section class="afd-hero">
+    <div class="afd-hero-top">
+      <div>
+        <div class="afd-kicker">
+          <i class="bi bi-chat-square-text-fill"></i>
+          <span>Forum Detail</span>
+        </div>
+
+        <h1 class="afd-title">{{ forum_title }}</h1>
+        <p class="afd-subtitle">{{ forum_subtitle }}</p>
+      </div>
+
+      <div class="afd-top-actions">
+        <a href="{{ edit_url }}" class="afd-btn afd-btn-primary">
+          <i class="bi bi-pencil-square"></i>
+          <span>Edit Forum</span>
+        </a>
+        <a href="{{ back_url }}" class="afd-btn afd-btn-soft">
+          <i class="bi bi-arrow-left"></i>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="afd-layout">
+
+    <section class="afd-card">
+      <div class="afd-card-head">
+        <h2 class="afd-card-title">Topics ndani ya forum</h2>
+        <p class="afd-card-sub">
+          Hapa unaona discussions zote zilizopo kwenye forum hii pamoja na activity yake.
+        </p>
+      </div>
+
+      <div class="afd-card-body">
+        {% if topics %}
+          <div class="afd-topics">
+            {% for topic in topics %}
+              <article class="afd-topic">
+                <div class="afd-topic-top">
+                  <div class="afd-topic-main">
+                    <div class="afd-topic-title">
+                      {{ topic.title|default:topic.body|truncatechars:110 }}
+                    </div>
+
+                    <div class="afd-topic-meta">
+                      {% if topic.created_by_parent %}
+                        {{ topic.created_by_parent }}
+                      {% elif topic.created_by %}
+                        {{ topic.created_by }}
+                      {% else %}
+                        Unknown
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <div class="afd-topic-time">
+                    <i class="bi bi-clock-history"></i>
+                    <span>
+                      {% if topic.last_activity_at %}
+                        {{ topic.last_activity_at|date:"d M Y H:i" }}
+                      {% elif topic.created_at %}
+                        {{ topic.created_at|date:"d M Y H:i" }}
+                      {% else %}
+                        —
+                      {% endif %}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="afd-topic-body">
+                  {{ topic.body|default:"Hakuna body ya topic."|truncatechars:260 }}
+                </div>
+
+                <div class="afd-topic-foot">
+                  <div class="afd-stats">
+                    <span class="afd-stat">
+                      <i class="bi bi-chat-left-text"></i>
+                      <span>Replies {{ topic.replies_count|default:0 }}</span>
+                    </span>
+
+                    {% if topic.is_pinned %}
+                      <span class="afd-stat">
+                        <i class="bi bi-pin-angle-fill"></i>
+                        <span>Pinned</span>
+                      </span>
+                    {% endif %}
+
+                    {% if topic.status %}
+                      <span class="afd-stat">
+                        <i class="bi bi-diagram-3"></i>
+                        <span>{{ topic.status }}</span>
+                      </span>
+                    {% endif %}
+                  </div>
+
+                  <a href="{% url 'academic:parent-engagement-topic-detail' topic.id %}" class="afd-btn afd-btn-soft">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                    <span>Open Topic</span>
+                  </a>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+
+          {% if page_obj.has_other_pages %}
+            <div class="afd-pagination">
+              {% if page_obj.has_previous %}
+                <a class="afd-page-link" href="?page={{ page_obj.previous_page_number }}">
+                  <i class="bi bi-arrow-left"></i>
+                  <span>Previous</span>
+                </a>
+              {% endif %}
+
+              <span class="afd-page-current">
+                Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+              </span>
+
+              {% if page_obj.has_next %}
+                <a class="afd-page-link" href="?page={{ page_obj.next_page_number }}">
+                  <span>Next</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% else %}
+          <div class="afd-empty">
+            Hakuna topics kwenye forum hii bado.
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <aside class="afd-card">
+      <div class="afd-card-head">
+        <h2 class="afd-card-title">Muhtasari wa forum</h2>
+        <p class="afd-card-sub">Taarifa muhimu za forum hii kwa mtazamo wa haraka.</p>
+      </div>
+
+      <div class="afd-card-body">
+        <div class="afd-summary">
+          <div class="afd-badges">
+            <span class="afd-badge {% if forum.is_active %}active{% else %}inactive{% endif %}">
+              <i class="bi {% if forum.is_active %}bi-check-circle-fill{% else %}bi-pause-circle-fill{% endif %}"></i>
+              <span>{% if forum.is_active %}Active{% else %}Inactive{% endif %}</span>
+            </span>
+
+            {% if forum.subject %}
+              <span class="afd-badge">
+                <i class="bi bi-journal-text"></i>
+                <span>{{ forum.subject }}</span>
+              </span>
+            {% endif %}
+
+            {% if forum.student_class %}
+              <span class="afd-badge">
+                <i class="bi bi-mortarboard"></i>
+                <span>{{ forum.student_class }}</span>
+              </span>
+            {% endif %}
+          </div>
+
+          <div class="afd-mini-grid">
+            <div class="afd-mini">
+              <div class="afd-mini-label">Session</div>
+              <div class="afd-mini-value">{{ forum.session|default:"—" }}</div>
+            </div>
+
+            <div class="afd-mini">
+              <div class="afd-mini-label">Term</div>
+              <div class="afd-mini-value">{{ forum.term|default:"—" }}</div>
+            </div>
+
+            <div class="afd-mini">
+              <div class="afd-mini-label">Moderator</div>
+              <div class="afd-mini-value">{{ forum.moderated_by|default:"—" }}</div>
+            </div>
+
+            <div class="afd-mini">
+              <div class="afd-mini-label">Exam Window</div>
+              <div class="afd-mini-value">{{ forum.exam_window|default:"—" }}</div>
+            </div>
+
+            <div class="afd-mini">
+              <div class="afd-mini-label">Topics count</div>
+              <div class="afd-mini-value">{{ page_obj.paginator.count|default:0 }}</div>
+            </div>
+
+            <div class="afd-mini">
+              <div class="afd-mini-label">Forum type</div>
+              <div class="afd-mini-value">{{ forum.forum_type|default:"—" }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}

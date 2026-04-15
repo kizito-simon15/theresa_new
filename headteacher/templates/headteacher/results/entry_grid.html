@@ -1,0 +1,464 @@
+{% extends "headteacher/base.html" %}
+{% load humanize %}
+
+{% block title %}Enter Scores • {{ subject.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --p:#2563eb; --ok:#16a34a; --warn:#f59e0b;
+  --ink:#0f172a; --mut:#64748b; --paper:#fff; --brd:#e5e7eb; --soft:#f8fafc;
+}
+
+/* full-bleed page */
+.page-pad{padding:0!important}
+.container-fluid.px-0{padding-left:0!important;padding-right:0!important}
+
+/* header */
+.hero-lite{border-radius:16px;padding:12px;background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+  color:#fff;box-shadow:0 8px 20px rgba(2,6,23,.22)}
+.badge-chip{--bs-badge-padding-x:.65rem;--bs-badge-padding-y:.35rem;border:1px solid rgba(255,255,255,.26);
+  background:rgba(255,255,255,.14);backdrop-filter:blur(6px);font-weight:800}
+
+/* subject strip */
+.subj-strip{display:flex;gap:.5rem;overflow:auto;padding:.4rem;border-radius:12px;background:linear-gradient(180deg,#fff,#f8fafc);border:1px solid var(--brd)}
+.subj-item{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .7rem;border-radius:999px;border:1px solid #c7d2fe;background:#eef2ff;color:#1e3a8a;text-decoration:none;font-weight:800;white-space:nowrap}
+.subj-item.active{background:linear-gradient(135deg,var(--p),#60a5fa);border-color:transparent;color:#fff}
+.subj-item .status i{font-size:1rem}
+.subj-item .status .draft{color:#3b82f6}
+.subj-item .status .submitted{color:#16a34a}
+
+/* card */
+.cardx{background:var(--paper);border:1px solid var(--brd);border-radius:14px;box-shadow:0 10px 22px rgba(2,6,23,.06)}
+.cardx .head{padding:10px 12px;border-bottom:1px solid var(--brd)}
+.cardx .body{padding:12px}
+
+/* filter pill */
+.filter-pill{display:flex;align-items:center;gap:.5rem;background:#f1f5f9;border:1px solid var(--brd);
+  border-radius:999px;padding:.5rem .75rem}
+
+/* table & mobile layout */
+.table-entry{width:100%;border-collapse:separate;border-spacing:0}
+.table-entry th,.table-entry td{padding:.6rem .75rem;border-bottom:1px solid var(--brd);vertical-align:middle}
+.table-entry thead th{white-space:nowrap;font-size:.92rem}
+
+.st-box{border:1px solid var(--brd);background:linear-gradient(180deg,#fff,#f9fafb);border-radius:12px;padding:.55rem .6rem}
+.st-name{font-weight:800;color:#0b2b61;font-size:1rem;line-height:1.05}
+.st-name .nm-part{display:block; text-transform:capitalize}
+
+/* big, comfy input */
+.form-control.score-input{font-size:1.15rem;height:52px;max-width:260px}
+@media (max-width:576px){ .form-control.score-input{max-width:100%;height:56px} }
+
+/* Bootstrap switches slightly bigger */
+.form-switch .form-check-input{width:3rem;height:1.5rem}
+
+/* stacked “cards” rows on phones */
+@media (max-width:576px){
+  .table-entry thead{display:none}
+  .table-entry tbody tr{display:block;margin:.75rem 0;border:1px solid var(--brd);border-radius:12px;background:#fff}
+  .table-entry tbody td, .table-entry tbody th.first{
+    display:grid;grid-template-columns:110px 1fr;gap:.5rem;align-items:center;border-bottom:1px solid var(--brd)
+  }
+  .table-entry tbody td:last-child{border-bottom:none}
+  .table-entry tbody td::before{content:attr(data-label);font-weight:700;color:#475569}
+}
+
+/* dock */
+.dock{position:sticky;bottom:0;z-index:50;background:linear-gradient(180deg,rgba(241,245,249,.75),rgba(255,255,255,.92));
+  backdrop-filter:saturate(140%) blur(8px);border-top:1px solid var(--brd)}
+.dock-inner{display:flex;align-items:center;gap:.5rem;padding:.6rem .75rem;max-width:1400px;margin:0 auto;flex-wrap:wrap}
+.seg{display:inline-flex;align-items:center;border:1px solid var(--brd);border-radius:999px;overflow:hidden;background:#fff;box-shadow:0 6px 20px rgba(2,6,23,.06)}
+.seg .seg-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem .9rem;font-weight:800;border:0;background:transparent;text-decoration:none;color:var(--ink)}
+.seg .seg-btn + .seg-btn{border-left:1px solid var(--brd)}
+.seg .seg-btn.strong{background:linear-gradient(135deg,var(--p),#3b82f6);color:#fff}
+.state{margin-left:auto}
+
+/* subtle validation */
+.is-invalid{border-color:#ef4444 !important; box-shadow:0 0 0 .2rem rgba(239,68,68,.15)}
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="root"
+     class="container-fluid px-0"
+     data-wid="{{ window.id|default:0 }}"
+     data-cid="{{ student_class.id|default:0 }}"
+     data-sid="{{ subject.id|default:0 }}">
+
+  <!-- HEADER -->
+  <section class="hero-lite mb-2">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-1 flex-wrap">
+        <span class="badge text-bg-transparent badge-chip"><i class="bi bi-book"></i> {{ subject.name }}</span>
+        <span class="badge text-bg-transparent badge-chip"><i class="bi bi-mortarboard"></i> {{ student_class.name }}</span>
+        {% if window %}<span class="badge text-bg-transparent badge-chip"><i class="bi bi-calendar3"></i> {{ window.name }}</span>{% endif %}
+      </div>
+      <div class="d-flex gap-1">
+        <a class="btn btn-outline-light rounded-pill fw-bold" href="{% url 'headteacher_results_entry_select' %}">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+        <button class="btn btn-light rounded-pill fw-bold js-theme-toggle" type="button">
+          <i class="bi bi-moon-stars"></i> Theme
+        </button>
+      </div>
+    </div>
+  </section>
+
+  {% if subject_nav %}
+  <!-- SUBJECT STRIP (with live ticks) -->
+  <div class="mb-2">
+    <div class="mb-1 small text-muted fw-semibold"><i class="bi bi-compass"></i> {{ selected_count }} subject{{ selected_count|pluralize }}</div>
+    <div class="subj-strip">
+      {% for s in subject_nav %}
+      <a class="subj-item {% if s.active %}active{% endif %}" href="{{ s.url }}" data-sid="{{ s.id|default:0 }}">
+        <i class="bi bi-book"></i> {{ s.name }}
+        <span class="status js-subj-status"></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- TOOLBAR -->
+  <div class="cardx">
+    <div class="head">
+      <div class="fw-bold"><i class="bi bi-calculator"></i> Entry Grid</div>
+      <small class="text-muted">Enter to jump • Ctrl/⌘+S save • Ctrl/⌘+Enter submit</small>
+    </div>
+    <div class="body">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="filter-pill">
+          <i class="bi bi-search"></i>
+          <input id="rowSearch" type="search" class="form-control form-control-sm border-0 bg-transparent" placeholder="Search student…">
+          <span class="badge rounded-pill text-bg-light" id="shownCount">—</span>
+        </div>
+
+        <span class="badge rounded-pill text-bg-secondary"><i class="bi bi-people"></i> <b id="metaTotal">{{ formset.total_form_count }}</b></span>
+        <span class="badge rounded-pill text-bg-success"  id="chipFilled"><i class="bi bi-check2-circle"></i> <b id="metaFilled">0</b></span>
+        <span class="badge rounded-pill text-bg-warning text-dark" id="chipMissing"><i class="bi bi-exclamation-triangle"></i> <b id="metaMissing">0</b></span>
+        <span class="badge rounded-pill text-bg-primary" id="chipSubmitted"><i class="bi bi-patch-check"></i> <b id="metaSubmitted">0</b></span>
+
+        <div class="ms-auto btn-group">
+          <button class="btn btn-outline-secondary btn-sm" id="showAll"><i class="bi bi-grid-3x3"></i> All</button>
+          <button class="btn btn-outline-secondary btn-sm" id="showMissing"><i class="bi bi-filter-circle"></i> Missing</button>
+          <button class="btn btn-outline-secondary btn-sm" id="showAbsent"><i class="bi bi-person-dash"></i> Absent</button>
+        </div>
+      </div>
+
+      <div class="progress mt-2" role="progressbar" aria-label="Completion">
+        <div id="progressBar" class="progress-bar bg-success" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <form id="entryForm" method="post" novalidate class="mt-2">
+    {% csrf_token %}
+    <input type="hidden" name="subjects" value="{{ subjects_param }}">
+    {{ formset.management_form }}
+    {{ formset.non_form_errors }}
+
+    <div class="cardx">
+      <div class="body p-0">
+        <table class="table-entry mb-0" id="grid">
+          <thead class="table-light">
+            <tr>
+              <th class="first">Student</th>
+              <th>Score</th>
+              <th class="text-center">Absent</th>
+              <th class="text-center">Excused</th>
+            </tr>
+          </thead>
+          <tbody id="gridBody">
+            {% for form in formset %}
+            <tr class="rowline" data-row="{{ forloop.counter0 }}" data-student="{{ form.student_id.value }}">
+              <th scope="row" class="first" data-label="Student">
+                {{ form.entry_id }}{{ form.student_id }}
+                <div class="st-box">
+                  <div class="st-name js-name">{{ form.student_label }}</div>
+                  <div class="small mt-1">
+                    <span class="badge rounded-pill text-bg-light js-st-chip" data-status="draft">Draft</span>
+                    <span class="badge rounded-pill text-bg-warning text-dark js-reason" style="display:none"></span>
+                  </div>
+                  {% if form.non_field_errors %}<div class="text-danger small mt-1">{{ form.non_field_errors }}</div>{% endif %}
+                </div>
+              </th>
+
+              <td class="cell" data-label="Score">
+                {{ form.raw_total }}
+              </td>
+
+              <td class="cell text-center" data-label="Absent">
+                <div class="form-switch d-inline-block">
+                  {{ form.absent }}
+                </div>
+              </td>
+              <td class="cell text-center" data-label="Excused">
+                <div class="form-switch d-inline-block">
+                  {{ form.excused }}
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No students found for this class/subject.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DOCK -->
+    <div class="dock mt-2">
+      <div class="dock-inner">
+        <div class="seg">
+          {% if prev_url %}
+          <a class="seg-btn" href="{{ prev_url }}"><i class="bi bi-chevron-left"></i> <span class="d-none d-sm-inline">Prev</span></a>
+          {% endif %}
+          {% if next_url %}
+          <a class="seg-btn" href="{{ next_url }}"><span class="d-none d-sm-inline">Next</span> <i class="bi bi-chevron-right"></i></a>
+          {% endif %}
+        </div>
+
+        <div class="seg">
+          <button name="save"   class="seg-btn"        type="submit" id="btnSave"><i class="bi bi-save2"></i> Save</button>
+          <button name="submit" class="seg-btn strong" type="submit" id="btnSubmit"><i class="bi bi-send-check"></i> Submit</button>
+        </div>
+
+        <button class="btn btn-outline-primary rounded-pill fw-bold" type="button" id="markAllPresent">
+          <i class="bi bi-people"></i> All present
+        </button>
+
+        <span class="state small text-muted" id="saveState"></span>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- server row meta -->
+<script id="rowMetaJSON" type="application/json">{{ row_meta_json|default:"{}"|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const $  = (s, r=document)=>r.querySelector(s);
+  const $$ = (s, r=document)=>Array.from(r.querySelectorAll(s));
+
+  const root = $('#root');
+  const WID = root?.dataset.wid || '0';
+  const CID = root?.dataset.cid || '0';
+  const SID = root?.dataset.sid || '0';
+  const rows = $$('#gridBody tr.rowline');
+
+  /* === Name formatting (stack words) === */
+  $$('.js-name').forEach(el=>{
+    const words = (el.textContent||'').trim().split(/\s+/).filter(Boolean);
+    if(!words.length) return;
+    el.innerHTML = words.map(w=>`<span class="nm-part">${w.toLowerCase()}</span>`).join('');
+  });
+
+  /* === Bootstrapize inputs === */
+  $$('input[name$="-raw_total"]').forEach(inp=>{
+    inp.classList.add('form-control','score-input','text-end','fw-semibold');
+    inp.setAttribute('inputmode','decimal'); inp.setAttribute('step','0.01');
+    if(!inp.hasAttribute('min')) inp.setAttribute('min','0');
+    if(!inp.hasAttribute('max')) inp.setAttribute('max','100');
+    if(!inp.placeholder) inp.placeholder = '—';
+  });
+  $$('input[type="checkbox"][name$="-absent"], input[type="checkbox"][name$="-excused"]').forEach(ch=>{
+    ch.classList.add('form-check-input');
+  });
+
+  /* === localStorage helpers === */
+  const subjKey = (sid=SID)=>`tch:entry:${WID}:${CID}:${sid}`;
+  const rowKey  = ()=>`tch:entry:rows:${WID}:${CID}:${SID}`;
+  const getRowMap = ()=>{ try{ return JSON.parse(localStorage.getItem(rowKey())||'{}'); }catch{ return {} } };
+  const setRowMap = (m)=>{ try{ localStorage.setItem(rowKey(), JSON.stringify(m)); }catch{} };
+  const setRowStatus = (studentId, status)=>{ const m=getRowMap(); m[studentId]=status; setRowMap(m); };
+  const getRowStatus = (studentId)=>{ const m=getRowMap(); return m[String(studentId)]||''; };
+
+  /* === Status chips === */
+  function setChip(chip, status, reason){
+    chip.dataset.status = status || 'draft';
+    if(status==='approved'){
+      chip.className='badge rounded-pill text-bg-success'; chip.innerHTML='<i class="bi bi-shield-check"></i> Approved';
+    }else if(status==='submitted'){
+      chip.className='badge rounded-pill text-bg-primary'; chip.innerHTML='<i class="bi bi-patch-check"></i> Submitted';
+    }else if(status==='rejected'){
+      chip.className='badge rounded-pill text-bg-warning text-dark'; chip.innerHTML='<i class="bi bi-exclamation-triangle"></i> Rejected';
+      const r = chip.parentElement?.querySelector('.js-reason'); if(r && reason){ r.style.display=''; r.textContent = `Reason: ${reason}`; }
+    }else{
+      chip.className='badge rounded-pill text-bg-light'; chip.textContent='Draft';
+    }
+  }
+
+  /* === Initial server meta → chips === */
+  const meta = (()=>{ try{ return JSON.parse($('#rowMetaJSON')?.textContent||'{}') }catch{ return {} }})();
+  const isMaster = ('{{ is_master|yesno:"true,false" }}' === 'true'); // safe default
+  rows.forEach(tr=>{
+    const sid = parseInt(tr.dataset.student||'0',10);
+    const chip = tr.querySelector('.js-st-chip');
+    let st = (meta[sid]?.status||'').toLowerCase();
+    if(!st){ const ls=getRowStatus(sid); if(ls) st=ls; }
+    setChip(chip, st, meta[sid]?.reason||'');
+    if(st==='approved' && !isMaster){
+      tr.querySelectorAll('input').forEach(el=>el.disabled=true);
+    }
+  });
+
+  /* === Row wiring (validate + absent/excused + nav) === */
+  function sanitize(s){ return s.replace(/[^0-9.+\-*/() ]/g,''); }
+  function evalExpr(s){ try{ const v=Function('return ('+sanitize(s)+')')(); return (typeof v==='number'&&isFinite(v))?v:NaN }catch{ return NaN } }
+
+  function wireRow(tr){
+    const score = tr.querySelector('input[name$="-raw_total"]');
+    const absent= tr.querySelector('input[name$="-absent"]');
+    const excused=tr.querySelector('input[name$="-excused"]');
+
+    function validate(){
+      if(!score) return false;
+      const raw=score.value.trim(); let v=parseFloat(raw);
+      if(raw && isNaN(v) && /[+\-*/()]/.test(raw)){ v=evalExpr(raw); score.value=isNaN(v)?'':String(v); }
+      const max=parseFloat(score.getAttribute('max')||'100')||100;
+      const ok = score.value==='' || (!isNaN(v) && v>=0 && v<=max);
+      score.classList.toggle('is-invalid', !ok && score.value!=='');
+      return ok;
+    }
+    function toggle(){
+      const off = (absent?.checked || excused?.checked);
+      if(score){ score.disabled=off; if(off) score.value=''; }
+      tr.classList.toggle('absent', !!off);
+      recalc();
+    }
+
+    score?.addEventListener('input', ()=>{ validate(); recalc(); });
+    score?.addEventListener('keydown', e=>{
+      const enabled = $$('input[name$="-raw_total"]').filter(i=>!i.disabled);
+      const i = enabled.indexOf(score);
+      if(e.key==='Enter' || e.key==='ArrowDown'){ e.preventDefault(); enabled[i+1]?.focus(); enabled[i+1]?.select?.(); }
+      if(e.key==='ArrowUp'){ e.preventDefault(); enabled[i-1]?.focus(); enabled[i-1]?.select?.(); }
+    });
+    absent?.addEventListener('change', ()=>{ if(absent.checked) excused.checked=false; toggle(); });
+    excused?.addEventListener('change', ()=>{ if(excused.checked) absent.checked=false; toggle(); });
+    toggle();
+  }
+  rows.forEach(wireRow);
+
+  /* === Helpers used by filters/counters === */
+  function rowHasContent(tr){
+    const score=tr.querySelector('input[name$="-raw_total"]');
+    const absent=tr.querySelector('input[name$="-absent"]');
+    const excused=tr.querySelector('input[name$="-excused"]');
+    return (score && !score.disabled && score.value!=='') || (absent?.checked) || (excused?.checked);
+  }
+  function isSubmitted(tr){ const s=tr.querySelector('.js-st-chip')?.dataset.status; return s==='submitted' || s==='approved'; }
+
+  /* === Counters + progress + subject tick === */
+  function recalc(){
+    let total=0, filled=0, missing=0, shown=0, submitted=0;
+    rows.forEach(r=>{
+      total++; if(!r.hidden) shown++;
+      const score=r.querySelector('input[name$="-raw_total"]');
+      const has = score && !score.disabled && score.value!=='';
+      if(has) filled++; else if(!(r.classList.contains('absent'))) missing++;
+      if(isSubmitted(r)) submitted++;
+    });
+    $('#metaTotal').textContent=total;
+    $('#metaFilled').textContent=filled;
+    $('#metaMissing').textContent=missing;
+    $('#metaSubmitted').textContent=submitted;
+    $('#shownCount').textContent=(shown||total)+' shown';
+    $('#progressBar').style.width=(total?(filled/total*100):0).toFixed(1)+'%';
+
+    // subject-level status: any submitted → submitted; else if any content → draft; else clear
+    let subjStatus='';
+    if(submitted>0) subjStatus='submitted';
+    else if(filled>0 || (total-missing)<total) subjStatus='draft';
+    localStorage.setItem(subjKey(), subjStatus||'');
+    renderNavTicks();
+  }
+
+  function renderNavTicks(){
+    document.querySelectorAll('.subj-strip a[data-sid]').forEach(a=>{
+      const sid=a.dataset.sid||'0'; const spot=a.querySelector('.js-subj-status'); if(!spot) return;
+      const status = localStorage.getItem(subjKey(sid))||'';
+      if(status==='submitted'){ spot.innerHTML='<i class="bi bi-patch-check-fill submitted"></i>'; }
+      else if(status==='draft'){ spot.innerHTML='<i class="bi bi-check2 draft"></i>'; }
+      else { spot.innerHTML=''; }
+    });
+  }
+  renderNavTicks();
+  recalc();
+
+  /* === Filters === */
+  $('#showAll')?.addEventListener('click', ()=>{ rows.forEach(r=>r.hidden=false); recalc(); });
+  $('#showMissing')?.addEventListener('click', ()=>{
+    rows.forEach(r=>{
+      const score=r.querySelector('input[name$="-raw_total"]');
+      const has = score && !score.disabled && score.value!=='';
+      const isAbs = r.classList.contains('absent');
+      r.hidden = has || isAbs;
+    }); recalc();
+  });
+  $('#showAbsent')?.addEventListener('click', ()=>{ rows.forEach(r=>r.hidden=!r.classList.contains('absent')); recalc(); });
+
+  $('#rowSearch')?.addEventListener('input', e=>{
+    const t=(e.target.value||'').toLowerCase();
+    rows.forEach(r=>{
+      const name=(r.querySelector('.st-name')?.textContent||'').toLowerCase();
+      r.hidden = !!(t && !name.includes(t));
+    }); recalc();
+  });
+
+  /* === All present === */
+  $('#markAllPresent')?.addEventListener('click', ()=>{
+    rows.forEach(r=>{
+      r.querySelector('input[name$="-absent"]')?.checked=false;
+      r.querySelector('input[name$="-excused"]')?.checked=false;
+      r.classList.remove('absent');
+      r.querySelector('input[name$="-raw_total"]')?.removeAttribute('disabled');
+    });
+    recalc();
+  });
+
+  /* === Stamp rows BEFORE submit so ticks show instantly === */
+  function stampRows(status){
+    rows.forEach(r=>{
+      const id=r.dataset.student;
+      if(rowHasContent(r)){
+        setRowStatus(id, status);
+        const chip=r.querySelector('.js-st-chip'); setChip(chip, status);
+      }
+    });
+    localStorage.setItem(subjKey(), status);
+    renderNavTicks(); recalc();
+  }
+
+  const form = $('#entryForm');
+
+  // Save → mark as draft, then submit form
+  $('#btnSave')?.addEventListener('click', (ev)=>{
+    ev.preventDefault();
+    stampRows('draft');
+    const hidden=document.createElement('input'); hidden.type='hidden'; hidden.name='save'; hidden.value='1'; form.appendChild(hidden);
+    form.submit();
+  });
+
+  // Submit → mark as submitted, then submit form
+  $('#btnSubmit')?.addEventListener('click', (ev)=>{
+    ev.preventDefault();
+    stampRows('submitted');
+    const hidden=document.createElement('input'); hidden.type='hidden'; hidden.name='submit'; hidden.value='1'; form.appendChild(hidden);
+    form.submit();
+  });
+
+  /* === Unsaved guard + status === */
+  let dirty=false; const saveState=$('#saveState');
+  function markDirty(){ if(!dirty){ dirty=true; saveState.textContent='• unsaved changes'; } }
+  document.addEventListener('input', markDirty, {capture:true});
+  window.addEventListener('beforeunload', e=>{ if(dirty){ e.preventDefault(); e.returnValue=''; }});
+  form?.addEventListener('submit', ()=>{ dirty=false; saveState.textContent='Saving…'; });
+})();
+</script>
+{% endblock %}

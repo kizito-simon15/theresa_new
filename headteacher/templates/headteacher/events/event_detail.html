@@ -1,0 +1,147 @@
+{% extends "headteacher/base.html" %}
+{% block title %}Event Details{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+  --accent: #6366f1;
+  --accent2: #4f46e5;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --bdr: #e2e8f0;
+  --radius: 18px;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  font-family: 'Inter', sans-serif;
+  color: var(--ink);
+}
+
+.header {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white;
+  padding: 1.3rem 1rem 1rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.header h1 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin: 0;
+  word-break: break-word;
+}
+
+.details {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+.section {
+  background: var(--card);
+  margin: 1rem 0;
+  padding: 1.2rem 1rem;
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--accent);
+  border-radius: 0;
+}
+
+.section h2 {
+  font-size: 1.05rem;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.section p {
+  font-size: 0.92rem;
+  margin: 0.2rem 0;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.section p span.label {
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 0.5rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-around;
+  margin: 1.2rem 0;
+  padding: 0 1rem;
+}
+
+.actions a {
+  flex: 1;
+  margin: 0 0.5rem;
+  padding: 0.65rem 0;
+  border-radius: 9999px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.btn-edit {
+  background: var(--accent);
+  color: white;
+}
+
+.btn-back {
+  background: #e2e8f0;
+  color: var(--ink);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+  <h1>{{ event.title }}</h1>
+</div>
+
+<div class="details">
+
+  <div class="section">
+    <h2>📅 Date & Time</h2>
+    <p>{{ event.date|date:"l, d M Y – H:i" }}</p>
+  </div>
+
+  <div class="section">
+    <h2>📍 Location</h2>
+    <p>{{ event.location }}</p>
+  </div>
+
+  {% if event.participants %}
+  <div class="section">
+    <h2>👥 Participants</h2>
+    <p>{{ event.participants }}</p>
+  </div>
+  {% endif %}
+
+  <div class="section">
+    <h2>📝 Description</h2>
+    <p>{{ event.description|linebreaks }}</p>
+  </div>
+
+  <div class="section">
+    <h2>📌 Created</h2>
+    <p>{{ event.time_since_creation }} ago</p>
+  </div>
+
+  <div class="actions">
+    <a href="{% url 'headteacher_event_edit' event.pk %}" class="btn-edit">✏️ Edit</a>
+    <a href="{% url 'headteacher_event_list' %}" class="btn-back">← Back</a>
+  </div>
+</div>
+{% endblock %}

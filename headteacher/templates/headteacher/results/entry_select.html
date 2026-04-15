@@ -1,0 +1,264 @@
+{% extends 'headteacher/base.html' %}
+{% load humanize tz %}
+
+{% block title %}Enter Scores • Select{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root{
+    --p:#2563eb; --a:#0ea5e9; --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444; --mut:#64748b;
+    --ink:#0f172a; --paper:#fff; --wash:#f8fafc; --brd:#e5e7eb;
+    --fz-xxs:.72rem; --fz-xs:.78rem; --fz-sm:.88rem; --fz-md:.95rem; --fz-lg:1.05rem;
+  }
+
+  .ui{max-width:1200px;margin:0 auto;padding:10px}
+
+  /* hero */
+  .hero{
+    background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 40%, #2563eb 100%);
+    color:#fff;border-radius:16px;box-shadow:0 8px 20px rgba(2,6,23,.22);
+    padding:12px 14px;margin-bottom:10px
+  }
+  .t-title{font-size:var(--fz-lg);font-weight:800;letter-spacing:.2px;margin:0}
+  .t-sub{font-size:var(--fz-xs);color:#e5e7eb;margin-top:.15rem}
+
+  /* pill buttons + chips */
+  .pill-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.48rem .8rem;border-radius:999px;
+            text-decoration:none;font-weight:700;font-size:var(--fz-sm)}
+  .pill-primary{background:linear-gradient(135deg,var(--p),#3b82f6);color:#fff}
+  .pill-outline{border:1.5px solid rgba(255,255,255,.35);color:#fff;background:transparent}
+  .chip{display:inline-flex;align-items:center;gap:.35rem;padding:.34rem .6rem;border-radius:999px;
+        background:#f1f5f9;border:1px solid var(--brd);font-size:var(--fz-xs);font-weight:800;color:#334155}
+  .chip.ok{background:#ecfdf5;border-color:#bbf7d0;color:#065f46}
+  .chip.warn{background:#fef3c7;border-color:#fde68a;color:#7c2d12}
+  .chip.info{background:#dbeafe;border-color:#bfdbfe;color:#1e3a8a}
+
+  /* card */
+  .cardx{background:var(--paper);border:1px solid var(--brd);border-radius:14px;box-shadow:0 10px 22px rgba(2,6,23,.06)}
+  .cardx .head{padding:10px 12px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-top-left-radius:14px;border-top-right-radius:14px}
+  .cardx .head .ttl{font-weight:800;font-size:var(--fz-sm)}
+  .cardx .body{padding:12px}
+
+  /* form controls */
+  .form-row{display:flex;gap:10px;flex-wrap:wrap}
+  .form-row>label{display:flex;flex-direction:column;gap:6px;flex:1 1 260px}
+  .form-select,.form-control{border:1px solid var(--brd);border-radius:12px;padding:10px}
+  .form-select:focus,.form-control:focus{outline:none;box-shadow:0 0 0 4px rgba(37,99,235,.28);border-color:transparent}
+  .field-error{color:#b91c1c;font-size:.85rem;margin-top:4px}
+
+  /* subject grid */
+  .subject-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+  .search-pill{display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--brd);border-radius:999px;padding:8px 12px}
+  .search-pill input{border:none;background:transparent;outline:none;min-width:220px}
+
+  .subj-grid{display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:8px}
+  @media (max-width:900px){.subj-grid{grid-template-columns:repeat(2,minmax(150px,1fr))}}
+  @media (max-width:560px){.subj-grid{grid-template-columns:1fr}}
+
+  .subj-chip{display:flex;align-items:center;gap:.5rem;border:1px solid var(--brd);border-radius:12px;background:#f8fafc;padding:.55rem .7rem;font-weight:800}
+  .subj-chip input{transform:scale(1.05)}
+  .scount{margin-left:auto;font-size:var(--fz-xxs);padding:.12rem .45rem;border-radius:999px;border:1px solid #fde68a;background:#fef3c7;color:#7c2d12}
+
+  /* loading & error */
+  .loading{position:relative}
+  .loading::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.6);border-radius:12px;backdrop-filter:blur(2px)}
+  .spinner{display:none;align-items:center;gap:8px;font-size:.9rem;color:#475569}
+  .loading + .spinner{display:flex}
+  .err{color:#b91c1c;font-size:.9rem;margin-top:6px;display:none}
+
+  /* footer actions */
+  .actions{display:flex;justify-content:flex-end;gap:10px}
+  .btn-go{border:none;background:linear-gradient(135deg,var(--p),#3b82f6);color:#fff;border-radius:12px;padding:.6rem 1rem;font-weight:800;display:inline-flex;align-items:center;gap:.5rem}
+  .btn-go:disabled{opacity:.6;cursor:not-allowed}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ui">
+
+  <!-- HERO -->
+  <section class="hero" role="region" aria-label="Enter marks">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <h2 class="t-title">✍️ Enter / Update Scores</h2>
+        <div class="t-sub">Pick <strong>window</strong> → <strong>class</strong> → select one or more <strong>subjects</strong>.</div>
+        <div class="mt-2 d-flex gap-2 flex-wrap">
+          <span class="chip info"><i class="bi bi-info-circle"></i> Only your assignments appear</span>
+          <span class="chip"><i class="bi bi-keyboard"></i> Type to filter subjects</span>
+        </div>
+      </div>
+      <a class="pill-btn pill-outline" href="{% url 'headteacher_dashboard' %}">
+        <i class="bi bi-house"></i> Dashboard
+      </a>
+    </div>
+  </section>
+
+  <div class="cardx">
+    <div class="head">
+      <div class="ttl">Make a selection</div>
+      <div class="d-flex gap-2 align-items-center">
+        <label class="chip" style="cursor:pointer;margin:0">
+          <input type="radio" name="mode_sel" value="regular" checked class="me-1"> Regular entry
+        </label>
+        <label class="chip warn" style="cursor:pointer;margin:0">
+          <input type="radio" name="mode_sel" value="rejected" class="me-1"> Fix rejected only
+        </label>
+      </div>
+    </div>
+
+    <div class="body">
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-2">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <form id="selectForm" method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-row">
+          <label>
+            <div>Exam Window</div>
+            {{ form.window }}
+            {% if form.window.errors %}<div class="field-error">{{ form.window.errors|join:", " }}</div>{% endif %}
+          </label>
+
+          <label>
+            <div>Class</div>
+            {{ form.student_class }}
+            {% if form.student_class.errors %}<div class="field-error">{{ form.student_class.errors|join:", " }}</div>{% endif %}
+          </label>
+
+          <input type="hidden" name="only" id="id_only" value="">
+        </div>
+
+        <div class="mt-2">
+          <div class="subject-tools">
+            <div class="search-pill">
+              <i class="bi bi-search"></i>
+              <input id="subjSearch" type="text" placeholder="Filter subjects…">
+              <span class="chip" id="selCount">0 selected</span>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="pill-btn" style="border:1px solid var(--brd)" id="selAll">
+                <i class="bi bi-check2-square"></i><span>Select all (visible)</span>
+              </button>
+              <button type="button" class="pill-btn" style="border:1px solid var(--brd)" id="clrAll">
+                <i class="bi bi-x-square"></i><span>Clear</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filled by HT API with only assigned subjects -->
+          <div id="subjGrid" class="subj-grid" aria-live="polite"></div>
+          <div class="spinner" id="subjSpinner"><i class="bi bi-arrow-repeat"></i> Loading…</div>
+          <div class="err" id="subjErr" role="alert"></div>
+        </div>
+
+        <div class="mt-2 actions">
+          <button type="submit" id="btnContinue" class="btn-go" disabled>
+            <i class="bi bi-arrow-right-circle"></i><span id="btnText">Continue</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const form     = document.getElementById('selectForm');
+  const winSel   = document.getElementById('id_window');
+  const clsSel   = document.getElementById('id_student_class');
+  const subjWrap = document.getElementById('subjGrid');
+  const spinner  = document.getElementById('subjSpinner');
+  const errBox   = document.getElementById('subjErr');
+  const search   = document.getElementById('subjSearch');
+  const selCount = document.getElementById('selCount');
+  const btn      = document.getElementById('btnContinue');
+  const btnText  = document.getElementById('btnText');
+  const selAll   = document.getElementById('selAll');
+  const clrAll   = document.getElementById('clrAll');
+  const onlyFld  = document.getElementById('id_only');
+  const apiUrl   = "{% url 'headteacher:headteacher_results_entry_subjects_api' %}";
+
+  function mode(){
+    const r = document.querySelector('input[name="mode_sel"]:checked');
+    return r ? r.value : 'regular';
+  }
+  function boxes(){ return Array.from(subjWrap.querySelectorAll('input[type="checkbox"][name="subjects"]')); }
+  function setError(msg){ errBox.textContent = msg || ""; errBox.style.display = msg ? "block" : "none"; }
+
+  function updateState(){
+    const picked = boxes().filter(b=>b.checked).length;
+    selCount.textContent = picked + ' selected';
+    const haveBase = !!(winSel.value && clsSel.value);
+    btn.disabled = !(haveBase && picked>0);
+    btnText.textContent = (mode()==='rejected' ? 'Fix rejected →' : 'Continue');
+    onlyFld.value = (mode()==='rejected' ? 'rejected' : '');
+  }
+
+  function filterSubjects(){
+    const q = (search.value || '').trim().toLowerCase();
+    const labels = Array.from(subjWrap.querySelectorAll('label.subj-chip'));
+    let visible=0;
+    labels.forEach(l=>{
+      const txt = (l.textContent || '').toLowerCase();
+      const show = !q || txt.includes(q);
+      l.parentElement.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    selAll.title = visible ? `Select all (${visible} visible)` : 'Select all (visible)';
+  }
+
+  async function fetchSubjects(){
+    const w = winSel.value, c = clsSel.value;
+    if(!w || !c){
+      subjWrap.innerHTML = '';
+      setError('Pick a window and class to load subjects.'); updateState(); return;
+    }
+    subjWrap.classList.add('loading'); spinner.style.display = 'flex'; setError("");
+
+    try{
+      const url = new URL(apiUrl, location.origin);
+      url.searchParams.set('window', w);
+      url.searchParams.set('class', c);
+      url.searchParams.set('mode', mode());
+
+      const res = await fetch(url, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+        credentials: 'same-origin'
+      });
+
+      const data = await res.json();
+      if(!res.ok || !data.ok){ throw new Error(data.error || `HTTP ${res.status}`); }
+      subjWrap.innerHTML = data.html || '';
+    }catch(err){
+      console.error(err);
+      subjWrap.innerHTML = '';
+      setError('Could not load subjects. Try again.');
+    }finally{
+      subjWrap.classList.remove('loading'); spinner.style.display = 'none';
+      filterSubjects(); updateState();
+    }
+  }
+
+  selAll?.addEventListener('click', ()=>{
+    boxes().forEach(b=>{
+      const li = b.closest('li'); if(li && li.style.display==='none') return;
+      b.checked = true;
+    }); updateState();
+  });
+  clrAll?.addEventListener('click', ()=>{ boxes().forEach(b=> b.checked=false); updateState(); });
+
+  form.addEventListener('change', (e)=>{ if(e.target && e.target.matches('input[type="checkbox"][name="subjects"]')) updateState(); });
+  search.addEventListener('input', filterSubjects);
+  winSel.addEventListener('change', fetchSubjects);
+  clsSel.addEventListener('change', fetchSubjects);
+  document.querySelectorAll('input[name="mode_sel"]').forEach(r=> r.addEventListener('change', fetchSubjects));
+
+  fetchSubjects(); // boot
+})();
+</script>
+{% endblock %}

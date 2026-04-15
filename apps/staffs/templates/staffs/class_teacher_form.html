@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if form.instance.pk %}Edit Class Teacher Assignment{% else %}Assign Class Teacher{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ctf-primary:#16a34a;
+  --ctf-secondary:#d97706;
+  --ctf-bg:#f1f5f9;
+  --ctf-card:#ffffff;
+  --ctf-line:#e5e7eb;
+  --ctf-text:#0f172a;
+  --ctf-muted:#64748b;
+  --ctf-danger:#b91c1c;
+  --ctf-danger-bg:#fef2f2;
+  --ctf-danger-br:#fecaca;
+  --ctf-shadow:0 16px 34px rgba(15,23,42,.09);
+  --ctf-shadow-lg:0 22px 46px rgba(15,23,42,.14);
+}
+
+body{
+  background:var(--ctf-bg);
+  font-family:'Inter',sans-serif;
+}
+
+.ctf-shell{
+  max-width:980px;
+  margin:1.25rem auto 2rem;
+  padding:0 .85rem;
+}
+
+.ctf-hero{
+  border-radius:18px 18px 0 0;
+  padding:1rem 1.2rem;
+  color:#fff;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+    radial-gradient(circle at 100% 0%, rgba(251,191,36,.24), transparent 30%),
+    linear-gradient(135deg,#166534 0%, #16a34a 48%, #d97706 100%);
+  box-shadow:var(--ctf-shadow-lg);
+}
+
+.ctf-hero-row{
+  display:flex;
+  justify-content:space-between;
+  gap:1rem;
+  flex-wrap:wrap;
+  align-items:flex-start;
+}
+
+.ctf-title{
+  margin:0;
+  font-size:clamp(1.15rem,4vw,1.6rem);
+  font-weight:800;
+}
+
+.ctf-sub{
+  margin:.32rem 0 0;
+  font-size:.86rem;
+  opacity:.95;
+}
+
+.ctf-actions{
+  display:flex;
+  gap:.55rem;
+  flex-wrap:wrap;
+}
+
+.ctf-link{
+  display:inline-flex;
+  align-items:center;
+  gap:.4rem;
+  text-decoration:none;
+  border-radius:999px;
+  padding:.7rem .95rem;
+  font-size:.84rem;
+  font-weight:800;
+  color:#fff;
+  border:1px solid rgba(255,255,255,.20);
+  background:rgba(255,255,255,.10);
+}
+
+.ctf-card{
+  background:var(--ctf-card);
+  border:1px solid var(--ctf-line);
+  border-top:none;
+  border-radius:0 0 18px 18px;
+  box-shadow:var(--ctf-shadow);
+  overflow:hidden;
+}
+
+.ctf-body{
+  padding:1.1rem;
+}
+
+.ctf-alert{
+  margin-bottom:1rem;
+  padding:.8rem .95rem;
+  border-radius:14px;
+  background:var(--ctf-danger-bg);
+  color:var(--ctf-danger);
+  border:1px solid var(--ctf-danger-br);
+  font-size:.84rem;
+  font-weight:700;
+}
+
+.ctf-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1rem 1.2rem;
+}
+
+.ctf-group{
+  display:flex;
+  flex-direction:column;
+  gap:.35rem;
+}
+
+.ctf-group.full{
+  grid-column:1 / -1;
+}
+
+.ctf-label{
+  font-size:.75rem;
+  font-weight:800;
+  color:var(--ctf-muted);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+
+.ctf-field select,
+.ctf-field input,
+.ctf-field textarea{
+  width:100%;
+  min-height:46px;
+  border-radius:12px;
+  border:1px solid var(--ctf-line);
+  background:#fff;
+  padding:.72rem .85rem;
+  font-size:.9rem;
+  font-weight:600;
+  color:var(--ctf-text);
+  outline:none;
+  transition:.18s ease;
+}
+
+.ctf-field textarea{
+  min-height:110px;
+  resize:vertical;
+}
+
+.ctf-field select:focus,
+.ctf-field input:focus,
+.ctf-field textarea:focus{
+  border-color:#86efac;
+  box-shadow:0 0 0 3px rgba(22,163,74,.10);
+}
+
+.ctf-field input[type="checkbox"]{
+  width:18px;
+  min-height:18px;
+  padding:0;
+  border-radius:6px;
+  box-shadow:none;
+}
+
+.ctf-check{
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+  min-height:46px;
+  border:1px solid var(--ctf-line);
+  border-radius:12px;
+  padding:.75rem .85rem;
+  background:#f8fafc;
+}
+
+.ctf-help{
+  font-size:.75rem;
+  color:var(--ctf-muted);
+  font-weight:600;
+}
+
+.ctf-error{
+  font-size:.78rem;
+  color:var(--ctf-danger);
+  font-weight:700;
+}
+
+.ctf-footer{
+  display:flex;
+  justify-content:flex-end;
+  gap:.7rem;
+  flex-wrap:wrap;
+  margin-top:1.2rem;
+  padding-top:1rem;
+  border-top:1px solid var(--ctf-line);
+}
+
+.ctf-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.45rem;
+  border:none;
+  border-radius:999px;
+  padding:.8rem 1.15rem;
+  font-size:.87rem;
+  font-weight:800;
+  text-decoration:none;
+  cursor:pointer;
+  transition:.18s ease;
+}
+
+.ctf-btn:hover{
+  transform:translateY(-1px);
+}
+
+.ctf-btn-primary{
+  color:#fff;
+  background:linear-gradient(135deg,#16a34a,#15803d);
+}
+
+.ctf-btn-secondary{
+  color:#334155;
+  background:#e5e7eb;
+}
+
+@media (max-width:760px){
+  .ctf-grid{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const card = document.querySelector(".ctf-card");
+  if (card) {
+    card.animate(
+      [
+        { opacity: 0, transform: "translateY(16px)" },
+        { opacity: 1, transform: "translateY(0)" }
+      ],
+      { duration: 260, easing: "ease-out", fill: "forwards" }
+    );
+  }
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="ctf-shell">
+  <section class="ctf-hero">
+    <div class="ctf-hero-row">
+      <div>
+        <h1 class="ctf-title">
+          {% if form.instance.pk %}
+            ✏️ Edit Class Teacher Assignment
+          {% else %}
+            ➕ Assign Class Teacher
+          {% endif %}
+        </h1>
+        <p class="ctf-sub">
+          Link one teaching staff member to a class for a specific academic session and term.
+        </p>
+      </div>
+
+      <div class="ctf-actions">
+        <a href="{% url 'class-teacher-list' %}" class="ctf-link">📚 Assignment List</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ctf-card">
+    <div class="ctf-body">
+      {% if form.non_field_errors %}
+        <div class="ctf-alert">
+          {% for err in form.non_field_errors %}
+            <div>{{ err }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="ctf-grid">
+          {% for field in form %}
+            <div class="ctf-group {% if field.name == 'notes' or field.name == 'remarks' %}full{% endif %}">
+              <label class="ctf-label" for="{{ field.id_for_label }}">
+                {{ field.label }}
+                {% if field.field.required %}
+                  <span style="color:#ef4444">*</span>
+                {% endif %}
+              </label>
+
+              {% if field.field.widget.input_type == "checkbox" %}
+                <div class="ctf-check">
+                  {{ field }}
+                  <span style="font-size:.88rem;font-weight:700;color:var(--ctf-text);">
+                    Enable this assignment
+                  </span>
+                </div>
+              {% else %}
+                <div class="ctf-field">{{ field }}</div>
+              {% endif %}
+
+              {% if field.help_text %}
+                <div class="ctf-help">{{ field.help_text }}</div>
+              {% endif %}
+
+              {% if field.errors %}
+                <div class="ctf-error">{{ field.errors|striptags }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="ctf-footer">
+          <a href="{% url 'class-teacher-list' %}" class="ctf-btn ctf-btn-secondary">Cancel</a>
+          <button type="submit" class="ctf-btn ctf-btn-primary">💾 Save Assignment</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

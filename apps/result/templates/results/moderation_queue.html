@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Moderation Queue{% endblock %}
+
+{% block extra_css %}
+  {# Shared modern UI pack (Results UI v3) #}
+  {% include "results/_ui_assets.html" %}
+
+  {# Page-specific styles #}
+  <style>
+    :root{
+      --ink:#0f172a; --mut:#64748b; --paper:#fff; --wash:#f8fafc; --brd:#e5e7eb;
+      --brand:#2563eb; --ok:#16a34a; --bad:#ef4444; --warn:#f59e0b;
+      --xs:.78rem; --sm:.88rem; --md:.96rem;
+    }
+    body{color:var(--ink)}
+    .muted{color:var(--mut)!important}
+
+    .hero{
+      background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 36%, #2563eb 100%);
+      color:#fff;border-radius:16px;box-shadow:0 8px 20px rgba(2,6,23,.22);padding:12px 14px
+    }
+    .hero h1{margin:0;font-weight:900;font-size:1.15rem}
+    .hero .links{display:flex;flex-wrap:wrap;gap:.5rem}
+
+    .btnx{
+      display:inline-flex;gap:.4rem;align-items:center;border:1px solid #dbeafe;background:#eef2ff;color:#1e40af;
+      padding:.45rem .7rem;border-radius:999px;font-weight:800;text-decoration:none
+    }
+    .btnx.brand{background:linear-gradient(135deg,#2563eb,#3b82f6);border-color:transparent;color:#fff}
+    .btnx.danger{background:linear-gradient(135deg,#ef4444,#f97316);border-color:transparent;color:#fff}
+    .btnx.soft {background:#f8fafc}
+    .btnx:disabled{opacity:.5;pointer-events:none}
+
+    .cardx{background:var(--paper);border:1px solid var(--brd);border-radius:14px;box-shadow:0 10px 22px rgba(2,6,23,.06)}
+    .cardx .head{padding:10px 12px;border-bottom:1px solid var(--brd);
+                display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+    .cardx .body{padding:12px}
+
+    .filters{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}
+    .filters .col {grid-column: span 3}
+    @media (max-width: 1100px){ .filters .col {grid-column: span 6} }
+    @media (max-width: 640px){  .filters .col {grid-column: span 12} }
+
+    .input, select{
+      width:100%;border:1px solid var(--brd);background:#fff;border-radius:10px;padding:.55rem .6rem;font-size:var(--sm)
+    }
+    .note{font-size:.72rem;color:#475569}
+    .badge-soft{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:.15rem .5rem;font-size:.72rem}
+
+    .table-modern{width:100%;border-collapse:separate;border-spacing:0 6px}
+    .table-modern thead th{font-size:.72rem;color:#475569;font-weight:800;padding:0 .4rem 6px}
+    .table-modern tbody tr{background:#f8fafc}
+    .table-modern tbody tr:hover{background:#eef2ff}
+    .table-modern tbody td{padding:8px 10px;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd);font-size:.84rem;vertical-align:middle}
+    .table-modern tbody td:first-child{border-left:1px solid var(--brd);border-top-left-radius:10px;border-bottom-left-radius:10px}
+    .table-modern tbody td:last-child{border-right:1px solid var(--brd);border-top-right-radius:10px;border-bottom-right-radius:10px}
+    .sticky-wrap{overflow:auto}
+
+    .row-actions{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+    input.mini{width:110px}
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+
+  <!-- HERO -->
+  <section class="hero mb-3">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1><i class="bi bi-clipboard-check me-1"></i> Moderation Queue</h1>
+        <div class="mt-1" style="font-size:.8rem;opacity:.85">Approve or reject submitted marks.</div>
+      </div>
+      <div class="links">
+        <a class="btnx soft" href="{% url 'result:results-index' %}"><i class="bi bi-graph-up"></i> Results</a>
+        <a class="btnx soft" href="{% url 'result:home' %}"><i class="bi bi-house"></i> Dashboard</a>
+        <a class="btnx" href="{% url 'result:moderation-rejected' %}"><i class="bi bi-x-octagon"></i> Rejected</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTERS -->
+  <section class="cardx mb-2">
+    <div class="head">
+      <div class="fw-bold"><i class="bi bi-funnel"></i> Filter</div>
+      <small class="muted">Narrow down the queue</small>
+    </div>
+    <div class="body">
+      <form method="get" class="filters">
+        <div class="col">
+          <label class="form-label small mb-1">Window</label>
+          <select name="window">
+            <option value="">All</option>
+            {% for w in windows %}
+              <option value="{{ w.id }}" {% if selected.window|stringformat:'s' == w.id|stringformat:'s' %}selected{% endif %}>{{ w.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col">
+          <label class="form-label small mb-1">Class</label>
+          <select name="class">
+            <option value="">All</option>
+            {% for c in classes %}
+              <option value="{{ c.id }}" {% if selected.class|stringformat:'s' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col">
+          <label class="form-label small mb-1">Subject</label>
+          <select name="subject">
+            <option value="">All</option>
+            {% for s in subjects %}
+              <option value="{{ s.id }}" {% if selected.subject|stringformat:'s' == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col">
+          <label class="form-label small mb-1">Search</label>
+          <input class="input" type="text" name="q" value="{{ q }}" placeholder="Student, subject, teacher…">
+        </div>
+
+        <div class="col" style="grid-column: span 12">
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btnx brand" type="submit"><i class="bi bi-search"></i> Apply</button>
+            <a class="btnx" href="{% url 'result:moderation-queue' %}"><i class="bi bi-x-circle"></i> Reset</a>
+            <span class="badge-soft">Total: {{ page_obj.paginator.count }}</span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- QUEUE TABLE + BULK APPROVE -->
+  <section class="cardx">
+    <div class="head">
+      <div class="fw-bold"><i class="bi bi-collection-check"></i> Submitted entries</div>
+      <form id="bulkForm" method="post" action="{% url 'result:moderation-approve-selected' %}" class="d-flex gap-2">
+        {% csrf_token %}
+        <button class="btnx brand" type="submit" id="bulkApproveBtn" disabled>
+          <i class="bi bi-check2-all"></i> Approve selected
+        </button>
+      </form>
+    </div>
+
+    <div class="body sticky-wrap">
+      <table class="table-modern">
+        <thead>
+          <tr>
+            <th style="width:34px"><input type="checkbox" id="selAll"></th>
+            <th>Student</th>
+            <th>Subject</th>
+            <th>Window</th>
+            <th style="width:110px">Score</th>
+            <th style="min-width:340px">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in entries %}
+          <tr>
+            <td><input type="checkbox" class="rowChk" form="bulkForm" name="ids[]" value="{{ e.id }}"></td>
+            <td>
+              <div class="fw-bold">{{ e.student }}</div>
+              {% if e.teacher %}<div class="note">Teacher: {{ e.teacher }}</div>{% endif %}
+            </td>
+            <td>{{ e.subject }}</td>
+            <td>{{ e.window.name }}</td>
+            <td>{{ e.final_total|default:"—" }}</td>
+            <td>
+              <form method="post" action="{% url 'result:moderation-action' e.id %}" class="row-actions">
+                {% csrf_token %}
+                <input class="input mini" type="number" name="moderated_total" min="0" max="100" step="0.01" placeholder="adjust?">
+                <input class="input mini" type="text" name="reason" placeholder="note (optional)">
+                <button name="action" value="approve" class="btnx brand"><i class="bi bi-check2"></i><span>Approve</span></button>
+                <button name="action" value="reject" class="btnx danger"><i class="bi bi-x"></i><span>Reject</span></button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="muted">No submitted entries.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if is_paginated %}
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        <span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div class="d-flex gap-2">
+          {% if page_obj.has_previous %}
+            <a class="btnx" href="?page={{ page_obj.previous_page_number }}{% if request.GET.window %}&window={{ request.GET.window }}{% endif %}{% if request.GET.class %}&class={{ request.GET.class }}{% endif %}{% if request.GET.subject %}&subject={{ request.GET.subject }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}">
+              <i class="bi bi-arrow-left"></i> Prev
+            </a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a class="btnx" href="?page={{ page_obj.next_page_number }}{% if request.GET.window %}&window={{ request.GET.window }}{% endif %}{% if request.GET.class %}&class={{ request.GET.class }}{% endif %}{% if request.GET.subject %}&subject={{ request.GET.subject }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}">
+              Next <i class="bi bi-arrow-right"></i>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const selAll = document.getElementById('selAll');
+  const bulkBtn = document.getElementById('bulkApproveBtn');
+  const checks = () => Array.from(document.querySelectorAll('.rowChk'));
+
+  function refreshBulk(){
+    bulkBtn.disabled = !checks().some(c => c.checked);
+  }
+  selAll?.addEventListener('change', () => {
+    checks().forEach(c => c.checked = selAll.checked);
+    refreshBulk();
+  });
+  document.addEventListener('change', e => {
+    if (e.target.classList?.contains('rowChk')) refreshBulk();
+  });
+  refreshBulk();
+})();
+</script>
+{% endblock %}

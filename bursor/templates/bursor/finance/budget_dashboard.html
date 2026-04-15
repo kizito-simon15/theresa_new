@@ -1,0 +1,1303 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize finance_tags %}
+
+{% block title %}Budget Dashboard • Bursor{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#f6f8fc;
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --card-soft-2:#f1f5f9;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:rgba(15,23,42,.08);
+  --line-2:rgba(148,163,184,.16);
+  --shadow:0 14px 34px rgba(15,23,42,.06);
+
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --sky:#0ea5e9;
+  --cyan:#06b6d4;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+}
+
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+}
+
+.bd-wrap{
+  width:100%;
+  padding:12px 12px 20px;
+}
+.bd-shell{
+  max-width:1380px;
+  margin:0 auto;
+}
+
+.bd-topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:.9rem;
+  flex-wrap:wrap;
+  margin-bottom:.9rem;
+}
+.bd-brand{
+  display:flex;
+  gap:.8rem;
+  align-items:flex-start;
+}
+.bd-mark{
+  width:50px;
+  height:50px;
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:1.02rem;
+  font-weight:900;
+  background:linear-gradient(135deg,var(--indigo),var(--cyan));
+  box-shadow:0 14px 30px rgba(79,70,229,.18);
+  flex:0 0 auto;
+}
+.bd-title{
+  margin:0;
+  font-size:1.55rem;
+  line-height:1.03;
+  font-weight:900;
+  letter-spacing:-.04em;
+}
+.bd-sub{
+  margin:.28rem 0 0;
+  color:var(--muted);
+  font-size:.92rem;
+  font-weight:600;
+}
+.bd-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.45rem;
+  margin-top:.55rem;
+}
+.bd-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:.34rem;
+  padding:.36rem .62rem;
+  border-radius:999px;
+  border:1px solid var(--line-2);
+  background:#fff;
+  color:#334155;
+  font-size:.67rem;
+  font-weight:900;
+  letter-spacing:.03em;
+}
+.bd-tag.primary{
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+  border-color:rgba(79,70,229,.16);
+}
+
+.bd-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+}
+.bd-btn{
+  appearance:none;
+  border:none;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.42rem;
+  padding:.78rem 1rem;
+  border-radius:999px;
+  font-size:.82rem;
+  font-weight:900;
+  line-height:1;
+  cursor:pointer;
+  transition:transform .12s ease, filter .12s ease;
+}
+.bd-btn:hover{transform:translateY(-1px);filter:brightness(.98)}
+.bd-btn-primary{
+  background:linear-gradient(135deg,var(--indigo),var(--violet));
+  color:#fff;
+  box-shadow:0 12px 24px rgba(79,70,229,.18);
+}
+.bd-btn-soft{
+  background:#fff;
+  color:var(--ink);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+}
+
+.bd-panel,
+.bd-chart-card,
+.bd-table-card,
+.bd-mini-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.bd-panel-inner{padding:.95rem}
+
+.bd-toolbar{
+  margin-bottom:.9rem;
+}
+.bd-toolbar-grid{
+  display:grid;
+  gap:.75rem;
+  grid-template-columns:1.1fr .8fr .8fr auto;
+  align-items:end;
+}
+@media(max-width:1050px){
+  .bd-toolbar-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .bd-toolbar-grid{grid-template-columns:1fr}
+}
+.bd-field{
+  display:flex;
+  flex-direction:column;
+  gap:.32rem;
+}
+.bd-field label{
+  font-size:.67rem;
+  font-weight:900;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  padding-left:.1rem;
+}
+.bd-input{
+  width:100%;
+  height:44px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:var(--ink);
+  padding:.74rem .84rem;
+  font-size:.88rem;
+  font-weight:800;
+  outline:none;
+  transition:.15s ease;
+}
+.bd-input:focus{
+  border-color:rgba(79,70,229,.35);
+  box-shadow:0 0 0 4px rgba(79,70,229,.08);
+  background:#fff;
+}
+.bd-filter-actions{
+  display:flex;
+  gap:.5rem;
+  flex-wrap:wrap;
+}
+.bd-filter-tip{
+  margin-top:.6rem;
+  color:var(--muted);
+  font-size:.76rem;
+  font-weight:700;
+  line-height:1.4;
+}
+
+/* KPI */
+.bd-kpis{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:.8rem;
+  margin-bottom:.9rem;
+}
+.bd-kpi{
+  grid-column:span 12;
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:linear-gradient(180deg,#fff,#fbfdff);
+  padding:.95rem 1rem .92rem;
+  box-shadow:var(--shadow);
+}
+.bd-kpi::after{
+  content:"";
+  position:absolute;
+  right:-22px;
+  bottom:-22px;
+  width:112px;
+  height:112px;
+  border-radius:50%;
+  background:rgba(79,70,229,.06);
+}
+.bd-kpi.i::after{background:rgba(79,70,229,.10)}
+.bd-kpi.r::after{background:rgba(239,68,68,.10)}
+.bd-kpi.e::after{background:rgba(16,185,129,.10)}
+.bd-kpi.a::after{background:rgba(245,158,11,.12)}
+.bd-kpi.s::after{background:rgba(14,165,233,.10)}
+
+.bd-kpi .sub{
+  display:block;
+  color:var(--muted);
+  font-size:.66rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:.28rem;
+}
+.bd-kpi .val{
+  font-size:1.22rem;
+  line-height:1.03;
+  font-weight:900;
+  letter-spacing:-.03em;
+}
+.bd-kpi .hint{
+  margin-top:.28rem;
+  color:var(--muted);
+  font-size:.74rem;
+  font-weight:700;
+}
+.bd-kpi .pill{
+  position:absolute;
+  top:.7rem;
+  right:.7rem;
+  padding:.24rem .56rem;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid var(--line-2);
+  color:#334155;
+  font-size:.58rem;
+  font-weight:900;
+  letter-spacing:.04em;
+}
+@media(min-width:700px){
+  .bd-kpi{grid-column:span 6}
+}
+@media(min-width:1180px){
+  .bd-kpi{grid-column:span 2}
+}
+
+.bd-indigo{color:var(--indigo)!important}
+.bd-rose{color:var(--rose)!important}
+.bd-green{color:var(--emerald)!important}
+.bd-amber{color:#b45309!important}
+.bd-sky{color:var(--sky)!important}
+
+/* charts */
+.bd-charts{
+  display:grid;
+  gap:.9rem;
+  grid-template-columns:1.15fr .85fr;
+  margin-bottom:.9rem;
+}
+.bd-chart-card.wide{
+  grid-column:1 / -1;
+}
+@media(max-width:1050px){
+  .bd-charts{grid-template-columns:1fr}
+}
+.bd-chart-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:.7rem;
+  padding:.92rem 1rem .84rem;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.bd-chart-head h3{
+  margin:0;
+  font-size:.96rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.bd-chart-head p{
+  margin:.2rem 0 0;
+  color:var(--muted);
+  font-size:.78rem;
+  font-weight:700;
+}
+.bd-chart-body{padding:.88rem}
+.bd-chart-box{height:310px}
+.bd-chart-box.short{height:270px}
+.bd-chart-box canvas{
+  width:100% !important;
+  height:100% !important;
+}
+.bd-chart-empty{
+  display:grid;
+  place-items:center;
+  height:100%;
+  border:1px dashed rgba(15,23,42,.16);
+  border-radius:16px;
+  color:var(--muted);
+  font-size:.84rem;
+  font-weight:800;
+  background:rgba(248,250,252,.72);
+}
+
+/* summaries row */
+.bd-summary-grid{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:.9rem;
+  margin-bottom:.9rem;
+}
+@media(max-width:1050px){
+  .bd-summary-grid{grid-template-columns:1fr}
+}
+.bd-side-head{
+  padding:.92rem 1rem .84rem;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.bd-side-head h4{
+  margin:0;
+  font-size:.95rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.bd-side-head p{
+  margin:.2rem 0 0;
+  color:var(--muted);
+  font-size:.78rem;
+  font-weight:700;
+}
+.bd-side-body{
+  padding:.9rem;
+}
+
+.bd-total-list{
+  display:grid;
+  gap:.65rem;
+}
+.bd-total{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.7rem;
+  padding:.72rem .78rem;
+  border-radius:15px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+}
+.bd-total span{
+  color:var(--muted);
+  font-size:.68rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.bd-total strong{
+  font-size:.9rem;
+  font-weight:900;
+  text-align:right;
+}
+.bd-note{
+  margin-top:.75rem;
+  border:1px dashed rgba(148,163,184,.34);
+  border-radius:14px;
+  padding:.86rem;
+  background:rgba(248,250,252,.78);
+  color:#334155;
+  font-size:.82rem;
+  font-weight:700;
+  line-height:1.45;
+}
+
+.bd-top-list{
+  display:grid;
+  gap:.6rem;
+}
+.bd-top-item{
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  border-radius:16px;
+  padding:.72rem .78rem;
+}
+.bd-top-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:.7rem;
+}
+.bd-top-head h5{
+  margin:0;
+  font-size:.88rem;
+  font-weight:900;
+}
+.bd-top-head p{
+  margin:.16rem 0 0;
+  color:var(--muted);
+  font-size:.72rem;
+  font-weight:700;
+}
+.bd-top-head strong{
+  font-size:.86rem;
+  font-weight:900;
+}
+.bd-small-bar{
+  margin-top:.52rem;
+  height:.54rem;
+  border-radius:999px;
+  background:#e5e7eb;
+  overflow:hidden;
+}
+.bd-small-bar > span{
+  display:block;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--emerald),#34d399);
+}
+.bd-small-bar.high > span{
+  background:linear-gradient(90deg,var(--amber),#f97316);
+}
+.bd-small-bar.critical > span{
+  background:linear-gradient(90deg,var(--rose),#fb7185);
+}
+.bd-small-meta{
+  margin-top:.28rem;
+  color:var(--muted);
+  font-size:.72rem;
+  font-weight:800;
+}
+
+/* table */
+.bd-table-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:.7rem;
+  padding:.92rem 1rem .84rem;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.bd-table-head h3{
+  margin:0;
+  font-size:.96rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.bd-table-head p{
+  margin:.2rem 0 0;
+  color:var(--muted);
+  font-size:.78rem;
+  font-weight:700;
+}
+.bd-table-wrap{
+  overflow:auto;
+}
+.bd-table{
+  width:100%;
+  min-width:1140px;
+  border-collapse:separate;
+  border-spacing:0;
+}
+.bd-table thead th{
+  position:sticky;
+  top:0;
+  z-index:2;
+  padding:.78rem .8rem;
+  background:var(--card-soft-2);
+  color:#475569;
+  font-size:.68rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  text-align:left;
+  border-bottom:1px solid var(--line);
+}
+.bd-table tbody td{
+  padding:.84rem .8rem;
+  border-bottom:1px solid rgba(15,23,42,.06);
+  font-size:.82rem;
+  font-weight:800;
+  vertical-align:middle;
+  background:#fff;
+}
+.bd-table tbody tr:hover td{
+  background:#fbfdff;
+}
+.bd-right{text-align:right}
+.bd-center{text-align:center}
+.bd-envelope{
+  min-width:250px;
+}
+.bd-envelope strong{
+  display:block;
+  font-size:.88rem;
+}
+.bd-envelope span{
+  display:block;
+  margin-top:.16rem;
+  color:var(--muted);
+  font-size:.74rem;
+  font-weight:700;
+}
+.bd-money-pos{color:var(--emerald);font-weight:900}
+.bd-money-neg{color:var(--rose);font-weight:900}
+
+.bd-progress{
+  min-width:150px;
+}
+.bd-bar{
+  height:.58rem;
+  border-radius:999px;
+  background:#e5e7eb;
+  overflow:hidden;
+}
+.bd-bar > span{
+  display:block;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--emerald),#34d399);
+}
+.bd-bar.high > span{
+  background:linear-gradient(90deg,var(--amber),#f97316);
+}
+.bd-bar.critical > span{
+  background:linear-gradient(90deg,var(--rose),#fb7185);
+}
+.bd-progress .pct{
+  margin-top:.28rem;
+  color:var(--muted);
+  font-size:.72rem;
+  font-weight:800;
+}
+
+.bd-act{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.4rem;
+}
+.bd-icon{
+  width:36px;
+  height:36px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:#fff;
+  box-shadow:0 8px 18px rgba(15,23,42,.05);
+  transition:transform .12s ease;
+}
+.bd-icon:hover{transform:translateY(-1px)}
+.bd-icon.edit{color:var(--indigo)}
+.bd-icon.del{color:var(--rose)}
+.bd-toggle{
+  display:inline-flex;
+  align-items:center;
+  gap:.34rem;
+  margin-top:.42rem;
+  color:var(--indigo);
+  font-size:.74rem;
+  font-weight:900;
+  cursor:pointer;
+}
+
+.bd-breakdown{
+  display:none;
+}
+.bd-break-grid{
+  display:grid;
+  gap:.55rem;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+@media(max-width:1200px){
+  .bd-break-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .bd-break-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+  .bd-break-grid{grid-template-columns:1fr}
+}
+.bd-break-item{
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  border-radius:14px;
+  padding:.7rem .72rem;
+}
+.bd-break-item small{
+  display:block;
+  color:var(--muted);
+  font-size:.62rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:.18rem;
+}
+.bd-break-item strong{
+  display:block;
+  font-size:.82rem;
+  font-weight:900;
+}
+
+.bd-empty{
+  padding:1rem;
+  border:1px dashed rgba(15,23,42,.18);
+  border-radius:16px;
+  color:var(--muted);
+  background:rgba(248,250,252,.72);
+  font-size:.84rem;
+  font-weight:800;
+  text-align:center;
+}
+
+/* mobile */
+@media(max-width:640px){
+  .bd-wrap{padding:8px 8px 14px}
+  .bd-topbar{gap:.72rem;margin-bottom:.72rem}
+  .bd-brand{gap:.64rem}
+  .bd-mark{
+    width:44px;
+    height:44px;
+    border-radius:14px;
+    font-size:.9rem;
+  }
+  .bd-title{font-size:1.22rem;line-height:1.06}
+  .bd-sub{font-size:.84rem}
+  .bd-tags{gap:.38rem;margin-top:.45rem}
+  .bd-tag{padding:.32rem .52rem;font-size:.62rem}
+  .bd-actions{width:100%;gap:.42rem}
+  .bd-btn{
+    flex:1 1 calc(50% - .42rem);
+    min-height:42px;
+    padding:.7rem .78rem;
+    font-size:.76rem;
+  }
+  .bd-panel-inner,
+  .bd-chart-body,
+  .bd-side-body{
+    padding:.75rem;
+  }
+  .bd-chart-head,
+  .bd-side-head,
+  .bd-table-head{
+    padding:.78rem .82rem;
+  }
+  .bd-kpi{
+    padding:.8rem .84rem;
+    border-radius:16px;
+  }
+  .bd-kpi .val{font-size:1.08rem}
+  .bd-input{
+    height:42px;
+    border-radius:12px;
+    padding:.68rem .76rem;
+    font-size:.84rem;
+  }
+  .bd-chart-box{height:250px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bd-wrap">
+  <div class="bd-shell">
+
+    <div class="bd-topbar">
+      <div class="bd-brand">
+        <div class="bd-mark">₿</div>
+        <div>
+          <h1 class="bd-title">Budget Dashboard</h1>
+          <p class="bd-sub">Muonekano mpya wa white dashboard kwa budget envelopes, matumizi, balance, na category share.</p>
+          <div class="bd-tags">
+            <span class="bd-tag primary">WHITE LAYOUT</span>
+            <span class="bd-tag">Better spacing</span>
+            <span class="bd-tag">Balanced cards</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bd-actions">
+        <a href="{% url 'bursor:bursor_budget_create' %}" class="bd-btn bd-btn-primary">➕ New Budget</a>
+      </div>
+    </div>
+
+    <div class="bd-panel bd-toolbar">
+      <div class="bd-panel-inner">
+        <form method="get">
+          <div class="bd-toolbar-grid">
+            {% if sessions %}
+            <div class="bd-field">
+              <label for="session">Session</label>
+              <select name="session" id="session" class="bd-input">
+                <option value="">All sessions</option>
+                {% for s in sessions %}
+                  <option value="{{ s.id }}" {% if filters.session|default:'' == s.id|stringformat:'s' %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            {% endif %}
+
+            {% if categories %}
+            <div class="bd-field">
+              <label for="category">Category</label>
+              <select name="category" id="category" class="bd-input">
+                <option value="">All categories</option>
+                {% for cval,clab in categories %}
+                  <option value="{{ cval }}" {% if filters.category|default:'' == cval %}selected{% endif %}>{{ clab }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            {% endif %}
+
+            <div class="bd-field">
+              <label for="q">Quick Search</label>
+              <input id="q" class="bd-input" type="text" name="q" value="{{ filters.q|default:'' }}" placeholder="Envelope name...">
+            </div>
+
+            <div class="bd-filter-actions">
+              <button type="submit" class="bd-btn bd-btn-primary">Apply</button>
+              {% if filters.session or filters.category or filters.q %}
+                <a href="?" class="bd-btn bd-btn-soft">Clear</a>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="bd-filter-tip">
+            Tumia session na category kupunguza data, kisha search kwa jina la budget envelope.
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% widthratio total_used total_alloc|default:1 100 as used_pct %}
+    <div class="bd-kpis">
+      <div class="bd-kpi i">
+        <span class="pill">ALLOCATED</span>
+        <span class="sub">Total Allocation</span>
+        <div class="val bd-indigo" data-count="{{ total_alloc|default:0 }}">{{ total_alloc|floatformat:2|intcomma }}</div>
+        <div class="hint">Jumla ya fedha zote zilizowekwa kwenye budgets.</div>
+      </div>
+
+      <div class="bd-kpi r">
+        <span class="pill">USED</span>
+        <span class="sub">Total Used</span>
+        <div class="val bd-rose" data-count="{{ total_used|default:0 }}">{{ total_used|floatformat:2|intcomma }}</div>
+        <div class="hint">Kiasi kilichotumika hadi sasa.</div>
+      </div>
+
+      <div class="bd-kpi e">
+        <span class="pill">BALANCE</span>
+        <span class="sub">Remaining</span>
+        <div class="val {% if total_remain|lt:0 %}bd-rose{% else %}bd-green{% endif %}" data-count="{{ total_remain|default:0 }}">
+          {{ total_remain|floatformat:2|intcomma }}
+        </div>
+        <div class="hint">Balance halisi iliyobaki baada ya matumizi.</div>
+      </div>
+
+      <div class="bd-kpi a">
+        <span class="pill">USAGE</span>
+        <span class="sub">Utilisation</span>
+        <div class="val bd-amber" data-count="{{ used_pct|default:0 }}">{{ used_pct|floatformat:0 }}%</div>
+        <div class="hint">Asilimia ya matumizi dhidi ya allocation.</div>
+      </div>
+
+      <div class="bd-kpi s">
+        <span class="pill">P/L</span>
+        <span class="sub">Profit / Loss</span>
+        <div class="val bd-sky" data-count="{{ budget_profit_loss|default:0 }}">{{ budget_profit_loss|floatformat:2|intcomma }}</div>
+        <div class="hint">Signal ya haraka ya finance planning.</div>
+      </div>
+
+      <div class="bd-kpi i">
+        <span class="pill">COUNT</span>
+        <span class="sub">Envelopes</span>
+        <div class="val bd-indigo">{{ budgets|length }}</div>
+        <div class="hint">Idadi ya budget envelopes kwenye list ya sasa.</div>
+      </div>
+    </div>
+
+    <div class="bd-summary-grid">
+      <div class="bd-mini-card">
+        <div class="bd-side-head">
+          <h4>Quick Financial Summary</h4>
+          <p>Compact overview ya budgets zote zilizoloadiwa.</p>
+        </div>
+        <div class="bd-side-body">
+          <div class="bd-total-list">
+            <div class="bd-total">
+              <span>Allocated</span>
+              <strong class="bd-indigo">{{ total_alloc|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="bd-total">
+              <span>Used</span>
+              <strong class="bd-rose">{{ total_used|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="bd-total">
+              <span>Remaining</span>
+              <strong class="{% if total_remain|lt:0 %}bd-rose{% else %}bd-green{% endif %}">{{ total_remain|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="bd-total">
+              <span>Utilisation</span>
+              <strong class="bd-amber">{{ used_pct|floatformat:0 }}%</strong>
+            </div>
+          </div>
+
+          <div class="bd-note">
+            Budget yenye utilisation kubwa inapaswa kuangaliwa mapema ili kuepuka overrun, hasa kwenye maeneo ya salary na operations.
+          </div>
+        </div>
+      </div>
+
+      <div class="bd-mini-card">
+        <div class="bd-side-head">
+          <h4>Top Envelopes</h4>
+          <p>Fast glance ya budgets zilizo kwenye set ya sasa.</p>
+        </div>
+        <div class="bd-side-body">
+          <div class="bd-top-list">
+            {% for b in budgets|slice:":5" %}
+              {% widthratio b.used b.alloc|default_if_none:0 100 as pct %}
+              <div class="bd-top-item">
+                <div class="bd-top-head">
+                  <div>
+                    <h5>{{ b.obj.name }}</h5>
+                    <p>{{ b.obj.session }}</p>
+                  </div>
+                  <strong class="{% if b.remain|lt:0 %}bd-money-neg{% else %}bd-money-pos{% endif %}">
+                    {{ b.remain|floatformat:2|intcomma }}
+                  </strong>
+                </div>
+                <div class="bd-small-bar {% if pct|add:'0' > 90 %}critical{% elif pct|add:'0' > 75 %}high{% endif %}">
+                  <span style="width:{{ pct|floatformat:0 }}%"></span>
+                </div>
+                <div class="bd-small-meta">{{ pct|floatformat:0 }}% used</div>
+              </div>
+            {% empty %}
+              <div class="bd-empty">No envelopes available.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bd-charts">
+      <div class="bd-chart-card">
+        <div class="bd-chart-head">
+          <div>
+            <h3>Allocation vs Used vs Remaining</h3>
+            <p>Comparison ya kila budget envelope.</p>
+          </div>
+          <span class="bd-tag">Bar Chart</span>
+        </div>
+        <div class="bd-chart-body">
+          <div class="bd-chart-box" id="barWrap">
+            <canvas id="bar"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bd-chart-card">
+        <div class="bd-chart-head">
+          <div>
+            <h3>Overall Utilisation</h3>
+            <p>Used dhidi ya remaining kwa budget set ya sasa.</p>
+          </div>
+          <span class="bd-tag">Donut</span>
+        </div>
+        <div class="bd-chart-body">
+          <div class="bd-chart-box short" id="donutWrap">
+            <canvas id="donut"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bd-chart-card">
+        <div class="bd-chart-head">
+          <div>
+            <h3>Cumulative Utilisation Trend</h3>
+            <p>Trend ya matumizi kwa line perspective.</p>
+          </div>
+          <span class="bd-tag">Line</span>
+        </div>
+        <div class="bd-chart-body">
+          <div class="bd-chart-box short" id="lineWrap">
+            <canvas id="line"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bd-chart-card">
+        <div class="bd-chart-head">
+          <div>
+            <h3>Allocation Share by Category</h3>
+            <p>Distribution ya budget allocation kwa category.</p>
+          </div>
+          <span class="bd-tag">Share</span>
+        </div>
+        <div class="bd-chart-body">
+          <div class="bd-chart-box short" id="pieWrap">
+            <canvas id="pie"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bd-table-card">
+      <div class="bd-table-head">
+        <div>
+          <h3>Budget Envelope Table</h3>
+          <p>Tabular view yenye progress bars, actions, na expandable usage breakdown.</p>
+        </div>
+        <span class="bd-tag">{{ budgets|length }} envelope{{ budgets|length|pluralize }}</span>
+      </div>
+
+      <div class="bd-table-wrap">
+        <table class="bd-table">
+          <thead>
+            <tr>
+              <th>Envelope</th>
+              <th>Session</th>
+              <th class="bd-right">Allocated</th>
+              <th class="bd-right">Used</th>
+              <th class="bd-right">Remaining</th>
+              <th>Progress</th>
+              <th class="bd-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in budgets %}
+              {% widthratio b.used b.alloc|default_if_none:0 100 as pct %}
+              <tr>
+                <td class="bd-envelope">
+                  <strong>{{ b.obj.name }}</strong>
+                  <span>
+                    {% if b.obj.category %}{{ b.obj.category }}{% else %}Budget Envelope{% endif %}
+                  </span>
+                  {% if b.parts %}
+                    <div class="bd-toggle" data-toggle="break-{{ forloop.counter }}">▸ View breakdown</div>
+                  {% endif %}
+                </td>
+
+                <td>{{ b.obj.session }}</td>
+
+                <td class="bd-right">{{ b.alloc|floatformat:2|intcomma }}</td>
+
+                <td class="bd-right bd-money-neg">{{ b.used|floatformat:2|intcomma }}</td>
+
+                <td class="bd-right {% if b.remain|lt:0 %}bd-money-neg{% else %}bd-money-pos{% endif %}">
+                  {{ b.remain|floatformat:2|intcomma }}
+                </td>
+
+                <td class="bd-progress">
+                  <div class="bd-bar {% if pct|add:'0' > 90 %}critical{% elif pct|add:'0' > 75 %}high{% endif %}">
+                    <span style="width:{{ pct|floatformat:0 }}%"></span>
+                  </div>
+                  <div class="pct">{{ pct|floatformat:0 }}%</div>
+                </td>
+
+                <td class="bd-center">
+                  <div class="bd-act">
+                    <a href="{% url 'bursor:bursor_budget_update' b.obj.id %}" class="bd-icon edit" title="Edit">✏️</a>
+                    <a href="{% url 'bursor:bursor_budget_delete' b.obj.id %}" class="bd-icon del" title="Delete">🗑️</a>
+                  </div>
+                </td>
+              </tr>
+
+              {% if b.parts %}
+              <tr id="break-{{ forloop.counter }}" class="bd-breakdown">
+                <td colspan="7" style="padding:.86rem .8rem;background:#fff">
+                  <div class="bd-break-grid">
+                    <div class="bd-break-item">
+                      <small>Salaries</small>
+                      <strong>{{ b.parts.salaries|default:0|floatformat:2|intcomma }}</strong>
+                    </div>
+                    <div class="bd-break-item">
+                      <small>Ops</small>
+                      <strong>{{ b.parts.ops|default:0|floatformat:2|intcomma }}</strong>
+                    </div>
+                    <div class="bd-break-item">
+                      <small>Seasonal</small>
+                      <strong>{{ b.parts.seasonal|default:0|floatformat:2|intcomma }}</strong>
+                    </div>
+                    <div class="bd-break-item">
+                      <small>Kitchen</small>
+                      <strong>{{ b.parts.kitchen|default:0|floatformat:2|intcomma }}</strong>
+                    </div>
+                    <div class="bd-break-item">
+                      <small>Processing Fees</small>
+                      <strong>{{ b.parts.processing_fees|default:0|floatformat:2|intcomma }}</strong>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {% endif %}
+            {% empty %}
+              <tr>
+                <td colspan="7" style="padding:1rem;background:#fff">
+                  <div class="bd-empty">No budget envelopes found for the selected filters.</div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+(() => {
+  const ease = t => 1 - Math.pow(1 - t, 3);
+
+  document.querySelectorAll('.bd-kpi .val[data-count]').forEach(el => {
+    const target = Number(el.getAttribute('data-count') || 0);
+    const isPercent = el.textContent.trim().endsWith('%');
+    const duration = 700;
+    const start = performance.now();
+
+    const fmt = v => {
+      if (isPercent) return `${Math.round(v)}%`;
+      return Number(v).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    };
+
+    const step = (ts) => {
+      const p = Math.min(1, (ts - start) / duration);
+      el.textContent = fmt(target * ease(p));
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = fmt(target);
+    };
+    requestAnimationFrame(step);
+  });
+
+  document.querySelectorAll('[data-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-toggle');
+      const row = document.getElementById(id);
+      if (!row) return;
+      row.style.display = row.style.display === 'table-row' ? 'none' : 'table-row';
+    });
+  });
+
+  const labels      = {{ labels|default:"[]"|safe }};
+  const allocSeries = {{ alloc_series|default:"[]"|safe }};
+  const usedSeries  = {{ used_series|default:"[]"|safe }};
+  const remSeries   = {{ rem_series|default:"[]"|safe }};
+  const lineLabels  = {{ line_labels|default:"[]"|safe }};
+  const lineSeries  = {{ line_series|default:"[]"|safe }};
+  const pieLabels   = {{ pie_labels|default:"[]"|safe }};
+  const pieSeries   = {{ pie_series|default:"[]"|safe }};
+  const totalUsed   = {{ total_used|default:"0" }};
+  const totalRemain = {{ total_remain|default:"0" }};
+
+  const fmt = v => Number(v || 0).toLocaleString();
+
+  function emptyState(containerId, message) {
+    const wrap = document.getElementById(containerId);
+    if (!wrap) return;
+    wrap.innerHTML = `<div class="bd-chart-empty">${message}</div>`;
+  }
+
+  if (Array.isArray(labels) && labels.length) {
+    new Chart(document.getElementById('bar'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Allocated',
+            data: allocSeries,
+            backgroundColor: 'rgba(79,70,229,.88)',
+            borderRadius: 10,
+            maxBarThickness: 28
+          },
+          {
+            label: 'Used',
+            data: usedSeries,
+            backgroundColor: 'rgba(239,68,68,.88)',
+            borderRadius: 10,
+            maxBarThickness: 28
+          },
+          {
+            label: 'Remaining',
+            data: remSeries,
+            backgroundColor: 'rgba(16,185,129,.88)',
+            borderRadius: 10,
+            maxBarThickness: 28
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              boxWidth: 10,
+              padding: 14,
+              font: { weight: '800' }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: ctx => `${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#64748b', font: { weight: '700' } }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(148,163,184,.16)' },
+            ticks: {
+              color: '#64748b',
+              font: { weight: '700' },
+              callback: v => fmt(v)
+            }
+          }
+        }
+      }
+    });
+  } else {
+    emptyState('barWrap', 'No envelope chart data available.');
+  }
+
+  if (Number(totalUsed) || Number(totalRemain)) {
+    new Chart(document.getElementById('donut'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Used', 'Remaining'],
+        datasets: [{
+          data: [totalUsed, totalRemain],
+          backgroundColor: [
+            'rgba(239,68,68,.9)',
+            'rgba(16,185,129,.55)'
+          ],
+          borderWidth: 0,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              padding: 14,
+              font: { weight: '800' }
+            }
+          }
+        }
+      }
+    });
+  } else {
+    emptyState('donutWrap', 'No utilisation summary available.');
+  }
+
+  if (Array.isArray(lineLabels) && lineLabels.length) {
+    new Chart(document.getElementById('line'), {
+      type: 'line',
+      data: {
+        labels: lineLabels,
+        datasets: [{
+          label: 'Cumulative Utilisation %',
+          data: lineSeries,
+          borderWidth: 3,
+          borderColor: 'rgba(14,165,233,1)',
+          backgroundColor: 'rgba(14,165,233,.14)',
+          pointRadius: 4,
+          pointHoverRadius: 5,
+          fill: true,
+          tension: .30
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#64748b', font: { weight: '700' } }
+          },
+          y: {
+            beginAtZero: true,
+            max: 100,
+            grid: { color: 'rgba(148,163,184,.16)' },
+            ticks: {
+              color: '#64748b',
+              font: { weight: '700' },
+              callback: v => `${v}%`
+            }
+          }
+        }
+      }
+    });
+  } else {
+    emptyState('lineWrap', 'No utilisation trend data available.');
+  }
+
+  if (Array.isArray(pieSeries) && pieSeries.length) {
+    new Chart(document.getElementById('pie'), {
+      type: pieSeries.length <= 1 ? 'doughnut' : 'pie',
+      data: {
+        labels: pieLabels,
+        datasets: [{
+          data: pieSeries,
+          borderWidth: 0,
+          backgroundColor: [
+            '#4f46e5',
+            '#ef4444',
+            '#10b981',
+            '#f59e0b',
+            '#7c3aed',
+            '#06b6d4',
+            '#f43f5e',
+            '#84cc16'
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: pieSeries.length <= 1 ? '68%' : '0',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              padding: 14,
+              font: { weight: '800' }
+            }
+          }
+        }
+      }
+    });
+  } else {
+    emptyState('pieWrap', 'No category share data available.');
+  }
+})();
+</script>
+{% endblock %}

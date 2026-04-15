@@ -1,0 +1,106 @@
+/*  Library UI · v2  ────────────────────────────────────────── */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap");
+
+/* ── colour & spacing system ───────────────────────────────── */
+:root{
+  /* neutrals */
+  --ink:#1e293b;           /* main text                         */
+  --muted:#64748b;         /* secondary text                    */
+  --bg:#f7f9fc;            /* app background                    */
+  --card:#ffffff;          /* card / panel                      */
+  --bdr:#e2e8f0;           /* light borders                     */
+  --radius:18px;           /* global roundness                  */
+  --shadow:0 4px 22px rgba(0,0,0,.06);
+
+  /* brand */
+  --indigo:#4f46e5;
+  --cyan:#0ea5e9;
+  --emerald:#10b981;
+  --rose:#ef4444;
+  --amber:#f59e0b;
+
+  /* typography */
+  --fz:14px;
+  --fz-sm:13px;
+}
+
+/* ── base reset ────────────────────────────────────────────── */
+*{box-sizing:border-box}
+html,body{
+  margin:0;background:var(--bg);
+  color:var(--ink);font:var(--fz)/1.55 "Inter",system-ui,sans-serif;
+}
+
+/* headings */
+h1{font:800 1.6rem/1.2 Inter;  color:var(--indigo)}
+h2{font:800 1.3rem/1.25 Inter; color:var(--indigo)}
+h3{font:700 1.05rem/1.35 Inter;color:var(--ink)}
+h4{font:700  .95rem/1.35 Inter;color:var(--ink)}
+a{color:var(--indigo);text-decoration:none} a:hover{opacity:.85}
+
+/* ── card / panel ──────────────────────────────────────────── */
+.card{
+  background:var(--card);border:1px solid var(--bdr);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;
+}
+
+/* ── buttons ───────────────────────────────────────────────── */
+.btn-pill{
+  display:inline-flex;align-items:center;justify-content:center;gap:.35rem;
+  border-radius:9999px;font:600 .83rem/1 Inter;padding:.46rem 1.3rem;white-space:nowrap;
+}
+.btn-ghost  {background:#fff;border:1px solid var(--bdr);color:var(--ink)}
+.btn-primary{background:linear-gradient(135deg,var(--indigo),var(--cyan));color:#fff;border:none}
+.btn-success{background:var(--emerald);color:#fff;border:none}
+.btn-danger {background:var(--rose);color:#fff;border:none}
+.btn-warning{background:var(--amber);color:#fff;border:none}
+.btn-pill:disabled{opacity:.55;cursor:not-allowed}
+
+/* ── forms ─────────────────────────────────────────────────── */
+.form-control,.form-select{
+  border-radius:9999px !important;border:1px solid var(--bdr);
+  padding:.52rem .95rem;font-size:var(--fz);
+}
+textarea.form-control{
+  border-radius:14px !important;min-height:160px;resize:vertical;
+}
+
+/* ── tables ───────────────────────────────────────────────── */
+.tbl-wrap{overflow:auto}
+table{
+  width:100%;border-collapse:separate;border-spacing:0;
+  font-size:var(--fz-sm);font-variant-numeric:tabular-nums;
+}
+thead th{
+  background:var(--bg);color:var(--muted);
+  text-transform:uppercase;letter-spacing:.35px;font-weight:600;
+}
+th,td{padding:.62rem .9rem;border-bottom:1px solid var(--bdr)}
+tbody tr:nth-child(even){background:#fbfcff}
+
+/* ── helpers ──────────────────────────────────────────────── */
+.faded   {color:var(--muted);font-size:.82rem}
+.tag{
+  display:inline-block;padding:.25rem .6rem;font-size:.72rem;
+  border-radius:9999px;font-weight:700
+}
+.tag-blue   {background:#dbeafe;color:#1e3a8a}
+.tag-green  {background:#dcfce7;color:#047857}
+.tag-red    {background:#fee2e2;color:#b91c1c}
+.tag-amber  {background:#fef3c7;color:#92400e}
+
+.hdr-grad{
+  background:linear-gradient(135deg,var(--indigo),var(--cyan));
+  color:#fff;border-radius:var(--radius);padding:18px 22px;margin-bottom:20px
+}
+.hdr-grad h2{margin:0;color:#fff}
+
+/* ── utility spacing classes (optional) ───────────────────── */
+.mt-2{margin-top:12px}.mt-3{margin-top:18px}.mt-4{margin-top:28px}
+.mb-2{margin-bottom:12px}.mb-3{margin-bottom:18px}.mb-4{margin-bottom:28px}
+.gap-1{gap:6px}.gap-2{gap:12px}.gap-3{gap:18px}
+
+/* grid helpers */
+.grid-1{display:grid;gap:14px}
+@media(min-width:720px){.grid-2{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.grid-3{grid-template-columns:repeat(3,1fr)}}

@@ -1,0 +1,995 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   FINANCE • INVOICE DETAIL
+   Aligned to compact finance dashboard design language
+   ========================================================= */
+.find{
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --cyan:#06b6d4;
+  --sky:#0ea5e9;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+  --slate:#64748b;
+  --text:#0f172a;
+
+  --page-bg:
+      radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+      #f6f7fb;
+
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --line-soft:rgba(148,163,184,.18);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --radius:18px;
+  --ring:rgba(79,70,229,.16);
+
+  background:var(--page-bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--text);
+  font:13px/1.42 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.find *, .find *::before, .find *::after{box-sizing:border-box}
+.find a{color:inherit;text-decoration:none}
+.find .muted{color:var(--slate)}
+
+.find .shell{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+/* Topbar */
+.find .topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.find .brand{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+.find .mark{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;
+  box-shadow:0 16px 35px rgba(79,70,229,.24);
+}
+.find .headline h2{
+  margin:0;
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:-.2px;
+}
+.find .headline .sub{
+  margin-top:3px;
+  color:var(--slate);
+  font-size:11.5px;
+  font-weight:700;
+}
+.find .headline .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.find .mini-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:900;
+}
+.find .mini-chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+}
+
+.find .actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.find .btnx{
+  border:none;
+  border-radius:999px;
+  padding:8px 11px;
+  font:900 11px Inter,sans-serif;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:transform .12s ease, filter .12s ease, border-color .12s ease;
+  user-select:none;
+  white-space:nowrap;
+}
+.find .btnx:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.find .btnx-primary{
+  background:linear-gradient(120deg, rgba(79,70,229,.96), rgba(6,182,212,.96));
+  color:#fff;
+  border-color:rgba(79,70,229,.28);
+}
+.find .btnx-soft{
+  background:var(--card-soft);
+  color:var(--text);
+  border-color:var(--line);
+}
+.find .btnx-emerald{
+  background:linear-gradient(120deg, rgba(16,185,129,.96), rgba(5,150,105,.96));
+  color:#fff;
+  border-color:rgba(16,185,129,.28);
+}
+.find .btnx-amber{
+  background:linear-gradient(120deg, rgba(245,158,11,.95), rgba(249,115,22,.95));
+  color:#111827;
+  border-color:rgba(245,158,11,.25);
+}
+
+/* Status chips */
+.find .chips{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.find .chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 11px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  font-size:11px;
+  font-weight:900;
+}
+.find .chip .dot{
+  width:8px;height:8px;border-radius:999px;background:#cbd5e1;
+}
+.find .chip.open{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.18);color:#9f1239}
+.find .chip.open .dot{background:var(--rose)}
+.find .chip.closed{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.18);color:#065f46}
+.find .chip.closed .dot{background:var(--emerald)}
+.find .chip.credit{background:rgba(14,165,233,.08);border-color:rgba(14,165,233,.18);color:#155e75}
+.find .chip.credit .dot{background:var(--sky)}
+.find .chip.wallet{background:rgba(124,58,237,.08);border-color:rgba(124,58,237,.18);color:#5b21b6}
+.find .chip.wallet .dot{background:var(--violet)}
+.find .chip.warn{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.18);color:#92400e}
+.find .chip.warn .dot{background:var(--amber)}
+
+/* Layout */
+.find .grid{
+  margin-top:12px;
+  display:grid;
+  gap:12px;
+}
+@media(min-width:1100px){
+  .find .grid{grid-template-columns:minmax(0,1fr) 390px}
+}
+@media(min-width:1400px){
+  .find .grid{grid-template-columns:minmax(0,1fr) 430px}
+}
+
+/* Cards */
+.find .card{
+  border:1px solid var(--line);
+  background:var(--card);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(15,23,42,.05);
+}
+.find .card-h{
+  padding:12px 13px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.find .card-h h3{
+  margin:0;
+  font-size:13px;
+  font-weight:900;
+}
+.find .card-h .mini{
+  color:var(--slate);
+  font-size:11px;
+  font-weight:800;
+}
+.find .card-b{padding:13px}
+
+/* KPI grid */
+.find .kpis{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+@media(max-width:980px){
+  .find .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .find .kpis{grid-template-columns:1fr}
+}
+.find .kpi{
+  position:relative;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:10px 11px;
+}
+.find .kpi small{
+  display:block;
+  color:var(--slate);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:5px;
+}
+.find .kpi .v{
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:-.2px;
+  line-height:1.15;
+}
+.find .kpi .tag{
+  position:absolute;
+  right:10px;top:10px;
+  padding:3px 7px;
+  border-radius:999px;
+  font-size:9px;
+  font-weight:900;
+  border:1px solid var(--line-soft);
+  background:#fff;
+}
+.find .tag.i{color:var(--indigo);border-color:rgba(79,70,229,.22)}
+.find .tag.g{color:var(--emerald);border-color:rgba(16,185,129,.22)}
+.find .tag.r{color:var(--rose);border-color:rgba(244,63,94,.22)}
+.find .tag.s{color:var(--sky);border-color:rgba(14,165,233,.22)}
+.find .tag.a{color:var(--amber);border-color:rgba(245,158,11,.22)}
+.find .kpi .note{
+  margin-top:4px;
+  color:var(--slate);
+  font-size:10.5px;
+  font-weight:700;
+}
+
+/* Progress */
+.find .progress-wrap{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.find .pie{
+  --pct:0%;
+  --pc: var(--amber);
+  width:46px;height:46px;border-radius:999px;
+  background:conic-gradient(var(--pc) var(--pct), rgba(148,163,184,.18) 0);
+  position:relative;
+  flex:0 0 auto;
+}
+.find .pie::after{
+  content:"";
+  position:absolute;
+  inset:7px;
+  border-radius:999px;
+  background:#fff;
+}
+.find .pie span{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font-size:11px;
+  font-weight:900;
+  color:var(--text);
+  z-index:2;
+}
+.find .progress-note{
+  font-size:11px;
+  color:var(--slate);
+  font-weight:800;
+}
+
+/* Wallet box */
+.find .wallet-box{
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px;
+  background:linear-gradient(135deg, rgba(124,58,237,.08), rgba(79,70,229,.06), rgba(14,165,233,.04));
+}
+.find .wallet-row{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.find .wallet-amt{
+  font-weight:900;
+  font-size:18px;
+  letter-spacing:-.2px;
+  color:var(--violet);
+}
+.find .wallet-sub{
+  font-size:11px;
+  color:var(--slate);
+  font-weight:700;
+  margin-top:3px;
+  line-height:1.3;
+}
+.find .wallet-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+
+/* Mini stat boxes */
+.find .kv-grid{
+  display:grid;
+  gap:10px;
+  grid-template-columns:1fr 1fr;
+  margin-top:10px;
+}
+@media(max-width:520px){
+  .find .kv-grid{grid-template-columns:1fr}
+}
+.find .kv{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:14px;
+  padding:10px 11px;
+}
+.find .kv small{
+  display:block;
+  color:var(--slate);
+  font-size:10px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:4px;
+}
+.find .kv .v{
+  font-size:13px;
+  font-weight:900;
+  color:var(--text);
+}
+.find .kv.total{
+  border-color:rgba(79,70,229,.18);
+  background:rgba(79,70,229,.05);
+}
+.find .kv.total .v{color:var(--indigo)}
+
+/* Notes */
+.find .note-box{
+  border:1px dashed rgba(148,163,184,.35);
+  background:rgba(248,250,252,.75);
+  border-radius:14px;
+  padding:11px;
+  color:#334155;
+  font-size:12px;
+  line-height:1.45;
+  font-weight:700;
+}
+
+/* Table */
+.find .table-wrap{overflow:auto}
+.find table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  min-width:980px;
+}
+.find th, .find td{
+  padding:9px 10px;
+  vertical-align:middle;
+  border-bottom:1px solid rgba(148,163,184,.14);
+}
+.find thead{background:rgba(15,23,42,.04)}
+.find thead th{
+  color:var(--text);
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:.10em;
+  font-weight:900;
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+.find tbody tr:nth-child(odd){background:#ffffff}
+.find tbody tr:nth-child(even){background:#fbfdff}
+.find tbody tr:hover{background:rgba(6,182,212,.08)}
+.find .right{text-align:right}
+.find .money-pos{color:var(--emerald);font-weight:900}
+.find .money-neg{color:var(--rose);font-weight:900}
+.find .money-credit{color:var(--sky);font-weight:900}
+.find .status-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:900;
+  border:1px solid var(--line-soft);
+}
+.find .status-badge.open{background:rgba(239,68,68,.10);color:#9f1239;border-color:rgba(239,68,68,.20)}
+.find .status-badge.closed{background:rgba(16,185,129,.10);color:#065f46;border-color:rgba(16,185,129,.20)}
+.find .status-badge.credit{background:rgba(14,165,233,.10);color:#155e75;border-color:rgba(14,165,233,.20)}
+
+/* Mobile table */
+@media(max-width:860px){
+  .find table{min-width:0}
+  .find thead{display:none}
+  .find table, .find tbody, .find tr, .find td{display:block;width:100%}
+  .find tr{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    margin:10px;
+    overflow:hidden;
+    box-shadow:0 8px 22px rgba(15,23,42,.05);
+  }
+  .find td{border-bottom:1px solid rgba(148,163,184,.14)}
+  .find td:last-child{border-bottom:none}
+  .find td::before{
+    content:attr(data-label);
+    display:block;
+    font-size:10px;
+    font-weight:900;
+    color:var(--slate);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .find .right{text-align:left}
+}
+
+/* Sticky side */
+.find .side{
+  position:sticky;
+  top:84px;
+}
+@media(max-width:1099px){
+  .find .side{position:static}
+}
+
+/* Toast */
+.find .toast{
+  position:fixed;
+  right:14px;
+  bottom:14px;
+  z-index:80;
+  display:none;
+  max-width:70ch;
+  padding:.78rem .95rem;
+  border-radius:14px;
+  color:#fff;
+  background:#111827;
+  box-shadow:var(--shadow);
+  font-weight:800;
+  font-size:12px;
+}
+.find .toast.on{display:block}
+.find .toast.ok{background:#065f46}
+.find .toast.bad{background:#991b1b}
+
+@media(max-width:760px){
+  .find{padding:10px}
+  .find .shell{padding:10px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="find">
+  <div class="shell">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">D</div>
+        <div class="headline">
+          <h2>📄 Invoice {{ invoice.invoice_number }}</h2>
+          <div class="sub">
+            {{ invoice.student }} • {{ invoice.session }} • {{ invoice.installment }}
+          </div>
+          <div class="meta">
+            <span class="mini-chip primary">DETAIL VIEW</span>
+            {% if invoice.class_for %}
+              <span class="mini-chip">Class: {{ invoice.class_for.name }}</span>
+            {% endif %}
+            {% if invoice.school_fees %}
+              <span class="mini-chip">Category: {{ invoice.school_fees.category }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btnx btnx-soft" id="copyInv">📋 Copy No.</button>
+        <a href="{% url 'invoice-list' %}" class="btnx btnx-soft">← Back</a>
+        <a href="{% url 'invoice-generate' invoice.pk %}" class="btnx btnx-primary">📄 PDF</a>
+        <a href="{% url 'invoice-update' invoice.pk %}" class="btnx btnx-soft">✏️ Edit</a>
+        <a href="{% url 'receipt-create' %}?invoice={{ invoice.pk }}" class="btnx btnx-emerald">💵 Record Payment</a>
+      </div>
+    </div>
+
+    <!-- STATUS CHIPS -->
+    <div class="chips">
+      {% if balance < 0 %}
+        <span class="chip credit"><span class="dot"></span> CREDIT ON INVOICE</span>
+      {% elif balance > 0 %}
+        <span class="chip open"><span class="dot"></span> OPEN INVOICE</span>
+      {% else %}
+        <span class="chip closed"><span class="dot"></span> CLOSED INVOICE</span>
+      {% endif %}
+
+      {% if wallet_credit > 0 %}
+        <span class="chip wallet"><span class="dot"></span> WALLET {{ wallet_credit|intcomma }} TZS</span>
+      {% endif %}
+
+      {% if previous_due > 0 %}
+        <span class="chip warn"><span class="dot"></span> PREVIOUS DUE {{ previous_due|intcomma }} TZS</span>
+      {% endif %}
+    </div>
+
+    <div class="grid">
+
+      <!-- LEFT -->
+      <div style="display:grid;gap:12px">
+
+        <!-- OVERVIEW -->
+        <section class="card">
+          <div class="card-h">
+            <h3>📌 Invoice Overview</h3>
+            <div class="mini">Live picture of this invoice and current outstanding state.</div>
+          </div>
+
+          <div class="card-b">
+            <div class="kpis">
+              <div class="kpi">
+                <span class="tag i">EXPECTED</span>
+                <small>Expected amount</small>
+                <div class="v" style="color:var(--indigo)">{{ expected|intcomma }} TZS</div>
+              </div>
+
+              <div class="kpi">
+                <span class="tag g">PAID</span>
+                <small>Total paid</small>
+                <div class="v" style="color:var(--emerald)">{{ total_paid|intcomma }} TZS</div>
+                <div class="note">Cash and credit applied.</div>
+              </div>
+
+              <div class="kpi">
+                {% if balance > 0 %}
+                  <span class="tag r">DUE</span>
+                  <small>Current balance</small>
+                  <div class="v" style="color:var(--rose)">{{ balance|intcomma }} TZS</div>
+                  <div class="note">This invoice still has due.</div>
+                {% elif balance == 0 %}
+                  <span class="tag g">CLOSED</span>
+                  <small>Current balance</small>
+                  <div class="v" style="color:var(--emerald)">0 TZS</div>
+                  <div class="note">Fully settled.</div>
+                {% else %}
+                  <span class="tag s">CREDIT</span>
+                  <small>Overpaid amount</small>
+                  <div class="v" style="color:var(--sky)">{{ balance|floatformat:2|cut:"-"|intcomma }} TZS</div>
+                  <div class="note">Invoice carries extra credit.</div>
+                {% endif %}
+              </div>
+
+              <div class="kpi">
+                <span class="tag a">TOTAL</span>
+                <small>Total due</small>
+                <div class="v" style="color:var(--amber)">{{ total_due|intcomma }} TZS</div>
+                <div class="note">Previous dues plus this invoice.</div>
+              </div>
+            </div>
+
+            <div class="kv-grid" style="margin-top:12px">
+              <div class="kv">
+                <small>Invoice date / status</small>
+                <div class="v">
+                  {{ invoice.created_at|date:"d M Y"|default:"—" }}
+                  {% if invoice.status %}
+                    • {{ invoice.status|upper }}
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="kv">
+                <small>Payment plan</small>
+                <div class="v">{{ invoice.get_payment_plan_display|default:invoice.payment_plan|default:"—" }}</div>
+              </div>
+
+              <div class="kv">
+                <small>Previous due (same session)</small>
+                <div class="v">{{ previous_due_same_session|default:0|intcomma }} TZS</div>
+              </div>
+
+              <div class="kv">
+                <small>Previous due (other sessions)</small>
+                <div class="v">{{ previous_due_other_sessions|default:0|intcomma }} TZS</div>
+              </div>
+            </div>
+
+            {% if invoice.notes %}
+              <div style="margin-top:12px">
+                <div class="note-box">
+                  <strong>Notes:</strong><br>
+                  {{ invoice.notes|linebreaksbr }}
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+
+        <!-- RECEIPTS -->
+        <section class="card">
+          <div class="card-h">
+            <h3>🧾 Payments Received</h3>
+            <div class="mini">{{ receipts|length }} receipt{{ receipts|length|pluralize }} on this invoice</div>
+          </div>
+
+          <div class="card-b">
+            {% if receipts %}
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Receipt No.</th>
+                      <th>Method</th>
+                      <th class="right">Amount</th>
+                      <th>Reference</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for r in receipts %}
+                      <tr>
+                        <td data-label="Date" class="muted">{{ r.date_paid|date:"d M Y" }}</td>
+                        <td data-label="Receipt" style="font-weight:900">{{ r.receipt_number|default:"—" }}</td>
+                        <td data-label="Method">{{ r.get_payment_method_display }}</td>
+                        <td data-label="Amount" class="right money-pos">{{ r.amount_paid|intcomma }} TZS</td>
+                        <td data-label="Reference" class="muted">{{ r.transaction_reference|default:"—" }}</td>
+                        <td data-label="Action">
+                          <a class="btnx btnx-soft" href="{% url 'generate-receipt' r.pk %}" style="padding:6px 10px;font-size:10px">PDF</a>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="muted" style="font-weight:900">No receipts found for this invoice.</div>
+              <div style="margin-top:10px">
+                <a href="{% url 'receipt-create' %}?invoice={{ invoice.pk }}" class="btnx btnx-emerald">➕ Record First Payment</a>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+
+        <!-- SESSION PROGRESS -->
+        <section class="card">
+          <div class="card-h">
+            <h3>📊 Session Progress</h3>
+            <div class="mini">{{ invoice.session }} overview</div>
+          </div>
+
+          <div class="card-b">
+            <div class="progress-wrap" style="margin-bottom:12px">
+              <div class="pie" id="pie"><span id="pctText">{{ session_pct|default:0 }}%</span></div>
+              <div class="progress-note">
+                <strong id="pctSmall">{{ session_pct|default:0 }}%</strong> of the session total has been covered for this student.
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Installment</th>
+                    <th>Invoice</th>
+                    <th class="right">Expected</th>
+                    <th class="right">Cash Paid</th>
+                    <th class="right">Credit Used</th>
+                    <th class="right">Balance</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in session_rows %}
+                    <tr>
+                      <td data-label="Installment" style="font-weight:900">{{ row.inst }}</td>
+                      <td data-label="Invoice">
+                        <a href="{% url 'invoice-detail' row.invoice.pk %}" style="font-weight:900">{{ row.invoice.invoice_number }}</a>
+                      </td>
+                      <td data-label="Expected" class="right">{{ row.expected|intcomma }}</td>
+                      <td data-label="Cash Paid" class="right money-pos">{{ row.paid_cash|intcomma }}</td>
+                      <td data-label="Credit Used" class="right money-credit">{{ row.credit_applied|intcomma }}</td>
+
+                      {% if row.balance > 0 %}
+                        <td data-label="Balance" class="right money-neg">{{ row.balance|intcomma }}</td>
+                      {% elif row.balance == 0 %}
+                        <td data-label="Balance" class="right"><strong>0</strong></td>
+                      {% else %}
+                        <td data-label="Balance" class="right money-credit">{{ row.balance|floatformat:2|cut:"-"|intcomma }}</td>
+                      {% endif %}
+
+                      <td data-label="Status">
+                        {% if row.balance > 0 %}
+                          <span class="status-badge open">OPEN</span>
+                        {% elif row.balance == 0 %}
+                          <span class="status-badge closed">CLOSED</span>
+                        {% else %}
+                          <span class="status-badge credit">CREDIT</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+
+                  <tr>
+                    <td data-label="Installment" style="font-weight:900">TOTAL</td>
+                    <td data-label="Invoice" class="muted">Session totals</td>
+                    <td data-label="Expected" class="right" style="font-weight:900">{{ session_expected|intcomma }}</td>
+                    <td data-label="Cash Paid" class="right money-pos">{{ session_paid_cash|intcomma }}</td>
+                    <td data-label="Credit Used" class="right money-credit">{{ session_credit_applied|intcomma }}</td>
+
+                    {% if session_balance > 0 %}
+                      <td data-label="Balance" class="right money-neg" style="font-weight:900">{{ session_balance|intcomma }}</td>
+                    {% elif session_balance == 0 %}
+                      <td data-label="Balance" class="right" style="font-weight:900">0</td>
+                    {% else %}
+                      <td data-label="Balance" class="right money-credit" style="font-weight:900">{{ session_balance|floatformat:2|cut:"-"|intcomma }}</td>
+                    {% endif %}
+
+                    <td data-label="Status"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT -->
+      <aside class="side" style="display:grid;gap:12px">
+
+        <!-- WALLET PANEL -->
+        <section class="card">
+          <div class="card-h">
+            <h3>💳 Wallet & Quick Actions</h3>
+            <div class="mini">Student credit overview</div>
+          </div>
+
+          <div class="card-b">
+            <div class="wallet-box">
+              <div class="wallet-row">
+                <div>
+                  <div style="font-size:12px;font-weight:900">Available wallet credit</div>
+                  <div class="wallet-amt">{{ wallet_credit|intcomma }} TZS</div>
+                  <div class="wallet-sub">
+                    Wallet credit is separate from invoice balance and can be applied to open invoices.
+                  </div>
+                </div>
+
+                {% if balance > 0 %}
+                  <span class="status-badge open">OPEN</span>
+                {% else %}
+                  <span class="status-badge closed">NO DUE</span>
+                {% endif %}
+              </div>
+
+              <div class="wallet-actions">
+                <a href="{% url 'advance-receipt-create' %}" class="btnx btnx-primary">➕ Top-up Wallet</a>
+
+                {% if wallet_credit > 0 and balance > 0 %}
+                  <button type="button"
+                          class="btnx btnx-amber"
+                          id="applyWalletBtn"
+                          data-url="{% url 'invoice-apply-wallet' invoice.pk %}">
+                    ⚡ Apply to Invoice
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Current invoice due</small>
+                <div class="v">
+                  {% if balance > 0 %}
+                    {{ balance|intcomma }} TZS
+                  {% elif balance == 0 %}
+                    0 TZS
+                  {% else %}
+                    Credit {{ balance|floatformat:2|cut:"-"|intcomma }} TZS
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="kv total">
+                <small>Total due (prev + this)</small>
+                <div class="v">{{ total_due|intcomma }} TZS</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- QUICK INFO -->
+        <section class="card">
+          <div class="card-h">
+            <h3>🧠 Quick Info</h3>
+            <div class="mini">Fast context for navigation</div>
+          </div>
+
+          <div class="card-b">
+            <div class="kv-grid" style="margin-top:0">
+              <div class="kv">
+                <small>Student</small>
+                <div class="v">{{ invoice.student }}</div>
+              </div>
+              <div class="kv">
+                <small>Class</small>
+                <div class="v">{{ invoice.class_for.name|default:"—" }}</div>
+              </div>
+              <div class="kv">
+                <small>Session</small>
+                <div class="v">{{ invoice.session }}</div>
+              </div>
+              <div class="kv">
+                <small>Installment</small>
+                <div class="v">{{ invoice.installment }}</div>
+              </div>
+              <div class="kv">
+                <small>Category</small>
+                <div class="v">{{ invoice.school_fees.category|default:"—" }}</div>
+              </div>
+              <div class="kv">
+                <small>Invoice No.</small>
+                <div class="v">{{ invoice.invoice_number }}</div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              {% if prev_inv_id %}
+                <a href="{% url 'invoice-detail' prev_inv_id %}" class="btnx btnx-soft">← Prev</a>
+              {% endif %}
+              {% if next_inv_id %}
+                <a href="{% url 'invoice-detail' next_inv_id %}" class="btnx btnx-soft">Next →</a>
+              {% endif %}
+            </div>
+          </div>
+        </section>
+
+      </aside>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const toast = document.getElementById('toast');
+
+  function showToast(msg, kind='ok'){
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.className = 'toast ' + kind + ' on';
+    setTimeout(() => toast.classList.remove('on'), 2200);
+  }
+
+  // Copy invoice number
+  const copyBtn = document.getElementById('copyInv');
+  const invNo = "{{ invoice.invoice_number|escapejs }}";
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(invNo);
+        showToast('Invoice number copied');
+      } catch(e) {
+        showToast('Copy failed', 'bad');
+      }
+    });
+  }
+
+  // Session progress ring
+  const pct = Number("{{ session_pct|default:0 }}") || 0;
+  const pie = document.getElementById('pie');
+  const pctText = document.getElementById('pctText');
+  const pctSmall = document.getElementById('pctSmall');
+
+  if (pie) {
+    pie.style.setProperty('--pct', Math.max(0, Math.min(100, pct)) + '%');
+    let col = '#f59e0b';
+    if (pct >= 80) col = '#10b981';
+    else if (pct >= 50) col = '#f59e0b';
+    else if (pct > 0) col = '#ef4444';
+    pie.style.setProperty('--pc', col);
+  }
+  if (pctText) pctText.textContent = pct.toFixed(0) + '%';
+  if (pctSmall) pctSmall.textContent = pct.toFixed(0) + '%';
+
+  // Apply wallet via AJAX since endpoint returns JSON
+  const applyBtn = document.getElementById('applyWalletBtn');
+  if (applyBtn) {
+    applyBtn.addEventListener('click', async () => {
+      const ok = confirm('Apply available wallet credit to this invoice?');
+      if (!ok) return;
+
+      const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value
+        || document.querySelector('meta[name="csrf-token"]')?.content
+        || '';
+
+      applyBtn.disabled = true;
+      const oldText = applyBtn.textContent;
+      applyBtn.textContent = 'Applying...';
+
+      try {
+        const resp = await fetch(applyBtn.dataset.url, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrf,
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: new URLSearchParams({})
+        });
+        const data = await resp.json();
+
+        if (!resp.ok || !data.ok) {
+          showToast(data.error || 'Wallet apply failed', 'bad');
+        } else {
+          showToast(`Applied ${data.applied} TZS`);
+          setTimeout(() => window.location.reload(), 500);
+        }
+      } catch (e) {
+        showToast('Network error while applying wallet', 'bad');
+      } finally {
+        applyBtn.disabled = false;
+        applyBtn.textContent = oldText;
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

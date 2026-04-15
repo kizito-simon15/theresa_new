@@ -1,0 +1,621 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}New {{ user_type|default:"User" }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .acc-shell{
+    --acc-text:#0f172a;
+    --acc-muted:#64748b;
+    --acc-line:#e2e8f0;
+    --acc-soft:#f8fafc;
+    --acc-blue:#1d4ed8;
+    --acc-indigo:#4338ca;
+    --acc-cyan:#0891b2;
+    --acc-green:#15803d;
+    --acc-orange:#c2410c;
+    --acc-red:#b91c1c;
+    --acc-shadow:0 12px 28px rgba(15,23,42,.06);
+    --acc-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--acc-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .acc-shell{
+    --acc-text:#e5e7eb;
+    --acc-muted:#94a3b8;
+    --acc-line:rgba(255,255,255,.10);
+    --acc-soft:#111827;
+    --acc-shadow:0 16px 34px rgba(0,0,0,.28);
+    --acc-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .acc-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    padding:16px 18px;
+    margin-bottom:10px;
+    color:#fff;
+    box-shadow:var(--acc-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+  }
+
+  .acc-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .acc-title{
+    font-size:22px;
+    font-weight:800;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .acc-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .acc-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .acc-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+  }
+
+  .acc-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .acc-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.54rem .92rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+    border:none;
+    cursor:pointer;
+  }
+
+  .acc-btn-soft{
+    background:rgba(255,255,255,.08)!important;
+    border:1px solid rgba(255,255,255,.22)!important;
+    color:#eff6ff!important;
+  }
+
+  .acc-btn-green{
+    background:linear-gradient(135deg,#22c55e,#16a34a)!important;
+    border:none!important;
+    color:#fff!important;
+  }
+
+  .acc-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .acc-summary-box{
+    border:1px solid var(--acc-line);
+    background:#fff;
+    padding:12px;
+    border-radius:14px;
+    box-shadow:var(--acc-shadow);
+  }
+
+  html[data-theme="dark"] .acc-summary-box{
+    background:#0f172a;
+  }
+
+  .acc-summary-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--acc-muted);
+    text-transform:uppercase;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .acc-summary-value{
+    font-size:17px;
+    font-weight:800;
+    line-height:1.15;
+  }
+
+  .acc-card{
+    border:1px solid var(--acc-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--acc-shadow);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .acc-card{
+    background:#0f172a;
+  }
+
+  .acc-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--acc-line);
+    background:var(--acc-soft);
+  }
+
+  .acc-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+  }
+
+  .acc-card-body{
+    padding:12px;
+  }
+
+  .acc-alert{
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:10px;
+    font-size:12px;
+    font-weight:700;
+    border:1px solid transparent;
+  }
+
+  .acc-alert-error{
+    border-color:#fecaca;
+    background:#fee2e2;
+    color:#991b1b;
+  }
+
+  .acc-alert-success{
+    border-color:#bbf7d0;
+    background:#dcfce7;
+    color:#166534;
+  }
+
+  .acc-form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 10px;
+  }
+
+  .acc-span-2{ grid-column:span 2; }
+
+  .acc-field{ min-width:0; }
+
+  .acc-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--acc-muted);
+    text-transform:uppercase;
+    margin-bottom:6px;
+    letter-spacing:.45px;
+  }
+
+  .acc-required::after{
+    content:" *";
+    color:var(--acc-red);
+  }
+
+  .acc-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .acc-field select,
+  .acc-field textarea{
+    width:100%;
+    border-radius:14px !important;
+    border:1px solid var(--acc-line) !important;
+    background:#ffffff !important;
+    color:var(--acc-text) !important;
+    padding:.70rem .85rem !important;
+    min-height:46px !important;
+    font-size:.92rem !important;
+    font-weight:700 !important;
+    line-height:1.35 !important;
+    box-shadow:none !important;
+    outline:none !important;
+  }
+
+  html[data-theme="dark"] .acc-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  html[data-theme="dark"] .acc-field select,
+  html[data-theme="dark"] .acc-field textarea{
+    background:#111827 !important;
+    color:#e5e7eb !important;
+  }
+
+  .acc-field input:focus,
+  .acc-field select:focus,
+  .acc-field textarea:focus{
+    border-color:rgba(79,70,229,.45) !important;
+    box-shadow:0 0 0 .22rem rgba(79,70,229,.10) !important;
+  }
+
+  .acc-help{
+    margin-top:5px;
+    font-size:10px;
+    color:var(--acc-muted);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .acc-error{
+    margin-top:5px;
+    font-size:11px;
+    color:var(--acc-red);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .acc-pw-wrap{
+    position:relative;
+  }
+
+  .acc-pw-toggle{
+    position:absolute;
+    right:12px;
+    top:50%;
+    transform:translateY(-50%);
+    width:34px;
+    height:34px;
+    border:none;
+    border-radius:999px;
+    background:transparent;
+    color:#64748b;
+    cursor:pointer;
+  }
+
+  .acc-meter{
+    margin-top:8px;
+    height:8px;
+    border-radius:999px;
+    background:#e5e7eb;
+    overflow:hidden;
+  }
+
+  .acc-meter-bar{
+    width:0;
+    height:100%;
+    transition:all .2s ease;
+    background:#ef4444;
+  }
+
+  .acc-meter-bar.warn{ background:#f59e0b; }
+  .acc-meter-bar.good{ background:#22c55e; }
+
+  .acc-inline-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:8px;
+  }
+
+  .acc-mini-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    border-radius:999px;
+    padding:.56rem .88rem;
+    border:1px solid var(--acc-line);
+    background:#fff;
+    color:var(--acc-text);
+    font-size:12px;
+    font-weight:800;
+    text-decoration:none;
+    cursor:pointer;
+  }
+
+  html[data-theme="dark"] .acc-mini-btn{
+    background:#111827;
+  }
+
+  .acc-file-preview{
+    display:none;
+    margin-top:8px;
+  }
+
+  .acc-file-preview img{
+    width:96px;
+    height:96px;
+    object-fit:cover;
+    border-radius:14px;
+    border:1px solid var(--acc-line);
+    box-shadow:var(--acc-shadow);
+  }
+
+  .acc-sticky{
+    position:sticky;
+    bottom:.6rem;
+    margin-top:.35rem;
+    z-index:20;
+  }
+
+  .acc-sticky-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:.75rem;
+    padding:.75rem .9rem;
+    border-top:1px solid var(--acc-line);
+    background:linear-gradient(180deg, rgba(255,255,255,0), #fff 35%);
+    backdrop-filter:blur(10px);
+  }
+
+  html[data-theme="dark"] .acc-sticky-bar{
+    background:linear-gradient(180deg, rgba(17,24,39,0), #0f172a 35%);
+  }
+
+  @media (max-width: 860px){
+    .acc-summary-grid,
+    .acc-form-grid{
+      grid-template-columns:1fr;
+    }
+    .acc-span-2{
+      grid-column:span 1;
+    }
+    .acc-sticky-bar{
+      flex-direction:column;
+      align-items:stretch;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 acc-shell">
+
+  <section class="acc-hero">
+    <div class="acc-hero-row">
+      <div>
+        <h1 class="acc-title"><i class="bi bi-person-plus me-1"></i> NEW {{ user_type|default:"USER"|upper }} ACCOUNT</h1>
+        <p class="acc-sub">Create a clean system account with a modern responsive form for phone, tablet and desktop.</p>
+
+        <div class="acc-chip-row">
+          <span class="acc-chip"><i class="bi bi-shield-lock"></i> Secure credentials</span>
+          <span class="acc-chip"><i class="bi bi-phone"></i> Mobile-friendly layout</span>
+          <span class="acc-chip"><i class="bi bi-check2-circle"></i> Fast account setup</span>
+        </div>
+      </div>
+
+      <div class="acc-actions">
+        {% url 'select_user_type' as back_url %}
+        {% if not back_url %}{% url 'accounts:select_user_type' as back_url %}{% endif %}
+        <a href="{{ back_url|default:'#' }}" class="acc-btn acc-btn-soft">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="acc-summary-grid">
+    <div class="acc-summary-box">
+      <div class="acc-summary-label">Account Type</div>
+      <div class="acc-summary-value">{{ user_type|default:"User" }}</div>
+    </div>
+    <div class="acc-summary-box">
+      <div class="acc-summary-label">Password Rule</div>
+      <div class="acc-summary-value">6+ chars, letters & numbers</div>
+    </div>
+    <div class="acc-summary-box">
+      <div class="acc-summary-label">Status Hint</div>
+      <div class="acc-summary-value">Review before save</div>
+    </div>
+  </div>
+
+  <section class="acc-card">
+    <div class="acc-card-head">
+      <h3><i class="bi bi-ui-checks-grid me-1"></i> Account Details</h3>
+      <span class="acc-help">Fill all required fields before saving.</span>
+    </div>
+
+    <div class="acc-card-body">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="acc-alert {% if 'success' in message.tags %}acc-alert-success{% else %}acc-alert-error{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="acc-alert acc-alert-error">
+          {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" novalidate id="genericCreateForm">
+        {% csrf_token %}
+
+        <div class="acc-form-grid">
+          {% for field in form %}
+            <div class="acc-field {% if field.name == 'student' or field.name == 'staff' %}acc-span-2{% endif %}">
+              <label class="acc-label {% if field.field.required %}acc-required{% endif %}" for="{{ field.id_for_label }}">
+                {{ field.label }}
+              </label>
+
+              {% if field.name == "password1" or field.name == "password2" %}
+                <div class="acc-pw-wrap">
+                  {{ field }}
+                  <button type="button" class="acc-pw-toggle" data-target="{{ field.id_for_label }}" aria-label="Toggle password">
+                    <i class="bi bi-eye-slash"></i>
+                  </button>
+                </div>
+
+                {% if field.name == 'password1' %}
+                  <div class="acc-meter">
+                    <div class="acc-meter-bar" id="pwMeterBar"></div>
+                  </div>
+                  <div class="acc-inline-actions">
+                    <button type="button" class="acc-mini-btn" id="generatePwBtn">
+                      <i class="bi bi-magic"></i> Generate Password
+                    </button>
+                  </div>
+                {% endif %}
+              {% else %}
+                {{ field }}
+              {% endif %}
+
+              {% if field.help_text %}
+                <div class="acc-help">{{ field.help_text|safe }}</div>
+              {% endif %}
+
+              {% if field.errors %}
+                {% for error in field.errors %}
+                  <div class="acc-error">{{ error }}</div>
+                {% endfor %}
+              {% endif %}
+
+              {% if field.field.widget.input_type == 'file' %}
+                <div class="acc-file-preview" data-preview-for="{{ field.id_for_label }}">
+                  <img alt="Preview">
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="acc-sticky">
+          <div class="acc-sticky-bar">
+            <span class="acc-help">Tip: use the password generator for stronger security.</span>
+            <div class="d-flex gap-2 flex-wrap">
+              <a href="{{ back_url|default:'#' }}" class="acc-mini-btn">
+                <i class="bi bi-x-circle"></i> Cancel
+              </a>
+              <button type="submit" class="acc-btn acc-btn-green">
+                <i class="bi bi-save2"></i> Save Account
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const pw1 = document.querySelector('input[name="password1"]');
+  const pw2 = document.querySelector('input[name="password2"]');
+  const meterBar = document.getElementById('pwMeterBar');
+  const genBtn = document.getElementById('generatePwBtn');
+
+  document.querySelectorAll('.acc-pw-toggle').forEach(btn => {
+    btn.addEventListener('click', function(){
+      const input = document.getElementById(this.dataset.target);
+      if(!input) return;
+      const icon = this.querySelector('i');
+      if(input.type === 'password'){
+        input.type = 'text';
+        if(icon) icon.className = 'bi bi-eye';
+      }else{
+        input.type = 'password';
+        if(icon) icon.className = 'bi bi-eye-slash';
+      }
+    });
+  });
+
+  function scorePassword(value){
+    let score = 0;
+    if(value.length >= 6) score++;
+    if(/[A-Za-z]/.test(value) && /\d/.test(value)) score++;
+    if(/[A-Z]/.test(value) && /[a-z]/.test(value)) score++;
+    if(/[^A-Za-z0-9]/.test(value) || value.length >= 10) score++;
+    return score;
+  }
+
+  function updateMeter(){
+    if(!pw1 || !meterBar) return;
+    const value = pw1.value || '';
+    const score = scorePassword(value);
+
+    meterBar.classList.remove('warn', 'good');
+
+    if(score <= 1){
+      meterBar.style.width = '28%';
+    }else if(score === 2){
+      meterBar.style.width = '56%';
+      meterBar.classList.add('warn');
+    }else{
+      meterBar.style.width = '100%';
+      meterBar.classList.add('good');
+    }
+
+    if(!value){
+      meterBar.style.width = '0';
+    }
+  }
+
+  function generateStrongPassword(length=12){
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%*!';
+    let out = '';
+    const array = new Uint32Array(length);
+    crypto.getRandomValues(array);
+    for(let i=0;i<length;i++){
+      out += chars[array[i] % chars.length];
+    }
+    return out;
+  }
+
+  pw1 && pw1.addEventListener('input', updateMeter);
+
+  genBtn && genBtn.addEventListener('click', function(){
+    const pwd = generateStrongPassword(12);
+    if(pw1) pw1.value = pwd;
+    if(pw2) pw2.value = pwd;
+    updateMeter();
+  });
+
+  document.querySelectorAll('input[type="file"]').forEach(input => {
+    const preview = document.querySelector(`.acc-file-preview[data-preview-for="${input.id}"]`);
+    if(!preview) return;
+
+    input.addEventListener('change', function(){
+      const file = this.files && this.files[0];
+      if(!file){
+        preview.style.display = 'none';
+        return;
+      }
+      const img = preview.querySelector('img');
+      if(img){
+        img.src = URL.createObjectURL(file);
+      }
+      preview.style.display = 'block';
+    });
+  });
+
+  updateMeter();
+})();
+</script>
+{% endblock %}

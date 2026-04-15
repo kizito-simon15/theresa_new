@@ -1,0 +1,342 @@
+{# expenditures/templates/expenditures/processedproduct_list.html #}
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Processed Products | Inventory{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+/* ─────────────────────────────────────────────────────────
+   Processed Products — Modern UI (Scoped)
+   Requirement:
+   ✅ Display PROCESSED only (focus on On-hand stock)
+   ───────────────────────────────────────────────────────── */
+
+.pp-list{
+  --pri:#1e3a8a;
+  --pri2:#2563eb;
+
+  --teal:#14b8a6;
+  --teal2:#0d9488;
+
+  --mut:#64748b;
+  --line:#e5e7eb;
+  --bg:#f1f5f9;
+  --card:#ffffff;
+  --rad:18px;
+  --ink:#0f172a;
+  --hover:#eef2ff;
+
+  --soft:#eef2ff;
+  --danger:#dc2626;
+  --ok:#16a34a;
+
+  /* KPI focus */
+  --stock-bg: rgba(20,184,166,.10);
+  --stock-br: rgba(20,184,166,.35);
+  --stock-ink: #0f766e;
+
+  font-family:Inter,system-ui,sans-serif;
+  color:var(--ink);
+}
+
+.pp-list .card{
+  background:var(--card);
+  border-radius:var(--rad);
+  box-shadow:0 10px 28px rgba(2,6,23,.10);
+  overflow:hidden;
+  margin-top:.9rem;
+  border:1px solid rgba(148,163,184,.35);
+  opacity:0;
+  transform:translateY(18px);
+  transition:.55s cubic-bezier(.25,.8,.25,1);
+}
+.pp-list .card.show{opacity:1;transform:translateY(0)}
+
+/* Header banner */
+.pp-list .banner{
+  display:flex;gap:.6rem;align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,var(--pri),var(--pri2));
+  padding:1rem 1.25rem;
+  flex-wrap:wrap;
+}
+.pp-list .banner h2{
+  margin:0;color:#fff;font-weight:900;
+  font-size:clamp(1.1rem,3.6vw,1.55rem);
+  letter-spacing:.2px;
+  display:flex;align-items:center;gap:.55rem;
+}
+.pp-list .actions{display:flex;gap:.45rem;flex-wrap:wrap}
+
+/* Buttons */
+.pp-list .btn{
+  border:none;border-radius:999px;padding:.52rem 1.0rem;
+  font-weight:900;font-size:.82rem;cursor:pointer;
+  transition:.15s;color:#fff;text-decoration:none;
+  display:inline-flex;align-items:center;gap:.45rem;
+  box-shadow:0 8px 18px rgba(2,6,23,.12);
+}
+.pp-list .btn:hover{filter:brightness(.94);transform:translateY(-1px)}
+.pp-list .btn:active{transform:translateY(0)}
+.pp-list .btn-back{background:#111827}
+.pp-list .btn-soft{background:rgba(255,255,255,.18)}
+.pp-list .btn-soft:hover{background:rgba(255,255,255,.26)}
+.pp-list .btn-new{background:#10b981}
+
+/* Subbar (KPI area) */
+.pp-list .subbar{
+  padding:.9rem 1.25rem 1.0rem;
+  background:linear-gradient(180deg,#ffffff, #ffffff 55%, rgba(248,250,252,.7));
+  border-bottom:1px solid rgba(148,163,184,.25);
+}
+
+/* KPIs */
+.pp-list .kpis{
+  display:flex;gap:.6rem;flex-wrap:wrap;
+  margin:0;
+}
+.pp-list .kpi{
+  background:#fff;
+  border:1px solid rgba(148,163,184,.28);
+  border-radius:14px;
+  padding:.55rem .8rem;
+  font-weight:900;
+  font-size:.82rem;
+  box-shadow:0 6px 16px rgba(2,6,23,.06);
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+}
+.pp-list .kpi .label{ color:#334155; }
+.pp-list .kpi .val{ color:var(--pri); font-weight:1000; }
+
+/* ✅ Stock focus KPI */
+.pp-list .kpi.stock{
+  border-color: var(--stock-br);
+  background: linear-gradient(135deg, rgba(20,184,166,.12), rgba(34,197,94,.10));
+  box-shadow: 0 10px 24px rgba(20,184,166,.18);
+}
+.pp-list .kpi.stock .val{
+  color: var(--stock-ink);
+  font-size: 1.02rem;
+}
+
+/* Table */
+.pp-list .group{padding:.8rem 1.25rem 1.25rem;}
+.pp-list .table-wrap{
+  overflow-x:auto;
+  border:1px solid rgba(148,163,184,.28);
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 10px 22px rgba(2,6,23,.05);
+}
+.pp-list table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:.85rem;
+  min-width:980px;
+}
+.pp-list thead th{
+  background:linear-gradient(180deg, #ffffff, #f8fafc);
+  border-bottom:1px solid rgba(148,163,184,.28);
+  color:#0f172a;
+  font-weight:1000;
+  padding:.66rem .68rem;
+}
+.pp-list th, .pp-list td{
+  padding:.66rem .68rem;
+  border-bottom:1px solid rgba(148,163,184,.22);
+  vertical-align:middle;
+}
+.pp-list tbody tr:nth-child(odd){background:#fbfdff}
+.pp-list tbody tr:hover{background:var(--hover)}
+.pp-list .right{text-align:right}
+.pp-list .nowrap{white-space:nowrap}
+
+/* ✅ Stock badge (teal) */
+.pp-list .stock-box{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:.45rem;
+  padding:.24rem .55rem;
+  border-radius: 999px;
+  border:1px solid var(--stock-br);
+  background: var(--stock-bg);
+  font-weight: 1000;
+  color: var(--stock-ink);
+  min-width: 120px;
+}
+.pp-list .stock-box .unit{
+  font-weight: 900;
+  color:#0f172a;
+  opacity:.65;
+  font-size:.78rem;
+}
+.pp-list .stock-box.zero{
+  border-color: rgba(220,38,38,.35);
+  background: rgba(220,38,38,.08);
+  color: var(--danger);
+}
+.pp-list .flag-out{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:.12rem .45rem;
+  border-radius:999px;
+  font-size:.72rem;
+  font-weight:1000;
+  border:1px solid rgba(220,38,38,.30);
+  background: rgba(220,38,38,.08);
+  color: var(--danger);
+  margin-left:.35rem;
+}
+
+/* Actions */
+.pp-list .act{display:flex;gap:.28rem;justify-content:flex-end}
+.pp-list .icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:999px;
+  background:#f1f5f9;color:#111827;text-decoration:none;font-size:.92rem;
+  border:1px solid rgba(148,163,184,.30);
+  transition:.12s;
+}
+.pp-list .icon-btn:hover{background:#e2e8f0;transform:translateY(-1px)}
+.pp-list .icon-btn:active{transform:translateY(0)}
+.pp-list .icon-btn.batch{background:rgba(20,184,166,.10);border-color:rgba(20,184,166,.30)}
+.pp-list .icon-btn.batch:hover{background:rgba(20,184,166,.16)}
+
+/* Small screens */
+@media (max-width: 640px){
+  .pp-list table{min-width:940px}
+}
+
+@media print{
+  .pp-list .banner,.pp-list .subbar,.pp-list .icon-btn{display:none}
+  .pp-list .card{box-shadow:none}
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded",()=>{
+    const c=document.querySelector(".pp-list .card");
+    setTimeout(()=>c.classList.add("show"),80);
+  });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="pp-list">
+  <div class="card">
+
+    <!-- Header -->
+    <div class="banner">
+      <h2>🏷️ Processed Products</h2>
+      <div class="actions">
+        <a href="{% url 'seasonalproduct_list' %}" class="btn btn-back">← Products</a>
+        <a href="{% url 'dailyconsumption_list' %}" class="btn btn-soft">📉 Daily Consumption</a>
+        <a href="{% url 'processingbatch_create' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-soft">⚙️ New Batch</a>
+        <a href="{% url 'processedproduct_create' %}" class="btn btn-new">➕ New</a>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="subbar">
+      <div class="kpis">
+        <div class="kpi">
+          <span class="label">Produced</span>
+          <span class="val">{{ total_produced|default:0|floatformat:2|intcomma }}</span>
+        </div>
+        <div class="kpi">
+          <span class="label">Consumed</span>
+          <span class="val">{{ total_consumed|default:0|floatformat:2|intcomma }}</span>
+        </div>
+        <div class="kpi stock">
+          <span class="label">On-hand</span>
+          <span class="val">{{ total_balance|default:0|floatformat:2|intcomma }}</span>
+          <span style="font-weight:900;color:#0f172a;opacity:.6;">(stock)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <section class="group">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:48px">#</th>
+              <th>Name</th>
+              <th class="right">Produced</th>
+              <th class="right">Consumed</th>
+              <th class="right">Stock</th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+          {% for p in rows %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+
+              <td class="nowrap">
+                <strong>{{ p.name }}</strong>
+                {% if p.unit %}
+                  <span style="color:#64748b;font-weight:800;">• {{ p.unit }}</span>
+                {% endif %}
+              </td>
+
+              <td class="right">{{ p.produced_sum|default:0|floatformat:2|intcomma }}</td>
+              <td class="right">{{ p.consumed_sum|default:0|floatformat:2|intcomma }}</td>
+
+              <td class="right">
+                {% if p.balance_sum and p.balance_sum > 0 %}
+                  <span class="stock-box" title="On-hand stock">
+                    {{ p.balance_sum|floatformat:2|intcomma }}
+                    <span class="unit">{{ p.unit|default:"" }}</span>
+                  </span>
+                {% else %}
+                  <span class="stock-box zero" title="Out of stock">
+                    {{ p.balance_sum|default:0|floatformat:2|intcomma }}
+                    <span class="unit">{{ p.unit|default:"" }}</span>
+                  </span>
+                  <span class="flag-out">OUT</span>
+                {% endif %}
+              </td>
+
+              <td class="right">
+                <div class="act">
+                  {# ✅ New Batch for this product (prefill via ?product=SOURCE_ID) #}
+                  <a href="{% url 'processingbatch_create' %}?product={{ p.source_product_id }}&next={{ request.get_full_path|urlencode }}"
+                     class="icon-btn batch" title="Create processing batch">⚙</a>
+
+                  <a href="{% url 'processedproduct_update' p.pk %}" class="icon-btn" title="Edit">✏️</a>
+
+                  <a href="{% url 'processedproduct_delete' p.pk %}"
+                     class="icon-btn"
+                     onclick="return confirm('Delete this processed product?')"
+                     title="Delete">🗑️</a>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" style="padding:1rem 1.25rem;color:#475569;">
+                No processed products recorded.
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}

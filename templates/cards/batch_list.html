@@ -1,0 +1,726 @@
+{% extends "base.html" %}
+
+{% block title %}Result Card Batches{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+    --rc-primary:#1e3a8a;
+    --rc-accent:#d97706;
+    --rc-yellow:#facc15;
+    --rc-success:#16a34a;
+}
+
+/* ===== HERO ===== */
+.title-section{
+    background:linear-gradient(145deg,var(--rc-primary),var(--rc-accent));
+    color:#fff;
+    border-radius:0 0 18px 18px;
+    text-align:center;
+    padding:1rem 0 1rem;
+    animation:slideInDown .45s ease;
+    box-shadow:0 10px 26px rgba(15,23,42,.25);
+}
+.title-section h2{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.5rem;
+    font-size:clamp(1.5rem,5vw,1.85rem);
+    font-weight:700;
+    margin:0;
+}
+.title-section p{
+    font-size:clamp(.85rem,4vw,.95rem);
+    opacity:.9;
+    margin:.35rem 0 0;
+}
+
+/* ===== KPI STRIP ===== */
+.kpi-section{
+    background:#f9fafb;
+    padding:1rem 0 .8rem;
+}
+.kpi-metrics{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:.75rem;
+    margin-bottom:.8rem;
+}
+.kpi-card{
+    background:#fff;
+    border-radius:14px;
+    padding:.7rem .9rem;
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    box-shadow:0 6px 16px rgba(15,23,42,.08);
+    border:1px solid #e5e7eb;
+}
+.kpi-icon{
+    width:38px;
+    height:38px;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.25rem;
+    background:radial-gradient(circle at 30% 20%,#fff 0,#e0f2fe 40%,#bfdbfe 100%);
+    box-shadow:0 6px 16px rgba(37,99,235,.35);
+}
+.kpi-label{
+    font-size:.78rem;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    color:#6b7280;
+}
+.kpi-value{
+    font-size:1.2rem;
+    font-weight:800;
+    color:#0f172a;
+}
+.kpi-sub{
+    font-size:.76rem;
+    color:#9ca3af;
+}
+
+/* primary pill button */
+.btn-primary-add{
+    border-radius:25px;
+    font-weight:600;
+    background:var(--rc-primary);
+    border:none;
+    color:#fff;
+    font-size:.9rem;
+    padding:.7rem 1.7rem;
+    display:inline-flex;
+    align-items:center;
+    gap:.5rem;
+    margin:.1rem .3rem;
+    transition:background .18s, transform .18s, box-shadow .18s;
+    box-shadow:0 10px 24px rgba(37,99,235,.35);
+}
+.btn-primary-add:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 30px rgba(15,23,42,.3);
+    filter:brightness(1.05);
+}
+
+/* ===== FILTER / CONTROLS BAR ===== */
+.controls-container{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem;
+    align-items:center;
+    background:#ffffff;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(15,23,42,.06);
+    padding:1rem;
+}
+.controls-container .form-control,
+.controls-container .form-select{
+    border-radius:25px;
+    font-size:.85rem;
+}
+.controls-container .form-control{
+    padding:.5rem 1rem;
+}
+.controls-container .form-select{
+    padding:.45rem 2.1rem .45rem .9rem;
+}
+.btn-filter,
+.btn-reset,
+.btn-sort{
+    border-radius:25px;
+    font-size:.8rem;
+    font-weight:600;
+}
+.btn-filter{
+    background:var(--rc-yellow);
+    border:none;
+    color:#111827;
+}
+.btn-filter:hover{background:#eab308;}
+.btn-reset{
+    background:#e5e7eb;
+    border:none;
+    color:#111827;
+}
+.btn-reset:hover{background:#d1d5db;}
+.btn-sort{
+    background:#fee2e2;
+    border:none;
+    color:#b91c1c;
+}
+.btn-sort:hover{background:#fecaca;}
+
+.badge-count{
+    border-radius:999px;
+    padding:.2rem .75rem;
+    font-size:.78rem;
+    background:#e0f2fe;
+    color:#0f172a;
+    white-space:nowrap;
+}
+
+.view-toggle-btn{
+    border-radius:25px;
+    font-size:.8rem;
+    font-weight:600;
+    background:#e0f2fe;
+    border:none;
+    color:#1e3a8a;
+}
+.view-toggle-btn.active{
+    background:#1e3a8a;
+    color:#fff;
+}
+
+/* ===== TABLE + CARD VIEW ===== */
+.table-wrapper{
+    margin-top:1rem;
+    padding-bottom:1.4rem;
+}
+.table-batches{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+    background:#ffffff;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(15,23,42,.08);
+}
+.table-batches thead{
+    background:#1e293b;
+    color:#e5e7eb;
+}
+.table-batches thead th{
+    padding:.7rem 1rem;
+    font-size:.75rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    border:none;
+    white-space:nowrap;
+}
+.table-batches tbody tr:nth-child(even){
+    background:#f9fafb;
+}
+.table-batches tbody tr:hover{
+    background:#e0f2fe;
+}
+.table-batches tbody td{
+    padding:.7rem 1rem;
+    font-size:.84rem;
+    border:none;
+    vertical-align:middle;
+}
+.status-pill{
+    border-radius:999px;
+    padding:.12rem .6rem;
+    font-size:.72rem;
+    font-weight:600;
+    text-transform:uppercase;
+    background:#e5e7eb;
+    color:#111827;
+}
+
+/* card view */
+.card-container{
+    display:none;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:.9rem;
+    margin-top:1rem;
+    padding-bottom:1.4rem;
+}
+.batch-card{
+    background:#fff;
+    border-radius:14px;
+    padding:.85rem 1rem;
+    box-shadow:0 4px 12px rgba(15,23,42,.08);
+    border:1px solid #e5e7eb;
+    transition:transform .16s;
+}
+.batch-card:hover{transform:translateY(-2px);}
+.batch-card-title{
+    font-weight:700;
+    color:#1d4ed8;
+    margin-bottom:.25rem;
+}
+.batch-card-meta{
+    font-size:.8rem;
+    color:#6b7280;
+}
+.batch-card-status{
+    margin-top:.4rem;
+    font-size:.78rem;
+}
+.batch-card-actions{
+    margin-top:.6rem;
+    display:flex;
+    gap:.4rem;
+    flex-wrap:wrap;
+}
+
+/* delete icon button in table */
+.btn-icon-only{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:32px;
+    height:32px;
+    padding:0;
+}
+
+/* small animation */
+@keyframes slideInDown{
+    from{opacity:0;transform:translateY(-18px);}
+    to{opacity:1;transform:translateY(0);}
+}
+
+/* ===== Responsive tweaks ===== */
+@media(max-width:992px){
+    .controls-container{
+        flex-direction:column;
+        align-items:stretch;
+    }
+    .controls-container > *{
+        width:100%;
+    }
+    .controls-actions,
+    .controls-meta{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-top:.3rem;
+    }
+}
+@media(max-width:576px){
+    .kpi-metrics{
+        grid-template-columns:1fr 1fr;
+    }
+}
+</style>
+{% endblock extra_css %}
+
+{% block content %}
+
+{# ===== HERO ===== #}
+<div class="title-section">
+  <h2>🗂️ Result Card Batches</h2>
+  <p>Each batch groups cards for one Session + Term + Class + Exam type.</p>
+</div>
+
+{# ===== KPI STRIP ===== #}
+<div class="kpi-section">
+  <div class="kpi-metrics">
+    <div class="kpi-card">
+      <div class="kpi-icon">📦</div>
+      <div>
+        <div class="kpi-label">Total Batches</div>
+        <div class="kpi-value" id="kpi-total">0</div>
+        <div class="kpi-sub">Visible after filters</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">✏️</div>
+      <div>
+        <div class="kpi-label">Draft</div>
+        <div class="kpi-value" id="kpi-draft">0</div>
+        <div class="kpi-sub">Still being prepared</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">✅</div>
+      <div>
+        <div class="kpi-label">Ready</div>
+        <div class="kpi-value" id="kpi-ready">0</div>
+        <div class="kpi-sub">Good to generate / print</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🖨️</div>
+      <div>
+        <div class="kpi-label">Printed</div>
+        <div class="kpi-value" id="kpi-printed">0</div>
+        <div class="kpi-sub">Marked as printed</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mb-2">
+    <a href="{% url 'result:card-batch-create' %}" class="btn-primary-add">
+      <span>➕</span> New Batch
+    </a>
+  </div>
+
+  <form method="get" class="controls-container" id="batchFilterForm">
+    <input type="search"
+           name="q"
+           id="batchSearchInput"
+           value="{{ request.GET.q }}"
+           class="form-control"
+           placeholder="🔍 Search by title, template, or class…">
+
+    <select name="status" id="statusFilter" class="form-select">
+      <option value="">All statuses</option>
+      {% with s=request.GET.status %}
+        <option value="draft"    {% if s == "draft" %}selected{% endif %}>Draft</option>
+        <option value="ready"    {% if s == "ready" %}selected{% endif %}>Ready</option>
+        <option value="printed"  {% if s == "printed" %}selected{% endif %}>Printed</option>
+        <option value="archived" {% if s == "archived" %}selected{% endif %}>Archived</option>
+      {% endwith %}
+    </select>
+
+    <div class="controls-actions d-flex align-items-center gap-2">
+      <button class="btn btn-filter" type="submit">
+        <i class="bi bi-funnel me-1"></i> Filter (server)
+      </button>
+      <a href="{% url 'result:card-batch-list' %}" class="btn btn-reset">
+        Reset
+      </a>
+    </div>
+
+    <div class="controls-meta ms-auto d-flex align-items-center gap-2">
+      <button type="button" class="view-toggle-btn active" id="viewToggleBtn">
+        Table view
+      </button>
+      <button type="button" class="btn btn-sort" id="sortTitleBtn">
+        Title ▲
+      </button>
+      <button type="button" class="btn btn-sort" id="sortStatusBtn">
+        Status ▲
+      </button>
+      <button type="button" class="btn btn-sort" id="sortCreatedBtn">
+        Created ▲
+      </button>
+      <span class="badge-count" id="badgeTotal">
+        {{ batches|length }} batch{{ batches|length|pluralize }}
+      </span>
+    </div>
+  </form>
+</div>
+
+{# ===== TABLE VIEW ===== #}
+<div class="table-wrapper">
+  <div class="table-responsive" id="batchTableWrapper">
+    <table class="table-batches" id="batchTable">
+      <thead>
+        <tr>
+          <th>🏷️ Title</th>
+          <th>🧭 Context</th>
+          <th>🎨 Template</th>
+          <th class="text-center">📄 Cards</th>
+          <th>🔖 Status</th>
+          <th>📅 Created</th>
+          <th class="text-end">⚙️ Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in batches %}
+          <tr
+            data-title="{{ b.title|lower }}"
+            data-status="{{ b.status|default_if_none:''|lower }}"
+            data-created="{{ b.created_at|date:'Y-m-d H:i:s' }}"
+          >
+            <td class="fw-semibold">
+              <a href="{% url 'result:card-batch-detail' b.pk %}"
+                 class="text-decoration-none text-primary">
+                {{ b.title }}
+              </a>
+            </td>
+            <td class="small text-muted">
+              {{ b.session }} • {{ b.term }} • {{ b.student_class }}<br>
+              <span class="text-info">{{ b.exam_type }}</span>
+            </td>
+            <td class="small">
+              {{ b.template.name }}
+            </td>
+            <td class="text-center small">
+              {{ b.card_count|default:0 }}
+            </td>
+            <td class="small">
+              {% with s=b.status|default_if_none:''|lower %}
+              <span class="status-pill
+                  {% if s == 'draft' %} bg-light text-secondary
+                  {% elif s == 'ready' %} bg-success-subtle text-success
+                  {% elif s == 'printed' %} bg-primary-subtle text-primary
+                  {% elif s == 'archived' %} bg-secondary-subtle text-secondary
+                  {% endif %}">
+                {{ b.get_status_display|default:b.status }}
+              </span>
+              {% endwith %}
+            </td>
+            <td class="small text-muted">
+              {{ b.created_at|date:"d M Y, H:i" }}
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <a href="{% url 'result:card-batch-detail' b.pk %}" class="btn btn-outline-primary" title="View">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{% url 'result:card-batch-update' b.pk %}" class="btn btn-outline-success" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+
+                {# Delete via POST + confirm #}
+                <form method="post"
+                      action="{% url 'result:card-batch-delete' b.pk %}"
+                      class="d-inline js-delete-batch-form">
+                  {% csrf_token %}
+                  <button type="submit"
+                          class="btn btn-outline-danger btn-icon-only"
+                          title="Delete"
+                          data-batch-title="{{ b.title }}">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              No batches found.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {# ===== CARD VIEW (mobile) ===== #}
+  <div class="card-container" id="batchCardContainer">
+    {% for b in batches %}
+      <div class="batch-card"
+           data-title="{{ b.title|lower }}"
+           data-status="{{ b.status|default_if_none:''|lower }}"
+           data-created="{{ b.created_at|date:'Y-m-d H:i:s' }}">
+        <div class="batch-card-title">🗂️ {{ b.title }}</div>
+        <div class="batch-card-meta">
+          {{ b.session }} • {{ b.term }} • {{ b.student_class }}<br>
+          <span class="text-info">{{ b.exam_type }}</span>
+        </div>
+        <div class="batch-card-status">
+          {% with s=b.status|default_if_none:''|lower %}
+          <span class="status-pill
+              {% if s == 'draft' %} bg-light text-secondary
+              {% elif s == 'ready' %} bg-success-subtle text-success
+              {% elif s == 'printed' %} bg-primary-subtle text-primary
+              {% elif s == 'archived' %} bg-secondary-subtle text-secondary
+              {% endif %}">
+            {{ b.get_status_display|default:b.status }}
+          </span>
+          {% endwith %}
+          <span class="ms-2 small text-muted">{{ b.card_count|default:0 }} card{{ b.card_count|default:0|pluralize }}</span>
+        </div>
+        <div class="batch-card-actions">
+          <a href="{% url 'result:card-batch-detail' b.pk %}" class="btn btn-sm btn-outline-primary">
+            👁️ View
+          </a>
+          <a href="{% url 'result:card-batch-update' b.pk %}" class="btn btn-sm btn-outline-success">
+            ✏️ Edit
+          </a>
+          <form method="post"
+                action="{% url 'result:card-batch-delete' b.pk %}"
+                class="d-inline js-delete-batch-form">
+            {% csrf_token %}
+            <button type="submit"
+                    class="btn btn-sm btn-outline-danger"
+                    data-batch-title="{{ b.title }}">
+              🗑️ Delete
+            </button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <div class="text-center text-muted py-4">
+        No batches found.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const table        = document.getElementById('batchTable');
+  const tableWrapper = document.getElementById('batchTableWrapper');
+  const cardContainer= document.getElementById('batchCardContainer');
+  const viewToggleBtn= document.getElementById('viewToggleBtn');
+
+  if(!table || !cardContainer) return;
+
+  const searchInput  = document.getElementById('batchSearchInput');
+  const statusFilter = document.getElementById('statusFilter');
+
+  const rows  = Array.from(table.querySelectorAll('tbody tr[data-title]'));
+  const cards = Array.from(cardContainer.querySelectorAll('.batch-card[data-title]'));
+
+  const kpiTotal   = document.getElementById('kpi-total');
+  const kpiDraft   = document.getElementById('kpi-draft');
+  const kpiReady   = document.getElementById('kpi-ready');
+  const kpiPrinted = document.getElementById('kpi-printed');
+  const badgeTotal = document.getElementById('badgeTotal');
+
+  const sortTitleBtn   = document.getElementById('sortTitleBtn');
+  const sortStatusBtn  = document.getElementById('sortStatusBtn');
+  const sortCreatedBtn = document.getElementById('sortCreatedBtn');
+
+  let titleAsc   = localStorage.getItem('batchTitleAsc')   !== 'false';
+  let statusAsc  = localStorage.getItem('batchStatusAsc')  !== 'false';
+  let createdAsc = localStorage.getItem('batchCreatedAsc') !== 'false';
+
+  updateSortLabel(sortTitleBtn, 'Title',   titleAsc);
+  updateSortLabel(sortStatusBtn,'Status',  statusAsc);
+  updateSortLabel(sortCreatedBtn,'Created',createdAsc);
+
+  /* debounce for search */
+  function debounce(fn, wait){
+    let t;
+    return function(...args){
+      clearTimeout(t);
+      t = setTimeout(()=>fn.apply(this,args), wait);
+    };
+  }
+
+  function filterRows(){
+    const q = (searchInput.value || '').toLowerCase().trim();
+    const status = (statusFilter.value || '').toLowerCase();
+
+    rows.forEach((row, idx) => {
+      const title  = row.dataset.title || '';
+      const st     = (row.dataset.status || '').toLowerCase();
+      const matchTitle  = !q || title.includes(q);
+      const matchStatus = !status || st === status;
+
+      const visible = matchTitle && matchStatus;
+      row.style.display = visible ? '' : 'none';
+
+      const card = cards[idx];
+      if(card){
+        card.style.display = visible ? '' : 'none';
+      }
+    });
+
+    updateKPIs();
+  }
+
+  function sortBy(attr, asc){
+    const tbody = table.querySelector('tbody');
+    const visibleRows = rows.filter(r => r.style.display !== 'none');
+
+    visibleRows.sort((a,b)=>{
+      const av = (a.dataset[attr] || '').toLowerCase();
+      const bv = (b.dataset[attr] || '').toLowerCase();
+      if(attr === 'created'){
+        return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+      }
+      return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+    });
+
+    visibleRows.forEach(r => tbody.appendChild(r));
+
+    // mirror order in cards
+    const newCardsOrder = [];
+    visibleRows.forEach(r=>{
+      const idx = rows.indexOf(r);
+      if(cards[idx]) newCardsOrder.push(cards[idx]);
+    });
+    newCardsOrder.forEach(c => cardContainer.appendChild(c));
+  }
+
+  function updateSortLabel(btn, label, asc){
+    if(!btn) return;
+    btn.textContent = label + ' ' + (asc ? '▲' : '▼');
+  }
+
+  function updateKPIs(){
+    let total = 0, draft = 0, ready = 0, printed = 0;
+
+    rows.forEach(row=>{
+      if(row.style.display === 'none') return;
+      total++;
+      const st = (row.dataset.status || '').toLowerCase();
+      if(st === 'draft') draft++;
+      else if(st === 'ready') ready++;
+      else if(st === 'printed') printed++;
+    });
+
+    if(kpiTotal)   kpiTotal.textContent   = total;
+    if(kpiDraft)   kpiDraft.textContent   = draft;
+    if(kpiReady)   kpiReady.textContent   = ready;
+    if(kpiPrinted) kpiPrinted.textContent = printed;
+    if(badgeTotal) badgeTotal.textContent = `${total} batch${total === 1 ? '' : 'es'}`;
+  }
+
+  const debouncedFilter = debounce(filterRows, 250);
+  if(searchInput)  searchInput.addEventListener('input', debouncedFilter);
+  if(statusFilter) statusFilter.addEventListener('change', filterRows);
+
+  if(sortTitleBtn){
+    sortTitleBtn.addEventListener('click', ()=>{
+      titleAsc = !titleAsc;
+      localStorage.setItem('batchTitleAsc', titleAsc);
+      updateSortLabel(sortTitleBtn,'Title',titleAsc);
+      sortBy('title', titleAsc);
+    });
+  }
+  if(sortStatusBtn){
+    sortStatusBtn.addEventListener('click', ()=>{
+      statusAsc = !statusAsc;
+      localStorage.setItem('batchStatusAsc', statusAsc);
+      updateSortLabel(sortStatusBtn,'Status',statusAsc);
+      sortBy('status', statusAsc);
+    });
+  }
+  if(sortCreatedBtn){
+    sortCreatedBtn.addEventListener('click', ()=>{
+      createdAsc = !createdAsc;
+      localStorage.setItem('batchCreatedAsc', createdAsc);
+      updateSortLabel(sortCreatedBtn,'Created',createdAsc);
+      sortBy('created', createdAsc);
+    });
+  }
+
+  // view toggle (table <-> cards)
+  function setView(mode){
+    if(mode === 'cards'){
+      tableWrapper.style.display = 'none';
+      cardContainer.style.display = 'grid';
+      viewToggleBtn.textContent = 'Card view';
+      viewToggleBtn.classList.add('active');
+    }else{
+      tableWrapper.style.display = 'block';
+      cardContainer.style.display = 'none';
+      viewToggleBtn.textContent = 'Table view';
+      viewToggleBtn.classList.remove('active');
+    }
+    localStorage.setItem('batchViewMode', mode);
+  }
+
+  if(viewToggleBtn){
+    const stored = localStorage.getItem('batchViewMode') || 'table';
+    setView(stored);
+    viewToggleBtn.addEventListener('click', ()=>{
+      const cur = localStorage.getItem('batchViewMode') || 'table';
+      setView(cur === 'table' ? 'cards' : 'table');
+    });
+  }
+
+  // delete confirmation (both table + cards)
+  document.querySelectorAll('.js-delete-batch-form').forEach(form=>{
+    form.addEventListener('submit', function(e){
+      const title = this.querySelector('button[data-batch-title]')?.dataset.batchTitle || 'this batch';
+      if(!confirm(`Delete "${title}"?\nAll result cards in this batch will also be deleted.`)){
+        e.preventDefault();
+      }
+    });
+  });
+
+  // initial pass
+  filterRows();
+});
+</script>
+{% endblock extra_js %}

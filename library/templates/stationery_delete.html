@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Stationery • Delete{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container-sm mt-5">
+  <div class="card p-4 text-center">
+    <h3 class="mb-3 text-danger">Delete Stationery</h3>
+    <p>Delete <strong>{{ stationery.name }}</strong>?</p>
+    <form method="post" class="d-flex justify-content-center gap-3">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger btn-pill">Delete</button>
+      <a href="javascript:history.back()" class="btn btn-ghost btn-pill">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

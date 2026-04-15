@@ -1,0 +1,468 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if object %}Edit Batch • {{ object.title }}{% else %}New Result Card Batch{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --rc-primary:#1e3a8a;
+  --rc-accent:#d97706;
+  --rc-soft:#f9fafb;
+  --rc-border:#e5e7eb;
+  --rc-danger:#ef4444;
+}
+
+/* ===== HERO (flush with edges like other pages) ===== */
+.rc-batch-hero{
+  background:linear-gradient(145deg,var(--rc-primary),var(--rc-accent));
+  color:#fff;
+  border-radius:0 0 18px 18px;
+  padding:1rem 0 1rem;
+  box-shadow:0 12px 30px rgba(15,23,42,.3);
+  animation:rcSlideInDown .45s ease;
+}
+.rc-batch-hero-inner{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:.75rem;
+}
+.rc-batch-title{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  font-size:clamp(1.5rem,5vw,1.85rem);
+  font-weight:700;
+}
+.rc-batch-sub{
+  font-size:clamp(.84rem,3.5vw,.95rem);
+  opacity:.92;
+}
+.rc-badge-mode{
+  border-radius:999px;
+  padding:.18rem .7rem;
+  font-size:.74rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  background:rgba(15,23,42,.18);
+  border:1px solid rgba(15,23,42,.45);
+}
+.rc-hero-actions .btn{
+  border-radius:999px;
+  font-size:.8rem;
+  padding:.45rem .9rem;
+}
+
+/* ===== FORM SHELL ===== */
+.rc-form-shell{
+  padding:1.2rem 0 1.5rem; /* vertical only */
+}
+
+/* big white card with 2 columns (form + live preview) */
+.rc-form-card{
+  background:#ffffff;
+  border-radius:18px;
+  border:1px solid var(--rc-border);
+  box-shadow:0 18px 40px rgba(15,23,42,.08);
+  display:flex;
+  flex-wrap:wrap;
+  gap:1.1rem;
+  padding:1.1rem 1.2rem .7rem;
+}
+.rc-form-main{
+  flex:1.5 1 280px;
+}
+.rc-form-side{
+  flex:1 1 240px;
+  border-radius:16px;
+  background:radial-gradient(circle at top,#0f172a 0,#1f2937 40%,#020617 100%);
+  color:#e5e7eb;
+  padding:.9rem 1rem;
+  display:flex;
+  flex-direction:column;
+  gap:.6rem;
+  box-shadow:0 16px 32px rgba(15,23,42,.75);
+}
+
+/* grid of fields (auto responsive, no bootstrap columns) */
+.rc-field-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:.8rem .95rem;
+}
+.rc-field{
+  background:var(--rc-soft);
+  border-radius:14px;
+  padding:.55rem .75rem .65rem;
+  border:1px solid transparent;
+  transition:border-color .16s, box-shadow .16s, background .16s;
+}
+.rc-field:focus-within{
+  background:#ffffff;
+  border-color:rgba(59,130,246,.65);
+  box-shadow:0 0 0 1px rgba(129,140,248,.4),0 0 0 6px rgba(199,210,254,.8);
+}
+
+/* labels with emojis */
+.rc-field-label{
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:#6b7280;
+  margin-bottom:.15rem;
+}
+.rc-field-label-icon{
+  width:18px;
+  height:18px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1rem;
+}
+
+/* inputs/selects */
+.rc-field input,
+.rc-field select,
+.rc-field textarea{
+  width:100%;
+  border-radius:999px;
+  border:1px solid var(--rc-border);
+  font-size:.88rem;
+  padding:.42rem .85rem;
+  background:#ffffff;
+  color:#111827;
+  outline:none;
+  transition:border-color .16s, box-shadow .16s, background .16s;
+}
+.rc-field textarea{
+  border-radius:12px;
+  min-height:80px;
+  resize:vertical;
+}
+.rc-field input:focus,
+.rc-field select:focus,
+.rc-field textarea:focus{
+  border-color:rgba(59,130,246,.7);
+  box-shadow:0 0 0 1px rgba(59,130,246,.45);
+}
+
+/* help + errors */
+.rc-help{
+  font-size:.75rem;
+  color:#6b7280;
+  margin-top:.15rem;
+}
+.rc-error{
+  font-size:.75rem;
+  color:var(--rc-danger);
+  margin-top:.15rem;
+}
+
+/* non-field errors */
+.rc-form-errors{
+  margin-bottom:.7rem;
+}
+.rc-form-errors .alert{
+  border-radius:12px;
+  padding:.55rem .8rem;
+  font-size:.8rem;
+}
+
+/* live preview side card */
+.rc-preview-label{
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:#9ca3af;
+}
+.rc-preview-title{
+  font-size:1.02rem;
+  font-weight:700;
+  margin-bottom:.15rem;
+}
+.rc-preview-context{
+  font-size:.8rem;
+  color:#cbd5e1;
+}
+.rc-preview-window{
+  font-size:.8rem;
+  color:#93c5fd;
+}
+.rc-preview-status-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:.8rem;
+  margin-top:.4rem;
+}
+.rc-status-pill{
+  border-radius:999px;
+  padding:.16rem .6rem;
+  font-size:.76rem;
+  font-weight:600;
+  text-transform:uppercase;
+  background:#111827;
+  border:1px solid rgba(148,163,184,.55);
+}
+.rc-status-pill.is-draft{background:#111827;color:#fef9c3;border-color:#f59e0b;}
+.rc-status-pill.is-ready{background:#022c22;color:#bbf7d0;border-color:#22c55e;}
+.rc-status-pill.is-printed{background:#0f172a;color:#bfdbfe;border-color:#38bdf8;}
+.rc-status-pill.is-archived{background:#111827;color:#e5e7eb;border-color:#6b7280;}
+
+.rc-preview-steps{
+  margin-top:.4rem;
+  padding-top:.4rem;
+  border-top:1px dashed rgba(148,163,184,.45);
+  font-size:.78rem;
+}
+.rc-preview-steps li{
+  margin-bottom:.15rem;
+}
+
+/* footer row inside card */
+.rc-form-footer{
+  width:100%;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:.6rem;
+  margin-top:.6rem;
+  padding-top:.6rem;
+  border-top:1px solid var(--rc-border);
+}
+.rc-form-footer-note{
+  font-size:.78rem;
+  color:#6b7280;
+}
+.rc-form-footer .btn{
+  border-radius:999px;
+  font-size:.82rem;
+  padding:.45rem 1rem;
+}
+
+/* animation */
+@keyframes rcSlideInDown{
+  from{opacity:0;transform:translateY(-18px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* responsive tweaks */
+@media(max-width:992px){
+  .rc-form-card{
+    padding:.95rem .9rem .7rem;
+  }
+}
+@media(max-width:768px){
+  .rc-batch-hero-inner{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  .rc-form-card{
+    flex-direction:column;
+  }
+}
+</style>
+{% endblock extra_css %}
+
+{% block content %}
+
+{# ===== HERO ===== #}
+<div class="rc-batch-hero">
+  <div class="rc-batch-hero-inner">
+    <div>
+      <div class="rc-batch-title">
+        <span>🧪</span>
+        {% if object %}Edit Result Card Batch{% else %}New Result Card Batch{% endif %}
+      </div>
+      <p class="rc-batch-sub mb-0">
+        Combine session, term, class & exam type into a single printable batch.
+      </p>
+    </div>
+    <div class="rc-hero-actions d-flex align-items-center gap-2">
+      <span class="rc-badge-mode">
+        {% if object %}Editing existing batch{% else %}Create & configure{% endif %}
+      </span>
+      <a href="{% url 'result:card-batch-list' %}"
+         class="btn btn-sm btn-outline-light">
+        <i class="bi bi-arrow-left me-1"></i> Back to batches
+      </a>
+    </div>
+  </div>
+</div>
+
+{# ===== FORM CARD ===== #}
+<div class="rc-form-shell">
+  <form method="post" novalidate class="rc-form-card">
+    {% csrf_token %}
+
+    <div class="rc-form-main">
+      {% if form.non_field_errors %}
+        <div class="rc-form-errors">
+          <div class="alert alert-danger mb-0">
+            {{ form.non_field_errors }}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="rc-field-grid">
+        {% for field in form %}
+          <div class="rc-field">
+            <label class="rc-field-label" for="{{ field.id_for_label }}">
+              <span class="rc-field-label-icon">
+                {% if field.name == "title" %}🏷️
+                {% elif field.name == "session" %}📅
+                {% elif field.name == "term" %}🕒
+                {% elif field.name == "student_class" %}🎓
+                {% elif field.name == "exam_type" %}🧪
+                {% elif field.name == "template" %}🎨
+                {% elif field.name == "status" %}🔖
+                {% else %}🔹{% endif %}
+              </span>
+              <span>{{ field.label }}</span>
+            </label>
+
+            {{ field }}
+
+            {% if field.help_text %}
+              <div class="rc-help">{{ field.help_text }}</div>
+            {% endif %}
+            {% for err in field.errors %}
+              <div class="rc-error">{{ err }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# ===== SIDE PREVIEW ===== #}
+    <aside class="rc-form-side">
+      <div class="rc-preview-label">Live preview</div>
+      <div class="rc-preview-title" id="rcPreviewTitle">
+        {% if object and object.title %}{{ object.title }}{% else %}Untitled batch{% endif %}
+      </div>
+      <div class="rc-preview-context" id="rcPreviewContext">
+        Session • Term • Class
+      </div>
+      <div class="rc-preview-window" id="rcPreviewWindow">
+        Exam type • Template
+      </div>
+
+      <div class="rc-preview-status-row mt-1">
+        <span>Batch status</span>
+        <span class="rc-status-pill" id="rcPreviewStatusPill">
+          {% if object and object.status %}{{ object.status }}{% else %}Draft{% endif %}
+        </span>
+      </div>
+
+      <ul class="rc-preview-steps list-unstyled mb-0">
+        <li>1️⃣ Pick <strong>Session</strong> and <strong>Term</strong>.</li>
+        <li>2️⃣ Choose <strong>Class</strong> and <strong>Exam type</strong>.</li>
+        <li>3️⃣ Select a <strong>card template</strong>.</li>
+        <li>4️⃣ Save – the best matching exam window is auto-linked.</li>
+      </ul>
+    </aside>
+
+    {# ===== FOOTER ===== #}
+    <div class="rc-form-footer">
+      <div class="rc-form-footer-note">
+        🧠 Exam window is selected automatically based on the chosen context.
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'result:card-batch-list' %}"
+           class="btn btn-outline-secondary">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-save me-1"></i>
+          {% if object %}Update batch{% else %}Save batch{% endif %}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  // Try to grab key fields by common names
+  const titleInput   = document.querySelector('[name$="title"]');
+  const sessionField = document.querySelector('[name$="session"]');
+  const termField    = document.querySelector('[name$="term"]');
+  const classField   = document.querySelector('[name$="student_class"],[name$="class"]');
+  const examField    = document.querySelector('[name$="exam_type"],[name$="exam"]');
+  const templateField= document.querySelector('[name$="template"]');
+  const statusField  = document.querySelector('[name$="status"]');
+
+  const previewTitle   = document.getElementById('rcPreviewTitle');
+  const previewContext = document.getElementById('rcPreviewContext');
+  const previewWindow  = document.getElementById('rcPreviewWindow');
+  const statusPill     = document.getElementById('rcPreviewStatusPill');
+
+  function displayValue(el){
+    if(!el) return '';
+    if(el.tagName === 'SELECT'){
+      const opt = el.options[el.selectedIndex];
+      if(opt && opt.text) return opt.text.trim();
+    }
+    return (el.value || '').trim();
+  }
+
+  function normaliseStatus(value){
+    const v = (value || '').toLowerCase();
+    if(v.startsWith('ready')) return 'ready';
+    if(v.startsWith('print')) return 'printed';
+    if(v.startsWith('arch')) return 'archived';
+    if(v) return v;
+    return 'draft';
+  }
+
+  function titleCase(str){
+    if(!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  function updatePreview(){
+    const t  = displayValue(titleInput)   || 'Untitled batch';
+    const s  = displayValue(sessionField) || 'Session';
+    const tm = displayValue(termField)    || 'Term';
+    const c  = displayValue(classField)   || 'Class';
+    const ex = displayValue(examField)    || 'Exam type';
+    const tp = displayValue(templateField)|| 'Template';
+    const st = normaliseStatus(displayValue(statusField));
+
+    if(previewTitle)   previewTitle.textContent   = t;
+    if(previewContext) previewContext.textContent = `${s} • ${tm} • ${c}`;
+    if(previewWindow)  previewWindow.textContent  = `${ex} • ${tp}`;
+
+    if(statusPill){
+      statusPill.textContent = titleCase(st);
+      statusPill.classList.remove('is-draft','is-ready','is-printed','is-archived');
+      if(st === 'ready')   statusPill.classList.add('is-ready');
+      else if(st === 'printed') statusPill.classList.add('is-printed');
+      else if(st === 'archived')statusPill.classList.add('is-archived');
+      else statusPill.classList.add('is-draft');
+    }
+  }
+
+  const watched = [titleInput, sessionField, termField, classField,
+                   examField, templateField, statusField];
+
+  watched.forEach(el=>{
+    if(!el) return;
+    const ev = (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') ? 'input' : 'change';
+    el.addEventListener(ev, updatePreview);
+  });
+
+  updatePreview();
+});
+</script>
+{% endblock extra_js %}

@@ -1,0 +1,760 @@
+{% extends "teachers/teacher_base.html" %}
+{% load humanize %}
+
+{% block title %}{{ student_class.name }} • Class Teacher Students{% endblock %}
+{% block page_title %}{{ student_class.name }} • Student Information{% endblock %}
+{% block page_subtitle %}
+Manage student information, remarks, behaviour, form completion and PDF readiness for this class.
+{% endblock %}
+
+{% block page_actions %}
+<a href="{{ back_url|default:'#' }}" class="btn btn-outline">
+  <i class="bi bi-arrow-left me-1"></i> Back
+</a>
+
+{% if term_dates_url and term_dates_url != "#" %}
+<a href="{{ term_dates_url }}" class="btn btn-outline">
+  <i class="bi bi-calendar-week me-1"></i> School Dates
+</a>
+{% endif %}
+
+{% if form_status_url %}
+<a href="{{ form_status_url }}" class="btn btn-primary">
+  <i class="bi bi-file-earmark-check me-1"></i> Form Status & PDFs
+</a>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ctl-wrap{
+    display:flex;
+    flex-direction:column;
+    gap:1rem;
+  }
+
+  .ctl-banner{
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+    padding:1.2rem 1.25rem;
+    border-radius:24px;
+    background:
+      radial-gradient(circle at 8% 14%, rgba(37,99,235,.16), transparent 28%),
+      radial-gradient(circle at 88% 20%, rgba(16,185,129,.10), transparent 22%),
+      linear-gradient(135deg, rgba(37,99,235,.08), rgba(16,185,129,.05));
+    border:1px solid var(--tr-line);
+    box-shadow:var(--tr-shadow-sm);
+  }
+
+  .ctl-banner::after{
+    content:"";
+    position:absolute;
+    inset:auto -8% -50% auto;
+    width:260px;
+    height:180px;
+    background:radial-gradient(circle, rgba(37,99,235,.12), transparent 68%);
+    pointer-events:none;
+  }
+
+  .ctl-banner-copy{
+    position:relative;
+    z-index:1;
+    min-width:0;
+  }
+
+  .ctl-title{
+    font-size:1.4rem;
+    font-weight:900;
+    color:var(--tr-text);
+    line-height:1.08;
+    margin:0;
+    letter-spacing:-.02em;
+  }
+
+  .ctl-sub{
+    margin-top:.35rem;
+    color:var(--tr-muted);
+    max-width:780px;
+  }
+
+  .ctl-chip-row{
+    display:flex;
+    gap:.55rem;
+    flex-wrap:wrap;
+    margin-top:.9rem;
+  }
+
+  .ctl-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    padding:.4rem .72rem;
+    border-radius:999px;
+    font-size:.82rem;
+    font-weight:800;
+    background:rgba(37,99,235,.08);
+    color:#1d4ed8;
+    border:1px solid rgba(37,99,235,.14);
+  }
+
+  .ctl-alert{
+    border-radius:18px;
+    padding:1rem 1.1rem;
+    border:1px solid transparent;
+    font-weight:700;
+    display:flex;
+    align-items:flex-start;
+    gap:.75rem;
+  }
+
+  .ctl-alert.warn{
+    background:rgba(245,158,11,.10);
+    border-color:rgba(245,158,11,.18);
+    color:#92400e;
+  }
+
+  .ctl-alert.ok{
+    background:rgba(16,185,129,.10);
+    border-color:rgba(16,185,129,.18);
+    color:#065f46;
+  }
+
+  .ctl-kpis{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    gap:1rem;
+  }
+
+  .ctl-kpi{
+    grid-column:span 3;
+    border:1px solid var(--tr-line);
+    border-radius:20px;
+    background:var(--tr-surface);
+    padding:1rem;
+    box-shadow:var(--tr-shadow-sm);
+    display:flex;
+    align-items:center;
+    gap:.9rem;
+  }
+
+  .ctl-kpi-icon{
+    width:50px;
+    height:50px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.1rem;
+    flex:0 0 auto;
+    background:rgba(37,99,235,.12);
+    color:#2563eb;
+  }
+
+  .ctl-kpi:nth-child(2) .ctl-kpi-icon{
+    background:rgba(16,185,129,.12);
+    color:#059669;
+  }
+
+  .ctl-kpi:nth-child(3) .ctl-kpi-icon{
+    background:rgba(14,165,233,.12);
+    color:#0284c7;
+  }
+
+  .ctl-kpi:nth-child(4) .ctl-kpi-icon{
+    background:rgba(245,158,11,.12);
+    color:#d97706;
+  }
+
+  .ctl-kpi-label{
+    font-size:.76rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--tr-muted);
+    font-weight:800;
+  }
+
+  .ctl-kpi-value{
+    margin-top:.25rem;
+    font-size:1.42rem;
+    font-weight:900;
+    color:var(--tr-text);
+    line-height:1.05;
+  }
+
+  .ctl-panel{
+    border:1px solid var(--tr-line);
+    border-radius:24px;
+    overflow:hidden;
+    background:var(--tr-surface);
+    box-shadow:var(--tr-shadow-sm);
+  }
+
+  .ctl-panel-head{
+    padding:1rem 1.1rem;
+    border-bottom:1px solid var(--tr-line);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .ctl-panel-title{
+    font-size:1rem;
+    font-weight:900;
+    color:var(--tr-text);
+  }
+
+  .ctl-panel-sub{
+    color:var(--tr-muted);
+    font-size:.85rem;
+    margin-top:.18rem;
+  }
+
+  .ctl-panel-body{
+    padding:1rem 1.1rem 1.1rem;
+  }
+
+  .ctl-tools{
+    display:grid;
+    grid-template-columns:minmax(220px, 1fr) auto;
+    gap:.8rem;
+    align-items:center;
+  }
+
+  .ctl-search{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    padding:.72rem .9rem;
+    border-radius:16px;
+    border:1px solid var(--tr-line);
+    background:rgba(148,163,184,.05);
+  }
+
+  .ctl-search i{
+    color:var(--tr-muted);
+    flex:0 0 auto;
+  }
+
+  .ctl-search input{
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--tr-text);
+    width:100%;
+    min-width:0;
+  }
+
+  .ctl-filters{
+    display:flex;
+    gap:.55rem;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  .ctl-filter{
+    border:1px solid var(--tr-line);
+    background:var(--tr-surface);
+    color:var(--tr-text);
+    border-radius:999px;
+    padding:.48rem .72rem;
+    font-size:.8rem;
+    font-weight:800;
+    cursor:pointer;
+    transition:.14s ease;
+  }
+
+  .ctl-filter:hover{
+    background:rgba(37,99,235,.06);
+    border-color:rgba(37,99,235,.18);
+  }
+
+  .ctl-filter.active{
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    color:#fff;
+    border-color:transparent;
+    box-shadow:0 10px 22px rgba(37,99,235,.22);
+  }
+
+  .ctl-table-wrap{
+    border:1px solid var(--tr-line);
+    border-radius:24px;
+    overflow:hidden;
+    background:var(--tr-surface);
+    box-shadow:var(--tr-shadow-sm);
+  }
+
+  .ctl-table-head{
+    padding:1rem 1.1rem;
+    border-bottom:1px solid var(--tr-line);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .ctl-table-title{
+    font-size:1rem;
+    font-weight:900;
+    color:var(--tr-text);
+  }
+
+  .ctl-table-sub{
+    color:var(--tr-muted);
+    font-size:.85rem;
+    margin-top:.15rem;
+  }
+
+  .ctl-table-scroll{
+    overflow:auto;
+  }
+
+  .ctl-table{
+    width:100%;
+    min-width:1120px;
+    border-collapse:collapse;
+  }
+
+  .ctl-table th,
+  .ctl-table td{
+    padding:.92rem .95rem;
+    border-bottom:1px solid var(--tr-line);
+    vertical-align:middle;
+  }
+
+  .ctl-table th{
+    background:rgba(148,163,184,.06);
+    color:var(--tr-muted);
+    font-size:.75rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-weight:900;
+    white-space:nowrap;
+  }
+
+  .ctl-row:hover{
+    background:rgba(37,99,235,.04);
+  }
+
+  .ctl-student{
+    display:flex;
+    flex-direction:column;
+    gap:.14rem;
+    min-width:0;
+  }
+
+  .ctl-student-name{
+    font-weight:900;
+    color:var(--tr-text);
+    line-height:1.1;
+  }
+
+  .ctl-student-sub{
+    font-size:.8rem;
+    color:var(--tr-muted);
+  }
+
+  .ctl-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:.3rem .58rem;
+    border-radius:999px;
+    font-size:.75rem;
+    font-weight:800;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .ctl-badge.missing{
+    background:rgba(239,68,68,.10);
+    color:#dc2626;
+    border-color:rgba(239,68,68,.16);
+  }
+
+  .ctl-badge.draft{
+    background:rgba(245,158,11,.10);
+    color:#d97706;
+    border-color:rgba(245,158,11,.16);
+  }
+
+  .ctl-badge.submitted{
+    background:rgba(14,165,233,.10);
+    color:#0284c7;
+    border-color:rgba(14,165,233,.16);
+  }
+
+  .ctl-badge.finalized{
+    background:rgba(16,185,129,.10);
+    color:#059669;
+    border-color:rgba(16,185,129,.16);
+  }
+
+  .ctl-score{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    font-weight:900;
+    color:var(--tr-text);
+  }
+
+  .ctl-score-letter{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:28px;
+    height:28px;
+    border-radius:999px;
+    background:rgba(37,99,235,.10);
+    color:#1d4ed8;
+    font-size:.78rem;
+    font-weight:900;
+  }
+
+  .ctl-actions{
+    display:flex;
+    gap:.5rem;
+    flex-wrap:wrap;
+  }
+
+  .ctl-empty{
+    padding:1.4rem;
+    text-align:center;
+    color:var(--tr-muted);
+  }
+
+  .ctl-empty-row{
+    display:none;
+  }
+
+  .ctl-empty-row.show{
+    display:table-row;
+  }
+
+  @media (max-width:1199.98px){
+    .ctl-kpi{grid-column:span 6}
+  }
+
+  @media (max-width:991.98px){
+    .ctl-tools{
+      grid-template-columns:1fr;
+    }
+
+    .ctl-filters{
+      justify-content:flex-start;
+    }
+  }
+
+  @media (max-width:767.98px){
+    .ctl-kpi{grid-column:span 12}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ctl-wrap">
+
+  <section class="ctl-banner">
+    <div class="ctl-banner-copy">
+      <h2 class="ctl-title">
+        <i class="bi bi-people-fill me-2"></i>{{ student_class.name }}
+      </h2>
+      <div class="ctl-sub">
+        Open, create, and complete student class-teacher forms. Use the Form Status page when you want to check completion and download PDFs.
+      </div>
+
+      <div class="ctl-chip-row">
+        {% if current_session %}
+          <span class="ctl-chip"><i class="bi bi-calendar3"></i> {{ current_session }}</span>
+        {% endif %}
+        {% if current_term %}
+          <span class="ctl-chip"><i class="bi bi-diagram-3"></i> {{ current_term }}</span>
+        {% endif %}
+        {% if class_teacher_assignment %}
+          <span class="ctl-chip"><i class="bi bi-person-badge"></i> Active Assignment</span>
+        {% endif %}
+        <span class="ctl-chip"><i class="bi bi-list-ul"></i> Students: {{ total_students|default:0|intcomma }}</span>
+      </div>
+    </div>
+  </section>
+
+  {% if term_dates_ready %}
+    <div class="ctl-alert ok">
+      <i class="bi bi-check2-circle fs-5"></i>
+      <div>
+        <strong>School dates are ready.</strong><br>
+        PDF reports can use the saved term dates automatically.
+      </div>
+    </div>
+  {% else %}
+    <div class="ctl-alert warn">
+      <i class="bi bi-exclamation-triangle fs-5"></i>
+      <div>
+        <strong>School dates are not complete yet.</strong><br>
+        Set closing date, reopening date, and next term beginning date first before final PDF download.
+      </div>
+    </div>
+  {% endif %}
+
+  <section class="ctl-kpis">
+    <div class="ctl-kpi">
+      <div class="ctl-kpi-icon"><i class="bi bi-people"></i></div>
+      <div>
+        <div class="ctl-kpi-label">Students</div>
+        <div class="ctl-kpi-value">{{ total_students|default:0|intcomma }}</div>
+      </div>
+    </div>
+
+    <div class="ctl-kpi">
+      <div class="ctl-kpi-icon"><i class="bi bi-check2-square"></i></div>
+      <div>
+        <div class="ctl-kpi-label">Completed</div>
+        <div class="ctl-kpi-value">{{ completed_forms_count|default:0|intcomma }}</div>
+      </div>
+    </div>
+
+    <div class="ctl-kpi">
+      <div class="ctl-kpi-icon"><i class="bi bi-send-check"></i></div>
+      <div>
+        <div class="ctl-kpi-label">Submitted</div>
+        <div class="ctl-kpi-value">{{ submitted_forms_count|default:0|intcomma }}</div>
+      </div>
+    </div>
+
+    <div class="ctl-kpi">
+      <div class="ctl-kpi-icon"><i class="bi bi-hourglass-split"></i></div>
+      <div>
+        <div class="ctl-kpi-label">Pending</div>
+        <div class="ctl-kpi-value">{{ pending_forms_count|default:0|intcomma }}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ctl-panel">
+    <div class="ctl-panel-head">
+      <div>
+        <div class="ctl-panel-title">Quick Tools</div>
+        <div class="ctl-panel-sub">Search and filter students before opening a report.</div>
+      </div>
+    </div>
+
+    <div class="ctl-panel-body">
+      <div class="ctl-tools">
+        <label class="ctl-search">
+          <i class="bi bi-search"></i>
+          <input
+            type="search"
+            id="ctlSearch"
+            placeholder="Search by student name or registration number..."
+            autocomplete="off"
+          >
+        </label>
+
+        <div class="ctl-filters">
+          <button type="button" class="ctl-filter active" data-filter="all">All</button>
+          <button type="button" class="ctl-filter" data-filter="missing">Missing</button>
+          <button type="button" class="ctl-filter" data-filter="draft">Draft</button>
+          <button type="button" class="ctl-filter" data-filter="submitted">Submitted</button>
+          <button type="button" class="ctl-filter" data-filter="finalized">Finalized</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ctl-table-wrap">
+    <div class="ctl-table-head">
+      <div>
+        <div class="ctl-table-title">Students Register</div>
+        <div class="ctl-table-sub">
+          Open a student row to create or continue student information and class-teacher report details.
+        </div>
+      </div>
+    </div>
+
+    <div class="ctl-table-scroll">
+      <table class="ctl-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Report Status</th>
+            <th>Completion</th>
+            <th>Result Snapshot</th>
+            <th>Position</th>
+            <th>Last Updated</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="ctlTableBody">
+          {% for row in student_rows %}
+            {% with raw_status=row.report_status|default:"missing" %}
+            <tr
+              class="ctl-row"
+              data-status="{% if raw_status == 'locked' or raw_status == 'approved' or raw_status == 'finalized' %}finalized{% else %}{{ raw_status }}{% endif %}"
+              data-search="{{ row.student_name|lower }} {{ row.student.registration_number|default:''|lower }}"
+            >
+              <td>{{ forloop.counter }}</td>
+
+              <td>
+                <div class="ctl-student">
+                  <div class="ctl-student-name">{{ row.student_name }}</div>
+                  <div class="ctl-student-sub">
+                    {{ row.student.registration_number|default:"No reg. no." }}
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                {% if raw_status == "missing" %}
+                  <span class="ctl-badge missing">
+                    <i class="bi bi-x-circle"></i> Missing
+                  </span>
+                {% elif raw_status == "draft" %}
+                  <span class="ctl-badge draft">
+                    <i class="bi bi-pencil"></i> Draft
+                  </span>
+                {% elif raw_status == "submitted" %}
+                  <span class="ctl-badge submitted">
+                    <i class="bi bi-send-check"></i> Submitted
+                  </span>
+                {% elif raw_status == "locked" or raw_status == "approved" or raw_status == "finalized" %}
+                  <span class="ctl-badge finalized">
+                    <i class="bi bi-patch-check"></i> Finalized
+                  </span>
+                {% else %}
+                  <span class="ctl-badge draft">
+                    <i class="bi bi-clipboard-check"></i> {{ raw_status|title }}
+                  </span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if row.is_complete %}
+                  <span class="ctl-badge finalized">
+                    <i class="bi bi-check2-circle"></i> Complete
+                  </span>
+                {% else %}
+                  <span class="ctl-badge draft">
+                    <i class="bi bi-exclamation-circle"></i> Incomplete
+                  </span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if row.result_average %}
+                  <span class="ctl-score">
+                    <span>{{ row.result_average }}</span>
+                    {% if row.result_letter %}
+                      <span class="ctl-score-letter">{{ row.result_letter }}</span>
+                    {% endif %}
+                  </span>
+                {% else %}
+                  <span class="text-muted">No snapshot</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if row.position %}
+                  <strong>{{ row.position }}</strong>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if row.report_updated_at %}
+                  <span title="{{ row.report_updated_at|date:'d M Y H:i' }}">
+                    {{ row.report_updated_at|naturaltime }}
+                  </span>
+                {% else %}
+                  <span class="text-muted">Never</span>
+                {% endif %}
+              </td>
+
+              <td>
+                <div class="ctl-actions">
+                  <a href="{{ row.edit_url }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    {% if row.report %}Open{% else %}Create{% endif %}
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% endwith %}
+          {% empty %}
+            <tr>
+              <td colspan="8" class="ctl-empty">
+                No students found for this class.
+              </td>
+            </tr>
+          {% endfor %}
+
+          <tr id="ctlNoMatchRow" class="ctl-empty-row">
+            <td colspan="8" class="ctl-empty">
+              No students match the current search or filter.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const tableBody = document.getElementById("ctlTableBody");
+  const searchInput = document.getElementById("ctlSearch");
+  const filterButtons = Array.from(document.querySelectorAll(".ctl-filter"));
+  const noMatchRow = document.getElementById("ctlNoMatchRow");
+
+  if (!tableBody) return;
+
+  const rows = Array.from(tableBody.querySelectorAll("tr.ctl-row"));
+  let activeFilter = "all";
+
+  function applyFilters() {
+    const q = (searchInput?.value || "").trim().toLowerCase();
+    let visible = 0;
+
+    rows.forEach((row) => {
+      const status = row.dataset.status || "";
+      const hay = row.dataset.search || "";
+
+      const matchFilter = activeFilter === "all" || status === activeFilter;
+      const matchSearch = !q || hay.includes(q);
+
+      const show = matchFilter && matchSearch;
+      row.style.display = show ? "" : "none";
+
+      if (show) visible += 1;
+    });
+
+    if (noMatchRow) {
+      noMatchRow.classList.toggle("show", visible === 0 && rows.length > 0);
+    }
+  }
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", function () {
+      activeFilter = btn.dataset.filter || "all";
+      filterButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener("input", applyFilters);
+  applyFilters();
+})();
+</script>
+{% endblock %}

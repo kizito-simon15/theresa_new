@@ -1,0 +1,378 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}Salary Approval Detail • Bursor{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+.sapd{
+  --indigo:#4f46e5; --violet:#7c3aed; --cyan:#06b6d4; --sky:#0ea5e9;
+  --emerald:#10b981; --amber:#f59e0b; --rose:#ef4444; --slate:#64748b; --text:#0f172a;
+  --page-bg:
+      radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+      #f6f7fb;
+  --card:#ffffff; --card-soft:#f8fafc; --line:rgba(15,23,42,.09); --line-soft:rgba(148,163,184,.18);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+
+  background:var(--page-bg); border-radius:18px; padding:14px; color:var(--text);
+  font:13px/1.42 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.sapd *, .sapd *::before, .sapd *::after{box-sizing:border-box}
+.sapd a{color:inherit;text-decoration:none}
+.sapd .muted{color:var(--slate)}
+.sapd .shell{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:14px}
+
+.sapd .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sapd .brand{display:flex;gap:10px;align-items:flex-start}
+.sapd .mark{
+  width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;
+  box-shadow:0 16px 35px rgba(79,70,229,.24);
+}
+.sapd .headline h2{margin:0;font-size:16px;font-weight:900;letter-spacing:-.2px}
+.sapd .headline .sub{margin-top:3px;color:var(--slate);font-size:11.5px;font-weight:700}
+.sapd .headline .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sapd .mini-chip{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card-soft);
+  color:#334155;padding:5px 10px;border-radius:999px;font-size:10.5px;font-weight:900;
+}
+.sapd .mini-chip.primary{border-color:rgba(79,70,229,.20);background:rgba(79,70,229,.08);color:var(--indigo)}
+.sapd .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sapd .btnx{
+  border:none;border-radius:999px;padding:8px 11px;font:900 11px Inter,sans-serif;display:inline-flex;
+  align-items:center;gap:6px;cursor:pointer;border:1px solid transparent;white-space:nowrap;
+  transition:transform .12s ease, filter .12s ease, border-color .12s ease;
+}
+.sapd .btnx:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.sapd .btnx-primary{
+  background:linear-gradient(120deg, rgba(79,70,229,.96), rgba(6,182,212,.96));color:#fff;border-color:rgba(79,70,229,.28);
+}
+.sapd .btnx-soft{background:var(--card-soft);color:var(--text);border-color:var(--line)}
+.sapd .btnx-emerald{
+  background:linear-gradient(120deg, rgba(16,185,129,.96), rgba(5,150,105,.96));color:#fff;border-color:rgba(16,185,129,.28);
+}
+.sapd .btnx-rose{
+  background:linear-gradient(120deg, rgba(239,68,68,.96), rgba(190,24,93,.96));color:#fff;border-color:rgba(239,68,68,.28);
+}
+
+.sapd .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sapd .chip{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card-soft);color:#334155;font-size:11px;font-weight:900;
+}
+.sapd .chip .dot{width:8px;height:8px;border-radius:999px;background:#cbd5e1}
+.sapd .chip.pending{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.18);color:#92400e}
+.sapd .chip.pending .dot{background:var(--amber)}
+.sapd .chip.approved{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.18);color:#065f46}
+.sapd .chip.approved .dot{background:var(--emerald)}
+.sapd .chip.rejected{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.18);color:#9f1239}
+.sapd .chip.rejected .dot{background:var(--rose)}
+.sapd .chip.total{background:rgba(79,70,229,.08);border-color:rgba(79,70,229,.18);color:#3730a3}
+.sapd .chip.total .dot{background:var(--indigo)}
+
+.sapd .grid{margin-top:12px;display:grid;gap:12px}
+@media(min-width:1100px){.sapd .grid{grid-template-columns:minmax(0,1fr) 390px}}
+@media(min-width:1400px){.sapd .grid{grid-template-columns:minmax(0,1fr) 430px}}
+
+.sapd .card{
+  border:1px solid var(--line);background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(15,23,42,.05);
+}
+.sapd .card-h{
+  padding:12px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.sapd .card-h h3{margin:0;font-size:13px;font-weight:900}
+.sapd .card-h .mini{color:var(--slate);font-size:11px;font-weight:800}
+.sapd .card-b{padding:13px}
+
+.sapd .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:860px){.sapd .kpis{grid-template-columns:1fr}}
+.sapd .kpi{
+  position:relative;background:linear-gradient(180deg,#fff,#fbfcff);border:1px solid var(--line);border-radius:16px;padding:10px 11px;
+}
+.sapd .kpi small{
+  display:block;color:var(--slate);font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;
+}
+.sapd .kpi .v{font-size:15px;font-weight:900;letter-spacing:-.2px;line-height:1.15}
+.sapd .kpi .tag{
+  position:absolute;right:10px;top:10px;padding:3px 7px;border-radius:999px;font-size:9px;font-weight:900;border:1px solid var(--line-soft);background:#fff;
+}
+.sapd .tag.i{color:var(--indigo);border-color:rgba(79,70,229,.22)}
+.sapd .tag.g{color:var(--emerald);border-color:rgba(16,185,129,.22)}
+.sapd .tag.a{color:var(--amber);border-color:rgba(245,158,11,.22)}
+
+.sapd .kv-grid{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:10px}
+@media(max-width:520px){.sapd .kv-grid{grid-template-columns:1fr}}
+.sapd .kv{
+  border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 11px;
+}
+.sapd .kv small{
+  display:block;color:var(--slate);font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;
+}
+.sapd .kv .v{font-size:13px;font-weight:900;color:var(--text)}
+.sapd .kv.total{border-color:rgba(79,70,229,.18);background:rgba(79,70,229,.05)}
+.sapd .kv.total .v{color:var(--indigo)}
+
+.sapd .note-box{
+  border:1px dashed rgba(148,163,184,.35);background:rgba(248,250,252,.75);border-radius:14px;padding:11px;
+  color:#334155;font-size:12px;line-height:1.45;font-weight:700;
+}
+
+.sapd .action-box{
+  border:1px solid var(--line);background:var(--card-soft);border-radius:16px;padding:12px;
+}
+.sapd .field{display:flex;flex-direction:column;gap:6px}
+.sapd .field label{
+  font-size:10px;font-weight:900;color:var(--slate);letter-spacing:.10em;text-transform:uppercase;
+}
+.sapd textarea{
+  width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);background:#fff;border-radius:16px;padding:11px 12px;
+  outline:none;font:800 12px Inter,sans-serif;color:var(--text);
+}
+.sapd textarea:focus{border-color:var(--indigo);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+.sapd .action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+.sapd .side{position:sticky;top:84px}
+@media(max-width:1099px){.sapd .side{position:static}}
+</style>
+{% endblock %}
+
+{% block content %}
+{% with ap=approval|default:object %}
+{% with inv=ap.invoice %}
+<div class="sapd">
+  <div class="shell">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">D</div>
+        <div class="headline">
+          <h2>📄 Salary Approval Detail</h2>
+          <div class="sub">
+            {{ inv.staff|default:inv.employee|default:"Salary Slip" }}
+            {% if inv.month %} • {{ inv.month|date:"M Y"|default:inv.month }}{% endif %}
+          </div>
+          <div class="meta">
+            <span class="mini-chip primary">BURSOR DETAIL</span>
+            {% if ap.approver %}<span class="mini-chip">Approver: {{ ap.approver }}</span>{% endif %}
+            {% if ap.decided_at %}<span class="mini-chip">Decided: {{ ap.decided_at|date:"d M Y H:i" }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="{% url 'bursor:bursor_salaryapproval_list' %}" class="btnx btnx-soft">← Back</a>
+        {% if inv.pk %}
+          <a href="{% url 'bursor:bursor_salary_slip_view' inv.pk %}" class="btnx btnx-soft">📄 View Slip</a>
+          <a href="{% url 'bursor:bursor_salary_slip_pdf' inv.pk %}" class="btnx btnx-primary">⬇️ PDF</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="chips">
+      {% if ap.status|lower == "pending" %}
+        <span class="chip pending"><span class="dot"></span> PENDING</span>
+      {% elif ap.status|lower == "approved" %}
+        <span class="chip approved"><span class="dot"></span> APPROVED</span>
+      {% elif ap.status|lower == "rejected" %}
+        <span class="chip rejected"><span class="dot"></span> REJECTED</span>
+      {% else %}
+        <span class="chip total"><span class="dot"></span> {{ ap.status|default:"—"|upper }}</span>
+      {% endif %}
+      <span class="chip total"><span class="dot"></span> SLIP REVIEW</span>
+    </div>
+
+    <div class="grid">
+
+      <section style="display:grid;gap:12px">
+
+        <section class="card">
+          <div class="card-h">
+            <h3>📌 Approval Overview</h3>
+            <div class="mini">Current approval state and salary summary.</div>
+          </div>
+          <div class="card-b">
+            <div class="kpis">
+              <div class="kpi">
+                <span class="tag i">AMOUNT</span>
+                <small>Net amount</small>
+                <div class="v" style="color:var(--indigo)">
+                  {{ inv.net_amount|default:inv.net_pay|default:inv.amount|default:0|intcomma }} TZS
+                </div>
+              </div>
+              <div class="kpi">
+                <span class="tag g">STAFF</span>
+                <small>Employee</small>
+                <div class="v" style="color:var(--emerald)">
+                  {{ inv.staff|default:inv.employee|default:"—" }}
+                </div>
+              </div>
+              <div class="kpi">
+                <span class="tag a">MONTH</span>
+                <small>Payroll month</small>
+                <div class="v" style="color:var(--amber)">
+                  {{ inv.month|date:"M Y"|default:inv.month|default:"—" }}
+                </div>
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Approver</small>
+                <div class="v">{{ ap.approver|default:"—" }}</div>
+              </div>
+              <div class="kv">
+                <small>Status</small>
+                <div class="v">{{ ap.status|default:"—"|upper }}</div>
+              </div>
+              <div class="kv">
+                <small>Decided at</small>
+                <div class="v">{{ ap.decided_at|date:"d M Y H:i"|default:"—" }}</div>
+              </div>
+              <div class="kv">
+                <small>Fingerprint</small>
+                <div class="v">{{ ap.slip_fingerprint|default:"—"|truncatechars:26 }}</div>
+              </div>
+            </div>
+
+            {% if ap.comment %}
+              <div style="margin-top:12px" class="note-box">
+                <strong>Comment / notes:</strong><br>
+                {{ ap.comment|linebreaksbr }}
+              </div>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h">
+            <h3>🧾 Salary Slip Details</h3>
+            <div class="mini">Visible summary from the linked salary invoice.</div>
+          </div>
+          <div class="card-b">
+            <div class="kv-grid" style="margin-top:0">
+              <div class="kv">
+                <small>Staff</small>
+                <div class="v">{{ inv.staff|default:inv.employee|default:"—" }}</div>
+              </div>
+              <div class="kv">
+                <small>Month</small>
+                <div class="v">{{ inv.month|date:"M Y"|default:inv.month|default:"—" }}</div>
+              </div>
+              <div class="kv">
+                <small>Budget</small>
+                <div class="v">{{ inv.budget|default:"—" }}</div>
+              </div>
+              <div class="kv">
+                <small>Gross</small>
+                <div class="v">{{ inv.gross_amount|default:inv.gross_pay|default:"—" }}{% if inv.gross_amount or inv.gross_pay %} TZS{% endif %}</div>
+              </div>
+              <div class="kv">
+                <small>Deductions</small>
+                <div class="v">{{ inv.total_deductions|default:inv.deduction_total|default:"—" }}{% if inv.total_deductions or inv.deduction_total %} TZS{% endif %}</div>
+              </div>
+              <div class="kv total">
+                <small>Net</small>
+                <div class="v">{{ inv.net_amount|default:inv.net_pay|default:inv.amount|default:0|intcomma }} TZS</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </section>
+
+      <aside class="side" style="display:grid;gap:12px">
+
+        <section class="card">
+          <div class="card-h">
+            <h3>⚡ Approval Action</h3>
+            <div class="mini">Approve or reject this salary slip.</div>
+          </div>
+          <div class="card-b">
+            {% if ap.status|lower == "pending" %}
+              <div class="action-box">
+                <div class="field">
+                  <label for="sharedComment">Comment</label>
+                  <textarea id="sharedComment" placeholder="Optional note for approval or rejection..."></textarea>
+                </div>
+
+                <div class="action-row">
+                  <form method="post" action="{% url 'bursor:bursor_salaryapproval_action' ap.pk %}" id="approveForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="approve">
+                    <input type="hidden" name="comment" id="approveComment">
+                    <button type="submit" class="btnx btnx-emerald">✅ Approve</button>
+                  </form>
+
+                  <form method="post" action="{% url 'bursor:bursor_salaryapproval_action' ap.pk %}" id="rejectForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+                    <input type="hidden" name="comment" id="rejectComment">
+                    <button type="submit" class="btnx btnx-rose">⛔ Reject</button>
+                  </form>
+                </div>
+              </div>
+            {% else %}
+              <div class="note-box">
+                This approval is already <strong>{{ ap.status|default:"—"|upper }}</strong>.
+                {% if ap.decided_at %}<br>Decision time: {{ ap.decided_at|date:"d M Y H:i" }}.{% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h">
+            <h3>🧠 Quick Navigation</h3>
+            <div class="mini">Useful shortcuts.</div>
+          </div>
+          <div class="card-b" style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="{% url 'bursor:bursor_salaryapproval_list' %}" class="btnx btnx-soft">📋 Approval List</a>
+            <a href="{% url 'bursor:bursor_salaryinvoice_list' %}" class="btnx btnx-soft">💼 Salary Invoices</a>
+            {% if inv.pk %}
+              <a href="{% url 'bursor:bursor_salary_slip_view' inv.pk %}" class="btnx btnx-primary">📄 Slip View</a>
+            {% endif %}
+          </div>
+        </section>
+
+      </aside>
+
+    </div>
+  </div>
+</div>
+{% endwith %}
+{% endwith %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const shared = document.getElementById('sharedComment');
+  const approveComment = document.getElementById('approveComment');
+  const rejectComment = document.getElementById('rejectComment');
+
+  function syncComment(){
+    const value = shared ? shared.value : '';
+    if (approveComment) approveComment.value = value;
+    if (rejectComment) rejectComment.value = value;
+  }
+
+  shared?.addEventListener('input', syncComment);
+  syncComment();
+
+  document.getElementById('approveForm')?.addEventListener('submit', (e) => {
+    syncComment();
+    if (!confirm('Approve this salary slip?')) e.preventDefault();
+  });
+
+  document.getElementById('rejectForm')?.addEventListener('submit', (e) => {
+    syncComment();
+    if (!confirm('Reject this salary slip?')) e.preventDefault();
+  });
+})();
+</script>
+{% endblock %}

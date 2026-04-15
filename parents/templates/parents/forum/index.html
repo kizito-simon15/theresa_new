@@ -1,0 +1,1322 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}Forum{% endblock %}
+{% block page_kicker %}Forum{% endblock %}
+{% block page_title %}Forum{% endblock %}
+{% block page_subtitle %}Community{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pp-page-head{display:none}
+
+  .pf-page{
+    min-height:calc(100vh - 120px);
+    display:grid;
+    gap:18px;
+  }
+
+  .pf-shell{
+    display:grid;
+    grid-template-columns:350px minmax(0,1fr);
+    gap:16px;
+    align-items:stretch;
+  }
+
+  .pf-card{
+    border:1px solid var(--pp-line);
+    border-radius:32px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.80), rgba(255,255,255,.97)),
+      linear-gradient(135deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:0 18px 44px rgba(15,23,42,.08);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .pf-card{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)),
+      linear-gradient(135deg,var(--pp-card),var(--pp-card-2));
+    box-shadow:0 18px 36px rgba(0,0,0,.24);
+  }
+
+  .pf-sidebar{
+    display:grid;
+    grid-template-rows:auto auto 1fr auto;
+    min-height:calc(100vh - 120px);
+  }
+
+  .pf-main{
+    display:grid;
+    grid-template-rows:auto auto auto 1fr;
+    min-height:calc(100vh - 120px);
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.08), transparent 26%),
+      radial-gradient(circle at bottom left, rgba(99,102,241,.08), transparent 26%),
+      linear-gradient(180deg,var(--pp-card),var(--pp-card-2));
+  }
+
+  .pf-topbar{
+    padding:18px;
+    border-bottom:1px solid var(--pp-line);
+    background:
+      radial-gradient(circle at top right, rgba(79,70,229,.14), transparent 32%),
+      linear-gradient(180deg, rgba(99,102,241,.08), transparent);
+  }
+
+  .pf-brand{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:12px;
+    align-items:center;
+  }
+
+  .pf-avatar,
+  .pf-main-avatar,
+  .pf-topic-avatar{
+    width:58px;
+    height:58px;
+    border-radius:22px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:22px;
+    font-weight:950;
+    flex:0 0 auto;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 16px 28px rgba(37,99,235,.2);
+  }
+
+  .pf-main-avatar{
+    width:54px;
+    height:54px;
+    border-radius:20px;
+    font-size:20px;
+  }
+
+  .pf-topic-avatar{
+    width:46px;
+    height:46px;
+    border-radius:18px;
+    font-size:16px;
+  }
+
+  .pf-brand-copy,
+  .pf-main-copy{
+    min-width:0;
+  }
+
+  .pf-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:30px;
+    padding:0 12px;
+    border-radius:999px;
+    background:var(--pp-soft);
+    border:1px solid color-mix(in srgb, var(--pp-primary) 14%, var(--pp-line));
+    color:var(--pp-primary);
+    font-size:10px;
+    font-weight:950;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+
+  .pf-brand-title,
+  .pf-main-title{
+    margin-top:10px;
+    font-size:27px;
+    line-height:1.02;
+    font-weight:950;
+    letter-spacing:-.05em;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .pf-brand-sub,
+  .pf-main-sub{
+    margin-top:8px;
+    font-size:12px;
+    line-height:1.72;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .pf-head-actions,
+  .pf-main-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .pf-icon-btn{
+    width:42px;
+    height:42px;
+    border:none;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    text-decoration:none;
+    color:var(--pp-muted);
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+    transition:.18s ease;
+  }
+
+  .pf-icon-btn:hover{
+    transform:translateY(-1px) scale(1.02);
+    color:var(--pp-text);
+  }
+
+  .pf-search-wrap{
+    padding:14px 16px 0;
+    display:grid;
+    gap:10px;
+  }
+
+  .pf-search{
+    min-height:52px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 16px;
+    border-radius:999px;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    box-shadow:0 12px 24px rgba(15,23,42,.04);
+  }
+
+  .pf-search i{
+    color:var(--pp-muted);
+    font-size:15px;
+  }
+
+  .pf-search input{
+    flex:1 1 auto;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:13px;
+    font-weight:820;
+  }
+
+  .pf-filters{
+    display:flex;
+    gap:8px;
+    overflow:auto;
+    scrollbar-width:none;
+  }
+
+  .pf-filters::-webkit-scrollbar{display:none}
+
+  .pf-filter{
+    min-height:36px;
+    padding:0 14px;
+    border:none;
+    border-radius:999px;
+    cursor:pointer;
+    white-space:nowrap;
+    font-size:11px;
+    font-weight:950;
+    color:var(--pp-muted);
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    transition:.18s ease;
+  }
+
+  .pf-filter.active{
+    color:#fff;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    border-color:transparent;
+    box-shadow:0 12px 22px rgba(37,99,235,.18);
+  }
+
+  .pf-forum-list{
+    padding:14px;
+    display:grid;
+    gap:10px;
+    overflow:auto;
+    align-content:start;
+  }
+
+  .pf-forum-item{
+    position:relative;
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:24px;
+    text-align:left;
+    background:transparent;
+    color:inherit;
+    cursor:pointer;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:12px;
+    align-items:center;
+    border:1px solid transparent;
+    transition:.18s ease;
+  }
+
+  .pf-forum-item:hover{
+    background:var(--pp-card-2);
+    border-color:var(--pp-line);
+    transform:translateY(-1px);
+  }
+
+  .pf-forum-item.active{
+    background:linear-gradient(180deg,var(--pp-card),var(--pp-card-2));
+    border-color:color-mix(in srgb, var(--pp-primary) 18%, var(--pp-line));
+    box-shadow:0 14px 28px rgba(15,23,42,.06);
+  }
+
+  .pf-forum-item.active::after{
+    content:"";
+    position:absolute;
+    right:10px;
+    top:50%;
+    width:8px;
+    height:8px;
+    border-radius:999px;
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    transform:translateY(-50%);
+    box-shadow:0 0 0 7px rgba(34,197,94,.1);
+  }
+
+  .pf-forum-avatar{
+    width:52px;
+    height:52px;
+    border-radius:19px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:17px;
+    flex:0 0 auto;
+    box-shadow:0 14px 24px rgba(15,23,42,.1);
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+  }
+
+  .pf-forum-main{min-width:0}
+
+  .pf-forum-title{
+    font-size:14px;
+    font-weight:950;
+    line-height:1.15;
+    color:var(--pp-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .pf-forum-preview{
+    margin-top:5px;
+    font-size:11px;
+    line-height:1.58;
+    font-weight:820;
+    color:var(--pp-muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .pf-forum-meta{
+    min-width:54px;
+    display:grid;
+    justify-items:end;
+    gap:6px;
+  }
+
+  .pf-forum-count{
+    min-width:24px;
+    height:24px;
+    padding:0 7px;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:10px;
+    font-weight:950;
+    color:#fff;
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    box-shadow:0 10px 18px rgba(34,197,94,.2);
+  }
+
+  .pf-quick{
+    padding:14px;
+    border-top:1px solid var(--pp-line);
+    display:grid;
+    gap:10px;
+    background:linear-gradient(180deg, transparent, rgba(37,99,235,.03));
+  }
+
+  .pf-quick-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .pf-quick-link{
+    min-height:50px;
+    padding:0 12px;
+    border-radius:18px;
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:11px;
+    font-weight:950;
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+    transition:.18s ease;
+  }
+
+  .pf-quick-link:hover{transform:translateY(-1px)}
+
+  .pf-main-head{
+    padding:18px;
+    border-bottom:1px solid var(--pp-line);
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:12px;
+    align-items:center;
+    background:
+      radial-gradient(circle at top right, rgba(79,70,229,.12), transparent 28%),
+      linear-gradient(180deg, rgba(99,102,241,.08), transparent);
+  }
+
+  .pf-main-title{
+    margin:0;
+    font-size:20px;
+    letter-spacing:-.03em;
+  }
+
+  .pf-main-sub{
+    margin-top:5px;
+    font-size:11px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .pf-main-tools{
+    padding:10px 16px;
+    border-bottom:1px solid var(--pp-line);
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    background:color-mix(in srgb, var(--pp-card) 96%, transparent);
+  }
+
+  .pf-chip{
+    min-height:31px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-size:10px;
+    font-weight:950;
+    white-space:nowrap;
+  }
+
+  .pf-chip.blue{background:#eef2ff;color:#1d4ed8;border:1px solid #c7d2fe}
+  .pf-chip.green{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+  .pf-chip.orange{background:#ffedd5;color:#9a3412;border:1px solid #fdba74}
+  .pf-chip.soft{background:var(--pp-card);color:var(--pp-text);border:1px solid var(--pp-line)}
+
+  .pf-main-body{
+    padding:16px;
+    overflow:auto;
+    display:grid;
+    gap:14px;
+    align-content:start;
+    background:
+      radial-gradient(circle at top left, rgba(37,99,235,.04), transparent 20%),
+      radial-gradient(circle at bottom right, rgba(99,102,241,.04), transparent 20%);
+  }
+
+  .pf-idle{
+    align-self:center;
+    justify-self:center;
+    width:min(100%, 560px);
+    text-align:center;
+    padding:36px 18px;
+    border:1px dashed var(--pp-line);
+    border-radius:30px;
+    background:var(--pp-card);
+    box-shadow:0 14px 28px rgba(15,23,42,.04);
+  }
+
+  .pf-idle-icon{
+    width:76px;
+    height:76px;
+    margin:0 auto 16px;
+    border-radius:26px;
+    display:grid;
+    place-items:center;
+    font-size:26px;
+    color:#fff;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 16px 30px rgba(37,99,235,.2);
+  }
+
+  .pf-idle h3{
+    margin:0;
+    font-size:23px;
+    font-weight:950;
+    color:var(--pp-text);
+    letter-spacing:-.03em;
+  }
+
+  .pf-idle p{
+    margin:10px 0 0;
+    font-size:13px;
+    line-height:1.8;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .pf-compose{
+    border:1px solid var(--pp-line);
+    border-radius:28px;
+    padding:16px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.96)),
+      var(--pp-card);
+    box-shadow:0 10px 22px rgba(15,23,42,.04);
+    display:grid;
+    gap:14px;
+  }
+
+  html[data-theme="dark"] .pf-compose{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)),
+      var(--pp-card);
+  }
+
+  .pf-compose-title{
+    font-size:16px;
+    font-weight:950;
+    color:var(--pp-text);
+    letter-spacing:-.02em;
+  }
+
+  .pf-compose-sub{
+    margin-top:4px;
+    font-size:11px;
+    line-height:1.7;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .pf-form{
+    display:grid;
+    gap:12px;
+  }
+
+  .pf-form-errors{
+    display:grid;
+    gap:8px;
+  }
+
+  .pf-form-error{
+    padding:10px 12px;
+    border-radius:16px;
+    border:1px solid rgba(239,68,68,.18);
+    background:rgba(239,68,68,.08);
+    color:#b91c1c;
+    font-size:11px;
+    font-weight:850;
+    line-height:1.65;
+  }
+
+  .pf-field{
+    display:grid;
+    gap:8px;
+  }
+
+  .pf-label{
+    font-size:11px;
+    font-weight:950;
+    color:var(--pp-text);
+  }
+
+  .pf-input-shell{
+    border:1px solid var(--pp-line);
+    border-radius:20px;
+    background:var(--pp-card);
+    padding:13px 14px;
+    transition:.18s ease;
+    box-shadow:0 8px 18px rgba(15,23,42,.03);
+  }
+
+  .pf-input-shell:focus-within{
+    border-color:color-mix(in srgb, var(--pp-primary) 45%, var(--pp-line));
+    box-shadow:0 0 0 4px rgba(37,99,235,.08);
+  }
+
+  .pf-input-shell input,
+  .pf-input-shell select,
+  .pf-input-shell textarea{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:14px;
+    font-weight:820;
+  }
+
+  .pf-input-shell textarea{
+    min-height:140px;
+    resize:vertical;
+    line-height:1.82;
+  }
+
+  .pf-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  .pf-btn{
+    min-height:42px;
+    padding:0 14px;
+    border:none;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    text-decoration:none;
+    cursor:pointer;
+    font-size:11px;
+    font-weight:950;
+    transition:.18s ease;
+  }
+
+  .pf-btn:hover{transform:translateY(-1px)}
+
+  .pf-btn.primary{
+    color:#fff;
+    background:linear-gradient(135deg,var(--pp-primary),var(--pp-primary-2));
+    box-shadow:0 14px 24px rgba(37,99,235,.18);
+  }
+
+  .pf-btn.soft{
+    color:var(--pp-text);
+    background:var(--pp-card);
+    border:1px solid var(--pp-line);
+  }
+
+  .pf-feed{
+    display:grid;
+    gap:12px;
+  }
+
+  .pf-topic{
+    border:1px solid var(--pp-line);
+    border-radius:28px;
+    padding:16px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.96)),
+      var(--pp-card);
+    box-shadow:0 10px 22px rgba(15,23,42,.04);
+    display:grid;
+    gap:14px;
+    transition:.18s ease;
+  }
+
+  .pf-topic:hover{
+    transform:translateY(-1px);
+    box-shadow:0 14px 26px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .pf-topic{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)),
+      var(--pp-card);
+  }
+
+  .pf-topic-head{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:12px;
+    align-items:start;
+  }
+
+  .pf-topic-main{min-width:0}
+
+  .pf-topic-title{
+    font-size:17px;
+    font-weight:950;
+    line-height:1.22;
+    color:var(--pp-text);
+    word-break:break-word;
+  }
+
+  .pf-topic-meta{
+    margin-top:6px;
+    font-size:11px;
+    line-height:1.7;
+    font-weight:820;
+    color:var(--pp-muted);
+  }
+
+  .pf-topic-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .pf-topic-body{
+    font-size:13px;
+    line-height:1.82;
+    font-weight:820;
+    color:var(--pp-text);
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .pf-topic-image{
+    overflow:hidden;
+    border-radius:22px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card-2);
+  }
+
+  .pf-topic-image img{
+    display:block;
+    width:100%;
+    height:auto;
+  }
+
+  .pf-topic-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .pf-stats{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .pf-stat{
+    min-height:32px;
+    padding:0 12px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-card);
+    color:var(--pp-muted);
+    font-size:10px;
+    font-weight:950;
+  }
+
+  .pf-topic-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .pf-pagination{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:4px;
+  }
+
+  .pf-mobile-back{display:none}
+
+  @media (max-width:1020px){
+    .pf-shell{
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .pf-sidebar{
+      display:none;
+      min-height:calc(100vh - 120px);
+    }
+
+    .pf-sidebar.show-mobile{display:grid}
+    .pf-main{
+      display:none;
+      min-height:calc(100vh - 120px);
+    }
+
+    .pf-main.show-mobile{display:grid}
+    .pf-mobile-back{display:grid}
+  }
+
+  @media (max-width:680px){
+    .pf-card{border-radius:24px}
+    .pf-topbar,
+    .pf-main-head,
+    .pf-main-body{padding-left:12px;padding-right:12px}
+    .pf-search-wrap,
+    .pf-forum-list,
+    .pf-main-tools,
+    .pf-quick{padding-left:12px;padding-right:12px}
+    .pf-brand-title{font-size:22px}
+    .pf-main-title{font-size:18px}
+    .pf-avatar,
+    .pf-main-avatar{
+      width:50px;
+      height:50px;
+      border-radius:18px;
+      font-size:18px;
+    }
+    .pf-forum-item{
+      padding:12px;
+      border-radius:20px;
+    }
+    .pf-forum-avatar{
+      width:46px;
+      height:46px;
+      border-radius:16px;
+      font-size:15px;
+    }
+    .pf-quick-grid{grid-template-columns:1fr 1fr}
+    .pf-topic{padding:14px;border-radius:24px}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pf-page">
+  <div class="pf-shell">
+
+    <aside class="pf-card pf-sidebar show-mobile" id="pfSidebar">
+      <div class="pf-topbar">
+        <div class="pf-brand">
+          <div class="pf-avatar"><i class="bi bi-people-fill"></i></div>
+
+          <div class="pf-brand-copy">
+            <div class="pf-kicker">
+              <i class="bi bi-chat-square-heart-fill"></i>
+              <span>Community</span>
+            </div>
+            <div class="pf-brand-title">Forum</div>
+            <div class="pf-brand-sub">Mijadala, topics, comments na ushirikiano wa wazazi.</div>
+          </div>
+
+          <div class="pf-head-actions">
+            <a href="{{ forum_nav_url }}" class="pf-icon-btn" title="Refresh"><i class="bi bi-arrow-clockwise"></i></a>
+            {% if can_create_topic %}
+              <a href="{% url 'parents:forum-topic-create' %}{% if selected_forum %}?forum={{ selected_forum.id }}{% endif %}" class="pf-icon-btn" title="New">
+                <i class="bi bi-plus-lg"></i>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="pf-search-wrap">
+        <div class="pf-search">
+          <i class="bi bi-search"></i>
+          <input type="text" id="pfSearchInput" placeholder="Search forums or topics" value="{{ q|default:'' }}">
+        </div>
+
+        <div class="pf-filters">
+          <button type="button" class="pf-filter active" data-filter="all">All</button>
+          <button type="button" class="pf-filter" data-filter="class">Class</button>
+          <button type="button" class="pf-filter" data-filter="subject">Subject</button>
+          <button type="button" class="pf-filter" data-filter="pinned">Pinned</button>
+        </div>
+      </div>
+
+      <div class="pf-forum-list" id="pfForumList">
+        {% if forums %}
+          {% for forum in forums %}
+            <button
+              type="button"
+              class="pf-forum-item {% if selected_forum and selected_forum.id == forum.id %}active{% endif %}"
+              data-forum-id="{{ forum.id }}"
+              data-forum-kind="{% if forum.subject %}subject{% else %}class{% endif %}"
+              data-forum-search="{% if forum.title %}{{ forum.title|lower }}{% endif %} {% if forum.description %}{{ forum.description|lower }}{% endif %} {% if forum.subject %}{{ forum.subject|lower }}{% endif %} {% if forum.student_class %}{{ forum.student_class|lower }}{% endif %}"
+              data-forum-url="?forum={{ forum.id }}"
+            >
+              <div class="pf-forum-avatar">
+                {% if forum.subject %}
+                  <i class="bi bi-journal-bookmark-fill"></i>
+                {% else %}
+                  <i class="bi bi-mortarboard-fill"></i>
+                {% endif %}
+              </div>
+
+              <div class="pf-forum-main">
+                <div class="pf-forum-title">
+                  {% if forum.title %}
+                    {{ forum.title }}
+                  {% elif forum.subject and forum.student_class %}
+                    {{ forum.student_class }} • {{ forum.subject }}
+                  {% elif forum.subject %}
+                    {{ forum.subject }}
+                  {% elif forum.student_class %}
+                    {{ forum.student_class }}
+                  {% else %}
+                    Forum
+                  {% endif %}
+                </div>
+
+                <div class="pf-forum-preview">
+                  {% if forum.description %}
+                    {{ forum.description|truncatechars:60 }}
+                  {% elif forum.subject and forum.student_class %}
+                    {{ forum.student_class }} • {{ forum.subject }}
+                  {% elif forum.student_class %}
+                    {{ forum.student_class }}
+                  {% else %}
+                    Parent discussion space
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="pf-forum-meta">
+                <div class="pf-forum-count">
+                  {{ forum.topics.count|default:"0" }}
+                </div>
+              </div>
+            </button>
+          {% endfor %}
+        {% else %}
+          <div class="pf-idle" style="padding:24px 16px;">
+            <div class="pf-idle-icon"><i class="bi bi-people"></i></div>
+            <h3>No forums</h3>
+            <p>Community forums zitaonekana hapa.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="pf-quick">
+        <div class="pf-quick-grid">
+          {% if can_create_topic %}
+            <a href="{% url 'parents:forum-topic-create' %}{% if selected_forum %}?forum={{ selected_forum.id }}{% endif %}" class="pf-quick-link">
+              <i class="bi bi-plus-circle"></i><span>New topic</span>
+            </a>
+          {% endif %}
+          {% if messages_nav_url %}
+            <a href="{{ messages_nav_url }}" class="pf-quick-link">
+              <i class="bi bi-inboxes"></i><span>Inbox</span>
+            </a>
+          {% endif %}
+          {% if announcement_nav_url %}
+            <a href="{{ announcement_nav_url }}" class="pf-quick-link">
+              <i class="bi bi-megaphone"></i><span>Announcements</span>
+            </a>
+          {% endif %}
+          {% if challenge_nav_url %}
+            <a href="{{ challenge_nav_url }}" class="pf-quick-link">
+              <i class="bi bi-shield-exclamation"></i><span>Challenges</span>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </aside>
+
+    <section class="pf-card pf-main show-mobile" id="pfMain">
+      <div class="pf-main-head">
+        <div class="pf-main-avatar" id="pfActiveAvatar">
+          {% if selected_forum and selected_forum.subject %}
+            <i class="bi bi-journal-bookmark-fill"></i>
+          {% else %}
+            F
+          {% endif %}
+        </div>
+
+        <div class="pf-main-copy">
+          <div class="pf-main-title" id="pfActiveTitle">
+            {% if selected_forum %}
+              {% if selected_forum.title %}
+                {{ selected_forum.title }}
+              {% elif selected_forum.subject and selected_forum.student_class %}
+                {{ selected_forum.student_class }} • {{ selected_forum.subject }}
+              {% elif selected_forum.subject %}
+                {{ selected_forum.subject }}
+              {% elif selected_forum.student_class %}
+                {{ selected_forum.student_class }}
+              {% else %}
+                Forum feed
+              {% endif %}
+            {% else %}
+              Forum feed
+            {% endif %}
+          </div>
+
+          <div class="pf-main-sub" id="pfActiveSub">
+            {% if selected_forum %}
+              {% if selected_forum.description %}
+                {{ selected_forum.description|truncatechars:90 }}
+              {% elif selected_forum.subject and selected_forum.student_class %}
+                {{ selected_forum.student_class }} • {{ selected_forum.subject }}
+              {% elif selected_forum.student_class %}
+                {{ selected_forum.student_class }}
+              {% else %}
+                Parent discussion forum
+              {% endif %}
+            {% else %}
+              Choose a forum or browse latest topics.
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="pf-main-actions">
+          <button type="button" class="pf-icon-btn pf-mobile-back" id="pfBackBtn" title="Back"><i class="bi bi-arrow-left"></i></button>
+          <button type="button" class="pf-icon-btn" id="pfListBtn" title="Forums"><i class="bi bi-list"></i></button>
+        </div>
+      </div>
+
+      <div class="pf-main-tools">
+        <span class="pf-chip soft" id="pfTypeChip">
+          {% if selected_forum and selected_forum.subject %}Subject forum{% else %}Class forum{% endif %}
+        </span>
+        <span class="pf-chip blue" id="pfCountChip">{{ page_obj.paginator.count|default:0 }} topics</span>
+        {% if can_create_topic %}
+          <span class="pf-chip green">Posting enabled</span>
+        {% endif %}
+      </div>
+
+      <div class="pf-main-body" id="pfMainBody">
+
+        {% if can_create_topic and topic_form %}
+          <section class="pf-compose">
+            <div>
+              <div class="pf-compose-title">Create a new topic</div>
+              <div class="pf-compose-sub">Andika post mpya kwa forum hii kwa style ya kisasa na safi.</div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="pf-form" id="pfTopicForm">
+              {% csrf_token %}
+
+              {% if topic_form.non_field_errors %}
+                <div class="pf-form-errors">
+                  {% for err in topic_form.non_field_errors %}
+                    <div class="pf-form-error">{{ err }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if topic_form.title %}
+                <div class="pf-field">
+                  <label class="pf-label">{{ topic_form.title.label }}</label>
+                  <div class="pf-input-shell">{{ topic_form.title }}</div>
+                  {% for err in topic_form.title.errors %}
+                    <div class="pf-form-error">{{ err }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if topic_form.body %}
+                <div class="pf-field">
+                  <label class="pf-label">{{ topic_form.body.label }}</label>
+                  <div class="pf-input-shell">{{ topic_form.body }}</div>
+                  {% for err in topic_form.body.errors %}
+                    <div class="pf-form-error">{{ err }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if topic_form.image %}
+                <div class="pf-field">
+                  <label class="pf-label">{{ topic_form.image.label }}</label>
+                  <div class="pf-input-shell">{{ topic_form.image }}</div>
+                  {% for err in topic_form.image.errors %}
+                    <div class="pf-form-error">{{ err }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <div class="pf-actions">
+                <div class="pf-chip soft">
+                  <i class="bi bi-shield-check"></i>
+                  <span>Forum safe posting</span>
+                </div>
+
+                <button type="submit" class="pf-btn primary" id="pfPublishBtn">
+                  <i class="bi bi-send-fill"></i>
+                  <span>Publish topic</span>
+                </button>
+              </div>
+            </form>
+          </section>
+        {% endif %}
+
+        <div class="pf-feed" id="pfTopicFeed">
+          {% if topics %}
+            {% for topic in topics %}
+              <article
+                class="pf-topic"
+                data-topic-forum-id="{{ topic.forum_id }}"
+                data-topic-search="{{ topic.body|default:''|lower }}"
+                data-topic-pinned="{% if topic.is_pinned %}1{% else %}0{% endif %}"
+              >
+                <div class="pf-topic-head">
+                  <div class="pf-topic-avatar">
+                    {% if topic.created_by_parent %}
+                      {{ topic.created_by_parent|stringformat:"s"|slice:":1"|upper }}
+                    {% elif topic.created_by %}
+                      {{ topic.created_by|stringformat:"s"|slice:":1"|upper }}
+                    {% else %}
+                      P
+                    {% endif %}
+                  </div>
+
+                  <div class="pf-topic-main">
+                    <div class="pf-topic-title">
+                      {% if topic.title %}
+                        {{ topic.title }}
+                      {% elif topic.body %}
+                        {{ topic.body|truncatechars:80 }}
+                      {% else %}
+                        Forum topic
+                      {% endif %}
+                    </div>
+
+                    <div class="pf-topic-meta">
+                      {% if topic.created_by_parent %}
+                        {{ topic.created_by_parent }}
+                      {% elif topic.created_by %}
+                        {{ topic.created_by }}
+                      {% else %}
+                        Parent
+                      {% endif %}
+                      {% if topic.created_at %} • {{ topic.created_at|date:"d M Y • H:i" }}{% endif %}
+                    </div>
+                  </div>
+
+                  <div class="pf-topic-badges">
+                    {% if topic.is_pinned %}
+                      <span class="pf-chip orange"><i class="bi bi-pin-angle-fill"></i>Pinned</span>
+                    {% endif %}
+                    {% if topic.forum and topic.forum.subject %}
+                      <span class="pf-chip blue"><i class="bi bi-journal-bookmark"></i>{{ topic.forum.subject }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+
+                {% if topic.body %}
+                  <div class="pf-topic-body">{{ topic.body|truncatechars:420 }}</div>
+                {% endif %}
+
+                {% if topic.image %}
+                  <div class="pf-topic-image">
+                    <img src="{{ topic.image.url }}" alt="Topic image">
+                  </div>
+                {% endif %}
+
+                <div class="pf-topic-foot">
+                  <div class="pf-stats">
+                    <span class="pf-stat">
+                      <i class="bi bi-chat-left-text"></i>{{ topic.comments_count|default:0 }}
+                    </span>
+
+                    {% if topic.last_activity_at %}
+                      <span class="pf-stat">
+                        <i class="bi bi-clock-history"></i>{{ topic.last_activity_at|date:"d M" }}
+                      </span>
+                    {% elif topic.created_at %}
+                      <span class="pf-stat">
+                        <i class="bi bi-clock-history"></i>{{ topic.created_at|date:"d M" }}
+                      </span>
+                    {% endif %}
+                  </div>
+
+                  <div class="pf-topic-actions">
+                    <a href="{% url 'parents:forum-topic-detail' topic.id %}" class="pf-btn primary">
+                      <i class="bi bi-box-arrow-up-right"></i>
+                      <span>Open</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          {% else %}
+            <div class="pf-idle" id="pfIdleState">
+              <div class="pf-idle-icon"><i class="bi bi-chat-square-heart-fill"></i></div>
+              <h3>No topics yet</h3>
+              <p>Start the first discussion and make the forum active.</p>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}
+          <div class="pf-pagination">
+            <div class="pf-chip soft">
+              Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              {% if page_obj.has_previous %}
+                <a href="?{% if selected_forum %}forum={{ selected_forum.id }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}" class="pf-btn soft">
+                  <i class="bi bi-arrow-left"></i>
+                  <span>Previous</span>
+                </a>
+              {% endif %}
+
+              {% if page_obj.has_next %}
+                <a href="?{% if selected_forum %}forum={{ selected_forum.id }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}" class="pf-btn soft">
+                  <span>Next</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const sidebar = document.getElementById('pfSidebar');
+  const main = document.getElementById('pfMain');
+  const forumButtons = Array.from(document.querySelectorAll('.pf-forum-item'));
+  const topicCards = Array.from(document.querySelectorAll('.pf-topic'));
+  const filterButtons = Array.from(document.querySelectorAll('.pf-filter'));
+  const searchInput = document.getElementById('pfSearchInput');
+  const listBtn = document.getElementById('pfListBtn');
+  const backBtn = document.getElementById('pfBackBtn');
+  const countChip = document.getElementById('pfCountChip');
+  const topicForm = document.getElementById('pfTopicForm');
+  const publishBtn = document.getElementById('pfPublishBtn');
+  const topicBody = topicForm ? topicForm.querySelector('textarea') : null;
+
+  let currentFilter = 'all';
+
+  function playTone(){
+    try{
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = 620;
+      gain.gain.value = 0.0001;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      gain.gain.exponentialRampToValueAtTime(0.04, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }catch(err){}
+  }
+
+  function autoResize(){
+    if (!topicBody) return;
+    topicBody.style.height = '140px';
+    topicBody.style.height = Math.max(140, topicBody.scrollHeight) + 'px';
+  }
+
+  function updatePublishState(){
+    if (!publishBtn || !topicForm) return;
+    const titleInput = topicForm.querySelector('input[name="title"]');
+    const imageInput = topicForm.querySelector('input[type="file"]');
+    const hasTitle = !!(titleInput && titleInput.value.trim());
+    const hasBody = !!(topicBody && topicBody.value.trim());
+    const hasImage = !!(imageInput && imageInput.files && imageInput.files.length);
+    publishBtn.disabled = !(hasTitle || hasBody || hasImage);
+  }
+
+  function applyFilters(){
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    let visibleCount = 0;
+
+    topicCards.forEach(function(card){
+      const pinned = card.dataset.topicPinned === '1';
+      const text = (card.dataset.topicSearch || '').toLowerCase();
+
+      let kindMatch = true;
+      if (currentFilter === 'pinned') kindMatch = pinned;
+
+      const searchMatch = !q || text.includes(q);
+      const show = kindMatch && searchMatch;
+
+      card.style.display = show ? '' : 'none';
+      if (show) visibleCount += 1;
+    });
+
+    if (countChip){
+      countChip.textContent = visibleCount + ' topic' + (visibleCount === 1 ? '' : 's');
+    }
+  }
+
+  forumButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const url = this.dataset.forumUrl;
+      if (url){
+        playTone();
+        window.location.href = url;
+      }
+    });
+  });
+
+  filterButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      filterButtons.forEach(function(item){ item.classList.remove('active'); });
+      this.classList.add('active');
+      currentFilter = this.dataset.filter || 'all';
+      applyFilters();
+    });
+  });
+
+  if (searchInput){
+    searchInput.addEventListener('input', applyFilters);
+  }
+
+  listBtn?.addEventListener('click', function(){
+    if (window.innerWidth <= 1020){
+      sidebar.classList.add('show-mobile');
+      main.classList.remove('show-mobile');
+    }
+  });
+
+  backBtn?.addEventListener('click', function(){
+    if (window.innerWidth <= 1020){
+      sidebar.classList.add('show-mobile');
+      main.classList.remove('show-mobile');
+    }
+  });
+
+  if (topicBody){
+    topicBody.addEventListener('input', function(){
+      autoResize();
+      updatePublishState();
+    });
+    autoResize();
+  }
+
+  if (topicForm){
+    Array.from(topicForm.querySelectorAll('input')).forEach(function(input){
+      input.addEventListener('input', updatePublishState);
+      input.addEventListener('change', updatePublishState);
+    });
+    updatePublishState();
+  }
+
+  applyFilters();
+})();
+</script>
+{% endblock %}

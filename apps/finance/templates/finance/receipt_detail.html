@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Receipt {{ object.receipt_number }}{% endblock %}
+
+{% block content %}
+<style>
+:root{--bdr:#e5e7eb;--muted:#64748b;--indigo:#4f46e5;--r:20px;--shadow:0 10px 28px rgba(2,8,23,.06)}
+.wrap{padding:16px}@media(min-width:768px){.wrap{padding:24px}}
+.card{background:#fff;border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--shadow);padding:1rem}
+.h{display:flex;justify-content:space-between;align-items:center;margin:.2rem 0 1rem}
+.k{color:var(--muted);font-size:.85rem}
+.grid{display:grid;gap:.6rem}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.btn{border:none;border-radius:999px;padding:.55rem .9rem;font-weight:700;cursor:pointer;color:#fff}
+.b-indigo{background:var(--indigo)}
+.badge{display:inline-block;background:#e0f2fe;color:#075985;border-radius:999px;padding:.25rem .55rem;font-weight:700;font-size:.75rem}
+</style>
+
+<div class="wrap">
+  <div class="h">
+    <h2>🧾 Receipt <span class="badge">{{ object.receipt_number }}</span></h2>
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+      <a class="btn b-indigo" href="{% url 'receipt-update' pk=object.pk %}">✏️ Edit</a>
+      <a class="btn b-indigo" href="{% url 'receipt-delete' pk=object.pk %}">🗑️ Delete</a>
+      <a class="btn b-indigo" href="{% url 'generate-receipt' pk=object.pk %}">⬇️ PDF</a>
+      <a class="btn b-indigo" href="{% url 'receipt-reassign' pk=object.pk %}">🔁 Reassign</a>
+      <form method="post" action="{% url 'receipt-unlink' pk=object.pk %}" style="display:inline">{% csrf_token %}
+        <button class="btn b-indigo" type="submit">🔓 Unlink</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card grid g2">
+    <div>
+      <div class="k">Date Paid</div><div><strong>{{ object.date_paid|date:"Y-m-d" }}</strong></div>
+    </div>
+    <div>
+      <div class="k">Amount</div><div><strong>{{ object.amount_paid|intcomma }}</strong></div>
+    </div>
+    <div>
+      <div class="k">Method</div><div><strong>{{ object.get_payment_method_display }}</strong></div>
+    </div>
+    <div>
+      <div class="k">Tx Ref</div><div><strong>{{ object.transaction_reference|default:"—" }}</strong></div>
+    </div>
+    <div>
+      <div class="k">Received By</div><div><strong>{{ object.received_by|default:"—" }}</strong></div>
+    </div>
+    <div>
+      <div class="k">Linked Invoice</div>
+      <div>
+        {% if object.invoice %}
+          <a href="{% url 'invoice-detail' pk=object.invoice_id %}">{{ object.invoice.invoice_number }}</a>
+        {% else %}—{% endif %}
+      </div>
+    </div>
+    {% if student_credit %}
+    <div class="g2">
+      <div class="k">Student credit balance (now)</div>
+      <div><strong>{{ student_credit|intcomma }}</strong></div>
+    </div>
+    {% endif %}
+    <div class="g2">
+      <div class="k">Comment</div>
+      <div>{{ object.comment|default:"—" }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

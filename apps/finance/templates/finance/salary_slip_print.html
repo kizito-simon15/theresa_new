@@ -1,0 +1,794 @@
+{% extends "base.html" %}
+{% load humanize finance_tags %}
+
+{% block title %}Salary Slip{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root{
+    --bg:
+      radial-gradient(1100px 640px at 0% -10%, rgba(79,70,229,.10), transparent 46%),
+      radial-gradient(760px 440px at 100% 0%, rgba(6,182,212,.08), transparent 46%),
+      linear-gradient(180deg,#f7f8fc 0%,#f4f6fb 100%);
+    --card:#ffffff;
+    --card-soft:#f8fafc;
+    --line:rgba(15,23,42,.10);
+    --text:#0f172a;
+    --muted:#64748b;
+    --indigo:#4f46e5;
+    --violet:#7c3aed;
+    --sky:#0ea5e9;
+    --emerald:#10b981;
+    --amber:#f59e0b;
+    --rose:#ef4444;
+    --shadow:0 20px 42px rgba(15,23,42,.08);
+    --shadow-soft:0 10px 20px rgba(15,23,42,.05);
+  }
+
+  *{box-sizing:border-box}
+  html,body{overflow-x:hidden}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+
+  .slip-wrap{
+    max-width:1100px;
+    margin:0 auto;
+    padding:14px;
+  }
+
+  .slip-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:.55rem;
+    flex-wrap:wrap;
+    margin-bottom:.8rem;
+  }
+
+  .btn{
+    appearance:none;
+    border:none;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.4rem;
+    padding:.78rem 1rem;
+    border-radius:999px;
+    font-size:.84rem;
+    font-weight:900;
+    line-height:1;
+    cursor:pointer;
+    box-shadow:var(--shadow-soft);
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .btn:hover{transform:translateY(-1px);filter:brightness(.98)}
+  .btn-soft{
+    background:#fff;
+    color:#111827;
+    border:1px solid var(--line);
+  }
+  .btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg,var(--indigo),var(--violet));
+  }
+  .btn-emerald{
+    color:#fff;
+    background:linear-gradient(135deg,var(--emerald),#059669);
+  }
+
+  .slip-card{
+    background:rgba(255,255,255,.95);
+    border:1px solid rgba(255,255,255,.55);
+    border-radius:26px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(12px);
+  }
+
+  .slip-head{
+    padding:1.15rem 1.2rem;
+    color:#fff;
+    background:
+      radial-gradient(420px 220px at 100% 0%, rgba(255,255,255,.14), transparent 55%),
+      linear-gradient(135deg, rgba(79,70,229,.98), rgba(6,182,212,.98));
+  }
+
+  .school-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .school-left{
+    display:flex;
+    gap:.9rem;
+    align-items:flex-start;
+    min-width:0;
+  }
+
+  .logo-box{
+    width:72px;
+    height:72px;
+    border-radius:20px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.18);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    flex:0 0 auto;
+    box-shadow:0 12px 24px rgba(15,23,42,.12);
+  }
+
+  .logo-box img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+
+  .logo-fallback{
+    font-size:1.45rem;
+    font-weight:900;
+    color:#fff;
+  }
+
+  .school-meta h1{
+    margin:0;
+    font-size:1.5rem;
+    line-height:1.05;
+    font-weight:900;
+    letter-spacing:-.03em;
+  }
+
+  .school-meta .sub{
+    margin:.35rem 0 0;
+    font-size:.9rem;
+    font-weight:700;
+    opacity:.96;
+  }
+
+  .school-meta .mini{
+    margin-top:.55rem;
+    display:grid;
+    gap:.16rem;
+    font-size:.82rem;
+    font-weight:700;
+    opacity:.96;
+  }
+
+  .slip-badge{
+    align-self:flex-start;
+    padding:.55rem .82rem;
+    border-radius:999px;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.18);
+    font-size:.72rem;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    box-shadow:0 8px 20px rgba(15,23,42,.10);
+  }
+
+  .slip-body{
+    padding:1rem;
+  }
+
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.15fr .85fr;
+    gap:.85rem;
+    margin-bottom:.9rem;
+  }
+  @media (max-width:920px){
+    .hero-grid{grid-template-columns:1fr}
+  }
+
+  .hero-card{
+    border:1px solid var(--line);
+    border-radius:20px;
+    overflow:hidden;
+    background:#fff;
+    box-shadow:var(--shadow-soft);
+  }
+
+  .hero-head{
+    padding:.88rem .95rem .8rem;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#fff,#fbfcff);
+  }
+  .hero-head h3{
+    margin:0;
+    font-size:.96rem;
+    font-weight:900;
+    letter-spacing:-.02em;
+  }
+  .hero-head p{
+    margin:.2rem 0 0;
+    color:var(--muted);
+    font-size:.78rem;
+    font-weight:700;
+  }
+
+  .hero-body{
+    padding:.9rem;
+  }
+
+  .staff-box{
+    display:flex;
+    gap:.75rem;
+    align-items:center;
+  }
+
+  .staff-avatar{
+    width:56px;
+    height:56px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:1.05rem;
+    font-weight:900;
+    background:linear-gradient(135deg,var(--indigo),var(--sky));
+    box-shadow:0 12px 24px rgba(79,70,229,.14);
+    flex:0 0 auto;
+  }
+
+  .staff-box h4{
+    margin:0;
+    font-size:1rem;
+    font-weight:900;
+    letter-spacing:-.02em;
+  }
+
+  .staff-box p{
+    margin:.2rem 0 0;
+    color:var(--muted);
+    font-size:.79rem;
+    font-weight:700;
+  }
+
+  .kv-grid{
+    display:grid;
+    gap:.65rem;
+    grid-template-columns:1fr 1fr;
+    margin-top:.85rem;
+  }
+  @media (max-width:560px){
+    .kv-grid{grid-template-columns:1fr}
+  }
+
+  .kv{
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:var(--card-soft);
+    padding:.72rem .78rem;
+  }
+  .kv small{
+    display:block;
+    color:var(--muted);
+    font-size:.64rem;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:.18rem;
+  }
+  .kv strong{
+    display:block;
+    font-size:.9rem;
+    font-weight:900;
+    letter-spacing:-.02em;
+    word-break:break-word;
+  }
+  .kv.i strong{color:var(--indigo)}
+  .kv.s strong{color:var(--sky)}
+  .kv.a strong{color:#b45309}
+  .kv.e strong{color:var(--emerald)}
+  .kv.r strong{color:var(--rose)}
+
+  .panel-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:.85rem;
+    margin-bottom:.9rem;
+  }
+  @media (max-width:920px){
+    .panel-grid{grid-template-columns:1fr}
+  }
+
+  .panel{
+    border:1px solid var(--line);
+    border-radius:20px;
+    overflow:hidden;
+    background:#fff;
+    box-shadow:var(--shadow-soft);
+  }
+
+  .panel-head{
+    padding:.88rem .95rem .8rem;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#fff,#fbfcff);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:.6rem;
+  }
+  .panel-head h3{
+    margin:0;
+    font-size:.95rem;
+    font-weight:900;
+    letter-spacing:-.02em;
+  }
+  .panel-head p{
+    margin:.18rem 0 0;
+    color:var(--muted);
+    font-size:.77rem;
+    font-weight:700;
+  }
+
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.32rem;
+    padding:.3rem .56rem;
+    border-radius:999px;
+    font-size:.64rem;
+    font-weight:900;
+    border:1px solid var(--line);
+    background:var(--card-soft);
+    color:#334155;
+  }
+
+  .panel-body{
+    padding:.88rem;
+  }
+
+  .rows{
+    display:grid;
+    gap:.58rem;
+  }
+
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+    padding:.72rem .78rem;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:linear-gradient(180deg,#fff,#fafcff);
+  }
+
+  .row .l{
+    min-width:0;
+    flex:1 1 auto;
+  }
+  .row .l strong{
+    display:block;
+    font-size:.86rem;
+    font-weight:900;
+    letter-spacing:-.02em;
+  }
+  .row .l span{
+    display:block;
+    margin-top:.14rem;
+    color:var(--muted);
+    font-size:.74rem;
+    font-weight:700;
+  }
+  .row .r{
+    text-align:right;
+    flex:0 0 auto;
+  }
+  .row .r strong{
+    display:block;
+    font-size:.88rem;
+    font-weight:900;
+  }
+
+  .row.earn .r strong{color:var(--indigo)}
+  .row.stat .r strong{color:#b45309}
+  .row.ded .r strong{color:var(--rose)}
+
+  .empty{
+    padding:.9rem;
+    border:1px dashed rgba(15,23,42,.18);
+    border-radius:16px;
+    color:var(--muted);
+    background:rgba(248,250,252,.8);
+    font-weight:800;
+    font-size:.84rem;
+  }
+
+  .totals-card{
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:#fff;
+    box-shadow:var(--shadow-soft);
+    overflow:hidden;
+    margin-bottom:.9rem;
+  }
+  .totals-head{
+    padding:.88rem .95rem .8rem;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#fff,#fbfcff);
+  }
+  .totals-head h3{
+    margin:0;
+    font-size:.95rem;
+    font-weight:900;
+  }
+  .totals-head p{
+    margin:.18rem 0 0;
+    color:var(--muted);
+    font-size:.77rem;
+    font-weight:700;
+  }
+  .totals-body{
+    padding:.9rem;
+    display:grid;
+    gap:.58rem;
+  }
+  .total{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.7rem;
+    padding:.72rem .78rem;
+    border-radius:15px;
+    border:1px solid var(--line);
+    background:var(--card-soft);
+  }
+  .total span{
+    color:var(--muted);
+    font-size:.72rem;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+  }
+  .total strong{
+    font-size:.88rem;
+    font-weight:900;
+    text-align:right;
+  }
+  .total.gross strong{color:var(--indigo)}
+  .total.stat strong{color:#b45309}
+  .total.net{
+    background:linear-gradient(135deg, rgba(16,185,129,.08), rgba(6,182,212,.08));
+    border-color:rgba(16,185,129,.18);
+  }
+  .total.net strong{
+    color:#047857;
+    font-size:1rem;
+  }
+
+  .remarks{
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:#fff;
+    box-shadow:var(--shadow-soft);
+    overflow:hidden;
+  }
+  .remarks-head{
+    padding:.88rem .95rem .8rem;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#fff,#fbfcff);
+  }
+  .remarks-head h3{
+    margin:0;
+    font-size:.95rem;
+    font-weight:900;
+  }
+  .remarks-body{
+    padding:.9rem;
+    color:#334155;
+    font-size:.88rem;
+    line-height:1.6;
+    font-weight:700;
+  }
+
+  @media (max-width:640px){
+    .slip-wrap{padding:8px}
+    .slip-actions{
+      gap:.42rem;
+      margin-bottom:.65rem;
+    }
+    .btn{
+      flex:1 1 calc(50% - .42rem);
+      min-height:42px;
+      padding:.68rem .78rem;
+      font-size:.76rem;
+    }
+    .slip-card{border-radius:18px}
+    .slip-head{padding:.88rem}
+    .school-left{gap:.7rem}
+    .logo-box{
+      width:54px;
+      height:54px;
+      border-radius:16px;
+    }
+    .school-meta h1{
+      font-size:1.08rem;
+      line-height:1.08;
+    }
+    .school-meta .sub{font-size:.8rem}
+    .school-meta .mini{font-size:.75rem}
+    .slip-badge{
+      padding:.42rem .62rem;
+      font-size:.62rem;
+    }
+    .slip-body{padding:.75rem}
+    .hero-body,.panel-body,.totals-body,.remarks-body{padding:.75rem}
+    .hero-head,.panel-head,.totals-head,.remarks-head{padding:.75rem .8rem .72rem}
+    .row{
+      flex-direction:column;
+      align-items:flex-start;
+      padding:.68rem .72rem;
+      border-radius:14px;
+    }
+    .row .r{
+      width:100%;
+      text-align:left;
+    }
+  }
+
+  @media print{
+    body{background:#fff}
+    .slip-wrap{
+      max-width:none;
+      margin:0;
+      padding:0;
+    }
+    .slip-actions{display:none !important}
+    .slip-card{
+      box-shadow:none !important;
+      border:none !important;
+      border-radius:0 !important;
+      background:#fff !important;
+      backdrop-filter:none !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="slip-wrap">
+  <div class="slip-actions">
+    <a href="{% url 'salary-invoice-detail' invoice.pk %}" class="btn btn-soft">← Back</a>
+    <a href="{% url 'salary-slip-download' invoice.pk %}" class="btn btn-primary">⬇ Download PDF</a>
+    <button onclick="window.print()" class="btn btn-emerald" type="button">🖨️ Print</button>
+  </div>
+
+  <div class="slip-card">
+    <div class="slip-head">
+      <div class="school-row">
+        <div class="school-left">
+          <div class="logo-box">
+            {% if logo_url %}
+              <img src="{{ logo_url }}" alt="School logo">
+            {% else %}
+              <div class="logo-fallback">V</div>
+            {% endif %}
+          </div>
+
+          <div class="school-meta">
+            <h1>Victory english medium pre &amp; primary school</h1>
+            <div class="sub">Official staff salary slip</div>
+            <div class="mini">
+              <div>P.O. Box 26, Biharamulo</div>
+              <div>Phone: +255 757 613 972</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slip-badge">Salary Slip</div>
+      </div>
+    </div>
+
+    <div class="slip-body">
+
+      <div class="hero-grid">
+        <div class="hero-card">
+          <div class="hero-head">
+            <h3>Staff Details</h3>
+            <p>Payroll identity and employment snapshot.</p>
+          </div>
+          <div class="hero-body">
+            <div class="staff-box">
+              <div class="staff-avatar">
+                {{ staff_full_name|slice:":1"|upper }}
+              </div>
+              <div>
+                <h4>{{ staff_full_name }}</h4>
+                <p>
+                  {{ staff_id|default:"No Staff ID" }}
+                  {% if job_title %} • {{ job_title }}{% endif %}
+                  {% if department %} • {{ department }}{% endif %}
+                </p>
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv i">
+                <small>Payroll Month</small>
+                <strong>{{ invoice.month|date:"F Y"|default:"—" }}</strong>
+              </div>
+              <div class="kv s">
+                <small>Issued Date</small>
+                <strong>{{ invoice.issued_date|date:"d M Y"|default:"—" }}</strong>
+              </div>
+              <div class="kv a">
+                <small>Bank Name</small>
+                <strong>{{ bank_name|default:"—" }}</strong>
+              </div>
+              <div class="kv i">
+                <small>Account Number</small>
+                <strong>{{ bank_account_number|default:"—" }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-head">
+            <h3>Slip Highlights</h3>
+            <p>Quick payroll overview for this month.</p>
+          </div>
+          <div class="hero-body">
+            <div class="kv-grid">
+              <div class="kv i">
+                <small>Gross Salary</small>
+                <strong>{{ gross_salary|dec }}</strong>
+              </div>
+              <div class="kv r">
+                <small>Total Deductions</small>
+                <strong>{{ total_deductions|dec }}</strong>
+              </div>
+              <div class="kv a">
+                <small>Total Earnings</small>
+                <strong>{{ total_earnings|dec }}</strong>
+              </div>
+              <div class="kv e">
+                <small>Net Salary</small>
+                <strong>{{ net_salary|dec }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Earnings</h3>
+              <p>Income items included in this salary slip.</p>
+            </div>
+            <span class="chip">Income</span>
+          </div>
+          <div class="panel-body">
+            <div class="rows">
+              {% for label, amount in earnings %}
+                <div class="row earn">
+                  <div class="l">
+                    <strong>{{ label }}</strong>
+                    <span>Payroll earning component</span>
+                  </div>
+                  <div class="r">
+                    <strong>{{ amount|dec }}</strong>
+                  </div>
+                </div>
+              {% empty %}
+                <div class="empty">No earning items found.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Statutory Deductions</h3>
+              <p>Mandatory payroll deductions.</p>
+            </div>
+            <span class="chip">Compliance</span>
+          </div>
+          <div class="panel-body">
+            <div class="rows">
+              {% for label, amount in statutory %}
+                <div class="row stat">
+                  <div class="l">
+                    <strong>{{ label }}</strong>
+                    <span>Statutory deduction</span>
+                  </div>
+                  <div class="r">
+                    <strong>{{ amount|dec }}</strong>
+                  </div>
+                </div>
+              {% empty %}
+                <div class="empty">No statutory deductions found.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:.9rem;">
+        <div class="panel-head">
+          <div>
+            <h3>Extra Deductions</h3>
+            <p>Additional deductions such as loan or fine recovery.</p>
+          </div>
+          <span class="chip">{{ deductions|length }} item{{ deductions|length|pluralize }}</span>
+        </div>
+        <div class="panel-body">
+          {% if deductions %}
+            <div class="rows">
+              {% for d in deductions %}
+                <div class="row ded">
+                  <div class="l">
+                    <strong>{{ d.reason }}</strong>
+                    <span>Additional deduction</span>
+                  </div>
+                  <div class="r">
+                    <strong>{{ d.amount|dec }}</strong>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty">No extra deductions were added to this salary slip.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="totals-card">
+        <div class="totals-head">
+          <h3>Payroll Totals</h3>
+          <p>Final summary of earnings and deductions.</p>
+        </div>
+        <div class="totals-body">
+          <div class="total gross">
+            <span>Total Earnings</span>
+            <strong>{{ total_earnings|dec }}</strong>
+          </div>
+          <div class="total stat">
+            <span>Total Statutory</span>
+            <strong>{{ total_statutory|dec }}</strong>
+          </div>
+          <div class="total stat">
+            <span>Extra Deductions</span>
+            <strong>{{ ded_total|dec }}</strong>
+          </div>
+          <div class="total stat">
+            <span>Total Deductions</span>
+            <strong>{{ total_deductions|dec }}</strong>
+          </div>
+          <div class="total net">
+            <span>Net Salary</span>
+            <strong>{{ net_salary|dec }}</strong>
+          </div>
+        </div>
+      </div>
+
+      {% if invoice.remarks %}
+        <div class="remarks">
+          <div class="remarks-head">
+            <h3>Remarks</h3>
+          </div>
+          <div class="remarks-body">
+            {{ invoice.remarks|linebreaksbr }}
+          </div>
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

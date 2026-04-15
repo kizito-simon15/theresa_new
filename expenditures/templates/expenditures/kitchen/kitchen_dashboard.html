@@ -1,0 +1,356 @@
+{# templates/expenditures/kitchen/kitchen_dashboard.html #}
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Kitchen Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Same palette as main dashboard */
+  --indigo:#4f46e5; --teal:#0d9488; --amber:#f59e0b; --rose:#e11d48; --emerald:#10b981;
+  --page-bg:#f5f7ff;
+  --card-bg:#ffffff;
+  --card-bg-soft:#f9fafb;
+  --card-border:#e2e8f0;
+  --card-shadow:rgba(15,23,42,.10);
+  --text-main:#0f172a;
+  --text-muted:#64748b;
+  --table-head-bg:#e5e7eb;
+  --table-row-odd:#ffffff;
+  --table-row-even:#f9fafb;
+  --table-row-hover:#dbeafe;
+  --border-soft:#e5e7eb;
+}
+body.expdash-dark{
+  --page-bg:radial-gradient(circle at top,#1e293b 0,#020617 52%);
+  --card-bg:#020617;
+  --card-bg-soft:#020617;
+  --card-border:#1f2937;
+  --card-shadow:rgba(15,23,42,.8);
+  --text-main:#e2e8f0;
+  --text-muted:#94a3b8;
+  --table-head-bg:rgba(15,23,42,1);
+  --table-row-odd:rgba(15,23,42,.55);
+  --table-row-even:rgba(15,23,42,.75);
+  --table-row-hover:rgba(30,64,175,.55);
+  --border-soft:rgba(51,65,85,1);
+}
+*,*:before,*:after{box-sizing:border-box}
+html,body{margin:0;background:var(--page-bg);font:15px/1.45 Inter,system-ui,sans-serif;color:var(--text-main);}
+h3{margin:0 0 .6rem;font-size:1.05rem;font-weight:700;letter-spacing:-.2px}
+ul{margin:0;padding:0;list-style:none}
+small,.muted{color:var(--text-muted)}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+/* Cards */
+.card{
+  background:var(--card-bg);
+  border-radius:14px;
+  padding:1.1rem 1.3rem;
+  border:1px solid var(--card-border);
+  box-shadow:0 12px 30px var(--card-shadow);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,opacity .18s ease;
+  opacity:0;
+  transform:translateY(20px) scale(.99);
+}
+.card.show{opacity:1;transform:translateY(0) scale(1);}
+.card:hover{transform:translateY(-2px) scale(1.01);border-color:rgba(129,140,248,.9);box-shadow:0 18px 40px var(--card-shadow);}
+/* Tiles */
+.tiles{display:grid;gap:.9rem;margin-top:1.1rem}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  min-height:115px;color:#f9fafb;position:relative;overflow:hidden;
+}
+.tile h4{margin:0;font-size:1.5rem;font-weight:700}
+.tile span{font-size:.76rem;font-weight:600;opacity:.96}
+.tile small{font-size:.7rem;opacity:.9}
+.tile::after{
+  content:"";position:absolute;inset:auto -40%;height:140%;opacity:.25;
+  background:radial-gradient(circle at 5% 0%,rgba(248,250,252,.9),transparent 55%);
+  mix-blend-mode:screen;pointer-events:none;
+}
+.t-indigo{background:linear-gradient(135deg,#4f46e5,#312e81);}
+.t-teal{background:linear-gradient(135deg,#14b8a6,#0f766e);}
+.t-amber{background:linear-gradient(135deg,#f59e0b,#b45309);}
+.t-emerald{background:linear-gradient(135deg,#10b981,#065f46);}
+.t-rose{background:linear-gradient(135deg,#fb7185,#9f1239);}
+/* Layout */
+.section{margin-top:1.4rem}
+.flex{display:flex;flex-wrap:wrap;gap:1rem}
+.item50{flex:1 1 340px}
+/* Tables */
+.table{width:100%;border-collapse:collapse;font-size:.78rem}
+.table th,.table td{padding:.44rem .6rem;vertical-align:middle}
+.table thead{background:var(--table-head-bg);font-weight:600}
+.table thead th{color:#111827;text-transform:uppercase;letter-spacing:.04em;font-size:.7rem}
+body.expdash-dark .table thead th{color:#9ca3af;}
+.table tbody tr:nth-child(odd){background:var(--table-row-odd)}
+.table tbody tr:nth-child(even){background:var(--table-row-even)}
+.table tbody tr:hover{background:var(--table-row-hover)}
+.right{text-align:right}
+/* Links */
+.links{display:grid;gap:.75rem;margin-top:.8rem}
+@media(min-width:560px){.links{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}}
+.link{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:.4rem;padding:.55rem .85rem;border-radius:14px;
+  background:var(--card-bg-soft);
+  font-size:.78rem;font-weight:600;
+  border:1px solid var(--border-soft);
+  box-shadow:0 10px 24px rgba(15,23,42,.06);
+  text-decoration:none;transition:all .15s ease;
+}
+.link:hover{transform:translateY(-2px);border-color:#6366f1;box-shadow:0 18px 35px rgba(15,23,42,.14);}
+/* Filter bar */
+.filterbar{
+  display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.6rem;
+  padding:.45rem .55rem;border-radius:999px;
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  box-shadow:0 8px 24px rgba(15,23,42,.06);
+}
+.filterbar .fld{
+  display:flex;gap:.35rem;align-items:center;
+  background:var(--card-bg-soft);padding:.38rem .7rem;border-radius:999px;
+  border:1px solid var(--border-soft);
+}
+.filterbar label{font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+.filterbar select{
+  border:none;background:transparent;outline:none;
+  font:600 .86rem Inter;color:var(--text-main);
+}
+/* Theme toggle */
+.theme-toggle{
+  width:32px;height:32px;border-radius:999px;
+  border:1px solid var(--border-soft);
+  background:var(--card-bg-soft);
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;margin-left:.4rem;
+  position:relative;overflow:hidden;
+}
+.theme-toggle span{position:absolute;transition:opacity .18s ease,transform .18s ease;}
+.theme-toggle .icon-sun{opacity:1;transform:scale(1);}
+.theme-toggle .icon-moon{opacity:.25;transform:scale(.9);}
+body.expdash-dark .theme-toggle .icon-sun{opacity:.25;transform:scale(.9);}
+body.expdash-dark .theme-toggle .icon-moon{opacity:1;transform:scale(1);}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Theme toggle (same as main dashboard)
+  const toggle = document.getElementById("themeToggle");
+  const applyTheme = (mode) => {
+    const body = document.body;
+    if (mode === "dark") body.classList.add("expdash-dark");
+    else body.classList.remove("expdash-dark");
+    if (toggle) toggle.dataset.mode = mode;
+  };
+  if (toggle) {
+    let saved = null;
+    try { saved = localStorage.getItem("expDashTheme"); } catch(e){}
+    const initial = (saved === "dark" || saved === "light") ? saved : "light";
+    applyTheme(initial);
+    toggle.addEventListener("click", () => {
+      const next = (toggle.dataset.mode === "dark") ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("expDashTheme", next); } catch(e){}
+    });
+  }
+
+  // Card animation
+  document.querySelectorAll(".card").forEach((c, i) => setTimeout(() => c.classList.add("show"), 60 * i));
+
+  // Number roll animation
+  const roll = (id, val) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    val = Number(val) || 0;
+    let n = 0, step = Math.max(1, Math.floor(val / 60) || 1);
+    (function tick() {
+      n += step;
+      if (n >= val) { el.textContent = Number(val).toLocaleString(); return; }
+      el.textContent = n.toLocaleString();
+      requestAnimationFrame(tick);
+    })();
+  };
+  roll("spent", {{ total_spent|floatformat:0|default:0 }});
+  roll("sheets", {{ sheet_count|default:0 }});
+  roll("lines", {{ line_count|default:0 }});
+  roll("avg", {{ avg_per_sheet|floatformat:0|default:0 }});
+
+  // Charts
+  const labels = {{ chart_labels|safe }};
+  const curr = {{ current_year_data|safe }};
+  const prev = {{ previous_year_data|safe }};
+
+  new Chart(document.getElementById("monthlyBar"), {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [
+        { label: "{{ year }}", backgroundColor: "rgba(59,130,246,.9)", data: curr },
+        { label: "{{ year|add:'-1' }}", backgroundColor: "rgba(148,163,184,.6)", data: prev }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: { y: { beginAtZero: true } },
+      plugins: { legend: { position: "bottom" } }
+    }
+  });
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<!-- Filter + Theme -->
+<form class="filterbar" method="get">
+  <div class="fld">
+    <label for="id_year">Year</label>
+    <select id="id_year" name="year">
+      <option value="{{ year }}" selected>{{ year }}</option>
+      <option value="{{ year|add:'-1' }}">{{ year|add:'-1' }}</option>
+    </select>
+  </div>
+  <div class="fld">
+    <label for="id_budget">Budget</label>
+    <select id="id_budget" name="budget">
+      <option value="">All</option>
+      {% for b in budgets %}
+      <option value="{{ b.id }}" {% if current_budget == b.id|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-apply">Apply</button>
+  <button type="button" id="themeToggle" class="theme-toggle" title="Toggle dark mode">
+    <span class="icon-sun">☀️</span>
+    <span class="icon-moon">🌙</span>
+  </button>
+</form>
+
+<!-- Quick Links -->
+<div class="card section">
+  <h3>Quick Actions</h3>
+  <div class="links">
+    <a class="link" href="{{ url_sheet_list }}"><span>📑 All Kitchen Sheets</span><small>View history</small></a>
+    <a class="link" href="{{ url_sheet_new }}"><span>➕ New Purchase Sheet</span><small>Record new items</small></a>
+    <a class="link" href="{{ url_daily_cons }}"><span>📊 Daily Consumption</span><small>Track usage</small></a>
+    <a class="link" href="{{ url_inventory }}"><span>🧪 Processing Batches</span><small>Yield & fees</small></a>
+  </div>
+</div>
+
+<!-- KPI Tiles -->
+<div class="tiles">
+  <div class="card tile t-indigo">
+    <div>
+      <span class="muted">Total Spent</span>
+      <h4 id="spent">0</h4>
+      <div class="kpi-sub">Kitchen purchases {{ year }}</div>
+    </div>
+    <small>Live data</small>
+  </div>
+  <div class="card tile t-teal">
+    <div>
+      <span class="muted">Sheets Created</span>
+      <h4 id="sheets">0</h4>
+      <div class="kpi-sub">This year</div>
+    </div>
+    <small>{{ sheet_count }} total</small>
+  </div>
+  <div class="card tile t-amber">
+    <div>
+      <span class="muted">Line Items</span>
+      <h4 id="lines">0</h4>
+      <div class="kpi-sub">Individual purchases</div>
+    </div>
+    <small>Average {{ avg_per_sheet|floatformat:0|intcomma }} per sheet</small>
+  </div>
+  <div class="card tile t-emerald">
+    <div>
+      <span class="muted">Average per Sheet</span>
+      <h4 id="avg">0</h4>
+      <div class="kpi-sub">Mean spend</div>
+    </div>
+    <small>TZS</small>
+  </div>
+</div>
+
+<!-- Monthly Comparison Chart -->
+<div class="card section" style="height:340px">
+  <h3>{{ year }} vs {{ year|add:'-1' }} Monthly Kitchen Spend</h3>
+  <canvas id="monthlyBar"></canvas>
+</div>
+
+<!-- Top Items + By Budget -->
+<div class="flex section">
+  <div class="card item50">
+    <h3>Top Purchased Items ({{ year }})</h3>
+    <table class="table">
+      <thead><tr><th>Item</th><th>Times</th><th class="right">Total TZS</th></tr></thead>
+      <tbody>
+        {% for it in top_items %}
+        <tr>
+          <td>{{ it.item_name }}</td>
+          <td>{{ it.lines }}</td>
+          <td class="right">{{ it.total|floatformat:0|intcomma }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No purchases yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card item50">
+    <h3>Spend by Budget</h3>
+    <table class="table">
+      <thead><tr><th>Budget</th><th class="right">Total TZS</th></tr></thead>
+      <tbody>
+        {% for row in by_budget %}
+        <tr>
+          <td>{{ row.sheet__budget__name }}</td>
+          <td class="right">{{ row.total|floatformat:0|intcomma }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2">No data</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Latest Sheets -->
+<div class="card section">
+  <h3>Latest Kitchen Sheets</h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th><th>Date</th><th>Budget</th><th>Lines</th><th class="right">Total</th><th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in latest_sheets %}
+      <tr>
+        <td><a href="{% url 'kitchen_sheet_detail' s.pk %}">#{{ s.pk }}</a></td>
+        <td>{{ s.date|date:"d M Y" }}</td>
+        <td>{{ s.budget.name }}</td>
+        <td>{{ s.lines.count }}</td>
+        <td class="right">{{ s.total_cost|floatformat:0|intcomma }}</td>
+        <td>{{ s.get_status_display }}</td>
+        <td>
+          <a href="{% url 'kitchen_sheet_detail' s.pk %}">View</a> |
+          <a href="{% url 'kitchen_sheet_pdf' s.pk %}">PDF</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7">No sheets yet</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

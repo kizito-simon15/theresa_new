@@ -1,0 +1,175 @@
+{% load static %}
+{% firstof teacher_name request.user.username "Teacher" as user_name %}
+
+<header class="tp-topbar">
+  <div class="tp-topbar-inner">
+    <div class="tp-top-left min-w-0">
+      <button
+        type="button"
+        class="tp-sidebar-toggle"
+        id="tpSidebarToggle"
+        data-no-spinner="1"
+        aria-label="Toggle sidebar"
+        aria-expanded="false">
+        <i class="bi bi-list"></i>
+      </button>
+
+      <a href="{% url 'teachers:teacher_dashboard' %}" class="tp-brand min-w-0">
+        <div class="tp-brand-mark">
+          <i class="bi bi-mortarboard-fill"></i>
+        </div>
+        <div class="tp-brand-copy">
+          <div class="tp-brand-title">Teachers Portal</div>
+          <div class="tp-brand-subtitle">
+            {% if is_class_teacher %}
+              Teaching, marks, results and class teacher tools
+            {% else %}
+              Marks entry, assignments, windows and result tools
+            {% endif %}
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="tp-top-center min-w-0">
+      <div class="tp-search" role="search">
+        <i class="bi bi-search"></i>
+        <input id="globalSearch" type="search" placeholder="Search classes, windows, subjects, results…">
+        <span class="tp-search-kbd">/</span>
+      </div>
+    </div>
+
+    <div class="tp-top-right">
+      <span class="tp-context-chip d-none d-xl-inline-flex">
+        <i class="bi bi-calendar3"></i>
+        <span>{{ current_session|default:"—" }} • {{ current_term|default:"—" }}{% if current_exam %} • {{ current_exam }}{% endif %}</span>
+      </span>
+
+      <a href="{% url 'teachers:results_index' %}" class="tp-icon-btn d-none d-md-inline-grid" data-tip="Results index" aria-label="Results index" title="Results index">
+        <i class="bi bi-bar-chart-line"></i>
+      </a>
+
+      <a href="{% url 'teachers:entry-select' %}" class="tp-icon-btn d-none d-md-inline-grid" data-tip="Enter scores" aria-label="Enter scores" title="Enter scores">
+        <i class="bi bi-pencil-square"></i>
+      </a>
+
+      {% if is_class_teacher %}
+      <a href="{% url 'teachers:class_teacher_overview' %}" class="tp-icon-btn d-none d-md-inline-grid" data-tip="Class teacher tools" aria-label="Class teacher tools" title="Class teacher tools">
+        <i class="bi bi-journal-richtext"></i>
+      </a>
+      {% endif %}
+
+      <div class="dropdown">
+        <button class="tp-icon-btn position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+          <i class="bi bi-bell"></i>
+          {% if notification_count|default:0 %}
+            <span class="tp-badge-pill">{{ notification_count }}</span>
+          {% endif %}
+        </button>
+
+        <div class="dropdown-menu dropdown-menu-end tp-dropdown-menu">
+          <div class="tp-dropdown-header">
+            <div class="tp-dropdown-title">Notifications</div>
+            <div class="tp-dropdown-subtitle">Latest updates for your teaching workspace.</div>
+          </div>
+
+          {% if notifications %}
+            <div class="tp-notification-list">
+              {% for n in notifications|slice:":6" %}
+                <a class="tp-notification-item" href="{{ n.url|default:'#' }}">
+                  <span class="tp-notification-dot"></span>
+                  <div class="tp-notification-text">
+                    <div class="tp-notification-title">{{ n.title }}</div>
+                    <div class="tp-notification-time">{{ n.time_ago|default:"Recently" }}</div>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="tp-dropdown-item" style="justify-content:center;color:var(--tp-muted);">
+              No new notifications
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="tp-icon-btn is-accent"
+        id="tpThemeOpen"
+        data-no-spinner="1"
+        aria-label="Theme and appearance"
+        title="Theme and appearance">
+        <i class="bi bi-palette"></i>
+      </button>
+
+      <div class="dropdown">
+        <button class="tp-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account">
+          <span class="tp-avatar">
+            {% if staff and staff.passport_photo %}
+              <img src="{{ staff.passport_photo.url }}" alt="{{ user_name }}">
+            {% else %}
+              {{ user_name|slice:":1"|upper }}
+            {% endif %}
+          </span>
+
+          <span class="tp-user-meta">
+            <strong>{{ user_name }}</strong>
+            <span>{% if is_class_teacher %}Class teacher account{% else %}Teacher account{% endif %}</span>
+          </span>
+
+          <i class="bi bi-chevron-down small" style="color:var(--tp-muted);"></i>
+        </button>
+
+        <div class="dropdown-menu dropdown-menu-end tp-dropdown-menu">
+          <div class="tp-dropdown-header">
+            <div class="tp-dropdown-title">{{ user_name }}</div>
+            <div class="tp-dropdown-subtitle">
+              {% if is_class_teacher %}Class teacher account{% else %}Teacher account{% endif %}
+              {% if last_login %} • Last sign-in {{ last_login|date:"d M Y, H:i" }}{% endif %}
+            </div>
+          </div>
+
+          <a class="tp-dropdown-item" href="{% url 'teachers:teacher_dashboard' %}">
+            <i class="bi bi-house-door"></i><span>Dashboard</span>
+          </a>
+
+          <a class="tp-dropdown-item" href="{% url 'teachers:teacher_assignments' %}">
+            <i class="bi bi-person-workspace"></i><span>My Assignments</span>
+          </a>
+
+          <a class="tp-dropdown-item" href="{% url 'teachers:teacher_windows' %}">
+            <i class="bi bi-calendar3-event"></i><span>Exam Windows</span>
+          </a>
+
+          <a class="tp-dropdown-item" href="{% url 'teachers:results_index' %}">
+            <i class="bi bi-bar-chart-line"></i><span>Results Index</span>
+          </a>
+
+          <a class="tp-dropdown-item" href="{% url 'teachers:entry-select' %}">
+            <i class="bi bi-pencil-square"></i><span>Enter Scores</span>
+          </a>
+
+          {% if is_class_teacher %}
+          <a class="tp-dropdown-item" href="{% url 'teachers:class_teacher_overview' %}">
+            <i class="bi bi-journal-richtext"></i><span>Class Teacher Area</span>
+          </a>
+          {% endif %}
+
+          <a class="tp-dropdown-item" href="{% url 'teachers:teacher_profile' %}">
+            <i class="bi bi-person-circle"></i><span>Profile</span>
+          </a>
+
+          <div class="dropdown-divider my-2"></div>
+
+          <form action="{% url 'logout' %}" method="post" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="tp-dropdown-item w-100 border-0 bg-transparent text-danger">
+              <i class="bi bi-box-arrow-right text-danger"></i><span>Logout</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

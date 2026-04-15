@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block extra_css %}{% include "results/_ui_assets.html" %}{% endblock %}
+{% load static %}
+{% block title %}Result Card • {{ student }}{% endblock %}
+
+{% block content %}
+<style>
+  .line-field{display:block;border-bottom:1px dotted #777;height:1.6rem}
+  .sig-line{border-top:1px solid #000;margin-top:2.5rem;padding-top:.25rem;text-align:center;font-size:.9rem}
+</style>
+
+<div class="container px-3 px-lg-4">
+  <div class="card shadow-sm">
+    {% if profile %}
+    <div class="card-header text-center">
+      {% if profile.logo %}<img src="{{ profile.logo.url }}" alt="logo" style="height:70px" class="mb-2">{% endif %}
+      <h4 class="mb-0">{{ profile.school_title|default:"St. Theresia of Avilla School" }}</h4>
+      {% if profile.header_lines %}
+        <div class="small text-muted">
+          {% for line in profile.header_lines %}{{ line }}{% if not forloop.last %} • {% endif %}{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="card-body">
+      <!-- Student / window row -->
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div><strong>Student:</strong> {{ student }}</div>
+          {% if student.current_class %}<div><strong>Class:</strong> {{ student.current_class }}</div>{% endif %}
+          <div><strong>Window:</strong> {{ window.name }}</div>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <div><strong>Average:</strong> {{ overall_average }}</div>
+          <div><strong>Total Points:</strong> {{ total_points }}</div>
+          <div><strong>Final Grade:</strong> {{ final_letter }}</div>
+          <div><strong>Position:</strong> {{ position }}</div>
+        </div>
+      </div>
+
+      <hr/>
+
+      <!-- Subjects table -->
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead class="table-light">
+            <tr><th>Subject</th><th class="text-end">Total</th><th class="text-center">Grade</th><th class="text-end">Points</th></tr>
+          </thead>
+          <tbody>
+            {% for r in subjects %}
+            <tr>
+              <td>{{ r.subject.name }}</td>
+              <td class="text-end">{{ r.total|floatformat:0 }}</td>
+              <td class="text-center">{{ r.letter }}</td>
+              <td class="text-end">{{ r.points|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Remarks -->
+      {% if remarks %}<div class="mt-2"><strong>Academic Remarks:</strong> {{ remarks }}</div>{% endif %}
+
+      <!-- Tabia & Kazi -->
+      {% if traits %}
+      <div class="mt-4">
+        <h6 class="mb-2">Tabia na Kazi</h6>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead class="table-light"><tr><th>Attribute</th><th style="width:140px">Grade</th><th>Remark</th></tr></thead>
+            <tbody>
+              {% for t in traits %}
+              <tr>
+                <td>{{ t.attribute.name }}</td>
+                <td>{{ t.get_grade_display }}</td>
+                <td>{{ t.remark }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- School dates -->
+      {% if report and (report.closing_date or report.reopening_date or report.next_term_begins) %}
+      <div class="row g-3 mt-3">
+        <div class="col-md-4"><strong>School closes:</strong> {{ report.closing_date|date:"j M Y" }}</div>
+        <div class="col-md-4"><strong>Re-opens:</strong> {{ report.reopening_date|date:"j M Y" }}</div>
+        <div class="col-md-4"><strong>Next term begins:</strong> {{ report.next_term_begins|date:"j M Y" }}</div>
+      </div>
+      {% endif %}
+
+      <!-- Handwritten finance section (blank lines) -->
+      <div class="mt-4">
+        <h6 class="mb-2">Fees &amp; Payments (to be filled by hand)</h6>
+        <div class="row g-2">
+          <div class="col-md-6">
+            <div>Fee Arrears: <span class="line-field d-inline-block w-100"></span></div>
+          </div>
+          <div class="col-md-6">
+            <div>Other Arrears: <span class="line-field d-inline-block w-100"></span></div>
+          </div>
+          <div class="col-md-6">
+            <div>Next Term Fee: <span class="line-field d-inline-block w-100"></span></div>
+          </div>
+          <div class="col-md-6">
+            <div>Next Term Other: <span class="line-field d-inline-block w-100"></span></div>
+          </div>
+          <div class="col-12">
+            <div>Notes: <span class="line-field d-inline-block w-100"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Handwritten signatures (blank lines) -->
+      <div class="row text-center mt-4">
+        <div class="col-md-3"><div class="sig-line">Class Teacher</div></div>
+        <div class="col-md-3"><div class="sig-line">Head Teacher</div></div>
+        <div class="col-md-3"><div class="sig-line">Academic Master</div></div>
+        <div class="col-md-3"><div class="sig-line">Parent / Guardian</div></div>
+      </div>
+
+      <!-- Notices -->
+      {% if notices %}
+      <div class="mt-3">
+        <h6 class="mb-2">Important Notes</h6>
+        <ul class="list-unstyled mb-0">
+          {% for n in notices %}
+            {% if n.visible %}<li class="mb-1">{{ n.text }}</li>{% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if profile and profile.footer_html %}
+    <div class="card-footer small text-muted">
+      {{ profile.footer_html|safe }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

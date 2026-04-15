@@ -1,0 +1,1206 @@
+{% extends "academic/base.html" %}
+{% load humanize %}
+
+{% block title %}
+  {% if object %}Edit Exam Window{% else %}Create Exam Window{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .awf-shell{
+    --awf-text:#0f172a;
+    --awf-muted:#64748b;
+    --awf-line:#e2e8f0;
+    --awf-soft:#f8fafc;
+    --awf-soft-blue:#eef2ff;
+    --awf-soft-sky:#f8fbff;
+    --awf-blue:#1d4ed8;
+    --awf-indigo:#312e81;
+    --awf-green:#15803d;
+    --awf-red:#b91c1c;
+    --awf-orange:#c2410c;
+    --awf-cyan:#0369a1;
+    --awf-shadow:0 12px 28px rgba(15,23,42,.06);
+    color:var(--awf-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .awf-shell{
+    --awf-text:#e5e7eb;
+    --awf-muted:#94a3b8;
+    --awf-line:rgba(255,255,255,.10);
+    --awf-soft:#111827;
+    --awf-soft-blue:#172036;
+    --awf-soft-sky:#121b2c;
+    --awf-indigo:#c7d2fe;
+    --awf-shadow:0 16px 34px rgba(0,0,0,.28);
+  }
+
+  .awf-btn{
+    border-radius:999px !important;
+    font-weight:800;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .awf-topbar{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:10px;
+    border:1px solid #c7d2fe;
+    background:#eef2ff;
+    box-shadow:var(--awf-shadow);
+    border-radius:14px;
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .awf-topbar{
+    background:#172036;
+    border-color:rgba(199,210,254,.20);
+  }
+
+  .awf-topbar td{
+    padding:16px 18px;
+    vertical-align:top;
+  }
+
+  .awf-brand-title{
+    font-size:22px;
+    font-weight:800;
+    color:var(--awf-indigo);
+    margin:0 0 3px 0;
+    line-height:1.1;
+    letter-spacing:.2px;
+  }
+
+  .awf-brand-sub{
+    font-size:11px;
+    color:var(--awf-muted);
+    margin:0;
+    line-height:1.6;
+  }
+
+  .awf-tag{
+    display:inline-flex;
+    align-items:center;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:800;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+    margin-bottom:6px;
+  }
+
+  .awf-top-value{
+    font-size:24px;
+    font-weight:800;
+    color:var(--awf-text);
+    line-height:1.1;
+  }
+
+  .awf-top-note{
+    font-size:10px;
+    color:var(--awf-muted);
+    margin-top:3px;
+  }
+
+  .right{ text-align:right; }
+
+  .awf-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:9px;
+  }
+
+  .awf-chip{
+    display:inline-flex;
+    align-items:center;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:800;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+  }
+
+  html[data-theme="dark"] .awf-chip,
+  html[data-theme="dark"] .awf-tag{
+    color:#c7d2fe;
+    background:rgba(224,231,255,.08);
+    border-color:rgba(199,210,254,.20);
+  }
+
+  .awf-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.55fr) 360px;
+    gap:12px;
+  }
+
+  .awf-main,
+  .awf-side{
+    min-width:0;
+  }
+
+  .awf-card{
+    border:1px solid var(--awf-line);
+    border-radius:16px;
+    background:#fff;
+    box-shadow:var(--awf-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .awf-card{
+    background:#0f172a;
+  }
+
+  .awf-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:12px 14px;
+    border-bottom:1px solid var(--awf-line);
+    background:var(--awf-soft);
+  }
+
+  .awf-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--awf-text);
+  }
+
+  .awf-card-head span{
+    font-size:10px;
+    color:var(--awf-muted);
+    font-weight:700;
+  }
+
+  .awf-card-body{
+    padding:12px;
+  }
+
+  .awf-form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 10px;
+  }
+
+  .awf-span-2{ grid-column:span 2; }
+  .awf-field{ min-width:0; }
+
+  .awf-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--awf-muted);
+    text-transform:uppercase;
+    margin-bottom:6px;
+    letter-spacing:.45px;
+  }
+
+  .awf-shell .awf-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .awf-shell .awf-field select,
+  .awf-shell .awf-field textarea{
+    width:100%;
+    border-radius:14px !important;
+    border:1px solid var(--awf-line) !important;
+    background:#ffffff !important;
+    color:var(--awf-text) !important;
+    padding:.70rem .82rem !important;
+    min-height:46px !important;
+    font-size:.92rem !important;
+    font-weight:700 !important;
+    line-height:1.35 !important;
+    box-shadow:none !important;
+    outline:none !important;
+    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+
+  html[data-theme="dark"] .awf-shell .awf-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  html[data-theme="dark"] .awf-shell .awf-field select,
+  html[data-theme="dark"] .awf-shell .awf-field textarea{
+    background:#111827 !important;
+    color:#e5e7eb !important;
+  }
+
+  .awf-shell .awf-field textarea{
+    min-height:110px !important;
+    resize:vertical;
+  }
+
+  .awf-shell .awf-field input:focus,
+  .awf-shell .awf-field select:focus,
+  .awf-shell .awf-field textarea:focus{
+    border-color:rgba(79,70,229,.55) !important;
+    box-shadow:0 0 0 .25rem rgba(79,70,229,.12) !important;
+  }
+
+  .awf-shell input[type="checkbox"]{
+    width:18px !important;
+    height:18px !important;
+    min-height:auto !important;
+    padding:0 !important;
+    border-radius:6px !important;
+    cursor:pointer;
+    margin-top:2px;
+  }
+
+  .awf-error{
+    margin-top:5px;
+    font-size:11px;
+    color:var(--awf-red);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .awf-help{
+    margin-top:5px;
+    font-size:10px;
+    color:var(--awf-muted);
+    line-height:1.5;
+    font-weight:700;
+  }
+
+  .awf-alert{
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:10px;
+    font-size:12px;
+    border:1px solid transparent;
+  }
+
+  .awf-alert-danger{
+    background:#fee2e2;
+    color:#991b1b;
+    border-color:#fecaca;
+  }
+
+  .awf-alert-info{
+    background:#eff6ff;
+    color:#1d4ed8;
+    border-color:#bfdbfe;
+  }
+
+  .awf-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .awf-summary-box{
+    border:1px solid #dbeafe;
+    background:#f8fbff;
+    padding:10px 12px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:var(--awf-shadow);
+  }
+
+  html[data-theme="dark"] .awf-summary-box{
+    background:#121b2c;
+    border-color:rgba(191,219,254,.18);
+  }
+
+  .awf-summary-label{
+    font-size:10px;
+    color:var(--awf-muted);
+    text-transform:uppercase;
+    font-weight:800;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .awf-summary-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--awf-text);
+    line-height:1.1;
+  }
+
+  .awf-sv-blue{ color:#1d4ed8; }
+  .awf-sv-green{ color:#15803d; }
+  .awf-sv-orange{ color:#c2410c; }
+  .awf-sv-indigo{ color:#312e81; }
+
+  .awf-tools{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+
+  .awf-tool{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    border:1px solid var(--awf-line);
+    background:#fff;
+    color:var(--awf-text);
+    border-radius:999px;
+    padding:.42rem .72rem;
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+    text-decoration:none;
+  }
+
+  html[data-theme="dark"] .awf-tool{
+    background:#111827;
+  }
+
+  .awf-tool:hover{
+    border-color:#c7d2fe;
+  }
+
+  .awf-count-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    border-radius:999px;
+    padding:.36rem .7rem;
+    font-size:11px;
+    font-weight:800;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #bfdbfe;
+  }
+
+  .awf-checklist{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:10px;
+  }
+
+  .awf-check-item{
+    border:1px solid var(--awf-line);
+    border-radius:14px;
+    background:var(--awf-soft);
+    padding:10px 12px;
+    transition:border-color .18s ease, transform .18s ease, background .18s ease;
+  }
+
+  .awf-check-item:hover{
+    border-color:#c7d2fe;
+    transform:translateY(-1px);
+  }
+
+  .awf-check-item label{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin:0;
+    font-size:12px;
+    font-weight:800;
+    color:var(--awf-text);
+    cursor:pointer;
+  }
+
+  .awf-check-item .meta{
+    display:block;
+    margin-top:3px;
+    font-size:10px;
+    color:var(--awf-muted);
+    font-weight:700;
+  }
+
+  .awf-scope-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:10px;
+  }
+
+  .awf-scope-row{
+    border:1px solid var(--awf-line);
+    background:var(--awf-soft);
+    border-radius:14px;
+    padding:12px;
+  }
+
+  .awf-scope-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+  }
+
+  .awf-scope-index{
+    font-size:11px;
+    font-weight:800;
+    color:var(--awf-blue);
+    background:#dbeafe;
+    border:1px solid #bfdbfe;
+    border-radius:999px;
+    padding:4px 10px;
+  }
+
+  .awf-remove{
+    border:none;
+    background:#fee2e2;
+    color:#b91c1c;
+    border-radius:999px;
+    padding:.35rem .7rem;
+    font-size:11px;
+    font-weight:800;
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    cursor:pointer;
+  }
+
+  .awf-remove:hover{
+    filter:brightness(.98);
+  }
+
+  .awf-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .awf-note-box{
+    border:1px dashed #cbd5e1;
+    background:var(--awf-soft);
+    border-radius:10px;
+    padding:10px;
+    min-height:72px;
+    font-size:11px;
+    color:var(--awf-muted);
+    line-height:1.6;
+    font-weight:700;
+  }
+
+  .awf-status-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:800;
+    border:1px solid var(--awf-line);
+    background:#fff;
+  }
+
+  .awf-status-open{
+    background:#dcfce7;
+    color:#15803d;
+    border-color:#bbf7d0;
+  }
+
+  .awf-status-locked{
+    background:#ffedd5;
+    color:#c2410c;
+    border-color:#fdba74;
+  }
+
+  .awf-status-closed{
+    background:#e2e8f0;
+    color:#475569;
+    border-color:#cbd5e1;
+  }
+
+  .awf-status-published{
+    background:#dbeafe;
+    color:#1d4ed8;
+    border-color:#bfdbfe;
+  }
+
+  .awf-status-draft{
+    background:#f8fafc;
+    color:#475569;
+    border-color:#e2e8f0;
+  }
+
+  .awf-divider{
+    height:1px;
+    background:var(--awf-line);
+    margin:10px 0;
+  }
+
+  .awf-muted-line{
+    font-size:11px;
+    color:var(--awf-muted);
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  @media (max-width: 1200px){
+    .awf-grid{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width: 768px){
+    .awf-topbar,
+    .awf-topbar tr,
+    .awf-topbar td{
+      display:block;
+      width:100% !important;
+      text-align:left !important;
+    }
+
+    .awf-form-grid{ grid-template-columns:1fr; }
+    .awf-span-2{ grid-column:span 1; }
+    .awf-summary-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+
+  @media (max-width: 576px){
+    .awf-summary-grid{ grid-template-columns:1fr; }
+    .awf-tools{ flex-direction:column; align-items:flex-start; }
+    .awf-actions{ flex-direction:column; }
+    .awf-actions .btn{ width:100%; justify-content:center; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="awf-shell">
+
+  {% if form.non_field_errors %}
+    <div class="awf-alert awf-alert-danger">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  {% if scope_formset and scope_formset.non_form_errors %}
+    <div class="awf-alert awf-alert-danger">
+      {{ scope_formset.non_form_errors }}
+    </div>
+  {% endif %}
+
+  <table class="awf-topbar">
+    <tr>
+      <td style="width:62%;">
+        <div class="awf-brand-title">
+          {% if object %}UPDATE EXAM WINDOW{% else %}CREATE EXAM WINDOW{% endif %}
+        </div>
+        <p class="awf-brand-sub">
+          Define academic result scope using session, term, exam type, class coverage, subject coverage and lifecycle status.
+        </p>
+
+        <div class="awf-chip-row">
+          <span class="awf-chip">Session aware</span>
+          <span class="awf-chip">Term aware</span>
+          <span class="awf-chip">Class scoped</span>
+          <span class="awf-chip">Subject scoped</span>
+          {% if scope_formset %}<span class="awf-chip">Advanced scope rows</span>{% endif %}
+        </div>
+      </td>
+      <td class="right" style="width:38%;">
+        <div class="awf-tag">Window Form</div>
+        <div class="awf-top-value">
+          {% if object %}
+            {{ object.name|default:object.pk }}
+          {% else %}
+            New Record
+          {% endif %}
+        </div>
+        <div class="awf-top-note">
+          {% if object %}Update current window setup{% else %}Create a new exam window{% endif %}
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="awf-summary-grid">
+    <div class="awf-summary-box">
+      <div class="awf-summary-label">Mode</div>
+      <div class="awf-summary-value awf-sv-indigo">
+        {% if object %}Edit{% else %}Create{% endif %}
+      </div>
+    </div>
+    <div class="awf-summary-box">
+      <div class="awf-summary-label">Classes</div>
+      <div class="awf-summary-value awf-sv-blue" id="classCountValue">
+        {% if object and object.pk and object.classes.exists %}{{ object.classes.count }}{% else %}0{% endif %}
+      </div>
+    </div>
+    <div class="awf-summary-box">
+      <div class="awf-summary-label">Subjects</div>
+      <div class="awf-summary-value awf-sv-orange" id="subjectCountValue">
+        {% if object and object.pk and object.subjects.exists %}{{ object.subjects.count }}{% else %}0{% endif %}
+      </div>
+    </div>
+    <div class="awf-summary-box">
+      <div class="awf-summary-label">Status</div>
+      <div class="awf-summary-value awf-sv-green">
+        {% if object %}{{ object.get_status_display|default:object.status|title }}{% else %}Draft{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="awf-grid">
+
+    <div class="awf-main">
+      <form method="post" novalidate id="awfMainForm">
+        {% csrf_token %}
+
+        {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+        {% endfor %}
+
+        <div class="awf-card">
+          <div class="awf-card-head">
+            <h3>Window Header</h3>
+            <span>Core setup</span>
+          </div>
+
+          <div class="awf-card-body">
+            <div class="awf-form-grid">
+
+              <div class="awf-field awf-span-2">
+                <label class="awf-label" for="{{ form.name.id_for_label }}">Window Name</label>
+                {{ form.name }}
+                {% for e in form.name.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+              </div>
+
+              <div class="awf-field">
+                <label class="awf-label" for="{{ form.session.id_for_label }}">Session</label>
+                {{ form.session }}
+                {% for e in form.session.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+              </div>
+
+              <div class="awf-field">
+                <label class="awf-label" for="{{ form.term.id_for_label }}">Term</label>
+                {{ form.term }}
+                {% for e in form.term.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+              </div>
+
+              <div class="awf-field">
+                <label class="awf-label" for="{{ form.exam_type.id_for_label }}">Exam Type</label>
+                {{ form.exam_type }}
+                {% for e in form.exam_type.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+              </div>
+
+              <div class="awf-field">
+                <label class="awf-label" for="{{ form.weighting.id_for_label }}">Weighting Scheme</label>
+                {{ form.weighting }}
+                <div class="awf-help">Optional. Used when this window relies on component weighting.</div>
+                {% for e in form.weighting.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+              </div>
+
+              {% if form.status %}
+              <div class="awf-field">
+                <label class="awf-label" for="{{ form.status.id_for_label }}">Status</label>
+                {{ form.status }}
+                {% for e in form.status.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.open_from %}
+              <div class="awf-field">
+                <label class="awf-label" for="{{ form.open_from.id_for_label }}">Open From</label>
+                {{ form.open_from }}
+                <div class="awf-tools mt-2">
+                  <button type="button" class="awf-tool" data-fill-datetime="{{ form.open_from.id_for_label }}" data-mode="now">
+                    <i class="bi bi-clock"></i> Now
+                  </button>
+                  <button type="button" class="awf-tool" data-fill-datetime="{{ form.open_from.id_for_label }}" data-mode="tomorrow">
+                    <i class="bi bi-calendar-plus"></i> Tomorrow
+                  </button>
+                </div>
+                {% for e in form.open_from.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              {% if form.open_to %}
+              <div class="awf-field">
+                <label class="awf-label" for="{{ form.open_to.id_for_label }}">Open To</label>
+                {{ form.open_to }}
+                <div class="awf-tools mt-2">
+                  <button type="button" class="awf-tool" data-fill-datetime="{{ form.open_to.id_for_label }}" data-mode="plus7">
+                    <i class="bi bi-calendar-week"></i> +7 days
+                  </button>
+                  <button type="button" class="awf-tool" data-fill-datetime="{{ form.open_to.id_for_label }}" data-mode="plus14">
+                    <i class="bi bi-calendar2-week"></i> +14 days
+                  </button>
+                  <button type="button" class="awf-tool" data-copy-from="{{ form.open_from.id_for_label }}" data-copy-to="{{ form.open_to.id_for_label }}" data-add-days="7">
+                    <i class="bi bi-arrow-left-right"></i> From open + 7
+                  </button>
+                </div>
+                {% for e in form.open_to.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+            </div>
+          </div>
+        </div>
+
+        {% if form.classes %}
+        <div class="awf-card">
+          <div class="awf-card-head">
+            <h3>Class Scope</h3>
+            <span>Optional coverage</span>
+          </div>
+
+          <div class="awf-card-body">
+            <div class="awf-tools">
+              <button type="button" class="awf-tool" data-check-group="classes" data-check-mode="all">
+                <i class="bi bi-check2-all"></i> Select all
+              </button>
+              <button type="button" class="awf-tool" data-check-group="classes" data-check-mode="none">
+                <i class="bi bi-x-circle"></i> Clear
+              </button>
+              <span class="awf-count-pill">
+                <i class="bi bi-collection"></i>
+                <span id="classCountText">0 selected</span>
+              </span>
+            </div>
+
+            <div class="awf-help mb-2">
+              Ukiacha bila kuchagua, mfumo utahesabu kuwa window hii inahusu madarasa yote.
+            </div>
+
+            <div class="awf-checklist" id="classChecklist">
+              {% for checkbox in form.classes %}
+                <div class="awf-check-item">
+                  <label for="{{ checkbox.id_for_label }}">
+                    {{ checkbox.tag }}
+                    <span>
+                      {{ checkbox.choice_label }}
+                      <span class="meta">Class scope</span>
+                    </span>
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+
+            {% for e in form.classes.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if form.subjects %}
+        <div class="awf-card">
+          <div class="awf-card-head">
+            <h3>Subject Scope</h3>
+            <span>Optional coverage</span>
+          </div>
+
+          <div class="awf-card-body">
+            <div class="awf-tools">
+              <button type="button" class="awf-tool" data-check-group="subjects" data-check-mode="all">
+                <i class="bi bi-check2-all"></i> Select all
+              </button>
+              <button type="button" class="awf-tool" data-check-group="subjects" data-check-mode="none">
+                <i class="bi bi-x-circle"></i> Clear
+              </button>
+              <span class="awf-count-pill">
+                <i class="bi bi-journal-text"></i>
+                <span id="subjectCountText">0 selected</span>
+              </span>
+            </div>
+
+            <div class="awf-help mb-2">
+              Ukiacha bila kuchagua, mfumo utahesabu kuwa window hii inahusu subjects zote.
+            </div>
+
+            <div class="awf-checklist" id="subjectChecklist">
+              {% for checkbox in form.subjects %}
+                <div class="awf-check-item">
+                  <label for="{{ checkbox.id_for_label }}">
+                    {{ checkbox.tag }}
+                    <span>
+                      {{ checkbox.choice_label }}
+                      <span class="meta">Subject scope</span>
+                    </span>
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+
+            {% for e in form.subjects.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if scope_formset %}
+        <div class="awf-card">
+          <div class="awf-card-head">
+            <h3>Advanced Scope Rows</h3>
+            <span>Optional per-class subject mapping</span>
+          </div>
+
+          <div class="awf-card-body">
+            {{ scope_formset.management_form }}
+
+            <div class="awf-tools">
+              <button type="button" class="awf-tool" id="addScopeRowBtn">
+                <i class="bi bi-plus-circle"></i> Add scope row
+              </button>
+              <span class="awf-count-pill">
+                <i class="bi bi-diagram-3"></i>
+                <span id="scopeRowCount">{{ scope_formset.forms|length }}</span> row(s)
+              </span>
+            </div>
+
+            <div class="awf-help mb-2">
+              Tumia hii sehemu kama unataka class + subject pair maalum iwe na teacher mapping yake.
+            </div>
+
+            <div class="awf-scope-grid" id="scopeRowsWrap">
+              {% for sf in scope_formset.forms %}
+                <div class="awf-scope-row" data-scope-row>
+                  {% for hidden in sf.hidden_fields %}{{ hidden }}{% endfor %}
+
+                  <div class="awf-scope-top">
+                    <span class="awf-scope-index">Scope Row {{ forloop.counter }}</span>
+                    {% if sf.DELETE %}
+                      <button type="button" class="awf-remove" data-scope-delete-toggle>
+                        <i class="bi bi-trash"></i> Remove
+                      </button>
+                    {% endif %}
+                  </div>
+
+                  <div class="awf-field">
+                    <label class="awf-label" for="{{ sf.student_class.id_for_label }}">Class</label>
+                    {{ sf.student_class }}
+                    {% for e in sf.student_class.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+                  </div>
+
+                  <div class="awf-field mt-2">
+                    <label class="awf-label" for="{{ sf.subject.id_for_label }}">Subject</label>
+                    {{ sf.subject }}
+                    {% for e in sf.subject.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+                  </div>
+
+                  <div class="awf-field mt-2">
+                    <label class="awf-label" for="{{ sf.teacher.id_for_label }}">Teacher</label>
+                    {{ sf.teacher }}
+                    {% for e in sf.teacher.errors %}<div class="awf-error">{{ e }}</div>{% endfor %}
+                  </div>
+
+                  {% if sf.DELETE %}
+                    <div style="display:none;">
+                      {{ sf.DELETE }}
+                    </div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <template id="emptyScopeRowTemplate">
+          <div class="awf-scope-row" data-scope-row>
+            {% for hidden in scope_formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+
+            <div class="awf-scope-top">
+              <span class="awf-scope-index">Scope Row __rownum__</span>
+              {% if scope_formset.empty_form.DELETE %}
+                <button type="button" class="awf-remove" data-scope-delete-toggle>
+                  <i class="bi bi-trash"></i> Remove
+                </button>
+              {% endif %}
+            </div>
+
+            <div class="awf-field">
+              <label class="awf-label">Class</label>
+              {{ scope_formset.empty_form.student_class }}
+            </div>
+
+            <div class="awf-field mt-2">
+              <label class="awf-label">Subject</label>
+              {{ scope_formset.empty_form.subject }}
+            </div>
+
+            <div class="awf-field mt-2">
+              <label class="awf-label">Teacher</label>
+              {{ scope_formset.empty_form.teacher }}
+            </div>
+
+            {% if scope_formset.empty_form.DELETE %}
+              <div style="display:none;">
+                {{ scope_formset.empty_form.DELETE }}
+              </div>
+            {% endif %}
+          </div>
+        </template>
+        {% endif %}
+
+        <div class="awf-card">
+          <div class="awf-card-body">
+            <div class="awf-actions">
+              <a href="{% url 'academic:window-list' %}" class="btn btn-outline awf-btn">
+                <i class="bi bi-arrow-left"></i> Back to list
+              </a>
+
+              {% if object %}
+                <a href="{% url 'academic:window-detail' object.pk %}" class="btn btn-outline-primary awf-btn">
+                  <i class="bi bi-eye"></i> View window
+                </a>
+
+                {% if object.status != "published" %}
+                  <button type="submit" name="close_now" value="1" class="btn btn-outline-warning awf-btn">
+                    <i class="bi bi-lock"></i> Close now
+                  </button>
+                {% endif %}
+              {% endif %}
+
+              {% if not object or object.status != "published" %}
+                <button type="submit" class="btn btn-primary awf-btn">
+                  <i class="bi bi-save"></i>
+                  {% if object %}Update Window{% else %}Save Window{% endif %}
+                </button>
+
+                <button type="submit" name="open_now" value="1" class="btn btn-success awf-btn">
+                  <i class="bi bi-unlock"></i>
+                  {% if object %}Save & Open{% else %}Create & Open{% endif %}
+                </button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="awf-side">
+
+      <div class="awf-card">
+        <div class="awf-card-head">
+          <h3>Window Notes</h3>
+          <span>Guide</span>
+        </div>
+        <div class="awf-card-body">
+          <div class="awf-note-box">
+            <strong>Draft</strong> ni hatua ya maandalizi.<br>
+            <strong>Open</strong> huruhusu mark entry.<br>
+            <strong>Closed</strong> hufunga entry.<br>
+            <strong>Locked</strong> hulinda data kwa moderation ya mwisho.<br>
+            <strong>Published</strong> huonyesha matokeo rasmi.
+          </div>
+
+          <div class="awf-divider"></div>
+
+          <div class="awf-muted-line">
+            Hakikisha <strong>Open From</strong> ipo kabla ya <strong>Open To</strong>. Ukiweka muda sawa au wa nyuma, save itakataa.
+          </div>
+        </div>
+      </div>
+
+      {% if object %}
+      <div class="awf-card">
+        <div class="awf-card-head">
+          <h3>Current Status</h3>
+          <span>Live state</span>
+        </div>
+        <div class="awf-card-body">
+          {% if object.status == "open" %}
+            <span class="awf-status-pill awf-status-open">Open</span>
+          {% elif object.status == "locked" %}
+            <span class="awf-status-pill awf-status-locked">Locked</span>
+          {% elif object.status == "closed" %}
+            <span class="awf-status-pill awf-status-closed">Closed</span>
+          {% elif object.status == "published" %}
+            <span class="awf-status-pill awf-status-published">Published</span>
+          {% else %}
+            <span class="awf-status-pill awf-status-draft">Draft</span>
+          {% endif %}
+
+          <div class="awf-help mt-3">
+            Tumia page ya status kwa transitions maalum kama lock au publish.
+          </div>
+
+          <div class="awf-actions mt-3">
+            <a href="{% url 'academic:window-status' object.pk %}" class="btn btn-outline-primary awf-btn">
+              <i class="bi bi-sliders2"></i> Window Status
+            </a>
+
+            {% if object.status != "published" %}
+              <a href="{% url 'academic:window-delete' object.pk %}" class="btn btn-outline-danger awf-btn">
+                <i class="bi bi-trash"></i> Delete
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="awf-card">
+        <div class="awf-card-head">
+          <h3>Quick Tips</h3>
+          <span>Helpful</span>
+        </div>
+        <div class="awf-card-body">
+          <div class="awf-note-box">
+            Ukiwa hujachagua classes au subjects, mfumo uta-assume coverage yote.<br><br>
+            Ukiweka advanced scope rows, rows hizo zitasaidia granular mapping ya class + subject.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  function qs(id){ return document.getElementById(id); }
+
+  function updateSelectedCounts() {
+    const classChecks = document.querySelectorAll('#classChecklist input[type="checkbox"]');
+    const subjectChecks = document.querySelectorAll('#subjectChecklist input[type="checkbox"]');
+
+    const classCount = Array.from(classChecks).filter(x => x.checked).length;
+    const subjectCount = Array.from(subjectChecks).filter(x => x.checked).length;
+
+    const classText = qs('classCountText');
+    const subjectText = qs('subjectCountText');
+    const classValue = qs('classCountValue');
+    const subjectValue = qs('subjectCountValue');
+
+    if (classText) classText.textContent = classCount + ' selected';
+    if (subjectText) subjectText.textContent = subjectCount + ' selected';
+    if (classValue) classValue.textContent = classCount;
+    if (subjectValue) subjectValue.textContent = subjectCount;
+  }
+
+  document.querySelectorAll('[data-check-group]').forEach(btn => {
+    btn.addEventListener('click', function () {
+      const group = this.getAttribute('data-check-group');
+      const mode = this.getAttribute('data-check-mode');
+      const root = group === 'classes' ? qs('classChecklist') : qs('subjectChecklist');
+      if (!root) return;
+
+      root.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = mode === 'all';
+      });
+
+      updateSelectedCounts();
+    });
+  });
+
+  document.addEventListener('change', function (e) {
+    if (
+      e.target.closest('#classChecklist') ||
+      e.target.closest('#subjectChecklist')
+    ) {
+      updateSelectedCounts();
+    }
+  });
+
+  function pad(n){ return String(n).padStart(2, '0'); }
+  function formatDateTimeLocal(date) {
+    return (
+      date.getFullYear() + '-' +
+      pad(date.getMonth() + 1) + '-' +
+      pad(date.getDate()) + 'T' +
+      pad(date.getHours()) + ':' +
+      pad(date.getMinutes())
+    );
+  }
+
+  document.querySelectorAll('[data-fill-datetime]').forEach(btn => {
+    btn.addEventListener('click', function () {
+      const targetId = this.getAttribute('data-fill-datetime');
+      const mode = this.getAttribute('data-mode');
+      const input = qs(targetId);
+      if (!input) return;
+
+      const now = new Date();
+
+      if (mode === 'now') {
+        input.value = formatDateTimeLocal(now);
+      } else if (mode === 'tomorrow') {
+        now.setDate(now.getDate() + 1);
+        input.value = formatDateTimeLocal(now);
+      } else if (mode === 'plus7') {
+        now.setDate(now.getDate() + 7);
+        input.value = formatDateTimeLocal(now);
+      } else if (mode === 'plus14') {
+        now.setDate(now.getDate() + 14);
+        input.value = formatDateTimeLocal(now);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-copy-from][data-copy-to]').forEach(btn => {
+    btn.addEventListener('click', function () {
+      const fromInput = qs(this.getAttribute('data-copy-from'));
+      const toInput = qs(this.getAttribute('data-copy-to'));
+      const addDays = parseInt(this.getAttribute('data-add-days') || '0', 10);
+
+      if (!fromInput || !toInput || !fromInput.value) return;
+
+      const dt = new Date(fromInput.value);
+      if (isNaN(dt.getTime())) return;
+
+      dt.setDate(dt.getDate() + addDays);
+      toInput.value = formatDateTimeLocal(dt);
+    });
+  });
+
+  const scopeWrap = qs('scopeRowsWrap');
+  const addScopeBtn = qs('addScopeRowBtn');
+  const scopeTemplate = qs('emptyScopeRowTemplate');
+  const totalForms = qs('id_{{ scope_formset.prefix|default:"scope" }}-TOTAL_FORMS');
+  const scopeRowCount = qs('scopeRowCount');
+
+  function refreshScopeIndexes() {
+    if (!scopeWrap) return;
+    const rows = scopeWrap.querySelectorAll('[data-scope-row]');
+    rows.forEach((row, index) => {
+      const badge = row.querySelector('.awf-scope-index');
+      if (badge) badge.textContent = 'Scope Row ' + (index + 1);
+    });
+    if (scopeRowCount) scopeRowCount.textContent = rows.length;
+  }
+
+  function bindScopeRow(row) {
+    if (!row) return;
+
+    const removeBtn = row.querySelector('[data-scope-delete-toggle]');
+    if (removeBtn) {
+      removeBtn.addEventListener('click', function () {
+        const deleteInput = row.querySelector('input[name$="-DELETE"]');
+        if (deleteInput) {
+          deleteInput.checked = true;
+          row.style.display = 'none';
+        } else {
+          row.remove();
+          if (totalForms) {
+            totalForms.value = Math.max(0, parseInt(totalForms.value || '0', 10) - 1);
+          }
+        }
+        refreshScopeIndexes();
+      });
+    }
+  }
+
+  if (scopeWrap) {
+    scopeWrap.querySelectorAll('[data-scope-row]').forEach(bindScopeRow);
+    refreshScopeIndexes();
+  }
+
+  if (addScopeBtn && scopeWrap && scopeTemplate && totalForms) {
+    addScopeBtn.addEventListener('click', function () {
+      const idx = parseInt(totalForms.value || '0', 10);
+      let html = scopeTemplate.innerHTML.replace(/__prefix__/g, idx);
+      html = html.replace(/__rownum__/g, idx + 1);
+
+      const holder = document.createElement('div');
+      holder.innerHTML = html.trim();
+      const row = holder.firstElementChild;
+      if (!row) return;
+
+      scopeWrap.appendChild(row);
+      totalForms.value = idx + 1;
+      bindScopeRow(row);
+      refreshScopeIndexes();
+    });
+  }
+
+  updateSelectedCounts();
+})();
+</script>
+{% endblock %}

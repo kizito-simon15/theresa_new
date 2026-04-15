@@ -1,0 +1,114 @@
+{% extends "bursor/bursor_base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}{% if object %}Update Budget{% else %}Add Budget{% endif %} • Bursor{% endblock %}
+
+{% block extra_css %}
+<style>
+.bgf{
+  --i:#4f46e5;--c:#06b6d4;--s:#64748b;--t:#0f172a;--bg:radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),#f6f7fb;
+  --card:#fff;--soft:#f8fafc;--line:rgba(15,23,42,.09);--shadow:0 18px 45px rgba(15,23,42,.10);
+  background:var(--bg);border-radius:18px;padding:14px;color:var(--t);font:13px/1.42 Inter,system-ui,sans-serif;
+}
+.bgf *{box-sizing:border-box}.bgf a{text-decoration:none;color:inherit}
+.bgf .shell{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:14px}
+.bgf .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bgf .brand{display:flex;gap:10px}.bgf .mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--i),var(--c));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+.bgf h2{margin:0;font-size:16px;font-weight:900}.bgf .sub{margin-top:3px;color:var(--s);font-size:11.5px;font-weight:700}
+.bgf .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.bgf .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--soft);padding:5px 10px;border-radius:999px;font-size:10.5px;font-weight:900}.bgf .chip.primary{border-color:rgba(79,70,229,.20);background:rgba(79,70,229,.08);color:var(--i)}
+.bgf .actions{display:flex;gap:8px;flex-wrap:wrap}.bgf .btn{border:none;border-radius:999px;padding:8px 11px;font:900 11px Inter,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer}.bgf .btn.primary{background:linear-gradient(120deg,var(--i),var(--c));color:#fff}.bgf .btn.soft{background:var(--soft);border:1px solid var(--line)}
+.bgf .grid{margin-top:12px;display:grid;gap:12px}@media(min-width:1080px){.bgf .grid{grid-template-columns:minmax(0,1fr) 360px}}
+.bgf .card{border:1px solid var(--line);background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(15,23,42,.05)}
+.bgf .card-h{padding:12px 13px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:linear-gradient(180deg,#fff,#fbfcff)}.bgf .card-h h3{margin:0;font-size:13px;font-weight:900}.bgf .card-b{padding:13px}
+.bgf .alert{border:1px solid rgba(239,68,68,.20);background:rgba(239,68,68,.08);color:#991b1b;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.bgf .alert ul{margin:7px 0 0;padding-left:18px;font-size:12px}
+.bgf .form-grid{display:grid;gap:12px}.bgf .span-2{grid-column:1/-1}@media(min-width:860px){.bgf .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bgf .field{display:flex;flex-direction:column;gap:6px}.bgf .field label{font-size:11px;color:#334155;font-weight:900}.bgf .star{color:#ef4444}
+.bgf .ctl{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:10px 12px;outline:none;font:800 12px Inter,sans-serif;color:var(--t)}
+.bgf textarea.ctl{min-height:110px;resize:vertical}.bgf .ctl:focus{border-color:var(--i);box-shadow:0 0 0 4px rgba(79,70,229,.12);background:#fff}.bgf .ctl.is-invalid{border-color:#ef4444!important;box-shadow:0 0 0 4px rgba(239,68,68,.10)!important}
+.bgf .err{color:#b91c1c;font-size:11px;font-weight:800}
+.bgf .kv{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 11px}.bgf .kv small{display:block;color:var(--s);font-size:10px;font-weight:900;text-transform:uppercase;margin-bottom:4px}.bgf .kv .v{font-size:13px;font-weight:900}
+.bgf .note{border:1px dashed rgba(148,163,184,.35);background:rgba(248,250,252,.75);border-radius:14px;padding:11px;color:#334155;font-size:12px;font-weight:700;line-height:1.45}
+.bgf .foot{position:sticky;bottom:0;padding-top:12px;background:linear-gradient(0deg, rgba(246,247,251,.98), rgba(246,247,251,0))}
+.bgf .footbar{border:1px solid var(--line);background:rgba(255,255,255,.92);border-radius:18px;padding:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.bgf .side{position:sticky;top:84px}@media(max-width:1079px){.bgf .side{position:static}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bgf">
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">B</div>
+        <div>
+          <h2>{% if object %}✏️ Update Budget{% else %}➕ Add Budget{% endif %}</h2>
+          <div class="sub">Create or update budget records from the bursor finance desk.</div>
+          <div class="meta">
+            <span class="chip primary">BURSOR BUDGET FORM</span>
+            <span class="chip">{% if object %}Editing{% else %}New entry{% endif %}</span>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <a href="{% url 'bursor:bursor_budget_list' %}" class="btn soft">← Back</a>
+        <a href="{% url 'bursor:bursor_budget_dashboard' %}" class="btn soft">📈 Dashboard</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-h"><h3>📋 Budget Form</h3></div>
+        <div class="card-b">
+          {% if form.errors %}
+            <div class="alert">
+              <strong>Please fix the highlighted errors.</strong>
+              {% if form.non_field_errors %}<ul>{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+          {% endif %}
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+            <div class="form-grid">
+              {% for field in form.visible_fields %}
+                <div class="field {% if field.field.widget.input_type == 'textarea' or field.name == 'notes' or field.name == 'description' %}span-2{% endif %}">
+                  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="star">*</span>{% endif %}</label>
+                  {% if field.field.widget.input_type == 'textarea' %}
+                    {% if field.errors %}{{ field|add_class:"ctl is-invalid" }}{% else %}{{ field|add_class:"ctl" }}{% endif %}
+                  {% else %}
+                    {% if field.errors %}{{ field|add_class:"ctl is-invalid" }}{% else %}{{ field|add_class:"ctl" }}{% endif %}
+                  {% endif %}
+                  {% if field.help_text %}<div style="color:#64748b;font-size:11px;font-weight:700">{{ field.help_text }}</div>{% endif %}
+                  {% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}
+                </div>
+              {% endfor %}
+            </div>
+
+            <div class="foot">
+              <div class="footbar">
+                <a href="{% url 'bursor:bursor_budget_list' %}" class="btn soft">Cancel</a>
+                <button type="submit" class="btn primary">{% if object %}💾 Save Changes{% else %}➕ Save Budget{% endif %}</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="card">
+          <div class="card-h"><h3>🧠 Notes</h3></div>
+          <div class="card-b">
+            <div class="kv"><small>Purpose</small><div class="v">Budget allocation planning</div></div>
+            <div class="kv" style="margin-top:10px"><small>Scope</small><div class="v">Operations / salary / finance</div></div>
+            <div class="note" style="margin-top:10px">
+              Use clear names, keep the period accurate, and avoid deleting budgets already tied to salary slips.
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}

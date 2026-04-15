@@ -1,0 +1,71 @@
+{% extends "teachers/teacher_base.html" %}
+
+{% block title %}School Term Dates{% endblock %}
+{% block page_title %}School Term Dates{% endblock %}
+{% block page_subtitle %}
+Set closing, reopening and next-term dates once for the current session and term.
+{% endblock %}
+
+{% block page_actions %}
+<a href="{{ back_url }}" class="btn btn-outline">
+  <i class="bi bi-arrow-left me-1"></i> Back
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="app-card">
+  <div class="card-hd">
+    <div>
+      <div class="fw-bold">Current Term Dates Setup</div>
+      <div class="text-muted small">
+        {{ current_session }} • {{ current_term }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card-bd">
+    <form method="post" class="row g-3">
+      {% csrf_token %}
+
+      <div class="col-md-4">
+        <label class="form-label fw-bold">{{ form.closing_date.label }}</label>
+        {{ form.closing_date }}
+        {% for err in form.closing_date.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label fw-bold">{{ form.reopening_date.label }}</label>
+        {{ form.reopening_date }}
+        {% for err in form.reopening_date.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label fw-bold">{{ form.next_term_begins.label }}</label>
+        {{ form.next_term_begins }}
+        {% for err in form.next_term_begins.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="col-12">
+        <label class="form-label fw-bold">{{ form.note.label }}</label>
+        {{ form.note }}
+        {% for err in form.note.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+      </div>
+
+      {% if form.non_field_errors %}
+      <div class="col-12">
+        <div class="alert alert-danger mb-0">
+          {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="col-12 d-flex gap-2 flex-wrap">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-save me-1"></i> Save Dates
+        </button>
+        <a href="{{ back_url }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

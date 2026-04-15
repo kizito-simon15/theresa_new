@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Pantry • Daily Consumption{% endblock %}
+{% block extra_css %}
+<style>
+:root {
+  --bg: #f6f7fb;
+  --card: #fff;
+  --text: #0f172a;
+  --muted: #6b7280;
+  --blue: deepskyblue;
+}
+body { background: var(--bg); }
+.pill { border-radius: 9999px !important; }
+.glass {
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+.header-grad {
+  background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+  color: #fff;
+  border-radius: 18px;
+}
+.table thead th { background: var(--blue) !important; color: #000 !important; }
+.summary-red { color: #ef4444; font-weight: 800; }
+.spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 90px;
+}
+.spark div {
+  width: 3.1%;
+  min-width: 3px;
+  background: #0ea5e9;
+  border-radius: 6px 6px 0 0;
+}
+.chip {
+  border-radius: 9999px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.75rem;
+}
+.chip-proc { background: #e0f2fe; }
+.chip-raw { background: #fef3c7; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid mt-3">
+  <!-- Title & quick actions -->
+  <div class="header-grad p-3 d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-3">
+      <div style="font-size: 1.25rem">🥗</div>
+      <div>
+        <div class="fw-bold">Daily Consumption</div>
+        <div class="small" style="opacity: 0.85">Processed & Raw (unprocessable) usage</div>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-light pill" href="{% url 'dailyconsumption_create' %}">➕ Add</a>
+      <a class="btn btn-outline-light pill" href="{% url 'processed_inventory' %}">🏭 Processing</a>
+      <a class="btn btn-outline-light pill" href="{% url 'kitchen_sheet_list' %}">🍳 Kitchen</a>
+    </div>
+  </div>
+  <!-- Filters -->
+  <div class="glass p-3 mt-3">
+    <form method="get" class="row g-2 align-items-end" id="flt">
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Type</label>
+        <select name="kind" id="kind" class="form-select pill">
+          <option value="" {% if not current_kind %}selected{% endif %}>All</option>
+          <option value="processed" {% if current_kind == 'processed' %}selected{% endif %}>🏷️ Processed</option>
+          <option value="raw" {% if current_kind == 'raw' %}selected{% endif %}>🌾 Raw</option>
+        </select>
+      </div>
+      <div class="col-md-4 kind-block kind-processed">
+        <label class="form-label small text-muted">Processed Product</label>
+        <select name="product" id="prod_processed" class="form-select pill">
+          <option value="">All</option>
+          {% for p in products_proc %}
+            <option value="{{ p.id }}" {% if current_kind == 'processed' and current_product == p.id|stringformat:'s' %}selected{% endif %}>{{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 kind-block kind-raw d-none">
+        <label class="form-label small text-muted">Raw Product (unprocessable)</label>
+        <select name="product" id="prod_raw" class="form-select pill">
+          <option value="">All</option>
+          {% for s in products_raw %}
+            <option value="{{ s.id }}" {% if current_kind == 'raw' and current_product == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Start</label>
+        <input type="date" name="start" value="{{ start }}" class="form-control pill">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted">End</label>
+        <input type="date" name="end" value="{{ end }}" class="form-control pill">
+      </div>
+      <div class="col-md-2 d-grid">
+        <label class="form-label small text-muted d-none d-md-block">&nbsp;</label>
+        <button class="btn btn-light pill">Apply</button>
+      </div>
+    </form>
+  </div>
+  <div class="row g-3 mt-2">
+    <!-- Table -->
+    <div class="col-lg-8">
+      <div class="glass p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 120px">Date</th>
+                <th>Product</th>
+                <th style="width: 140px">Quantity</th>
+                <th>Remarks</th>
+                <th class="text-end" style="width: 180px">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in rows %}
+                {% with is_proc=r.processed_product_id %}
+                  <tr>
+                    <td>{{ r.date|date:"d M Y" }}</td>
+                    <td>
+                      {% if is_proc %}
+                        <span class="chip chip-proc">🏷️ Processed</span>
+                        {{ r.processed_product.name }}
+                      {% else %}
+                        <span class="chip chip-raw">🌾 Raw</span>
+                        {{ r.seasonal_product.name }}
+                      {% endif %}
+                    </td>
+                    <td>
+                      {{ r.quantity_used|floatformat:2 }}
+                      {% if is_proc %}{{ r.processed_product.unit }}{% else %}{{ r.seasonal_product.unit }}{% endif %}
+                    </td>
+                    <td class="text-muted">{{ r.remarks|truncatechars:50 }}</td>
+                    <td class="text-end">
+                      <a class="btn btn-sm btn-outline-secondary pill" href="{% url 'dailyconsumption_update' r.pk %}">✏️ Edit</a>
+                      <a class="btn btn-sm btn-outline-danger pill" href="{% url 'dailyconsumption_delete' r.pk %}">🗑️ Delete</a>
+                    </td>
+                  </tr>
+                {% endwith %}
+              {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No records.</td></tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th colspan="2">Total</th>
+                <th class="summary-red">{{ total_used|floatformat:2 }} (mixed units)</th>
+                <th colspan="2"></th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        {% if is_paginated %}
+          <div class="p-2">
+            <ul class="pagination pagination-sm mb-0">
+              {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a></li>
+              {% endif %}
+              <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+              {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+              {% endif %}
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <!-- Sparkline -->
+    <div class="col-lg-4">
+      <div class="glass p-3">
+        <div class="fw-bold mb-2">Last 30 days</div>
+        <div class="spark">
+          {% for v in chart_series %}
+            {% with h=0 %}
+              {% if spark_max > 0 %}{% widthratio v spark_max 100 as h %}{% endif %}
+              <div style="height: {{ h }}%"></div>
+            {% endwith %}
+          {% endfor %}
+        </div>
+        <div class="small text-muted mt-2">
+          {{ chart_labels.0 }} – {{ chart_labels|last }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function() {
+  const kindSel = document.getElementById('kind');
+  const bProc = document.querySelector('.kind-processed');
+  const bRaw = document.querySelector('.kind-raw');
+
+  function apply() {
+    const k = kindSel.value;
+    bProc.classList.toggle('d-none', k === 'raw');
+    bRaw.classList.toggle('d-none', k === 'processed');
+  }
+
+  kindSel.addEventListener('change', apply);
+  apply(); // Initial state
+})();
+</script>
+{% endblock %}

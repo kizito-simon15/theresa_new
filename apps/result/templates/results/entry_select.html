@@ -1,0 +1,555 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Enter Scores • Select{% endblock %}
+
+{% block extra_css %}
+  {% include "results/_ui_assets.html" %}
+
+  <style>
+    :root{
+      --ink:#0f172a; --mut:#64748b; --paper:#ffffff; --wash:#f8fafc; --brd:#e5e7eb;
+      --brand:#2563eb; --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+      --shadow:0 10px 26px rgba(15,23,42,.06);
+      --fz-xxs:.72rem; --fz-xs:.8rem; --fz-sm:.9rem; --fz-md:.96rem; --fz-lg:1.08rem;
+    }
+
+    .t-title{font-size:var(--fz-lg);font-weight:900;letter-spacing:.15px;margin:0}
+    .t-sub{font-size:var(--fz-xs);opacity:.9}
+    .t-sub b{font-weight:800}
+
+    .muted{color:var(--mut)!important}
+    .tiny{font-size:var(--fz-xxs);text-transform:uppercase;letter-spacing:.12em}
+
+    /* HERO */
+    .hero--entry{
+      background:radial-gradient(circle at 0 0,#0f172a 0,#1d2a5b 26%,#1e3a8a 50%,#2563eb 100%);
+      color:#e5e7eb;border-radius:18px;padding:12px 14px;
+      box-shadow:0 18px 45px rgba(15,23,42,.35);
+      position:relative;overflow:hidden;
+    }
+    .hero--entry::after{
+      content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;
+      background:radial-gradient(circle,#38bdf8 0,transparent 60%);
+      opacity:.22;pointer-events:none;
+    }
+    .hero-pill{
+      display:inline-flex;align-items:center;gap:.4rem;
+      padding:.22rem .65rem;border-radius:999px;font-size:var(--fz-xxs);
+      border:1px solid rgba(148,163,184,.7);background:rgba(15,23,42,.55);
+      backdrop-filter:blur(12px);
+    }
+
+    /* Quick nav chips */
+    .ios-chip{
+      display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .8rem;
+      border-radius:999px;font-weight:800;text-decoration:none;
+      background:linear-gradient(180deg,#ffffff,#f8fafc);
+      border:1px solid var(--brd);color:var(--ink);
+      box-shadow:0 6px 14px rgba(15,23,42,.09);font-size:var(--fz-sm);
+    }
+    .ios-chip i{font-size:.95rem}
+    .ios-chip:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(15,23,42,.14)}
+    .ios-chip--ghost{
+      background:rgba(15,23,42,.18);border-color:rgba(248,250,252,.6);
+      color:#e5e7eb;box-shadow:none;
+    }
+
+    /* Main card */
+    .cardx{
+      background:var(--paper);border-radius:16px;border:1px solid var(--brd);
+      box-shadow:var(--shadow);overflow:hidden;
+    }
+    .cardx .head{
+      padding:10px 14px;border-bottom:1px solid var(--brd);
+      display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;
+      background:linear-gradient(120deg,#f9fafb,#eef2ff);
+    }
+    .cardx .body{padding:12px 14px;}
+    .ttl{font-weight:900;font-size:var(--fz-md)}
+    .ttl span{font-size:1.1rem;margin-right:.25rem}
+
+    /* Summary bar */
+    .summary-bar{
+      display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+      margin-bottom:.5rem;margin-top:.25rem;
+    }
+    .chip{
+      display:inline-flex;align-items:center;gap:.35rem;
+      padding:.28rem .7rem;border-radius:999px;
+      border:1px solid var(--brd);background:var(--wash);
+      font-size:var(--fz-xs);font-weight:800;color:var(--ink);
+    }
+    .chip i{font-size:.9rem}
+    .chip--ghost{background:#fff}
+    .chip--ok{
+      border-color:#bbf7d0;background:#ecfdf3;color:#166534;
+    }
+    .chip--warn{
+      border-color:#fed7aa;background:#fff7ed;color:#9a3412;
+    }
+
+    .pill-btn{
+      display:inline-flex;align-items:center;gap:.45rem;
+      border-radius:999px;border:1px solid var(--brd);background:#fff;
+      padding:.48rem .82rem;font-size:var(--fz-sm);font-weight:800;
+      box-shadow:0 6px 16px rgba(15,23,42,.06);text-decoration:none;color:var(--ink);
+      cursor:pointer;
+    }
+    .pill-btn i{font-size:.95rem}
+    .pill-btn:hover{box-shadow:0 10px 22px rgba(15,23,42,.1);transform:translateY(-1px)}
+    .pill-mini{padding:.32rem .7rem;font-size:var(--fz-xxs)}
+    .pill-primary{
+      background:linear-gradient(135deg,#3b82f6,#2563eb);
+      color:#f9fafb;border-color:transparent;
+    }
+    .pill-primary:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}
+    .pill-success{
+      background:linear-gradient(135deg,#22c55e,#16a34a);
+      color:#f0fdf4;border-color:transparent;
+    }
+    .pill-ghost{background:#f9fafb}
+
+    /* iOS select */
+    .ios-select select{
+      width:100%;appearance:none;
+      border-radius:12px;border:1px solid var(--brd);
+      padding:.62rem .9rem;
+      background:#fff
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath fill='%2364758b' d='M4.646 6.646a.5.5 0 0 1 .708 0L8 9.293l2.646-2.647a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 0-.708'/%3E%3C/svg%3E")
+        no-repeat right .65rem center;
+      background-size:14px;
+      font-weight:700;font-size:var(--fz-sm);
+    }
+
+    /* Search chip */
+    .ios-filter{
+      display:flex;align-items:center;gap:.4rem;
+      border-radius:999px;border:1px solid var(--brd);background:#fff;
+      padding:.35rem .6rem;font-size:var(--fz-xs);
+    }
+    .ios-filter i{color:var(--mut)}
+    .ios-filter input{
+      border:0;outline:0;background:transparent;width:100%;
+      font-size:var(--fz-sm);
+    }
+
+    /* Subject grid */
+    .subject-grid{
+      display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));
+      gap:8px;border-radius:12px;border:1px solid var(--brd);
+      padding:10px;background:#fff;
+      max-height:340px;overflow:auto;
+    }
+    @media (max-width:900px){.subject-grid{grid-template-columns:repeat(2,minmax(160px,1fr))}}
+    @media (max-width:576px){.subject-grid{grid-template-columns:1fr}}
+    .subject-grid ul{list-style:none;margin:0;padding:0;display:contents}
+    .subject-grid li{display:contents}
+    .subject-grid label{
+      display:flex;align-items:center;gap:.55rem;
+      border-radius:12px;border:1px solid var(--brd);
+      padding:.55rem .7rem;background:var(--wash);
+      font-weight:700;font-size:var(--fz-sm);
+      transition:all .14s ease;
+      cursor:pointer;
+    }
+    .subject-grid input[type="checkbox"]{
+      transform:scale(1.02);
+    }
+    .subject-grid label.is-checked,
+    .subject-grid label:has(input:checked){
+      background:linear-gradient(135deg,#e0f2fe,#eef2ff);
+      border-color:#93c5fd;
+      box-shadow:0 8px 20px rgba(37,99,235,.16);
+    }
+    .subject-grid label.is-muted{
+      opacity:.35;
+      filter:grayscale(0.7);
+    }
+
+    .field-error{color:#b91c1c;font-size:var(--fz-xxs);margin-top:.2rem}
+
+    .body--sm{font-size:var(--fz-sm)}
+    hr.soft{border-top:1px dashed #e2e8f0;margin:.85rem 0}
+
+    @media (max-width:576px){
+      .hero--entry{padding:10px 11px}
+      .cardx .body{padding:10px}
+    }
+  </style>
+{% endblock %}
+
+
+{% block content %}
+<div class="container-fluid mt-2">
+  <!-- HERO -->
+  <section class="hero hero--entry mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 position-relative">
+      <div>
+        <div class="hero-pill mb-1">
+          <i class="bi bi-pencil-square"></i>
+          <span>Marks entry workspace</span>
+        </div>
+        <h2 class="t-title">✍️ Enter Scores</h2>
+        <div class="t-sub">Chagua <b>window</b>, <b>class</b> kisha <b>subjects</b> unazoingizia alama.</div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <a class="ios-chip ios-chip--ghost" href="{% url 'result:home' %}">
+          <i class="bi bi-arrow-left"></i> Back to results home
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK LINKS -->
+  <div class="d-flex flex-wrap gap-2 mb-2">
+    <a class="ios-chip" href="{% url 'result:results-index' %}">
+      <i class="bi bi-bar-chart-steps"></i> Results index
+    </a>
+    <a class="ios-chip" href="{% url 'result:window-list' %}">
+      <i class="bi bi-calendar-week"></i> Exam windows
+    </a>
+    <a class="ios-chip" href="{% url 'result:moderation-queue' %}">
+      <i class="bi bi-clipboard-check"></i> Moderation queue
+    </a>
+  </div>
+
+  <!-- MAIN CARD -->
+  <div class="cardx">
+    <div class="head">
+      <div>
+        <div class="ttl">
+          <span>🎯</span> Selection
+        </div>
+        <div class="tiny text-uppercase text-muted mt-1">
+          Window • Class • Subjects (only your assignments listed)
+        </div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="chip chip--ghost" id="summaryWin"><i class="bi bi-window-dock"></i> Window: —</span>
+        <span class="chip chip--ghost" id="summaryClass"><i class="bi bi-people"></i> Class: —</span>
+        <span class="chip chip--ghost" id="summarySubs"><i class="bi bi-book"></i> 0 subjects selected</span>
+        <button type="button" class="pill-btn pill-mini" id="toggleSelectors">
+          <i class="bi bi-sliders"></i> Change selection
+        </button>
+      </div>
+    </div>
+
+    <div class="body body--sm">
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger my-2">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <form id="selectForm" method="post" novalidate>
+        {% csrf_token %}
+
+        <!-- Info chips -->
+        <div class="summary-bar">
+          <span class="chip chip--ok">
+            🟢 Window must be <b>open</b> for entry
+          </span>
+          <span class="chip chip--ghost">
+            👩‍🏫 Unaona <b>subjects</b> ulizo-assigniwa tu ndani ya hiyo window
+          </span>
+        </div>
+
+        <!-- SELECTORS (collapsible) -->
+        <div id="selectorsRow" class="mt-2">
+          <div class="row g-2">
+            <div class="col-sm-6 col-lg-4">
+              <label class="fw-bold tiny d-block mb-1">Exam Window</label>
+              <div class="ios-select">
+                {{ form.window }}
+              </div>
+              {% if form.window.errors %}
+                <div class="field-error">{{ form.window.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-sm-6 col-lg-4">
+              <label class="fw-bold tiny d-block mb-1">Class</label>
+              <div class="ios-select">
+                {{ form.student_class }}
+              </div>
+              {% if form.student_class.errors %}
+                <div class="field-error">{{ form.student_class.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-lg-4 d-flex align-items-end">
+              <div class="ios-filter w-100">
+                <i class="bi bi-search"></i>
+                <input id="subjQ" type="search" inputmode="search" placeholder="Filter subjects…" autocomplete="off">
+                <span class="chip chip--ghost tiny" id="subjShown">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="soft">
+
+        <!-- SUBJECTS GRID -->
+        <div class="mt-1">
+          <label class="fw-bold tiny d-block mb-1">
+            Subjects
+            <span class="muted">(tick one or more)</span>
+          </label>
+          <div class="subject-grid" id="subjGrid">
+            {{ form.subjects }}
+          </div>
+          {% if form.subjects.errors %}
+            <div class="field-error">{{ form.subjects.errors|join:", " }}</div>
+          {% endif %}
+
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            <button type="button" class="pill-btn pill-success pill-mini" id="selShown">
+              <i class="bi bi-check2-square"></i> Select shown
+            </button>
+            <button type="button" class="pill-btn pill-mini pill-ghost" id="selAll">
+              <i class="bi bi-check2-all"></i> Select all
+            </button>
+            <button type="button" class="pill-btn pill-mini pill-ghost" id="clrAll">
+              <i class="bi bi-x-square"></i> Clear
+            </button>
+            <span class="chip chip--ghost tiny" id="selCountChip">0 selected</span>
+          </div>
+        </div>
+
+        <hr class="soft">
+
+        <div class="d-flex flex-wrap gap-2 tiny muted">
+          <span class="chip chip--ghost">
+            Tip: tumia search kupunguza list ndefu za masomo.
+          </span>
+          <span class="chip chip--ghost">
+            Scope: window + darasa + assignments zako pekee.
+          </span>
+        </div>
+
+        <div class="mt-3">
+          <button id="submitBtn" type="submit" class="pill-btn pill-primary">
+            Continue <i class="bi bi-arrow-right-circle"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(function(){
+  const grid      = document.getElementById('subjGrid');
+  const getBoxes  = () => grid ? [...grid.querySelectorAll('input[type="checkbox"][name="subjects"]')] : [];
+
+  const selAll    = document.getElementById('selAll');
+  const selShown  = document.getElementById('selShown');
+  const clrAll    = document.getElementById('clrAll');
+  const selChip   = document.getElementById('selCountChip');
+  const q         = document.getElementById('subjQ');
+  const shown     = document.getElementById('subjShown');
+  const submit    = document.getElementById('submitBtn');
+
+  const winSel    = document.getElementById('id_window');
+  const clsSel    = document.getElementById('id_student_class');
+
+  const summaryWin  = document.getElementById('summaryWin');
+  const summaryClass= document.getElementById('summaryClass');
+  const summarySubs = document.getElementById('summarySubs');
+
+  const toggler   = document.getElementById('toggleSelectors');
+  const selects   = document.getElementById('selectorsRow');
+
+  const subjectsUrl = "{% url 'result:subjects-for-class' %}";
+
+  let allowedSubjectIds = null; // null = show everything (no scope yet)
+
+  function syncLabels(){
+    grid?.querySelectorAll('label').forEach(l => {
+      const cb = l.querySelector('input[type="checkbox"]');
+      if (!cb) return;
+      l.classList.toggle('is-checked', cb.checked);
+    });
+  }
+
+  function updateSummary(){
+    if (winSel && summaryWin) {
+      const txt = winSel.value
+        ? winSel.options[winSel.selectedIndex]?.text || 'Window: —'
+        : 'Window: —';
+      summaryWin.innerHTML = '<i class="bi bi-window-dock"></i> ' + txt;
+    }
+    if (clsSel && summaryClass) {
+      const txt = clsSel.value
+        ? clsSel.options[clsSel.selectedIndex]?.text || 'Class: —'
+        : 'Class: —';
+      summaryClass.innerHTML = '<i class="bi bi-people"></i> ' + txt;
+    }
+  }
+
+  function count(){
+    const c = getBoxes().filter(b => b.checked).length;
+    if (selChip)   selChip.textContent = c + ' selected';
+    if (summarySubs) summarySubs.innerHTML = '<i class="bi bi-book"></i> ' + c + ' subject' + (c === 1 ? '' : 's') + ' selected';
+    validate();
+    syncLabels();
+  }
+
+  function filter(){
+    const t = (q?.value || '').toLowerCase();
+    let showCount = 0;
+
+    grid?.querySelectorAll('label').forEach(l => {
+      const cb = l.querySelector('input[type="checkbox"]');
+      if (!cb) return;
+
+      const sid = String(cb.value || '');
+      let ok = true;
+
+      // 1) scope (window + class)
+      if (allowedSubjectIds && !allowedSubjectIds.has(sid)) {
+        ok = false;
+      }
+
+      // 2) search text
+      if (ok && t) {
+        ok = (l.textContent || '').toLowerCase().includes(t);
+      }
+
+      l.style.display = ok ? '' : 'none';
+      if (ok) showCount++;
+    });
+
+    if (shown) {
+      if (!winSel?.value || !clsSel?.value) {
+        shown.textContent = (showCount || 0) + ' shown';
+      } else {
+        shown.textContent = (showCount || 0) + ' in scope';
+      }
+    }
+  }
+
+  function validate(){
+    const ok = !!(
+      winSel?.value &&
+      clsSel?.value &&
+      getBoxes().some(b => b.checked)
+    );
+    if (submit) submit.disabled = !ok;
+  }
+
+  async function refreshSubjectsForSelection(){
+    if (!winSel?.value || !clsSel?.value) {
+      allowedSubjectIds = null;
+      filter();
+      count();
+      validate();
+      return;
+    }
+
+    const params = new URLSearchParams({
+      window_id: String(winSel.value),
+      class_id: String(clsSel.value),
+    });
+
+    try {
+      if (shown) shown.textContent = 'Loading…';
+
+      const resp = await fetch(subjectsUrl + "?" + params.toString(), {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      });
+      if (!resp.ok) throw new Error('Bad response');
+
+      const data    = await resp.json();
+      const results = data.results || [];
+      const ids     = results.map(r => String(r.id));
+
+      allowedSubjectIds = new Set(ids);
+
+      // Uncheck any subject that is now out of scope
+      getBoxes().forEach(cb => {
+        const sid = String(cb.value || '');
+        const keep = !allowedSubjectIds || allowedSubjectIds.has(sid);
+        if (!keep) {
+          cb.checked = false;
+        }
+      });
+
+      filter();
+      count();
+      validate();
+    } catch (err) {
+      console.error('Failed to load scoped subjects', err);
+      allowedSubjectIds = null;
+      filter();
+      count();
+      validate();
+    }
+  }
+
+  // Toggle selectors visibility (just collapse/expand UI)
+  toggler?.addEventListener('click', () => {
+    const hidden = selects.hasAttribute('hidden');
+    if (hidden) selects.removeAttribute('hidden');
+    else        selects.setAttribute('hidden','');
+  });
+
+  // Bulk actions
+  selAll?.addEventListener('click', () => {
+    // Select all currently allowed (we respect scope + search visually)
+    grid?.querySelectorAll('label').forEach(l => {
+      const cb = l.querySelector('input[type="checkbox"]');
+      if (!cb) return;
+      if (l.style.display === 'none') return;
+      cb.checked = true;
+    });
+    count();
+  });
+
+  selShown?.addEventListener('click', () => {
+    grid?.querySelectorAll('label').forEach(l => {
+      if (l.style.display === 'none') return;
+      const cb = l.querySelector('input[type="checkbox"]');
+      if (cb) cb.checked = true;
+    });
+    count();
+  });
+
+  clrAll?.addEventListener('click', () => {
+    getBoxes().forEach(b => b.checked = false);
+    count();
+  });
+
+  grid?.addEventListener('change', e => {
+    if (e.target.type === 'checkbox') count();
+  });
+
+  q?.addEventListener('input', () => {
+    filter();
+    count();
+  });
+
+  winSel?.addEventListener('change', () => {
+    updateSummary();
+    validate();
+    refreshSubjectsForSelection();
+  });
+
+  clsSel?.addEventListener('change', () => {
+    updateSummary();
+    validate();
+    refreshSubjectsForSelection();
+  });
+
+  // INIT
+  updateSummary();
+  filter();
+  count();
+  validate();
+  // If window/class already preselected (e.g. redirect), scope immediately:
+  refreshSubjectsForSelection();
+})();
+</script>
+{% endblock %}

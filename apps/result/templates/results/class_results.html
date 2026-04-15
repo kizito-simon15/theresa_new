@@ -1,0 +1,835 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Student Result • {{ student_name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+  .srd-shell{
+    --srd-text:#0f172a;
+    --srd-muted:#64748b;
+    --srd-line:#e2e8f0;
+    --srd-soft:#f8fafc;
+    --srd-soft-blue:#eef2ff;
+    --srd-soft-green:#ecfdf5;
+    --srd-soft-orange:#fff7ed;
+    --srd-soft-red:#fef2f2;
+    --srd-blue:#1d4ed8;
+    --srd-indigo:#4338ca;
+    --srd-green:#15803d;
+    --srd-orange:#c2410c;
+    --srd-red:#b91c1c;
+    --srd-shadow:0 12px 28px rgba(15,23,42,.06);
+    --srd-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--srd-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .srd-shell{
+    --srd-text:#e5e7eb;
+    --srd-muted:#94a3b8;
+    --srd-line:rgba(255,255,255,.10);
+    --srd-soft:#111827;
+    --srd-soft-blue:#172036;
+    --srd-soft-green:#0f1f17;
+    --srd-soft-orange:#26180f;
+    --srd-soft-red:#261313;
+    --srd-shadow:0 16px 34px rgba(0,0,0,.28);
+    --srd-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .srd-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--srd-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.25), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+    color:#fff;
+    padding:16px 18px;
+    margin-bottom:12px;
+  }
+
+  .srd-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .srd-hero-title{
+    font-size:22px;
+    font-weight:800;
+    line-height:1.1;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .srd-hero-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .srd-hero-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .srd-hero-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    font-size:10px;
+    font-weight:800;
+    border-radius:999px;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(8px);
+  }
+
+  .srd-hero-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .srd-hero-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.5rem .85rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.4rem;
+    text-decoration:none;
+  }
+
+  .srd-hero-btn-soft{
+    color:#eff6ff !important;
+    border:1px solid rgba(255,255,255,.22) !important;
+    background:rgba(255,255,255,.08) !important;
+  }
+
+  .srd-hero-btn-green{
+    color:#fff !important;
+    border:none !important;
+    background:linear-gradient(135deg,#22c55e,#16a34a) !important;
+  }
+
+  .srd-grid-4{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+    margin-bottom:12px;
+  }
+
+  .srd-grid-3{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+    margin-bottom:12px;
+  }
+
+  .srd-stat{
+    border:1px solid var(--srd-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--srd-shadow);
+    padding:14px;
+  }
+
+  html[data-theme="dark"] .srd-stat{
+    background:#0f172a;
+  }
+
+  .srd-stat-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--srd-muted);
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    margin-bottom:6px;
+  }
+
+  .srd-stat-value{
+    font-size:22px;
+    font-weight:900;
+    line-height:1.1;
+    color:var(--srd-text);
+  }
+
+  .srd-stat-sub{
+    font-size:11px;
+    color:var(--srd-muted);
+    font-weight:700;
+    margin-top:4px;
+  }
+
+  .srd-card{
+    border:1px solid var(--srd-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--srd-shadow);
+    overflow:hidden;
+    margin-bottom:12px;
+  }
+
+  html[data-theme="dark"] .srd-card{
+    background:#0f172a;
+  }
+
+  .srd-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:11px 14px;
+    border-bottom:1px solid var(--srd-line);
+    background:var(--srd-soft);
+  }
+
+  .srd-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--srd-text);
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .srd-card-head span{
+    font-size:10px;
+    color:var(--srd-muted);
+    font-weight:700;
+  }
+
+  .srd-card-body{
+    padding:12px;
+  }
+
+  .srd-meta-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .srd-meta-box{
+    border:1px solid var(--srd-line);
+    background:var(--srd-soft);
+    padding:12px;
+    border-radius:12px;
+    min-height:74px;
+  }
+
+  .srd-meta-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--srd-muted);
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    margin-bottom:4px;
+  }
+
+  .srd-meta-value{
+    font-size:15px;
+    font-weight:800;
+    color:var(--srd-text);
+    line-height:1.2;
+  }
+
+  .srd-toolbar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:10px;
+    align-items:end;
+    margin-bottom:12px;
+  }
+
+  .srd-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--srd-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .srd-input-wrap{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid var(--srd-line);
+    background:#fff;
+    border-radius:12px;
+    min-height:42px;
+    padding:0 12px;
+  }
+
+  html[data-theme="dark"] .srd-input-wrap{
+    background:#111827;
+  }
+
+  .srd-input-wrap input,
+  .srd-toolbar select{
+    border:none !important;
+    outline:none !important;
+    box-shadow:none !important;
+    background:transparent !important;
+    color:var(--srd-text) !important;
+    width:100%;
+    min-height:40px;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .srd-toolbar select{
+    border:1px solid var(--srd-line) !important;
+    background:#fff !important;
+    border-radius:12px !important;
+    padding:.55rem .8rem !important;
+    min-height:42px !important;
+  }
+
+  html[data-theme="dark"] .srd-toolbar select{
+    background:#111827 !important;
+  }
+
+  .srd-table-wrap{
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .srd-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+  }
+
+  .srd-table thead th{
+    border-bottom:1px solid var(--srd-line);
+    border-right:1px solid var(--srd-line);
+    padding:8px 8px;
+    font-weight:800;
+    text-transform:uppercase;
+    font-size:10px;
+    white-space:nowrap;
+  }
+
+  .srd-table thead tr:first-child th{
+    background:linear-gradient(90deg,#1d4ed8 0,#22c55e 50%,#06b6d4 100%);
+    color:#f9fafb;
+    border-bottom-color:#1e40af;
+  }
+
+  .srd-table thead th:last-child,
+  .srd-table tbody td:last-child{
+    border-right:none;
+  }
+
+  .srd-table tbody td{
+    border-bottom:1px solid var(--srd-line);
+    border-right:1px solid var(--srd-line);
+    padding:9px 8px;
+    vertical-align:middle;
+    background:#fff;
+    color:var(--srd-text);
+  }
+
+  html[data-theme="dark"] .srd-table tbody td{
+    background:#0f172a;
+  }
+
+  .srd-table tbody tr:nth-child(even) td{
+    background:#f9fafb;
+  }
+
+  html[data-theme="dark"] .srd-table tbody tr:nth-child(even) td{
+    background:#111827;
+  }
+
+  .srd-table tbody tr:hover td{
+    background:#eef2ff;
+  }
+
+  html[data-theme="dark"] .srd-table tbody tr:hover td{
+    background:#172036;
+  }
+
+  .srd-grade-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:34px;
+    padding:3px 8px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid transparent;
+  }
+
+  .srd-grade-a{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .srd-grade-b{
+    color:#1d4ed8;
+    background:#dbeafe;
+    border-color:#bfdbfe;
+  }
+
+  .srd-grade-c{
+    color:#a16207;
+    background:#fef3c7;
+    border-color:#fde68a;
+  }
+
+  .srd-grade-d{
+    color:#92400e;
+    background:#ffedd5;
+    border-color:#fdba74;
+  }
+
+  .srd-grade-e,
+  .srd-grade-f{
+    color:#b91c1c;
+    background:#fee2e2;
+    border-color:#fecaca;
+  }
+
+  .srd-status-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:3px 8px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid transparent;
+  }
+
+  .srd-status-good{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .srd-status-mid{
+    color:#92400e;
+    background:#ffedd5;
+    border-color:#fdba74;
+  }
+
+  .srd-status-bad{
+    color:#b91c1c;
+    background:#fee2e2;
+    border-color:#fecaca;
+  }
+
+  .srd-rank-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .srd-rank-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 12px;
+    border:1px solid var(--srd-line);
+    border-radius:12px;
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .srd-rank-item{
+    background:#111827;
+  }
+
+  .srd-rank-item.active{
+    border-color:#93c5fd;
+    background:#eff6ff;
+    box-shadow:0 0 0 1px rgba(59,130,246,.12) inset;
+  }
+
+  html[data-theme="dark"] .srd-rank-item.active{
+    background:#172036;
+  }
+
+  .srd-rank-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+
+  .srd-rank-pos{
+    width:34px;
+    height:34px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    font-size:12px;
+    font-weight:800;
+    background:var(--srd-soft-blue);
+    color:var(--srd-blue);
+    flex:0 0 auto;
+  }
+
+  .srd-rank-name{
+    font-weight:800;
+    color:var(--srd-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .srd-rank-sub{
+    font-size:11px;
+    color:var(--srd-muted);
+    font-weight:700;
+  }
+
+  .srd-rank-score{
+    font-weight:800;
+    color:var(--srd-text);
+    font-variant-numeric:tabular-nums;
+  }
+
+  @media (max-width: 1200px){
+    .srd-grid-4,
+    .srd-meta-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 900px){
+    .srd-grid-3{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 768px){
+    .srd-toolbar{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 576px){
+    .srd-grid-4,
+    .srd-grid-3,
+    .srd-meta-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media print{
+    .srd-hero-actions,
+    #btnPrint,
+    .srd-toolbar,
+    .srd-card-head span{
+      display:none !important;
+    }
+
+    .srd-card,
+    .srd-hero,
+    .srd-stat{
+      box-shadow:none !important;
+    }
+
+    body{
+      background:#fff !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 srd-shell">
+
+  <section class="srd-hero">
+    <div class="srd-hero-row">
+      <div>
+        <h1 class="srd-hero-title">
+          <i class="bi bi-person-vcard me-1"></i> STUDENT RESULT DETAIL
+        </h1>
+        <p class="srd-hero-sub">
+          {{ student_name }}
+          {% if student_class %} • {{ student_class.name }}{% endif %}
+          • {{ window.session }} • {{ window.term }} • {{ window.exam_type }}
+        </p>
+
+        <div class="srd-hero-chip-row">
+          <span class="srd-hero-chip">
+            <i class="bi bi-trophy"></i>
+            Position:
+            <strong>{% if summary.position %}{{ summary.position }}{% else %}—{% endif %}/{{ summary.class_size|default:0 }}</strong>
+          </span>
+          <span class="srd-hero-chip">
+            <i class="bi bi-speedometer2"></i>
+            Average: <strong>{{ summary.average|default:0|floatformat:1 }}</strong>
+          </span>
+          <span class="srd-hero-chip">
+            <i class="bi bi-calculator"></i>
+            Total: <strong>{{ summary.total_score|default:0|floatformat:1 }}</strong>
+          </span>
+          <span class="srd-hero-chip">
+            <i class="bi bi-stars"></i>
+            Grade: <strong>{{ summary.letter|default:"—" }}</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="srd-hero-actions">
+        <a class="btn srd-hero-btn srd-hero-btn-soft" href="{% url 'result:home' %}">
+          <i class="bi bi-house"></i> Dashboard
+        </a>
+
+        <a class="btn srd-hero-btn srd-hero-btn-soft" href="{{ back_url }}">
+          <i class="bi bi-arrow-left"></i> Class Results
+        </a>
+
+        <button class="btn srd-hero-btn srd-hero-btn-green" id="btnPrint" type="button">
+          <i class="bi bi-printer"></i> Print
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="srd-grid-4">
+    <div class="srd-stat">
+      <div class="srd-stat-label">Average</div>
+      <div class="srd-stat-value">{{ summary.average|default:0|floatformat:1 }}</div>
+      <div class="srd-stat-sub">Overall average</div>
+    </div>
+
+    <div class="srd-stat">
+      <div class="srd-stat-label">Total Score</div>
+      <div class="srd-stat-value">{{ summary.total_score|default:0|floatformat:1 }}</div>
+      <div class="srd-stat-sub">{{ summary.subject_count|default:0 }} subjects counted</div>
+    </div>
+
+    <div class="srd-stat">
+      <div class="srd-stat-label">Position</div>
+      <div class="srd-stat-value">
+        {% if summary.position %}{{ summary.position }}{% else %}—{% endif %}
+      </div>
+      <div class="srd-stat-sub">Out of {{ summary.class_size|default:0 }} students</div>
+    </div>
+
+    <div class="srd-stat">
+      <div class="srd-stat-label">Final Grade</div>
+      <div class="srd-stat-value">{{ summary.letter|default:"—" }}</div>
+      <div class="srd-stat-sub">{{ summary.remark|default:"—" }}</div>
+    </div>
+  </div>
+
+  <div class="srd-grid-3">
+    <div class="srd-stat">
+      <div class="srd-stat-label">Total Points</div>
+      <div class="srd-stat-value">{{ summary.total_points|default:0|floatformat:1 }}</div>
+      <div class="srd-stat-sub">Grade points total</div>
+    </div>
+
+    <div class="srd-stat">
+      <div class="srd-stat-label">Passed Subjects</div>
+      <div class="srd-stat-value">{{ summary.passed_count|default:0 }}</div>
+      <div class="srd-stat-sub">Subjects passed</div>
+    </div>
+
+    <div class="srd-stat">
+      <div class="srd-stat-label">Failed Subjects</div>
+      <div class="srd-stat-value">{{ summary.failed_count|default:0 }}</div>
+      <div class="srd-stat-sub">Subjects not passed</div>
+    </div>
+  </div>
+
+  <section class="srd-card">
+    <div class="srd-card-head">
+      <h3><i class="bi bi-info-circle"></i> Student Summary</h3>
+      <span>Basic published result information</span>
+    </div>
+    <div class="srd-card-body">
+      <div class="srd-meta-grid">
+        <div class="srd-meta-box">
+          <div class="srd-meta-label">Student</div>
+          <div class="srd-meta-value">{{ student_name }}</div>
+        </div>
+        <div class="srd-meta-box">
+          <div class="srd-meta-label">Class</div>
+          <div class="srd-meta-value">{% if student_class %}{{ student_class.name }}{% else %}—{% endif %}</div>
+        </div>
+        <div class="srd-meta-box">
+          <div class="srd-meta-label">Class Teacher</div>
+          <div class="srd-meta-value">{% if class_teacher %}{{ class_teacher }}{% else %}—{% endif %}</div>
+        </div>
+        <div class="srd-meta-box">
+          <div class="srd-meta-label">Remark</div>
+          <div class="srd-meta-value">{{ summary.remark|default:"—" }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="srd-card">
+    <div class="srd-card-head">
+      <h3><i class="bi bi-table"></i> Subject Results</h3>
+      <span>Subjects and marks for this student</span>
+    </div>
+
+    <div class="srd-card-body">
+      <div class="srd-toolbar">
+        <div>
+          <label class="srd-label">Search subject</label>
+          <div class="srd-input-wrap">
+            <i class="bi bi-search"></i>
+            <input id="qSubject" type="text" placeholder="Search subject name...">
+          </div>
+        </div>
+
+        <div>
+          <label class="srd-label">Filter grade</label>
+          <select id="gradeFilter">
+            <option value="">Any grade</option>
+            <option value="A">Grade A</option>
+            <option value="B">Grade B</option>
+            <option value="C">Grade C</option>
+            <option value="D">Grade D</option>
+            <option value="E">Grade E</option>
+            <option value="F">Grade F</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="srd-table-wrap">
+        <table class="srd-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">#</th>
+              <th>Subject</th>
+              <th style="width:110px;">Score</th>
+              <th style="width:110px;">Grade</th>
+              <th style="width:110px;">Points</th>
+              <th style="width:140px;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="subjectTbody">
+            {% for row in subject_rows %}
+            <tr data-name="{{ row.subject.name }}" data-grade="{{ row.letter }}">
+              <td>{{ forloop.counter }}</td>
+              <td><strong>{{ row.subject.name }}</strong></td>
+              <td>{{ row.score|default:0|floatformat:1 }}</td>
+              <td>
+                <span class="srd-grade-badge srd-grade-{{ row.letter|default:'x'|lower }}">
+                  {{ row.letter|default:"—" }}
+                </span>
+              </td>
+              <td>{{ row.points|default:0|floatformat:1 }}</td>
+              <td>
+                {% if row.letter == 'A' or row.letter == 'B' %}
+                  <span class="srd-status-badge srd-status-good">{{ row.status|default:"Good" }}</span>
+                {% elif row.letter == 'C' or row.letter == 'D' %}
+                  <span class="srd-status-badge srd-status-mid">{{ row.status|default:"Average" }}</span>
+                {% elif row.letter == 'E' or row.letter == 'F' %}
+                  <span class="srd-status-badge srd-status-bad">{{ row.status|default:"Fail" }}</span>
+                {% else %}
+                  <span class="srd-status-badge srd-status-bad">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">
+                Hakuna published subject results kwa mwanafunzi huyu.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="srd-card">
+    <div class="srd-card-head">
+      <h3><i class="bi bi-trophy"></i> Top 5 in Class</h3>
+      <span>Current student is highlighted</span>
+    </div>
+
+    <div class="srd-card-body">
+      {% if top_students %}
+      <div class="srd-rank-list">
+        {% for item in top_students %}
+        <div class="srd-rank-item {% if item.is_current %}active{% endif %}">
+          <div class="srd-rank-left">
+            <div class="srd-rank-pos">{{ item.position }}</div>
+            <div style="min-width:0;">
+              <div class="srd-rank-name">{{ item.name }}</div>
+              <div class="srd-rank-sub">
+                {% if item.is_current %}
+                  Current student
+                {% else %}
+                  Class ranking
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="srd-rank-score">{{ item.average|floatformat:1 }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-muted">No class leaderboard available.</div>
+      {% endif %}
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const btnPrint = document.getElementById('btnPrint');
+  if (btnPrint) {
+    btnPrint.addEventListener('click', () => window.print());
+  }
+
+  const q = document.getElementById('qSubject');
+  const grade = document.getElementById('gradeFilter');
+  const tbody = document.getElementById('subjectTbody');
+
+  function applySubjectFilter(){
+    if (!tbody) return;
+    const term = (q?.value || '').toLowerCase().trim();
+    const g = (grade?.value || '').toUpperCase();
+    const rows = [...tbody.querySelectorAll('tr')];
+
+    rows.forEach(r => {
+      const name = (r.dataset.name || '').toLowerCase();
+      const rowGrade = (r.dataset.grade || '').toUpperCase();
+      const okName = !term || name.includes(term);
+      const okGrade = !g || rowGrade === g;
+      r.style.display = (okName && okGrade) ? '' : 'none';
+    });
+  }
+
+  q?.addEventListener('input', applySubjectFilter);
+  grade?.addEventListener('change', applySubjectFilter);
+  applySubjectFilter();
+});
+</script>
+{% endblock %}

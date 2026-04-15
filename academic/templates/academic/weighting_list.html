@@ -1,0 +1,835 @@
+{% extends "academic/base.html" %}
+{% load humanize %}
+{% block title %}Weighting Schemes{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .wsl-shell{
+    --wsl-text:#0f172a;
+    --wsl-muted:#64748b;
+    --wsl-line:#e2e8f0;
+    --wsl-soft:#f8fafc;
+    --wsl-soft-blue:#eef2ff;
+    --wsl-soft-green:#ecfdf5;
+    --wsl-soft-orange:#fff7ed;
+    --wsl-soft-red:#fef2f2;
+    --wsl-blue:#1d4ed8;
+    --wsl-indigo:#4338ca;
+    --wsl-cyan:#0891b2;
+    --wsl-green:#15803d;
+    --wsl-orange:#c2410c;
+    --wsl-red:#b91c1c;
+    --wsl-shadow:0 12px 28px rgba(15,23,42,.06);
+    --wsl-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--wsl-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .wsl-shell{
+    --wsl-text:#e5e7eb;
+    --wsl-muted:#94a3b8;
+    --wsl-line:rgba(255,255,255,.10);
+    --wsl-soft:#111827;
+    --wsl-soft-blue:#172036;
+    --wsl-soft-green:#0f1f17;
+    --wsl-soft-orange:#26180f;
+    --wsl-soft-red:#261313;
+    --wsl-shadow:0 16px 34px rgba(0,0,0,.28);
+    --wsl-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .wsl-btn{
+    border-radius:999px !important;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+  }
+
+  .wsl-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--wsl-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+    color:#fff;
+    padding:16px 18px;
+    margin-bottom:10px;
+  }
+
+  .wsl-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .wsl-hero-title{
+    font-size:22px;
+    font-weight:800;
+    line-height:1.1;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .wsl-hero-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .wsl-hero-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .wsl-hero-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    font-size:10px;
+    font-weight:800;
+    border-radius:999px;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(8px);
+  }
+
+  .wsl-hero-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .wsl-hero-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.5rem .85rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.4rem;
+  }
+
+  .wsl-hero-btn-soft{
+    color:#eff6ff !important;
+    border:1px solid rgba(255,255,255,.22) !important;
+    background:rgba(255,255,255,.08) !important;
+  }
+
+  .wsl-hero-btn-blue{
+    color:#fff !important;
+    border:none !important;
+    background:linear-gradient(135deg,#2563eb,#3b82f6) !important;
+  }
+
+  .wsl-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .wsl-summary-box{
+    border:1px solid var(--wsl-line);
+    background:var(--wsl-soft);
+    padding:10px 12px;
+    border-radius:12px;
+    min-height:72px;
+    box-shadow:var(--wsl-shadow);
+  }
+
+  .wsl-summary-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--wsl-muted);
+    text-transform:uppercase;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .wsl-summary-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--wsl-text);
+    line-height:1.15;
+  }
+
+  .wsl-card{
+    border:1px solid var(--wsl-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--wsl-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .wsl-card{
+    background:#0f172a;
+  }
+
+  .wsl-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:11px 14px;
+    border-bottom:1px solid var(--wsl-line);
+    background:var(--wsl-soft);
+  }
+
+  .wsl-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--wsl-text);
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .wsl-card-head span{
+    font-size:10px;
+    color:var(--wsl-muted);
+    font-weight:700;
+  }
+
+  .wsl-card-body{
+    padding:12px;
+  }
+
+  .wsl-filter-grid{
+    display:grid;
+    grid-template-columns:minmax(240px,1fr) 180px 180px 180px auto auto;
+    gap:10px;
+    align-items:end;
+  }
+
+  .wsl-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--wsl-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .wsl-field input,
+  .wsl-field select{
+    width:100%;
+    border:1px solid var(--wsl-line) !important;
+    background:#fff !important;
+    color:var(--wsl-text) !important;
+    border-radius:12px !important;
+    min-height:42px !important;
+    padding:.55rem .8rem !important;
+    box-shadow:none !important;
+    outline:none !important;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  html[data-theme="dark"] .wsl-field input,
+  html[data-theme="dark"] .wsl-field select{
+    background:#111827 !important;
+  }
+
+  .wsl-toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    border:1px solid var(--wsl-line);
+    border-radius:999px;
+    background:var(--wsl-soft);
+    padding:4px;
+  }
+
+  .wsl-toggle button{
+    border:none;
+    background:transparent;
+    color:var(--wsl-text);
+    font-size:11px;
+    font-weight:800;
+    padding:7px 12px;
+    border-radius:999px;
+    cursor:pointer;
+  }
+
+  .wsl-toggle button.active{
+    background:#fff;
+    box-shadow:var(--wsl-shadow);
+  }
+
+  html[data-theme="dark"] .wsl-toggle button.active{
+    background:#111827;
+  }
+
+  .wsl-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .wsl-item{
+    border:1px solid var(--wsl-line);
+    border-radius:16px;
+    background:#fff;
+    box-shadow:var(--wsl-shadow);
+    padding:12px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  html[data-theme="dark"] .wsl-item{
+    background:#111827;
+  }
+
+  .wsl-item-head{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:flex-start;
+  }
+
+  .wsl-name{
+    font-size:16px;
+    font-weight:800;
+    color:var(--wsl-text);
+    line-height:1.2;
+    margin-bottom:3px;
+  }
+
+  .wsl-sub{
+    font-size:12px;
+    color:var(--wsl-muted);
+    font-weight:700;
+  }
+
+  .wsl-ring{
+    --pct:0;
+    --ring-color:#10b981;
+    width:62px;
+    height:62px;
+    border-radius:999px;
+    display:grid;
+    place-items:center;
+    font-weight:900;
+    font-size:.88rem;
+    background:
+      radial-gradient(farthest-side,#fff 79%,transparent 80% 100%),
+      conic-gradient(var(--ring-color) calc(var(--pct)*1%), #e5e7eb 0);
+    border:1px solid var(--wsl-line);
+    flex:0 0 auto;
+  }
+
+  html[data-theme="dark"] .wsl-ring{
+    background:
+      radial-gradient(farthest-side,#111827 79%,transparent 80% 100%),
+      conic-gradient(var(--ring-color) calc(var(--pct)*1%), rgba(255,255,255,.12) 0);
+  }
+
+  .wsl-ring.warn{ --ring-color:#f59e0b; }
+  .wsl-ring.bad{ --ring-color:#ef4444; }
+
+  .wsl-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+
+  .wsl-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 9px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:800;
+    border:1px solid var(--wsl-line);
+    background:var(--wsl-soft);
+    color:var(--wsl-text);
+  }
+
+  .wsl-chip-active{
+    background:var(--wsl-soft-green);
+    border-color:#bbf7d0;
+    color:var(--wsl-green);
+  }
+
+  .wsl-chip-inactive{
+    background:var(--wsl-soft-red);
+    border-color:#fecaca;
+    color:var(--wsl-red);
+  }
+
+  .wsl-chip-class{
+    background:var(--wsl-soft-blue);
+    border-color:#bfdbfe;
+    color:var(--wsl-blue);
+  }
+
+  .wsl-chip-part{
+    background:var(--wsl-soft-orange);
+    border-color:#fed7aa;
+    color:var(--wsl-orange);
+  }
+
+  .wsl-item-note{
+    font-size:11px;
+    font-weight:700;
+    color:var(--wsl-muted);
+  }
+
+  .wsl-item-note.warn{
+    color:var(--wsl-orange);
+  }
+
+  .wsl-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .wsl-table-wrap{
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .wsl-table{
+    width:100%;
+    min-width:860px;
+    border-collapse:separate;
+    border-spacing:0 8px;
+  }
+
+  .wsl-table thead th{
+    font-size:.74rem;
+    color:#475569;
+    font-weight:800;
+    padding:0 .4rem 6px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+  }
+
+  .wsl-table tbody tr{
+    background:#f8fafc;
+  }
+
+  .wsl-table td{
+    padding:10px 12px;
+    border-top:1px solid var(--wsl-line);
+    border-bottom:1px solid var(--wsl-line);
+    vertical-align:middle;
+    background:#fff;
+    color:var(--wsl-text);
+  }
+
+  html[data-theme="dark"] .wsl-table td{
+    background:#111827;
+  }
+
+  .wsl-table td:first-child{
+    border-left:1px solid var(--wsl-line);
+    border-top-left-radius:12px;
+    border-bottom-left-radius:12px;
+  }
+
+  .wsl-table td:last-child{
+    border-right:1px solid var(--wsl-line);
+    border-top-right-radius:12px;
+    border-bottom-right-radius:12px;
+  }
+
+  .wsl-empty{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px;
+    border:1px dashed var(--wsl-line);
+    border-radius:12px;
+    color:var(--wsl-muted);
+    background:var(--wsl-soft);
+  }
+
+  .wsl-fab{
+    position:fixed;
+    right:18px;
+    bottom:18px;
+    width:54px;
+    height:54px;
+    display:grid;
+    place-items:center;
+    border-radius:999px;
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+    color:#fff;
+    box-shadow:var(--wsl-shadow-lg);
+    text-decoration:none;
+  }
+
+  @media (max-width: 1200px){
+    .wsl-summary-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .wsl-filter-grid{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 900px){
+    .wsl-grid{
+      grid-template-columns:1fr;
+    }
+
+    .wsl-filter-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 640px){
+    .wsl-summary-grid,
+    .wsl-filter-grid{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 wsl-shell">
+
+  <section class="wsl-hero">
+    <div class="wsl-hero-row">
+      <div>
+        <h1 class="wsl-hero-title">
+          <i class="bi bi-sliders me-1"></i> WEIGHTING SCHEMES
+        </h1>
+        <p class="wsl-hero-sub">
+          Browse, filter and manage weighting schemes. Each scheme should total exactly 100%.
+        </p>
+
+        <div class="wsl-hero-chip-row">
+          <span class="wsl-hero-chip"><i class="bi bi-diagram-3"></i> Component-based</span>
+          <span class="wsl-hero-chip"><i class="bi bi-calculator"></i> 100% required</span>
+          <span class="wsl-hero-chip"><i class="bi bi-mortarboard"></i> Class-aware</span>
+        </div>
+      </div>
+
+      <div class="wsl-hero-actions">
+        <a class="btn wsl-hero-btn wsl-hero-btn-soft" href="{% url 'academic:dashboard' %}">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+        <a class="btn wsl-hero-btn wsl-hero-btn-blue" href="{% url 'academic:weighting-create' %}">
+          <i class="bi bi-plus-circle"></i> New scheme
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wsl-summary-grid">
+    <div class="wsl-summary-box">
+      <div class="wsl-summary-label">Total Schemes</div>
+      <div class="wsl-summary-value">{{ total_count }}</div>
+    </div>
+    <div class="wsl-summary-box">
+      <div class="wsl-summary-label">Active</div>
+      <div class="wsl-summary-value">{{ active_count }}</div>
+    </div>
+    <div class="wsl-summary-box">
+      <div class="wsl-summary-label">Inactive</div>
+      <div class="wsl-summary-value">{{ inactive_count }}</div>
+    </div>
+    <div class="wsl-summary-box">
+      <div class="wsl-summary-label">Visible</div>
+      <div class="wsl-summary-value" id="qCount">—</div>
+    </div>
+  </div>
+
+  <section class="wsl-card">
+    <div class="wsl-card-head">
+      <h3><i class="bi bi-funnel"></i> Filters & Search</h3>
+      <span>Use server filters and switch between card or table view</span>
+    </div>
+
+    <div class="wsl-card-body">
+      <form method="get">
+        <div class="wsl-filter-grid">
+          <div class="wsl-field">
+            <label class="wsl-label" for="q">Search</label>
+            <input type="search" name="q" id="q" value="{{ q }}" placeholder="Search name / exam / class...">
+          </div>
+
+          <div class="wsl-field">
+            <label class="wsl-label" for="active">Active</label>
+            <select name="active" id="active">
+              <option value="">All</option>
+              <option value="1" {% if active == '1' %}selected{% endif %}>Active</option>
+              <option value="0" {% if active == '0' %}selected{% endif %}>Inactive</option>
+            </select>
+          </div>
+
+          <div class="wsl-field">
+            <label class="wsl-label" for="exam">Exam Type</label>
+            <select name="exam" id="exam">
+              <option value="">All exam types</option>
+              {% for exam_type in exam_types %}
+                <option value="{{ exam_type.id }}" {% if exam == exam_type.id|stringformat:'s' %}selected{% endif %}>
+                  {{ exam_type.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="wsl-field">
+            <label class="wsl-label" for="class">Class</label>
+            <select name="class" id="class">
+              <option value="">All classes</option>
+              {% for student_class in classes %}
+                <option value="{{ student_class.id }}" {% if cls == student_class.id|stringformat:'s' %}selected{% endif %}>
+                  {{ student_class.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <button class="btn btn-outline-primary wsl-btn w-100" type="submit">
+              <i class="bi bi-funnel"></i> Apply
+            </button>
+          </div>
+
+          <div>
+            <a class="btn btn-outline-secondary wsl-btn w-100" href="{% url 'academic:weighting-list' %}">
+              <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="wsl-card">
+    <div class="wsl-card-head">
+      <h3><i class="bi bi-layout-text-sidebar-reverse"></i> Schemes</h3>
+      <div class="wsl-toggle">
+        <button type="button" class="active" id="viewCards">
+          <i class="bi bi-grid-3x3-gap"></i> Cards
+        </button>
+        <button type="button" id="viewTable">
+          <i class="bi bi-table"></i> Table
+        </button>
+      </div>
+    </div>
+
+    <div class="wsl-card-body">
+      <div id="cardsView" class="wsl-grid">
+        {% for s in schemes %}
+          {% with pct=s.total_pct|default:0 %}
+          <article class="wsl-item"
+                   data-haystack="{{ s.name|lower }} {{ s.exam_type.name|lower }} {% if s.student_class %}{{ s.student_class.name|lower }}{% else %}all classes{% endif %}"
+                   data-active="{% if s.is_active %}1{% else %}0{% endif %}">
+            <div class="wsl-item-head">
+              <div>
+                <div class="wsl-name">{{ s.name }}</div>
+                <div class="wsl-sub">{{ s.exam_type.name }}</div>
+              </div>
+
+              <div class="wsl-ring {% if pct == 100 %}{% elif pct > 0 %}warn{% else %}bad{% endif %}"
+                   style="--pct: {{ pct|floatformat:0 }}">
+                <span>{{ pct|floatformat:0 }}%</span>
+              </div>
+            </div>
+
+            <div class="wsl-chip-row">
+              <span class="wsl-chip {% if s.is_active %}wsl-chip-active{% else %}wsl-chip-inactive{% endif %}">
+                {% if s.is_active %}
+                  <i class="bi bi-check2-circle"></i> Active
+                {% else %}
+                  <i class="bi bi-pause-circle"></i> Inactive
+                {% endif %}
+              </span>
+
+              <span class="wsl-chip wsl-chip-class">
+                <i class="bi bi-mortarboard"></i>
+                {% if s.student_class %}{{ s.student_class.name }}{% else %}All classes{% endif %}
+              </span>
+
+              <span class="wsl-chip wsl-chip-part">
+                <i class="bi bi-diagram-3"></i> {{ s.components_count }} parts
+              </span>
+            </div>
+
+            {% if pct != 100 %}
+              <div class="wsl-item-note warn">
+                <i class="bi bi-exclamation-triangle"></i> Total should be exactly 100%.
+              </div>
+            {% else %}
+              <div class="wsl-item-note">
+                <i class="bi bi-check2-circle"></i> Ready for use.
+              </div>
+            {% endif %}
+
+            <div class="wsl-actions">
+              <a class="btn btn-outline-primary wsl-btn" href="{% url 'academic:weighting-edit' s.id %}">
+                <i class="bi bi-pencil"></i> Edit
+              </a>
+
+              <a class="btn btn-outline-danger wsl-btn js-confirm"
+                 href="{% url 'academic:weighting-delete' s.id %}"
+                 data-confirm="Delete '{{ s.name|escapejs }}'?">
+                <i class="bi bi-trash3-fill"></i> Delete
+              </a>
+            </div>
+          </article>
+          {% endwith %}
+        {% empty %}
+          <div class="wsl-empty">
+            <i class="bi bi-inbox"></i>
+            <div>
+              <div class="fw-bold">No weighting schemes yet</div>
+              <div class="small">Create the first weighting scheme to get started.</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div id="tableView" style="display:none;">
+        <div class="wsl-table-wrap">
+          <table class="wsl-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Exam</th>
+                <th>Class</th>
+                <th>Status</th>
+                <th>Parts</th>
+                <th>Total %</th>
+                <th class="text-end" style="width:220px;">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for s in schemes %}
+                {% with pct=s.total_pct|default:0 %}
+                <tr class="wsl-row"
+                    data-haystack="{{ s.name|lower }} {{ s.exam_type.name|lower }} {% if s.student_class %}{{ s.student_class.name|lower }}{% else %}all classes{% endif %}"
+                    data-active="{% if s.is_active %}1{% else %}0{% endif %}">
+                  <td><strong>{{ s.name }}</strong></td>
+                  <td>{{ s.exam_type.name }}</td>
+                  <td>{% if s.student_class %}{{ s.student_class.name }}{% else %}<span class="text-muted">All classes</span>{% endif %}</td>
+                  <td>
+                    <span class="wsl-chip {% if s.is_active %}wsl-chip-active{% else %}wsl-chip-inactive{% endif %}">
+                      {% if s.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                  </td>
+                  <td>{{ s.components_count }}</td>
+                  <td>{{ pct|floatformat:2 }}%</td>
+                  <td class="text-end">
+                    <div class="d-flex justify-content-end gap-2 flex-wrap">
+                      <a class="btn btn-outline-primary wsl-btn" href="{% url 'academic:weighting-edit' s.id %}">
+                        <i class="bi bi-pencil"></i> Edit
+                      </a>
+
+                      <a class="btn btn-outline-danger wsl-btn js-confirm"
+                         href="{% url 'academic:weighting-delete' s.id %}"
+                         data-confirm="Delete '{{ s.name|escapejs }}'?">
+                        <i class="bi bi-trash3-fill"></i> Delete
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                {% endwith %}
+              {% empty %}
+                <tr>
+                  <td colspan="7">
+                    <div class="wsl-empty">
+                      <i class="bi bi-inbox"></i>
+                      <div>No weighting schemes found.</div>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <a class="wsl-fab" href="{% url 'academic:weighting-create' %}" aria-label="New scheme">
+    <i class="bi bi-plus-lg"></i>
+  </a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const qInput = document.getElementById('q');
+  const countEl = document.getElementById('qCount');
+  const viewCards = document.getElementById('viewCards');
+  const viewTable = document.getElementById('viewTable');
+  const cardsView = document.getElementById('cardsView');
+  const tableView = document.getElementById('tableView');
+
+  function setView(which){
+    const isCards = which === 'cards';
+    cardsView.style.display = isCards ? '' : 'none';
+    tableView.style.display = isCards ? 'none' : '';
+    viewCards.classList.toggle('active', isCards);
+    viewTable.classList.toggle('active', !isCards);
+  }
+
+  viewCards?.addEventListener('click', function(){ setView('cards'); });
+  viewTable?.addEventListener('click', function(){ setView('table'); });
+  setView('cards');
+
+  function applyClientFilter(){
+    const term = (qInput?.value || '').toLowerCase().trim();
+    let shown = 0;
+
+    document.querySelectorAll('#cardsView .wsl-item').forEach(item => {
+      const hay = (item.dataset.haystack || '').toLowerCase();
+      const ok = !term || hay.includes(term);
+      item.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+
+    document.querySelectorAll('#tableView .wsl-row').forEach(row => {
+      const hay = (row.dataset.haystack || '').toLowerCase();
+      const ok = !term || hay.includes(term);
+      row.style.display = ok ? '' : 'none';
+    });
+
+    if (countEl) countEl.textContent = shown;
+  }
+
+  qInput?.addEventListener('input', function(){
+    clearTimeout(window.__wslQTimer);
+    window.__wslQTimer = setTimeout(applyClientFilter, 120);
+  });
+
+  applyClientFilter();
+
+  document.querySelectorAll('.js-confirm').forEach(link => {
+    link.addEventListener('click', function(e){
+      const msg = link.getAttribute('data-confirm') || 'Are you sure?';
+      if (!confirm(msg)) e.preventDefault();
+    });
+  });
+})();
+</script>
+{% endblock %}

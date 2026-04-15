@@ -1,0 +1,857 @@
+{% extends "academic/base.html" %}
+{% load static %}
+{% block title %}Academic • Students{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  .ast-shell{
+    --ast-text:#0f172a;
+    --ast-muted:#64748b;
+    --ast-line:#e2e8f0;
+    --ast-soft:#f8fafc;
+    --ast-blue:#1d4ed8;
+    --ast-indigo:#4338ca;
+    --ast-cyan:#0891b2;
+    --ast-green:#15803d;
+    --ast-orange:#c2410c;
+    --ast-red:#b91c1c;
+    --ast-shadow:0 12px 28px rgba(15,23,42,.06);
+    --ast-shadow-lg:0 18px 40px rgba(15,23,42,.12);
+    color:var(--ast-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .ast-shell{
+    --ast-text:#e5e7eb;
+    --ast-muted:#94a3b8;
+    --ast-line:rgba(255,255,255,.10);
+    --ast-soft:#111827;
+    --ast-shadow:0 16px 34px rgba(0,0,0,.28);
+    --ast-shadow-lg:0 22px 44px rgba(0,0,0,.30);
+  }
+
+  .ast-hero{
+    border:1px solid rgba(191,219,254,.35);
+    border-radius:18px;
+    padding:16px 18px;
+    margin-bottom:10px;
+    color:#fff;
+    box-shadow:var(--ast-shadow-lg);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(34,197,94,.24), transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(79,70,229,.28), transparent 30%),
+      linear-gradient(135deg,#0f172a 0%, #1e3a8a 46%, #2563eb 100%);
+  }
+
+  .ast-hero-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .ast-title{
+    font-size:22px;
+    font-weight:800;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+
+  .ast-sub{
+    font-size:12px;
+    opacity:.92;
+    margin:0;
+  }
+
+  .ast-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+  }
+
+  .ast-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    color:#e0f2fe;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+  }
+
+  .ast-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+
+  .ast-btn{
+    border-radius:999px !important;
+    font-weight:800 !important;
+    padding:.54rem .92rem !important;
+    display:inline-flex !important;
+    align-items:center;
+    gap:.45rem;
+    text-decoration:none;
+  }
+
+  .ast-btn-soft{
+    background:rgba(255,255,255,.08)!important;
+    border:1px solid rgba(255,255,255,.22)!important;
+    color:#eff6ff!important;
+  }
+
+  .ast-btn-green{
+    background:linear-gradient(135deg,#22c55e,#16a34a)!important;
+    border:none!important;
+    color:#fff!important;
+  }
+
+  .ast-kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .ast-kpi{
+    border:1px solid var(--ast-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--ast-shadow);
+    padding:12px;
+  }
+
+  html[data-theme="dark"] .ast-kpi{
+    background:#0f172a;
+  }
+
+  .ast-kpi-label{
+    font-size:10px;
+    font-weight:800;
+    color:var(--ast-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .ast-kpi-value{
+    font-size:20px;
+    font-weight:800;
+    line-height:1.05;
+  }
+
+  .ast-card{
+    border:1px solid var(--ast-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--ast-shadow);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .ast-card{
+    background:#0f172a;
+  }
+
+  .ast-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--ast-line);
+    background:var(--ast-soft);
+  }
+
+  .ast-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+  }
+
+  .ast-card-body{
+    padding:12px;
+  }
+
+  .ast-toolbar{
+    display:grid;
+    grid-template-columns:minmax(0,1.3fr) 220px 220px 220px auto auto;
+    gap:10px;
+    align-items:end;
+    margin-bottom:12px;
+  }
+
+  .ast-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--ast-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .ast-input,
+  .ast-select{
+    width:100%;
+    min-height:44px;
+    border:1px solid var(--ast-line);
+    border-radius:12px;
+    background:#fff;
+    padding:.62rem .85rem;
+    font-size:13px;
+    font-weight:700;
+    color:var(--ast-text);
+    outline:none;
+  }
+
+  html[data-theme="dark"] .ast-input,
+  html[data-theme="dark"] .ast-select{
+    background:#111827;
+    color:#e5e7eb;
+  }
+
+  .ast-input:focus,
+  .ast-select:focus{
+    border-color:rgba(79,70,229,.45);
+    box-shadow:0 0 0 .22rem rgba(79,70,229,.10);
+  }
+
+  .ast-chip-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    border-radius:999px;
+    padding:.62rem .92rem;
+    border:1px solid var(--ast-line);
+    background:#fff;
+    color:var(--ast-text);
+    font-size:12px;
+    font-weight:800;
+    text-decoration:none;
+    cursor:pointer;
+  }
+
+  html[data-theme="dark"] .ast-chip-btn{
+    background:#111827;
+  }
+
+  .ast-chip-btn.is-on{
+    background:#eef2ff;
+    border-color:#c7d2fe;
+    color:#3730a3;
+  }
+
+  .ast-table-wrap{
+    overflow:auto;
+  }
+
+  .ast-table{
+    width:100%;
+    min-width:1040px;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+
+  .ast-table thead th{
+    text-transform:uppercase;
+    font-size:10px;
+    font-weight:800;
+    padding:10px 8px;
+    border-bottom:1px solid var(--ast-line);
+    background:linear-gradient(90deg,#1d4ed8 0,#22c55e 50%,#06b6d4 100%);
+    color:#fff;
+    white-space:nowrap;
+    text-align:left;
+  }
+
+  .ast-table tbody td{
+    padding:11px 8px;
+    border-bottom:1px solid var(--ast-line);
+    vertical-align:middle;
+  }
+
+  .ast-table tbody tr:hover{
+    background:#f8fbff;
+  }
+
+  html[data-theme="dark"] .ast-table tbody tr:hover{
+    background:#111827;
+  }
+
+  .ast-name{
+    font-weight:800;
+    color:var(--ast-text);
+    text-decoration:none;
+  }
+
+  .ast-subline{
+    font-size:11px;
+    color:var(--ast-muted);
+    margin-top:2px;
+  }
+
+  .ast-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 8px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .ast-badge-blue{ background:#dbeafe; color:#1d4ed8; border-color:#bfdbfe; }
+  .ast-badge-green{ background:#dcfce7; color:#166534; border-color:#bbf7d0; }
+  .ast-badge-orange{ background:#ffedd5; color:#9a3412; border-color:#fdba74; }
+  .ast-badge-red{ background:#fee2e2; color:#b91c1c; border-color:#fecaca; }
+  .ast-badge-gray{ background:#f8fafc; color:#475569; border-color:#e2e8f0; }
+
+  .ast-actions-mini{
+    display:flex;
+    gap:6px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+  }
+
+  .ast-link{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:6px 10px;
+    border-radius:999px;
+    text-decoration:none;
+    font-weight:800;
+    font-size:11px;
+    border:1px solid var(--ast-line);
+    color:var(--ast-text);
+    background:#fff;
+  }
+
+  html[data-theme="dark"] .ast-link{
+    background:#111827;
+  }
+
+  .ast-cards{
+    display:none;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .ast-student-card{
+    border:1px solid var(--ast-line);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--ast-shadow);
+    padding:12px;
+  }
+
+  html[data-theme="dark"] .ast-student-card{
+    background:#111827;
+  }
+
+  .ast-student-card h4{
+    margin:0 0 6px;
+    font-size:15px;
+    font-weight:800;
+  }
+
+  .ast-card-meta{
+    display:grid;
+    gap:6px;
+    margin-top:8px;
+  }
+
+  .ast-card-line{
+    font-size:12px;
+    color:var(--ast-muted);
+  }
+
+  .ast-card-line strong{
+    color:var(--ast-text);
+  }
+
+  .ast-card-actions{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+
+  .ast-empty{
+    text-align:center;
+    padding:20px;
+    color:var(--ast-muted);
+    font-weight:700;
+  }
+
+  @media (max-width: 1200px){
+    .ast-toolbar{
+      grid-template-columns:1fr 1fr 1fr;
+    }
+    .ast-cards{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 768px){
+    .ast-kpi-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .ast-toolbar{
+      grid-template-columns:1fr;
+    }
+    .ast-cards{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 560px){
+    .ast-kpi-grid{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 ast-shell">
+
+  <section class="ast-hero">
+    <div class="ast-hero-row">
+      <div>
+        <h1 class="ast-title"><i class="bi bi-people me-1"></i> STUDENT LIST</h1>
+        <p class="ast-sub">View, register and manage students inside academic workspace</p>
+
+        <div class="ast-chip-row">
+          <span class="ast-chip"><i class="bi bi-people"></i> Total: <strong id="heroTotal">{{ total_students }}</strong></span>
+          <span class="ast-chip"><i class="bi bi-person-check"></i> Active: <strong id="heroActive">{{ active_count }}</strong></span>
+          <span class="ast-chip"><i class="bi bi-calendar-check"></i> Assigned now: <strong id="heroAssigned">{{ assigned_count }}</strong></span>
+          {% if current_term and current_session %}
+          <span class="ast-chip"><i class="bi bi-journal-check"></i> {{ current_term }} • {{ current_session }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="ast-actions">
+        <a href="{% url 'academic:dashboard' %}" class="btn ast-btn ast-btn-soft">
+          <i class="bi bi-house"></i> Dashboard
+        </a>
+        <a href="{% url 'academic:student-assign-term' %}" class="btn ast-btn ast-btn-soft">
+          <i class="bi bi-calendar-plus"></i> Assign Term
+        </a>
+        <a href="{% url 'academic:student-create' %}" class="btn ast-btn ast-btn-green">
+          <i class="bi bi-plus-circle"></i> New Student
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="ast-kpi-grid">
+    <div class="ast-kpi">
+      <div class="ast-kpi-label">Visible Students</div>
+      <div class="ast-kpi-value" id="kpiVisible">{{ total_students }}</div>
+    </div>
+    <div class="ast-kpi">
+      <div class="ast-kpi-label">Male</div>
+      <div class="ast-kpi-value" id="kpiMale">{{ total_male }}</div>
+    </div>
+    <div class="ast-kpi">
+      <div class="ast-kpi-label">Female</div>
+      <div class="ast-kpi-value" id="kpiFemale">{{ total_female }}</div>
+    </div>
+    <div class="ast-kpi">
+      <div class="ast-kpi-label">Assigned Current Term</div>
+      <div class="ast-kpi-value" id="kpiAssigned">{{ assigned_count }}</div>
+    </div>
+  </div>
+
+  <section class="ast-card">
+    <div class="ast-card-head">
+      <h3><i class="bi bi-table me-1"></i> Student Register</h3>
+      <span id="visibleCount">{{ students|length }} visible</span>
+    </div>
+
+    <div class="ast-card-body">
+      <div class="ast-toolbar">
+        <div>
+          <label class="ast-label">Search</label>
+          <input type="text" id="searchInput" class="ast-input" placeholder="Search by reg no, name, class or phone">
+        </div>
+
+        <div>
+          <label class="ast-label">Class</label>
+          <select id="classFilter" class="ast-select">
+            <option value="">All classes</option>
+            {% for cls in student_classes %}
+              <option value="{{ cls.name|lower }}">{{ cls.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="ast-label">Status</label>
+          <select id="statusFilter" class="ast-select">
+            <option value="">All status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="ast-label">Term Registration</label>
+          <select id="assignFilter" class="ast-select">
+            <option value="">All</option>
+            <option value="1">Assigned current term</option>
+            <option value="0">Not assigned</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="ast-label">Sort</label>
+          <select id="sortFilter" class="ast-select">
+            <option value="name-asc">Name A → Z</option>
+            <option value="name-desc">Name Z → A</option>
+            <option value="class-asc">Class A → Z</option>
+            <option value="class-desc">Class Z → A</option>
+            <option value="reg-asc">Reg A → Z</option>
+            <option value="reg-desc">Reg Z → A</option>
+          </select>
+        </div>
+
+        <div class="d-flex gap-2 align-items-end flex-wrap">
+          <button type="button" id="toggleViewBtn" class="ast-chip-btn">
+            <i class="bi bi-grid-3x3-gap"></i> Card View
+          </button>
+          <button type="button" id="resetBtn" class="ast-chip-btn">
+            <i class="bi bi-arrow-counterclockwise"></i> Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="ast-table-wrap" id="tableWrap">
+        <table class="ast-table" id="studentTable">
+          <thead>
+            <tr>
+              <th>Reg No</th>
+              <th>Student</th>
+              <th>Gender</th>
+              <th>Class</th>
+              <th>Category</th>
+              <th>Guardian 1</th>
+              <th>Term Registered</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentRows">
+            {% for student in students %}
+            <tr
+              data-id="{{ student.pk }}"
+              data-name="{{ student.firstname|lower }} {{ student.middle_name|default:''|lower }} {{ student.surname|lower }}"
+              data-reg="{{ student.registration_number|lower }}"
+              data-sex="{% if student.gender == 'male' %}male{% else %}female{% endif %}"
+              data-class="{% if student.current_class %}{{ student.current_class.name|lower }}{% else %}{% endif %}"
+              data-category="{{ student.get_category_display|default:'n/a'|lower }}"
+              data-status="{{ student.current_status|lower }}"
+              data-assigned="{% if student.is_assigned_current_term %}1{% else %}0{% endif %}"
+              data-haystack="{{ student.registration_number|lower }} {{ student.firstname|lower }} {{ student.middle_name|default:''|lower }} {{ student.surname|lower }} {% if student.current_class %}{{ student.current_class.name|lower }}{% endif %} {{ student.guardian1_mobile_number|default:''|lower }}"
+            >
+              <td><strong>{{ student.registration_number }}</strong></td>
+
+              <td>
+                <a href="{% url 'academic:student-detail' student.pk %}" class="ast-name">
+                  {{ student.firstname }} {{ student.middle_name }} {{ student.surname }}
+                </a>
+                <div class="ast-subline">{{ student.date_of_birth }}</div>
+              </td>
+
+              <td>
+                {% if student.gender == "male" %}
+                  <span class="ast-badge ast-badge-blue">Male</span>
+                {% else %}
+                  <span class="ast-badge ast-badge-blue">Female</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if student.current_class %}
+                  <span class="ast-badge ast-badge-gray">{{ student.current_class.name }}</span>
+                {% else %}
+                  <span class="ast-badge ast-badge-orange">Unassigned</span>
+                {% endif %}
+              </td>
+
+              <td>
+                <span class="ast-badge ast-badge-gray">{{ student.get_category_display|default:"N/A" }}</span>
+              </td>
+
+              <td>{{ student.guardian1_mobile_number|default:"—" }}</td>
+
+              <td>
+                {% if student.is_assigned_current_term %}
+                  <span class="ast-badge ast-badge-green"><i class="bi bi-check-circle-fill"></i> Registered</span>
+                {% else %}
+                  <span class="ast-badge ast-badge-orange"><i class="bi bi-dash-circle"></i> Pending</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if student.current_status == "active" %}
+                  <span class="ast-badge ast-badge-green">Active</span>
+                {% else %}
+                  <span class="ast-badge ast-badge-red">Inactive</span>
+                {% endif %}
+              </td>
+
+              <td>
+                <div class="ast-actions-mini">
+                  <a href="{% url 'academic:student-detail' student.pk %}" class="ast-link"><i class="bi bi-eye"></i> View</a>
+                  <a href="{% url 'academic:student-update' student.pk %}" class="ast-link"><i class="bi bi-pencil"></i> Edit</a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="9" class="ast-empty">No students found.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ast-cards" id="cardContainer">
+        {% for student in students %}
+        <div class="ast-student-card"
+             data-id="{{ student.pk }}"
+             data-name="{{ student.firstname|lower }} {{ student.middle_name|default:''|lower }} {{ student.surname|lower }}"
+             data-reg="{{ student.registration_number|lower }}"
+             data-sex="{% if student.gender == 'male' %}male{% else %}female{% endif %}"
+             data-class="{% if student.current_class %}{{ student.current_class.name|lower }}{% else %}{% endif %}"
+             data-category="{{ student.get_category_display|default:'n/a'|lower }}"
+             data-status="{{ student.current_status|lower }}"
+             data-assigned="{% if student.is_assigned_current_term %}1{% else %}0{% endif %}"
+             data-haystack="{{ student.registration_number|lower }} {{ student.firstname|lower }} {{ student.middle_name|default:''|lower }} {{ student.surname|lower }} {% if student.current_class %}{{ student.current_class.name|lower }}{% endif %} {{ student.guardian1_mobile_number|default:''|lower }}">
+          <h4>{{ student.firstname }} {{ student.middle_name }} {{ student.surname }}</h4>
+
+          <div class="ast-card-meta">
+            <div class="ast-card-line"><strong>Reg No:</strong> {{ student.registration_number }}</div>
+            <div class="ast-card-line"><strong>Class:</strong> {{ student.current_class.name|default:"Unassigned" }}</div>
+            <div class="ast-card-line"><strong>Category:</strong> {{ student.get_category_display|default:"N/A" }}</div>
+            <div class="ast-card-line"><strong>Guardian:</strong> {{ student.guardian1_mobile_number|default:"—" }}</div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            {% if student.gender == "male" %}
+              <span class="ast-badge ast-badge-blue">Male</span>
+            {% else %}
+              <span class="ast-badge ast-badge-blue">Female</span>
+            {% endif %}
+
+            {% if student.current_status == "active" %}
+              <span class="ast-badge ast-badge-green">Active</span>
+            {% else %}
+              <span class="ast-badge ast-badge-red">Inactive</span>
+            {% endif %}
+
+            {% if student.is_assigned_current_term %}
+              <span class="ast-badge ast-badge-green"><i class="bi bi-check-circle-fill"></i> Registered</span>
+            {% else %}
+              <span class="ast-badge ast-badge-orange"><i class="bi bi-dash-circle"></i> Pending</span>
+            {% endif %}
+          </div>
+
+          <div class="ast-card-actions">
+            <a href="{% url 'academic:student-detail' student.pk %}" class="ast-link"><i class="bi bi-eye"></i> View</a>
+            <a href="{% url 'academic:student-update' student.pk %}" class="ast-link"><i class="bi bi-pencil"></i> Edit</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const searchInput = document.getElementById('searchInput');
+  const classFilter = document.getElementById('classFilter');
+  const statusFilter = document.getElementById('statusFilter');
+  const assignFilter = document.getElementById('assignFilter');
+  const sortFilter = document.getElementById('sortFilter');
+  const toggleViewBtn = document.getElementById('toggleViewBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  const tableWrap = document.getElementById('tableWrap');
+  const tableBody = document.getElementById('studentRows');
+  const cardContainer = document.getElementById('cardContainer');
+
+  const visibleCount = document.getElementById('visibleCount');
+  const kpiVisible = document.getElementById('kpiVisible');
+  const kpiMale = document.getElementById('kpiMale');
+  const kpiFemale = document.getElementById('kpiFemale');
+  const kpiAssigned = document.getElementById('kpiAssigned');
+  const heroTotal = document.getElementById('heroTotal');
+  const heroActive = document.getElementById('heroActive');
+  const heroAssigned = document.getElementById('heroAssigned');
+
+  let isCardView = false;
+
+  function getTableRows(){
+    return Array.from(tableBody.querySelectorAll('tr[data-id]'));
+  }
+
+  function getCards(){
+    return Array.from(cardContainer.querySelectorAll('.ast-student-card[data-id]'));
+  }
+
+  function matches(el){
+    const q = (searchInput.value || '').trim().toLowerCase();
+    const cls = (classFilter.value || '').trim().toLowerCase();
+    const status = (statusFilter.value || '').trim().toLowerCase();
+    const assigned = assignFilter.value || '';
+
+    const okQ = !q || (el.dataset.haystack || '').includes(q);
+    const okC = !cls || (el.dataset.class || '') === cls;
+    const okS = !status || (el.dataset.status || '') === status;
+    const okA = !assigned || (el.dataset.assigned || '') === assigned;
+
+    return okQ && okC && okS && okA;
+  }
+
+  function sortElements(elements){
+    const mode = sortFilter.value || 'name-asc';
+
+    const getVal = (el, key) => (el.dataset[key] || '').toLowerCase();
+
+    elements.sort((a, b) => {
+      switch(mode){
+        case 'name-desc':
+          return getVal(b, 'name').localeCompare(getVal(a, 'name'));
+        case 'class-asc':
+          return getVal(a, 'class').localeCompare(getVal(b, 'class'));
+        case 'class-desc':
+          return getVal(b, 'class').localeCompare(getVal(a, 'class'));
+        case 'reg-asc':
+          return getVal(a, 'reg').localeCompare(getVal(b, 'reg'));
+        case 'reg-desc':
+          return getVal(b, 'reg').localeCompare(getVal(a, 'reg'));
+        case 'name-asc':
+        default:
+          return getVal(a, 'name').localeCompare(getVal(b, 'name'));
+      }
+    });
+
+    return elements;
+  }
+
+  function updateKPIsFromVisible(){
+    const tableRows = getTableRows().filter(r => r.style.display !== 'none');
+    let male = 0;
+    let female = 0;
+    let active = 0;
+    let assigned = 0;
+
+    tableRows.forEach(row => {
+      if ((row.dataset.sex || '') === 'male') male++;
+      if ((row.dataset.sex || '') === 'female') female++;
+      if ((row.dataset.status || '') === 'active') active++;
+      if ((row.dataset.assigned || '') === '1') assigned++;
+    });
+
+    const total = tableRows.length;
+    visibleCount.textContent = total + ' visible';
+    kpiVisible.textContent = total;
+    kpiMale.textContent = male;
+    kpiFemale.textContent = female;
+    kpiAssigned.textContent = assigned;
+
+    heroTotal.textContent = total;
+    heroActive.textContent = active;
+    heroAssigned.textContent = assigned;
+  }
+
+  function applyFilters(){
+    const rows = getTableRows();
+    const cards = getCards();
+
+    rows.forEach(row => {
+      row.style.display = matches(row) ? '' : 'none';
+    });
+
+    cards.forEach(card => {
+      card.style.display = matches(card) ? '' : 'none';
+    });
+
+    sortAndRepaint();
+    updateKPIsFromVisible();
+  }
+
+  function sortAndRepaint(){
+    const sortedRows = sortElements(getTableRows());
+    sortedRows.forEach(row => tableBody.appendChild(row));
+
+    const sortedCards = sortElements(getCards());
+    sortedCards.forEach(card => cardContainer.appendChild(card));
+  }
+
+  function toggleView(){
+    isCardView = !isCardView;
+
+    if (isCardView){
+      tableWrap.style.display = 'none';
+      cardContainer.style.display = 'grid';
+      toggleViewBtn.classList.add('is-on');
+      toggleViewBtn.innerHTML = '<i class="bi bi-table"></i> Table View';
+    } else {
+      tableWrap.style.display = 'block';
+      cardContainer.style.display = 'none';
+      toggleViewBtn.classList.remove('is-on');
+      toggleViewBtn.innerHTML = '<i class="bi bi-grid-3x3-gap"></i> Card View';
+    }
+  }
+
+  function resetAll(){
+    searchInput.value = '';
+    classFilter.value = '';
+    statusFilter.value = '';
+    assignFilter.value = '';
+    sortFilter.value = 'name-asc';
+    applyFilters();
+  }
+
+  function debounce(fn, wait){
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), wait);
+    };
+  }
+
+  const debouncedApply = debounce(applyFilters, 150);
+
+  searchInput?.addEventListener('input', debouncedApply);
+  classFilter?.addEventListener('change', applyFilters);
+  statusFilter?.addEventListener('change', applyFilters);
+  assignFilter?.addEventListener('change', applyFilters);
+  sortFilter?.addEventListener('change', applyFilters);
+  toggleViewBtn?.addEventListener('click', toggleView);
+  resetBtn?.addEventListener('click', resetAll);
+
+  tableWrap.style.display = 'block';
+  cardContainer.style.display = 'none';
+  sortAndRepaint();
+  applyFilters();
+})();
+</script>
+{% endblock %}

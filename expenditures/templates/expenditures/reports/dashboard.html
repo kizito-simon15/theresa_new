@@ -1,0 +1,440 @@
+{# apps/expenditures/templates/expenditures/reports/dashboard.html #}
+{% extends "base.html" %}
+{% load humanize static %}
+
+{% block title %}Expenditure Reports{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+<style>
+:root{
+  --indigo:#4f46e5; --teal:#0d9488; --amber:#f59e0b; --rose:#e11d48; --emerald:#10b981;
+  --page-bg:#f5f7ff;
+  --card-bg:#ffffff;
+  --card-bg-soft:#f9fafb;
+  --card-border:#e2e8f0;
+  --card-shadow:rgba(15,23,42,.10);
+  --text-main:#0f172a;
+  --text-muted:#64748b;
+  --table-head-bg:#e5e7eb;
+  --table-row-odd:#ffffff;
+  --table-row-even:#f9fafb;
+  --table-row-hover:#dbeafe;
+  --border-soft:#e5e7eb;
+}
+
+body.expdash-dark{
+  --page-bg:radial-gradient(circle at top,#1e293b 0,#020617 52%);
+  --card-bg:#020617;
+  --card-bg-soft:#0b1220;
+  --card-border:#1f2937;
+  --card-shadow:rgba(15,23,42,.8);
+  --text-main:#e2e8f0;
+  --text-muted:#94a3b8;
+  --table-head-bg:rgba(15,23,42,1);
+  --table-row-odd:rgba(15,23,42,.55);
+  --table-row-even:rgba(15,23,42,.75);
+  --table-row-hover:rgba(30,64,175,.55);
+  --border-soft:rgba(51,65,85,1);
+}
+
+html,body{margin:0;background:var(--page-bg);font:15px/1.45 Inter,system-ui,sans-serif;color:var(--text-main);}
+
+.wrap{max-width:1400px;margin:0 auto;padding:1rem}
+
+.card{
+  background:var(--card-bg);
+  border-radius:14px;
+  padding:1.1rem 1.25rem;
+  border:1px solid var(--card-border);
+  box-shadow:0 12px 30px var(--card-shadow);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,opacity .18s ease;
+  opacity:0; transform:translateY(18px) scale(.99);
+}
+.card.show{opacity:1;transform:translateY(0) scale(1);}
+.card:hover{transform:translateY(-2px) scale(1.01);border-color:rgba(129,140,248,.9);box-shadow:0 18px 40px var(--card-shadow);}
+
+h3{margin:0 0 .6rem;font-size:1.05rem;font-weight:900;letter-spacing:-.2px}
+small,.muted{color:var(--text-muted)}
+
+.filterbar{
+  display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;
+  padding:.55rem .6rem;border-radius:999px;
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  box-shadow:0 8px 24px rgba(15,23,42,.06);
+}
+.filterbar .fld{
+  display:flex;gap:.35rem;align-items:center;
+  background:var(--card-bg-soft);padding:.38rem .7rem;border-radius:999px;
+  border:1px solid var(--border-soft);
+}
+.filterbar label{font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-weight:900}
+.filterbar select,.filterbar input{
+  border:none;background:transparent;outline:none;
+  font:800 .86rem Inter;color:var(--text-main);
+}
+
+.btn-apply{
+  border:none;border-radius:999px;
+  padding:.55rem .95rem;
+  background:linear-gradient(135deg,#4f46e5,#312e81);
+  color:#fff;font-weight:900;
+}
+.btn-soft{
+  border:1px solid var(--border-soft);
+  background:var(--card-bg-soft);
+  border-radius:999px;
+  padding:.55rem .85rem;
+  font-weight:900;
+  text-decoration:none;
+  color:var(--text-main);
+}
+.btn-soft:hover{filter:brightness(1.02);}
+
+.theme-toggle{
+  width:34px;height:34px;border-radius:999px;
+  border:1px solid var(--border-soft);
+  background:var(--card-bg-soft);
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.theme-toggle span{position:absolute;transition:opacity .18s ease,transform .18s ease;}
+.theme-toggle .icon-sun{opacity:1;transform:scale(1);}
+.theme-toggle .icon-moon{opacity:.25;transform:scale(.9);}
+body.expdash-dark .theme-toggle .icon-sun{opacity:.25;transform:scale(.9);}
+body.expdash-dark .theme-toggle .icon-moon{opacity:1;transform:scale(1);}
+
+.loading{
+  display:none;align-items:center;gap:.5rem;
+  font-weight:900;color:var(--text-muted);
+}
+.loading.show{display:inline-flex;}
+
+.tiles{display:grid;gap:.9rem;margin-top:1rem}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(5,1fr)}}
+
+.flex{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem}
+.item50{flex:1 1 420px}
+.chart-wrap{height:360px}
+canvas{width:100% !important;height:100% !important}
+
+/* ✅ MOBILE TABLE SCROLL (does NOT break viewport) */
+.tablewrap{
+  width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  border-radius:12px;
+}
+.table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:.78rem;
+  min-width:720px;  /* forces horizontal scroll on small screens */
+}
+.table th,.table td{padding:.44rem .6rem;vertical-align:middle;white-space:nowrap;}
+.table thead{background:var(--table-head-bg);font-weight:900}
+.table thead th{text-transform:uppercase;letter-spacing:.04em;font-size:.7rem}
+body.expdash-dark .table thead th{color:#9ca3af;}
+.table tbody tr:nth-child(odd){background:var(--table-row-odd)}
+.table tbody tr:nth-child(even){background:var(--table-row-even)}
+.table tbody tr:hover{background:var(--table-row-hover)}
+.right{text-align:right}
+
+/* Allow description column to wrap ONLY where needed */
+.table td.desc{white-space:normal;min-width:260px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+
+  <form id="repFilter" class="filterbar" method="get">
+    <div class="fld">
+      <label>Scope</label>
+      <select name="scope" id="id_scope">
+        <option value="month" {% if filters.scope == "month" %}selected{% endif %}>Month</option>
+        <option value="6m" {% if filters.scope == "6m" %}selected{% endif %}>Last 6 Months</option>
+        <option value="year" {% if filters.scope == "year" %}selected{% endif %}>Year</option>
+      </select>
+    </div>
+
+    <div class="fld" id="blkMonth">
+      <label>Month</label>
+      <select name="month" id="id_month">
+        <option value="1"  {% if filters.month == 1 %}selected{% endif %}>Jan</option>
+        <option value="2"  {% if filters.month == 2 %}selected{% endif %}>Feb</option>
+        <option value="3"  {% if filters.month == 3 %}selected{% endif %}>Mar</option>
+        <option value="4"  {% if filters.month == 4 %}selected{% endif %}>Apr</option>
+        <option value="5"  {% if filters.month == 5 %}selected{% endif %}>May</option>
+        <option value="6"  {% if filters.month == 6 %}selected{% endif %}>Jun</option>
+        <option value="7"  {% if filters.month == 7 %}selected{% endif %}>Jul</option>
+        <option value="8"  {% if filters.month == 8 %}selected{% endif %}>Aug</option>
+        <option value="9"  {% if filters.month == 9 %}selected{% endif %}>Sep</option>
+        <option value="10" {% if filters.month == 10 %}selected{% endif %}>Oct</option>
+        <option value="11" {% if filters.month == 11 %}selected{% endif %}>Nov</option>
+        <option value="12" {% if filters.month == 12 %}selected{% endif %}>Dec</option>
+      </select>
+    </div>
+
+    <div class="fld" id="blkYear">
+      <label>Year</label>
+      <select name="year" id="id_year">
+        {% for y in year_choices %}
+          <option value="{{ y }}" {% if filters.year == y %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fld" id="blk6m" style="display:none">
+      <label>End</label>
+      <select name="end_month" id="id_end_month">
+        <option value="1"  {% if filters.end_month == 1 %}selected{% endif %}>Jan</option>
+        <option value="2"  {% if filters.end_month == 2 %}selected{% endif %}>Feb</option>
+        <option value="3"  {% if filters.end_month == 3 %}selected{% endif %}>Mar</option>
+        <option value="4"  {% if filters.end_month == 4 %}selected{% endif %}>Apr</option>
+        <option value="5"  {% if filters.end_month == 5 %}selected{% endif %}>May</option>
+        <option value="6"  {% if filters.end_month == 6 %}selected{% endif %}>Jun</option>
+        <option value="7"  {% if filters.end_month == 7 %}selected{% endif %}>Jul</option>
+        <option value="8"  {% if filters.end_month == 8 %}selected{% endif %}>Aug</option>
+        <option value="9"  {% if filters.end_month == 9 %}selected{% endif %}>Sep</option>
+        <option value="10" {% if filters.end_month == 10 %}selected{% endif %}>Oct</option>
+        <option value="11" {% if filters.end_month == 11 %}selected{% endif %}>Nov</option>
+        <option value="12" {% if filters.end_month == 12 %}selected{% endif %}>Dec</option>
+      </select>
+      <select name="end_year" id="id_end_year">
+        {% for y in year_choices %}
+          <option value="{{ y }}" {% if filters.end_year == y %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fld">
+      <label>Budget</label>
+      <select name="budget" id="id_budget">
+        <option value="">All</option>
+        {% for b in budgets %}
+          <option value="{{ b.id }}" {% if selected_budget_id == b.id|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fld">
+      <label>Status</label>
+      <select name="status" id="id_status">
+        <option value="both" {% if status_key == "both" %}selected{% endif %}>Approved+Purchased</option>
+        <option value="approved" {% if status_key == "approved" %}selected{% endif %}>Approved</option>
+        <option value="purchased" {% if status_key == "purchased" %}selected{% endif %}>Purchased</option>
+      </select>
+    </div>
+
+    <div class="fld">
+      <label>Legacy</label>
+      <select name="include_legacy" id="id_legacy">
+        <option value="0" {% if not include_legacy %}selected{% endif %}>Off</option>
+        <option value="1" {% if include_legacy %}selected{% endif %}>On</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn-apply">Apply</button>
+    <a class="btn-soft" href="{% url 'exp_reports' %}">Reset</a>
+    <a class="btn-soft" id="pdfBtn" href="{{ export_pdf_url }}">PDF</a>
+
+    <button type="button" id="themeToggle" class="theme-toggle" title="Toggle dark mode">
+      <span class="icon-sun">☀️</span>
+      <span class="icon-moon">🌙</span>
+    </button>
+
+    <span class="loading" id="repLoading">⏳ Loading…</span>
+  </form>
+
+ 
+  <div id="repBody">
+    {% include "expenditures/reports/_dashboard_body.html" %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+(function(){
+
+  const toggle = document.getElementById("themeToggle");
+  const applyTheme = (mode) => {
+    if (mode === "dark") document.body.classList.add("expdash-dark");
+    else document.body.classList.remove("expdash-dark");
+    if (toggle) toggle.dataset.mode = mode;
+  };
+
+  if (toggle) {
+    let saved = null;
+    try { saved = localStorage.getItem("expDashTheme"); } catch(e){}
+    const initial = (saved === "dark" || saved === "light") ? saved : "light";
+    applyTheme(initial);
+
+    toggle.addEventListener("click", () => {
+      const next = (toggle.dataset.mode === "dark") ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("expDashTheme", next); } catch(e){}
+      window.RepCharts && window.RepCharts.init();
+    });
+  }
+
+  function applyScopeUI(){
+    const v = $("#id_scope").val() || "month";
+    if (v === "6m"){
+      $("#blk6m").show();
+      $("#blkMonth").hide();
+      $("#blkYear").hide();
+    } else if (v === "year"){
+      $("#blk6m").hide();
+      $("#blkMonth").hide();
+      $("#blkYear").show();
+    } else {
+      $("#blk6m").hide();
+      $("#blkMonth").show();
+      $("#blkYear").show();
+    }
+  }
+  $("#id_scope").on("change", applyScopeUI);
+  applyScopeUI();
+
+  const $form = $("#repFilter");
+  const $body = $("#repBody");
+  const $loading = $("#repLoading");
+
+  function updatePdfLink(){
+    const qs = $form.serialize();
+    const base = ("{{ export_pdf_url|default:'' }}").split("?")[0];
+    $("#pdfBtn").attr("href", base + "?" + qs);
+  }
+
+  function fetchPartial(pushState){
+    $loading.addClass("show");
+    const qs = $form.serialize() + "&ajax=1";
+
+    $.get(window.location.pathname + "?" + qs)
+      .done(function(res){
+        if (res && res.ok){
+          $body.html(res.html);
+
+          window.RepUI && window.RepUI.revealCards();
+          window.RepUI && window.RepUI.rollAll();
+          window.RepCharts && window.RepCharts.init();
+
+          updatePdfLink();
+
+          if (pushState) {
+            const qs2 = $form.serialize();
+            history.replaceState(null, "", window.location.pathname + "?" + qs2);
+          }
+        }
+      })
+      .always(function(){ $loading.removeClass("show"); });
+  }
+
+  $form.on("submit", function(e){
+    e.preventDefault();
+    fetchPartial(true);
+  });
+
+  // optional auto-fetch on select change
+  $form.find("select").on("change", function(){
+    fetchPartial(true);
+  });
+  window.RepUI = {
+    revealCards: function(){
+      document.querySelectorAll(".card").forEach((c, i) => setTimeout(() => c.classList.add("show"), 40 * i));
+    },
+    roll: function(el, val){
+      if (!el) return;
+      val = Number(val) || 0;
+      let n = 0, step = Math.max(1, Math.floor(val / 60) || 1);
+      (function tick(){
+        n += step;
+        if (n >= val) { el.textContent = Number(val).toLocaleString(); return; }
+        el.textContent = n.toLocaleString();
+        requestAnimationFrame(tick);
+      })();
+    },
+    rollAll: function(){
+      document.querySelectorAll("[data-roll]").forEach(el => {
+        const v = el.getAttribute("data-value") || "0";
+        window.RepUI.roll(el, v);
+      });
+    }
+  };
+  let trendChart = null;
+  let donutChart = null;
+
+  function readJSON(id, fallback){
+    const el = document.getElementById(id);
+    if (!el) return fallback;
+    try { return JSON.parse(el.textContent || "null") ?? fallback; } catch(e){ return fallback; }
+  }
+
+  window.RepCharts = {
+    init: function(){
+      if (trendChart) { trendChart.destroy(); trendChart = null; }
+      if (donutChart) { donutChart.destroy(); donutChart = null; }
+
+      const labels = readJSON("rep_labels", []);
+      const total  = readJSON("rep_total", []);
+      const exp    = readJSON("rep_exp", []);
+      const kit    = readJSON("rep_kit", []);
+      const sea    = readJSON("rep_sea", []);
+      const proc   = readJSON("rep_proc", []);
+      const leg    = readJSON("rep_leg", []);
+      const sLab   = readJSON("rep_share_labels", []);
+      const sVal   = readJSON("rep_share_values", []);
+
+      const trendEl = document.getElementById("repTrend");
+      if (trendEl && labels.length){
+        trendChart = new Chart(trendEl, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              { label: "Expense", data: exp, stack: "s1" },
+              { label: "Kitchen", data: kit, stack: "s1" },
+              { label: "Seasonal", data: sea, stack: "s1" },
+              { label: "Processing", data: proc, stack: "s1" },
+              { label: "Legacy", data: leg, stack: "s1" },
+              { label: "Total", type:"line", data: total, tension:.25, borderWidth:3, pointRadius:2 }
+            ]
+          },
+          options: {
+            responsive:true,
+            maintainAspectRatio:false,
+            interaction:{ mode:"index", intersect:false },
+            plugins:{ legend:{ position:"bottom" } },
+            scales:{ x:{ stacked:true }, y:{ stacked:true, beginAtZero:true } }
+          }
+        });
+      }
+
+      const donutEl = document.getElementById("repShare");
+      if (donutEl && sLab.length){
+        donutChart = new Chart(donutEl, {
+          type: "doughnut",
+          data: { labels: sLab, datasets: [{ data: sVal }] },
+          options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:"bottom" } } }
+        });
+      }
+    }
+  };
+
+  window.RepUI.revealCards();
+  window.RepUI.rollAll();
+  window.RepCharts.init();
+  updatePdfLink();
+})();
+</script>
+{% endblock %}

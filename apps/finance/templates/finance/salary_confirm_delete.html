@@ -1,0 +1,572 @@
+{% extends "base.html" %}
+{% load humanize finance_tags %}
+
+{% block title %}Delete Salary Slip{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:
+    radial-gradient(1050px 620px at 0% -10%, rgba(79,70,229,.10), transparent 46%),
+    radial-gradient(780px 460px at 100% 0%, rgba(6,182,212,.08), transparent 46%),
+    linear-gradient(180deg,#f7f8fc 0%,#f4f6fb 100%);
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --text:#0f172a;
+  --muted:#64748b;
+  --line:rgba(15,23,42,.10);
+  --line-2:rgba(148,163,184,.18);
+  --shadow:0 18px 40px rgba(15,23,42,.08);
+  --shadow-soft:0 10px 22px rgba(15,23,42,.06);
+
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --sky:#0ea5e9;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+}
+
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+}
+
+.salary-wrap{
+  width:100%;
+  padding:10px 10px 18px;
+}
+.salary-shell{
+  max-width:1080px;
+  margin:0 auto;
+}
+
+.sal-topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:.8rem;
+  flex-wrap:wrap;
+  margin-bottom:.8rem;
+}
+.sal-brand{
+  display:flex;
+  gap:.72rem;
+  align-items:flex-start;
+  min-width:0;
+}
+.sal-mark{
+  width:48px;
+  height:48px;
+  border-radius:15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:1rem;
+  font-weight:900;
+  background:linear-gradient(135deg, rgba(239,68,68,.98), rgba(245,158,11,.95));
+  box-shadow:0 14px 28px rgba(239,68,68,.18);
+  flex:0 0 auto;
+}
+.sal-title{
+  margin:0;
+  font-size:1.46rem;
+  line-height:1.05;
+  font-weight:900;
+  letter-spacing:-.04em;
+}
+.sal-sub{
+  margin:.28rem 0 0;
+  color:var(--muted);
+  font-size:.9rem;
+  font-weight:600;
+}
+.sal-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+  margin-top:.5rem;
+}
+.sal-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:.3rem;
+  padding:.34rem .58rem;
+  border-radius:999px;
+  border:1px solid var(--line-2);
+  background:rgba(255,255,255,.88);
+  color:#334155;
+  font-size:.65rem;
+  font-weight:900;
+  letter-spacing:.03em;
+  box-shadow:var(--shadow-soft);
+}
+.sal-tag.danger{
+  background:rgba(239,68,68,.08);
+  color:#b91c1c;
+  border-color:rgba(239,68,68,.16);
+}
+.sal-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.45rem;
+}
+.sal-btn{
+  appearance:none;
+  border:none;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.38rem;
+  padding:.72rem .92rem;
+  border-radius:999px;
+  font-size:.8rem;
+  font-weight:900;
+  line-height:1;
+  cursor:pointer;
+  transition:transform .12s ease, filter .12s ease;
+  box-shadow:var(--shadow-soft);
+}
+.sal-btn:hover{transform:translateY(-1px);filter:brightness(.98)}
+.sal-btn-soft{
+  color:var(--text);
+  background:rgba(255,255,255,.94);
+  border:1px solid var(--line);
+}
+.sal-btn-danger{
+  color:#fff;
+  background:linear-gradient(135deg,var(--rose),#dc2626);
+}
+.sal-btn-primary{
+  color:#fff;
+  background:linear-gradient(135deg,var(--indigo),var(--violet));
+}
+
+.sal-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 320px;
+  gap:.75rem;
+}
+@media (max-width:980px){
+  .sal-layout{grid-template-columns:1fr}
+}
+
+.sal-card,
+.sal-summary{
+  background:rgba(255,255,255,.94);
+  border:1px solid rgba(255,255,255,.58);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);
+  overflow:hidden;
+}
+
+.sal-card-head{
+  padding:.9rem .95rem .85rem;
+  background:linear-gradient(135deg, rgba(239,68,68,.98), rgba(245,158,11,.95));
+  color:#fff;
+}
+.sal-card-head h3{
+  margin:0;
+  font-size:.96rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.sal-card-head p{
+  margin:.24rem 0 0;
+  opacity:.94;
+  font-size:.78rem;
+  font-weight:700;
+}
+.sal-card-body{
+  padding:.85rem;
+}
+
+.sal-warning{
+  display:flex;
+  gap:.72rem;
+  align-items:flex-start;
+  padding:.82rem .85rem;
+  border:1px solid rgba(239,68,68,.16);
+  background:rgba(239,68,68,.07);
+  border-radius:14px;
+  margin-bottom:.75rem;
+}
+.sal-warning .icon{
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:#fff;
+  border:1px solid rgba(239,68,68,.14);
+  color:#b91c1c;
+  font-size:1rem;
+  font-weight:900;
+  flex:0 0 auto;
+}
+.sal-warning h4{
+  margin:0;
+  font-size:.88rem;
+  font-weight:900;
+}
+.sal-warning p{
+  margin:.18rem 0 0;
+  color:#7f1d1d;
+  font-size:.78rem;
+  font-weight:700;
+  line-height:1.45;
+}
+
+.sal-profile{
+  display:flex;
+  gap:.72rem;
+  align-items:center;
+  padding:.8rem;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:#fff;
+  margin-bottom:.75rem;
+}
+.sal-avatar{
+  width:50px;
+  height:50px;
+  border-radius:15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:1rem;
+  font-weight:900;
+  background:linear-gradient(135deg,var(--indigo),var(--sky));
+  box-shadow:0 12px 24px rgba(79,70,229,.16);
+  flex:0 0 auto;
+}
+.sal-profile h4{
+  margin:0;
+  font-size:.94rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.sal-profile p{
+  margin:.16rem 0 0;
+  color:var(--muted);
+  font-size:.76rem;
+  font-weight:700;
+}
+
+.sal-kv-grid{
+  display:grid;
+  gap:.6rem;
+  grid-template-columns:1fr 1fr;
+}
+@media (max-width:600px){
+  .sal-kv-grid{grid-template-columns:1fr}
+}
+.sal-kv{
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--card-soft);
+  padding:.68rem .72rem;
+}
+.sal-kv small{
+  display:block;
+  color:var(--muted);
+  font-size:.62rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:.16rem;
+}
+.sal-kv strong{
+  display:block;
+  font-size:.84rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+  word-break:break-word;
+}
+.sal-kv.i strong{color:var(--indigo)}
+.sal-kv.e strong{color:var(--emerald)}
+.sal-kv.r strong{color:var(--rose)}
+.sal-kv.a strong{color:#b45309}
+.sal-kv.s strong{color:var(--sky)}
+
+.sal-summary-head{
+  padding:.82rem .85rem .76rem;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.sal-summary-head h4{
+  margin:0;
+  font-size:.9rem;
+  font-weight:900;
+  letter-spacing:-.02em;
+}
+.sal-summary-head p{
+  margin:.18rem 0 0;
+  color:var(--muted);
+  font-size:.76rem;
+  font-weight:700;
+}
+.sal-summary-body{
+  padding:.8rem;
+  display:grid;
+  gap:.62rem;
+}
+.sal-total{
+  display:grid;
+  gap:.52rem;
+}
+.sal-total .item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.62rem;
+  padding:.66rem .7rem;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+}
+.sal-total .item span{
+  color:var(--muted);
+  font-size:.68rem;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.sal-total .item strong{
+  font-size:.82rem;
+  font-weight:900;
+  text-align:right;
+}
+.sal-total .item.gross strong{color:var(--indigo)}
+.sal-total .item.net strong{color:var(--emerald)}
+.sal-total .item.ded strong{color:var(--rose)}
+
+.sal-actionbar{
+  display:flex;
+  justify-content:flex-end;
+  gap:.5rem;
+  flex-wrap:wrap;
+  margin-top:.82rem;
+}
+
+@media (max-width:640px){
+  .salary-wrap{padding:8px 8px 14px}
+  .sal-topbar{gap:.65rem;margin-bottom:.65rem}
+  .sal-brand{gap:.6rem}
+  .sal-mark{
+    width:42px;height:42px;border-radius:13px;font-size:.88rem;
+  }
+  .sal-title{font-size:1.18rem;line-height:1.06}
+  .sal-sub{font-size:.82rem}
+  .sal-tags{gap:.35rem;margin-top:.42rem}
+  .sal-tag{padding:.28rem .48rem;font-size:.58rem}
+  .sal-actions{width:100%;gap:.38rem}
+  .sal-btn{
+    flex:1 1 calc(50% - .38rem);
+    min-height:40px;
+    padding:.66rem .72rem;
+    font-size:.74rem;
+  }
+  .sal-card,
+  .sal-summary{
+    border-radius:15px;
+  }
+  .sal-card-head,
+  .sal-summary-head{
+    padding:.72rem .78rem;
+  }
+  .sal-card-body,
+  .sal-summary-body{
+    padding:.72rem;
+  }
+  .sal-profile{
+    padding:.72rem;
+    border-radius:13px;
+    gap:.62rem;
+    align-items:flex-start;
+  }
+  .sal-avatar{
+    width:42px;height:42px;border-radius:13px;font-size:.88rem;
+  }
+  .sal-profile h4{font-size:.86rem}
+  .sal-profile p{font-size:.72rem}
+  .sal-kv{
+    padding:.6rem .64rem;
+    border-radius:12px;
+  }
+  .sal-kv strong{font-size:.8rem}
+  .sal-warning{
+    padding:.72rem;
+    gap:.58rem;
+    border-radius:13px;
+  }
+  .sal-warning .icon{
+    width:34px;height:34px;border-radius:10px;font-size:.92rem;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{% with slip=object %}
+<div class="salary-wrap">
+  <div class="salary-shell">
+
+    <div class="sal-topbar">
+      <div class="sal-brand">
+        <div class="sal-mark">!</div>
+        <div>
+          <h1 class="sal-title">Delete Salary Slip</h1>
+          <p class="sal-sub">Review the payslip carefully before removing it from the payroll records.</p>
+          <div class="sal-tags">
+            <span class="sal-tag danger">Destructive action</span>
+            <span class="sal-tag">{{ slip.month|date:"F Y"|default:"—" }}</span>
+            {% if slip.staff %}
+              <span class="sal-tag">{{ slip.staff.staff_id|default:"No Staff ID" }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="sal-actions">
+        <a href="{% url 'salary-invoice-list' %}" class="sal-btn sal-btn-soft">← Back</a>
+        <a href="{% url 'salary-invoice-detail' slip.pk %}" class="sal-btn sal-btn-soft">👁️ View Detail</a>
+      </div>
+    </div>
+
+    <div class="sal-layout">
+
+      <section class="sal-card">
+        <div class="sal-card-head">
+          <h3>Confirm deletion</h3>
+          <p>This action removes the current salary slip record from the system.</p>
+        </div>
+
+        <div class="sal-card-body">
+          <div class="sal-warning">
+            <div class="icon">⚠</div>
+            <div>
+              <h4>You are about to delete this salary slip.</h4>
+              <p>
+                Make sure this payroll entry is incorrect, duplicated, or no longer needed.
+                Once removed, users will no longer see it in the salary ledger.
+              </p>
+            </div>
+          </div>
+
+          <div class="sal-profile">
+            <div class="sal-avatar">
+              {{ slip.staff.firstname|default:"?"|slice:":1" }}{{ slip.staff.surname|default:"?"|slice:":1" }}
+            </div>
+            <div>
+              <h4>{{ slip.staff.firstname }} {{ slip.staff.surname }}</h4>
+              <p>
+                {{ slip.staff.staff_id|default:"No Staff ID" }}
+                {% if slip.staff.job_title %} • {{ slip.staff.job_title }}{% endif %}
+                {% if slip.staff.department %} • {{ slip.staff.department }}{% endif %}
+              </p>
+            </div>
+          </div>
+
+          <div class="sal-kv-grid">
+            <div class="sal-kv s">
+              <small>Payroll Month</small>
+              <strong>{{ slip.month|date:"F Y"|default:"—" }}</strong>
+            </div>
+            <div class="sal-kv i">
+              <small>Issued Date</small>
+              <strong>{{ slip.issued_date|date:"d M Y"|default:"—" }}</strong>
+            </div>
+            <div class="sal-kv i">
+              <small>Basic Salary</small>
+              <strong>{{ slip.basic_salary|dec }}</strong>
+            </div>
+            <div class="sal-kv a">
+              <small>Special Allowance</small>
+              <strong>{{ slip.special_allowance|dec }}</strong>
+            </div>
+            <div class="sal-kv s">
+              <small>Other Allowance</small>
+              <strong>{{ slip.allowance|dec }}</strong>
+            </div>
+            <div class="sal-kv r">
+              <small>PAYE</small>
+              <strong>{{ slip.paye_amount|dec }}</strong>
+            </div>
+            <div class="sal-kv a">
+              <small>NSSF</small>
+              <strong>{{ slip.nssf_amount|dec }}</strong>
+            </div>
+            <div class="sal-kv r">
+              <small>HELSB</small>
+              <strong>{{ slip.helsb_amount|dec }}</strong>
+            </div>
+            <div class="sal-kv e">
+              <small>Net Salary</small>
+              <strong>{{ slip.net_salary|dec }}</strong>
+            </div>
+            <div class="sal-kv i">
+              <small>Budget</small>
+              <strong>{{ slip.budget|default:"—" }}</strong>
+            </div>
+          </div>
+
+          <form method="post" class="sal-actionbar">
+            {% csrf_token %}
+            <a href="{% url 'salary-invoice-list' %}" class="sal-btn sal-btn-soft">Cancel</a>
+            <button type="submit" class="sal-btn sal-btn-danger">🗑️ Delete Slip</button>
+          </form>
+        </div>
+      </section>
+
+      <aside class="sal-summary">
+        <div class="sal-summary-head">
+          <h4>Slip Summary</h4>
+          <p>Quick figures for the record about to be removed.</p>
+        </div>
+
+        <div class="sal-summary-body">
+          <div class="sal-total">
+            <div class="item gross">
+              <span>Gross Salary</span>
+              <strong>{{ slip.gross_salary|dec }}</strong>
+            </div>
+            <div class="item ded">
+              <span>NSSF</span>
+              <strong>{{ slip.nssf_amount|dec }}</strong>
+            </div>
+            <div class="item ded">
+              <span>WCF</span>
+              <strong>{{ slip.wcf_amount|default:0|dec }}</strong>
+            </div>
+            <div class="item ded">
+              <span>PAYE</span>
+              <strong>{{ slip.paye_amount|dec }}</strong>
+            </div>
+            <div class="item ded">
+              <span>HELSB</span>
+              <strong>{{ slip.helsb_amount|dec }}</strong>
+            </div>
+            <div class="item net">
+              <span>Net Salary</span>
+              <strong>{{ slip.net_salary|dec }}</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

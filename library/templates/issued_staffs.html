@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Library • Issued Books (Staff){% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+  <div class="hdr-grad d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2>📘 Issued – {{ staff_name }}</h2>
+    <a href="javascript:history.back()" class="btn btn-ghost btn-pill">Back</a>
+  </div>
+
+  <div class="card mt-3 tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Book</th><th>No.</th><th>Author</th><th>Category</th>
+          <th>Issued</th><th>Return</th><th></th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for it in issued_books %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ it.book.book_name }}</td>
+          <td>{{ it.book_number }}/{{ it.book.quantity }}</td>
+          <td>{{ it.book.author }}</td>
+          <td>{{ it.book.category }}</td>
+          <td>{{ it.date_issued }}</td>
+          <td>{{ it.expiry_date }}</td>
+          <td>
+            <a href="{% url 'delete_issued_staff' it.id %}" class="btn btn-outline-danger btn-sm btn-pill">Delete</a>
+          </td>
+          <td>
+            {% if it.returned %}
+              <span class="emoji-ok">✔︎</span>
+            {% else %}
+              <a href="{% url 'mark_staff_returned' it.id %}" class="btn btn-warning btn-sm btn-pill">Returned</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="9" class="empty-row">No books issued.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

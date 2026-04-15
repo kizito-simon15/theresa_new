@@ -1,0 +1,531 @@
+{% with rm=request.resolver_match %}
+{% with view=rm.view_name|default_if_none:'' name=rm.url_name|default_if_none:'' %}
+<div class="acad-sb-shell">
+  <div class="acad-sb-header">
+    <div class="acad-sb-brand">
+      <div class="acad-sb-logo">
+        <span class="acad-sb-logo-ring"></span>
+        <span class="acad-sb-logo-core">
+          <i class="bi bi-mortarboard-fill"></i>
+        </span>
+      </div>
+
+      <div class="acad-sb-brand-copy">
+        <span class="acad-sb-title">St. Theresa SMS</span>
+        <span class="acad-sb-subtitle">Academic Console</span>
+      </div>
+    </div>
+
+    <button id="sbClose" class="acad-sb-close d-lg-none" type="button" aria-label="Close sidebar">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="acad-sb-quick">
+    <a href="{% url 'academic:dashboard' %}"
+       class="acad-sb-quick-link {% if name == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2-fill"></i>
+      <span>Dashboard</span>
+    </a>
+
+    <a href="{% url 'academic:window-list' %}"
+       class="acad-sb-quick-link {% if 'window' in name %}active{% endif %}">
+      <i class="bi bi-calendar-range-fill"></i>
+      <span>Windows</span>
+    </a>
+
+    <a href="{% url 'academic:results-index' %}"
+       class="acad-sb-quick-link {% if name == 'results-index' or name == 'class-results' or name == 'class-results-legacy' or name == 'student-result-detail' %}active{% endif %}">
+      <i class="bi bi-bar-chart-line-fill"></i>
+      <span>Results</span>
+    </a>
+  </div>
+
+  <div class="acad-sb-scroll">
+    <nav class="acad-sb-nav" aria-label="Academic navigation">
+
+      <details class="acad-sb-section" data-key="acad-main" open>
+        <summary class="acad-sb-section-header">
+          <span class="acad-sb-section-label">Main</span>
+          <i class="bi bi-chevron-down acad-sb-section-chevron"></i>
+        </summary>
+
+        <div class="acad-sb-links">
+          <a href="{% url 'academic:dashboard' %}"
+             class="acad-sb-link {% if name == 'dashboard' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-indigo"><i class="bi bi-grid-1x2-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Dashboard</span>
+              <span class="acad-sb-link-sub">Overview of windows, results and workflow</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:manage-home' %}"
+             class="acad-sb-link {% if name == 'manage-home' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-teal"><i class="bi bi-gear-wide-connected"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Management Home</span>
+              <span class="acad-sb-link-sub">Academic setup and controls</span>
+            </span>
+          </a>
+        </div>
+      </details>
+
+      <details class="acad-sb-section" data-key="acad-results" {% if name == 'results-index' or name == 'class-results' or name == 'class-results-legacy' or name == 'student-result-detail' or name == 'combined-index' or name == 'combined-class' %}open{% endif %}>
+        <summary class="acad-sb-section-header">
+          <span class="acad-sb-section-label">Results & Analysis</span>
+          <i class="bi bi-chevron-down acad-sb-section-chevron"></i>
+        </summary>
+
+        <div class="acad-sb-links">
+          <a href="{% url 'academic:results-index' %}"
+             class="acad-sb-link {% if name == 'results-index' or name == 'class-results' or name == 'class-results-legacy' or name == 'student-result-detail' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-blue"><i class="bi bi-bar-chart-steps"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Published Results</span>
+              <span class="acad-sb-link-sub">Broadsheets and student result details</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:combined-index' %}"
+             class="acad-sb-link {% if name == 'combined-index' or name == 'combined-class' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-purple"><i class="bi bi-diagram-3-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Combined Results</span>
+              <span class="acad-sb-link-sub">Cross-window analysis</span>
+            </span>
+          </a>
+        </div>
+      </details>
+
+      <details class="acad-sb-section" data-key="acad-class-teacher" {% if name == 'class-teacher-assign-list' or name == 'class-teacher-assign-create' or name == 'class-teacher-assign-update' or name == 'class-teacher-assign-delete' or name == 'class-teacher-report-overview' or name == 'class-teacher-report-class' or name == 'class-teacher-report-detail' %}open{% endif %}>
+        <summary class="acad-sb-section-header">
+          <span class="acad-sb-section-label">Class Teachers</span>
+          <i class="bi bi-chevron-down acad-sb-section-chevron"></i>
+        </summary>
+
+        <div class="acad-sb-links">
+          <a href="{% url 'academic:class-teacher-report-overview' %}"
+             class="acad-sb-link {% if name == 'class-teacher-report-overview' or name == 'class-teacher-report-class' or name == 'class-teacher-report-detail' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-emerald"><i class="bi bi-clipboard2-data-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Form Status Overview</span>
+              <span class="acad-sb-link-sub">Track class teacher report progress</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:class-teacher-assign-list' %}"
+             class="acad-sb-link {% if name == 'class-teacher-assign-list' or name == 'class-teacher-assign-create' or name == 'class-teacher-assign-update' or name == 'class-teacher-assign-delete' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-yellow"><i class="bi bi-person-badge-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Assignments</span>
+              <span class="acad-sb-link-sub">Manage class teacher assignments</span>
+            </span>
+          </a>
+        </div>
+      </details>
+
+      <details class="acad-sb-section" data-key="acad-students" {% if 'student-' in name %}open{% endif %}>
+        <summary class="acad-sb-section-header">
+          <span class="acad-sb-section-label">Students</span>
+          <i class="bi bi-chevron-down acad-sb-section-chevron"></i>
+        </summary>
+
+        <div class="acad-sb-links">
+          <a href="{% url 'academic:student-list' %}"
+             class="acad-sb-link {% if name == 'student-list' or name == 'student-detail' or name == 'student-update' or name == 'student-delete' or name == 'student-historical-terms' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-blue"><i class="bi bi-people-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Student List</span>
+              <span class="acad-sb-link-sub">View and manage students</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:student-create' %}"
+             class="acad-sb-link {% if name == 'student-create' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-emerald"><i class="bi bi-person-plus-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Register Student</span>
+              <span class="acad-sb-link-sub">Create a new student record</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:student-assign-term' %}"
+             class="acad-sb-link {% if name == 'student-assign-term' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-yellow"><i class="bi bi-calendar-check-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Assign To Term</span>
+              <span class="acad-sb-link-sub">Register students into current term</span>
+            </span>
+          </a>
+        </div>
+      </details>
+
+      <details class="acad-sb-section" data-key="acad-operations" {% if name == 'entry-select' or name == 'entry-grid' or 'moderation' in name or 'assign' in name and name != 'student-assign-term' and name != 'class-teacher-assign-list' and name != 'class-teacher-assign-create' and name != 'class-teacher-assign-update' and name != 'class-teacher-assign-delete' %}open{% endif %}>
+        <summary class="acad-sb-section-header">
+          <span class="acad-sb-section-label">Operations</span>
+          <i class="bi bi-chevron-down acad-sb-section-chevron"></i>
+        </summary>
+
+        <div class="acad-sb-links">
+          <a href="{% url 'academic:entry-select' %}"
+             class="acad-sb-link {% if name == 'entry-select' or name == 'entry-grid' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-orange"><i class="bi bi-pencil-square"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Enter Scores</span>
+              <span class="acad-sb-link-sub">Marks entry grid</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:assign-list' %}"
+             class="acad-sb-link {% if 'assign' in name and name != 'student-assign-term' and name != 'class-teacher-assign-list' and name != 'class-teacher-assign-create' and name != 'class-teacher-assign-update' and name != 'class-teacher-assign-delete' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-pink"><i class="bi bi-person-workspace"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Teaching Assignments</span>
+              <span class="acad-sb-link-sub">Map teachers to classes and subjects</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:moderation-queue' %}"
+             class="acad-sb-link {% if 'moderation' in name and name != 'moderation-rejected' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-purple"><i class="bi bi-clipboard-check-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Moderation Queue</span>
+              <span class="acad-sb-link-sub">Review submitted marks</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:moderation-rejected' %}"
+             class="acad-sb-link {% if name == 'moderation-rejected' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-red"><i class="bi bi-x-octagon-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Rejected Entries</span>
+              <span class="acad-sb-link-sub">Corrections follow-up</span>
+            </span>
+          </a>
+        </div>
+      </details>
+
+      <details class="acad-sb-section" data-key="acad-setup" {% if 'window' in name or 'weighting' in name or 'combine-' in view or 'combine-' in name %}open{% endif %}>
+        <summary class="acad-sb-section-header">
+          <span class="acad-sb-section-label">Setup</span>
+          <i class="bi bi-chevron-down acad-sb-section-chevron"></i>
+        </summary>
+
+        <div class="acad-sb-links">
+          <a href="{% url 'academic:window-list' %}"
+             class="acad-sb-link {% if 'window' in name %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-blue"><i class="bi bi-calendar-range-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Exam Windows</span>
+              <span class="acad-sb-link-sub">Create and control windows</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:weighting-list' %}"
+             class="acad-sb-link {% if 'weighting' in name %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-emerald"><i class="bi bi-percent"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Weighting Schemes</span>
+              <span class="acad-sb-link-sub">Assessment structure and ratios</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:combine-list' %}"
+             class="acad-sb-link {% if 'combine-' in view or 'combine-' in name %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-indigo"><i class="bi bi-layers-half"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Cross-Window Schemes</span>
+              <span class="acad-sb-link-sub">Combine multiple windows</span>
+            </span>
+          </a>
+        </div>
+      </details>
+
+      <details class="acad-sb-section" data-key="acad-parents" {% if 'parent-engagement' in name %}open{% endif %}>
+        <summary class="acad-sb-section-header">
+          <span class="acad-sb-section-label">Parent Management</span>
+          <i class="bi bi-chevron-down acad-sb-section-chevron"></i>
+        </summary>
+
+        <div class="acad-sb-links">
+          <a href="{% url 'academic:parent-engagement-dashboard' %}"
+             class="acad-sb-link {% if name == 'parent-engagement-dashboard' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-indigo"><i class="bi bi-speedometer2"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Parent Dashboard</span>
+              <span class="acad-sb-link-sub">Overview of parent engagement tools</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:parent-engagement-forums' %}"
+             class="acad-sb-link {% if name == 'parent-engagement-forums' or name == 'parent-engagement-forum-create' or name == 'parent-engagement-forum-detail' or name == 'parent-engagement-forum-update' or name == 'parent-engagement-topic-detail' or name == 'parent-engagement-topic-moderate' or name == 'parent-engagement-reply-moderate' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-blue"><i class="bi bi-chat-dots-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Forums</span>
+              <span class="acad-sb-link-sub">Create forums and moderate parent discussions</span>
+            </span>
+          </a>
+
+          <a href="{% url 'academic:parent-engagement-announcements' %}"
+             class="acad-sb-link {% if name == 'parent-engagement-announcements' or name == 'parent-engagement-announcement-create' or name == 'parent-engagement-announcement-detail' or name == 'parent-engagement-announcement-sync' %}active{% endif %}">
+            <span class="acad-sb-link-icon acad-sb-icon-emerald"><i class="bi bi-megaphone-fill"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Announcements</span>
+              <span class="acad-sb-link-sub">Publish updates to parents</span>
+            </span>
+          </a>
+        </div>
+      </details>
+
+      <details class="acad-sb-section" data-key="acad-account">
+        <summary class="acad-sb-section-header">
+          <span class="acad-sb-section-label">Account</span>
+          <i class="bi bi-chevron-down acad-sb-section-chevron"></i>
+        </summary>
+
+        <div class="acad-sb-links">
+          <a href="{% url 'logout' %}" class="acad-sb-link">
+            <span class="acad-sb-link-icon acad-sb-icon-orange"><i class="bi bi-box-arrow-right"></i></span>
+            <span class="acad-sb-link-copy">
+              <span class="acad-sb-link-label">Logout</span>
+              <span class="acad-sb-link-sub">Sign out of academic workspace</span>
+            </span>
+          </a>
+        </div>
+      </details>
+
+    </nav>
+  </div>
+</div>
+
+<style>
+  .acad-sb-shell{
+    --sb-stroke:rgba(148,163,184,.20);
+    --sb-text:#e5e7eb;
+    --sb-muted:#94a3b8;
+    --sb-title:#f8fafc;
+    --sb-active-1:#4f46e5;
+    --sb-active-2:#6366f1;
+    display:flex;
+    flex-direction:column;
+    min-height:100%;
+    color:var(--sb-text);
+    gap:1rem;
+  }
+
+  .acad-sb-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+    padding:0 .15rem .6rem;
+    border-bottom:1px solid rgba(148,163,184,.16);
+  }
+
+  .acad-sb-brand{
+    display:flex;
+    align-items:center;
+    gap:.8rem;
+    min-width:0;
+  }
+
+  .acad-sb-logo{
+    position:relative;
+    width:50px;
+    height:50px;
+    flex:0 0 50px;
+  }
+
+  .acad-sb-logo-ring{
+    position:absolute;
+    inset:0;
+    border-radius:18px;
+    background:conic-gradient(from 220deg,#4f46e5,#38bdf8,#22c55e,#4f46e5);
+    box-shadow:0 0 0 1px rgba(255,255,255,.05),0 14px 28px rgba(0,0,0,.45);
+  }
+
+  .acad-sb-logo-core{
+    position:absolute;
+    inset:3px;
+    border-radius:15px;
+    background:linear-gradient(180deg,#0f172a,#020617);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#f8fafc;
+    font-size:1rem;
+  }
+
+  .acad-sb-brand-copy{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+
+  .acad-sb-title{
+    font-size:.96rem;
+    font-weight:800;
+    color:var(--sb-title);
+    line-height:1.1;
+  }
+
+  .acad-sb-subtitle{
+    font-size:.75rem;
+    color:var(--sb-muted);
+    margin-top:.1rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+
+  .acad-sb-close{
+    width:36px;
+    height:36px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(180deg,#111827,#0b1120);
+    color:#e5e7eb;
+  }
+
+  .acad-sb-quick{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:.5rem;
+  }
+
+  .acad-sb-quick-link{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.42rem;
+    padding:.68rem .45rem;
+    border-radius:14px;
+    color:#dbe4f0;
+    font-size:.78rem;
+    font-weight:700;
+    background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(8,15,30,.98));
+    border:1px solid rgba(148,163,184,.12);
+  }
+
+  .acad-sb-quick-link.active{
+    background:linear-gradient(135deg,var(--sb-active-1),var(--sb-active-2));
+    border-color:rgba(191,219,254,.75);
+    color:#fff;
+  }
+
+  .acad-sb-nav{
+    display:flex;
+    flex-direction:column;
+    gap:.72rem;
+  }
+
+  .acad-sb-section{
+    border-radius:20px;
+    overflow:hidden;
+    background:linear-gradient(180deg, rgba(15,23,42,.98), rgba(3,7,18,.98));
+    border:1px solid var(--sb-stroke);
+  }
+
+  .acad-sb-section-header{
+    list-style:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    cursor:pointer;
+    padding:.82rem .95rem;
+    color:#cbd5e1;
+  }
+
+  .acad-sb-section-header::-webkit-details-marker{display:none}
+
+  .acad-sb-section-label{
+    font-size:.72rem;
+    text-transform:uppercase;
+    letter-spacing:.18em;
+    font-weight:800;
+    color:#9fb0c7;
+  }
+
+  .acad-sb-section-chevron{
+    font-size:.82rem;
+    color:#94a3b8;
+    transition:transform .18s ease;
+  }
+
+  .acad-sb-section[open] .acad-sb-section-chevron{
+    transform:rotate(180deg);
+  }
+
+  .acad-sb-links{
+    display:flex;
+    flex-direction:column;
+    gap:.38rem;
+    padding:.2rem .55rem .65rem;
+  }
+
+  .acad-sb-link{
+    display:flex;
+    align-items:flex-start;
+    gap:.72rem;
+    color:var(--sb-text);
+    padding:.72rem;
+    border-radius:16px;
+    border:1px solid transparent;
+    background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));
+  }
+
+  .acad-sb-link.active{
+    color:#fff;
+    border-color:rgba(191,219,254,.50);
+    background:linear-gradient(135deg,var(--sb-active-1),var(--sb-active-2));
+  }
+
+  .acad-sb-link-icon{
+    width:32px;
+    height:32px;
+    border-radius:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 32px;
+    font-size:.95rem;
+  }
+
+  .acad-sb-link-copy{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+
+  .acad-sb-link-label{
+    font-size:.88rem;
+    font-weight:800;
+    line-height:1.15;
+  }
+
+  .acad-sb-link-sub{
+    margin-top:.15rem;
+    font-size:.74rem;
+    line-height:1.34;
+    color:rgba(226,232,240,.72);
+  }
+
+  .acad-sb-icon-indigo{ background:#e0e7ff; color:#4338ca; }
+  .acad-sb-icon-blue{ background:#dbeafe; color:#1d4ed8; }
+  .acad-sb-icon-teal{ background:#ccfbf1; color:#0f766e; }
+  .acad-sb-icon-emerald{ background:#d1fae5; color:#047857; }
+  .acad-sb-icon-yellow{ background:#fef3c7; color:#b45309; }
+  .acad-sb-icon-orange{ background:#ffedd5; color:#c2410c; }
+  .acad-sb-icon-pink{ background:#fce7f3; color:#be185d; }
+  .acad-sb-icon-purple{ background:#ede9fe; color:#6d28d9; }
+  .acad-sb-icon-red{ background:#fee2e2; color:#b91c1c; }
+
+  @media (max-width: 991.98px){
+    .acad-sb-quick{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+{% endwith %}
+{% endwith %}

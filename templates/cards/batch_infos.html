@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Form Status • {{ batch.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .rc-chip-small{
+    display:inline-flex;
+    align-items:center;
+    border-radius:9999px;
+    padding:.16rem .6rem;
+    font-size:.7rem;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    border:1px solid rgba(148,163,184,.45);
+    background:rgba(15,23,42,.9);
+    color:#e5e7eb;
+    gap:.25rem;
+  }
+  .rc-chip-ok{
+    background:rgba(22,163,74,.18);
+    border-color:rgba(22,163,74,.8);
+    color:#bbf7d0;
+  }
+  .rc-chip-warn{
+    background:rgba(234,179,8,.18);
+    border-color:rgba(234,179,8,.8);
+    color:#fef3c7;
+  }
+  .rc-sticky-actions{
+    position:sticky;
+    bottom:0;
+    z-index:5;
+    padding-top:1rem;
+    background:linear-gradient(to top,#020617 0,rgba(2,6,23,.96) 40%,transparent);
+  }
+  .rc-student-card{
+    background:radial-gradient(circle at top,#020617,#020617 65%);
+    border-radius:18px;
+    border:1px solid rgba(55,65,81,.85);
+    padding:.9rem .95rem;
+    height:100%;
+  }
+  .rc-student-header{
+    display:flex;
+    justify-content:space-between;
+    gap:.5rem;
+    align-items:baseline;
+    margin-bottom:.45rem;
+  }
+  .rc-student-name{
+    font-size:.9rem;
+    font-weight:600;
+    color:#e5e7eb;
+  }
+  .rc-student-reg{
+    font-size:.75rem;
+    color:#9ca3af;
+  }
+  .rc-complete-badge{
+    font-size:.7rem;
+    padding:.12rem .45rem;
+    border-radius:9999px;
+  }
+  .rc-complete-badge.ok{
+    background:rgba(22,163,74,.25);
+    color:#bbf7d0;
+  }
+  .rc-complete-badge.pending{
+    background:rgba(234,179,8,.25);
+    color:#fef3c7;
+  }
+  .rc-label{
+    font-size:.75rem;
+    color:#9ca3af;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="py-3 py-md-4">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <div class="text-uppercase fw-bold small text-primary mb-1">Form status</div>
+      <h1 class="h5 mb-1 text-light">{{ batch.title }}</h1>
+      <p class="text-secondary small mb-1">
+        {{ batch.session }} • {{ batch.term }} • {{ batch.student_class }} • {{ batch.exam_type }}
+      </p>
+      <div class="d-flex flex-wrap gap-2 mt-1">
+        <span class="rc-chip-small">
+          <i class="bi bi-people me-1"></i>{{ total_infos }} students
+        </span>
+        <span class="rc-chip-small rc-chip-ok">
+          <i class="bi bi-check2-circle"></i>{{ complete_infos }} complete
+        </span>
+        <span class="rc-chip-small rc-chip-warn">
+          <i class="bi bi-hourglass-split"></i>{{ pending_infos }} pending
+        </span>
+      </div>
+    </div>
+    <div class="d-flex flex-column flex-md-row gap-2">
+      <a href="{% url 'result:card-batch-detail' batch.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill">
+        <i class="bi bi-arrow-left me-1"></i> Back to batch
+      </a>
+    </div>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ formset.management_form }}
+
+    <div class="row g-3">
+      {% for form in formset %}
+        <div class="col-md-6 col-xl-4">
+          <div class="rc-student-card">
+            <div class="rc-student-header">
+              <div>
+                <div class="rc-student-name">{{ form.instance.student }}</div>
+                <div class="rc-student-reg">
+                  {{ form.instance.student.registration_number|default:"" }}
+                </div>
+              </div>
+              <div>
+                {% if form.instance.is_complete %}
+                  <span class="rc-complete-badge ok">
+                    <i class="bi bi-check2-circle me-1"></i>Complete
+                  </span>
+                {% else %}
+                  <span class="rc-complete-badge pending">
+                    Pending
+                  </span>
+                {% endif %}
+              </div>
+            </div>
+
+            {% for hidden in form.hidden_fields %}
+              {{ hidden }}
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+              <div class="text-danger small mb-1">
+                {{ form.non_field_errors }}
+              </div>
+            {% endif %}
+
+            <div class="row g-2 small mb-2">
+              <div class="col-6">
+                <label class="rc-label mb-0">Discipline</label>
+                {{ form.discipline }}
+                {{ form.discipline.errors }}
+              </div>
+              <div class="col-6">
+                <label class="rc-label mb-0">Sports</label>
+                {{ form.sports }}
+                {{ form.sports.errors }}
+              </div>
+              <div class="col-6">
+                <label class="rc-label mb-0">Care of property</label>
+                {{ form.care_of_property }}
+                {{ form.care_of_property.errors }}
+              </div>
+              <div class="col-6">
+                <label class="rc-label mb-0">Collaboration</label>
+                {{ form.collaborations }}
+                {{ form.collaborations.errors }}
+              </div>
+            </div>
+
+            <div class="small mb-2">
+              <label class="rc-label mb-0">Class teacher comment</label>
+              {{ form.teacher_comments }}
+              {{ form.teacher_comments.errors }}
+            </div>
+
+            <div class="small mb-2">
+              <label class="rc-label mb-0">Head teacher comment</label>
+              {{ form.head_comments }}
+              {{ form.head_comments.errors }}
+            </div>
+
+            <div class="small">
+              <label class="rc-label mb-0">Academic notes</label>
+              {{ form.academic_answers }}
+              {{ form.academic_answers.errors }}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="alert alert-secondary">
+            No students found for this batch.
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="rc-sticky-actions mt-3">
+      <div class="d-flex justify-content-end">
+        <button type="submit" class="btn btn-primary rounded-pill px-4">
+          <i class="bi bi-save me-1"></i> Save all changes
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,410 @@
+{% extends "academic/base.html" %}
+
+{% block title %}Announcement Detail{% endblock %}
+
+{% block extra_css %}
+<style>
+  .aad-page{
+    display:grid;
+    gap:24px;
+    width:100%;
+  }
+
+  .aad-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:30px;
+    padding:28px 28px 26px;
+    background:
+      radial-gradient(circle at top right, rgba(59,130,246,.18), transparent 28%),
+      radial-gradient(circle at bottom left, rgba(99,102,241,.10), transparent 22%),
+      linear-gradient(135deg, #ffffff 0%, #f7fbff 46%, #f2f7ff 100%);
+    border:1px solid rgba(59,130,246,.10);
+    box-shadow:0 18px 45px rgba(15,23,42,.06);
+  }
+
+  .aad-hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .aad-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:34px;
+    padding:0 14px;
+    border-radius:999px;
+    background:#eef4ff;
+    color:#2563eb;
+    border:1px solid rgba(37,99,235,.10);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .aad-title{
+    margin:14px 0 0;
+    font-size:34px;
+    line-height:1.06;
+    letter-spacing:-.04em;
+    font-weight:900;
+    color:#0f172a;
+    max-width:18ch;
+  }
+
+  .aad-subtitle{
+    margin:10px 0 0;
+    max-width:78ch;
+    color:#475569;
+    font-size:14px;
+    line-height:1.8;
+    font-weight:500;
+  }
+
+  .aad-btn{
+    min-height:44px;
+    padding:0 16px;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    transition:.18s ease;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+
+  .aad-btn:hover{ transform:translateY(-1px); }
+
+  .aad-btn-soft{
+    background:#fff;
+    color:#0f172a;
+    border-color:#e2e8f0;
+    box-shadow:0 8px 22px rgba(15,23,42,.04);
+  }
+
+  .aad-btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    box-shadow:0 14px 28px rgba(37,99,235,.18);
+  }
+
+  .aad-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);
+    gap:22px;
+    align-items:start;
+  }
+
+  .aad-main,
+  .aad-side{
+    display:grid;
+    gap:22px;
+  }
+
+  .aad-card{
+    border-radius:28px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    box-shadow:0 16px 38px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+
+  .aad-card-head{
+    padding:22px 22px 0;
+  }
+
+  .aad-card-title{
+    margin:0;
+    font-size:19px;
+    line-height:1.12;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .aad-card-sub{
+    margin:7px 0 0;
+    color:#64748b;
+    font-size:12px;
+    line-height:1.7;
+    font-weight:600;
+  }
+
+  .aad-card-body{
+    padding:22px;
+  }
+
+  .aad-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:16px;
+  }
+
+  .aad-badge{
+    min-height:31px;
+    padding:0 11px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#fff;
+    border:1px solid #dbe4f0;
+    color:#334155;
+    font-size:11px;
+    font-weight:800;
+  }
+
+  .aad-badge.active{
+    color:#166534;
+    background:#dcfce7;
+    border-color:#bbf7d0;
+  }
+
+  .aad-body{
+    font-size:14px;
+    line-height:1.9;
+    color:#334155;
+    font-weight:600;
+    white-space:pre-wrap;
+    word-break:break-word;
+    border:1px solid #e2e8f0;
+    border-radius:22px;
+    background:linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    padding:18px;
+  }
+
+  .aad-mini-grid{
+    display:grid;
+    gap:12px;
+  }
+
+  .aad-mini{
+    border:1px solid #e2e8f0;
+    background:#fff;
+    border-radius:20px;
+    padding:16px;
+  }
+
+  .aad-mini-label{
+    font-size:10px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#64748b;
+  }
+
+  .aad-mini-value{
+    margin-top:7px;
+    font-size:13px;
+    line-height:1.65;
+    font-weight:800;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  .aad-recipient-list{
+    display:grid;
+    gap:12px;
+  }
+
+  .aad-recipient{
+    border:1px solid #e5eef9;
+    border-radius:18px;
+    background:linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    padding:14px;
+  }
+
+  .aad-empty{
+    padding:30px 18px;
+    border:1px dashed #dbe4f0;
+    border-radius:22px;
+    text-align:center;
+    background:#f8fbff;
+    color:#64748b;
+    font-size:13px;
+    line-height:1.8;
+    font-weight:700;
+  }
+
+  .aad-side-sticky{
+    position:sticky;
+    top:18px;
+    display:grid;
+    gap:22px;
+  }
+
+  @media (max-width: 1100px){
+    .aad-layout{ grid-template-columns:1fr; }
+    .aad-side-sticky{ position:static; }
+  }
+
+  @media (max-width: 768px){
+    .aad-hero{ padding:20px; border-radius:22px; }
+    .aad-title{ font-size:26px; max-width:none; }
+    .aad-card{ border-radius:22px; }
+    .aad-card-head,
+    .aad-card-body{ padding-left:16px; padding-right:16px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="aad-page">
+
+  <section class="aad-hero">
+    <div class="aad-hero-top">
+      <div>
+        <div class="aad-kicker">
+          <i class="bi bi-megaphone-fill"></i>
+          <span>Announcement Detail</span>
+        </div>
+        <h1 class="aad-title">{{ announcement.title }}</h1>
+        <p class="aad-subtitle">
+          Hapa unaona maudhui ya tangazo pamoja na walengwa wake.
+        </p>
+      </div>
+
+      <a href="{{ back_url }}" class="aad-btn aad-btn-soft">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="aad-layout">
+
+    <div class="aad-main">
+      <section class="aad-card">
+        <div class="aad-card-head">
+          <h2 class="aad-card-title">Announcement content</h2>
+          <p class="aad-card-sub">Maudhui rasmi ya tangazo hili.</p>
+        </div>
+
+        <div class="aad-card-body">
+          <div class="aad-badges">
+            <span class="aad-badge {% if announcement.is_active %}active{% endif %}">
+              <i class="bi {% if announcement.is_active %}bi-check-circle-fill{% else %}bi-pause-circle-fill{% endif %}"></i>
+              <span>{% if announcement.is_active %}Active{% else %}Inactive{% endif %}</span>
+            </span>
+
+            <span class="aad-badge">
+              <i class="bi bi-diagram-3"></i>
+              <span>{{ announcement.get_scope_type_display|default:announcement.scope_type }}</span>
+            </span>
+
+            {% if announcement.student_class %}
+              <span class="aad-badge">
+                <i class="bi bi-mortarboard"></i>
+                <span>{{ announcement.student_class }}</span>
+              </span>
+            {% endif %}
+          </div>
+
+          <div class="aad-body">{{ announcement.body }}</div>
+        </div>
+      </section>
+
+      <section class="aad-card">
+        <div class="aad-card-head">
+          <h2 class="aad-card-title">Recipients</h2>
+          <p class="aad-card-sub">Wazazi wanaolengwa na tangazo hili.</p>
+        </div>
+
+        <div class="aad-card-body">
+          {% if recipients %}
+            <div class="aad-recipient-list">
+              {% for parent in recipients %}
+                <div class="aad-recipient">
+                  <strong>{{ parent }}</strong>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="aad-empty">
+              Hakuna recipients waliopatikana kwa tangazo hili.
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="aad-side">
+      <div class="aad-side-sticky">
+        <section class="aad-card">
+          <div class="aad-card-head">
+            <h2 class="aad-card-title">Quick summary</h2>
+            <p class="aad-card-sub">Taarifa muhimu za tangazo hili.</p>
+          </div>
+
+          <div class="aad-card-body">
+            <div class="aad-mini-grid">
+              <div class="aad-mini">
+                <div class="aad-mini-label">Recipients count</div>
+                <div class="aad-mini-value">{{ recipients_count|default:0 }}</div>
+              </div>
+
+              <div class="aad-mini">
+                <div class="aad-mini-label">Posted by</div>
+                <div class="aad-mini-value">{{ announcement.posted_by|default:"—" }}</div>
+              </div>
+
+              <div class="aad-mini">
+                <div class="aad-mini-label">Publish from</div>
+                <div class="aad-mini-value">
+                  {% if announcement.publish_from %}{{ announcement.publish_from|date:"d M Y, H:i" }}{% else %}—{% endif %}
+                </div>
+              </div>
+
+              <div class="aad-mini">
+                <div class="aad-mini-label">Publish to</div>
+                <div class="aad-mini-value">
+                  {% if announcement.publish_to %}{{ announcement.publish_to|date:"d M Y, H:i" }}{% else %}—{% endif %}
+                </div>
+              </div>
+
+              {% if announcement.subject %}
+              <div class="aad-mini">
+                <div class="aad-mini-label">Subject</div>
+                <div class="aad-mini-value">{{ announcement.subject }}</div>
+              </div>
+              {% endif %}
+
+              {% if announcement.student %}
+              <div class="aad-mini">
+                <div class="aad-mini-label">Student</div>
+                <div class="aad-mini-value">{{ announcement.student }}</div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </section>
+
+        <section class="aad-card">
+          <div class="aad-card-head">
+            <h2 class="aad-card-title">Actions</h2>
+            <p class="aad-card-sub">Kazi za haraka kwa tangazo hili.</p>
+          </div>
+
+          <div class="aad-card-body">
+            <form method="post" action="{% url 'academic:parent-engagement-announcement-sync-recipients' announcement.id %}">
+              {% csrf_token %}
+              <button type="submit" class="aad-btn aad-btn-primary w-100">
+                <i class="bi bi-arrow-repeat"></i>
+                <span>Sync recipients preview</span>
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}

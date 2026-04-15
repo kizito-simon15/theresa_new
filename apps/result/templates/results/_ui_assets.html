@@ -1,0 +1,170 @@
+<!-- templates/results/_ui_assets.html -->
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<style>
+/* =====================================================================
+   Results UI v3 — compact, responsive, accessible (Light by default)
+   - Tokenized colors, typography, spacing, elevations
+   - Modern cards, toolbars, tables, forms, badges, chips
+   - Polished print styles; dark-mode toggle via [data-theme="dark"]
+   - Zero global resets that would break other apps/templates
+   =================================================================== */
+/* ---- Theme tokens ---- */
+:root{
+  --ink:#0f172a; --muted:#667085; --paper:#ffffff; --bg:#f5f7fb; --soft:#f8fafc;
+  --brd:#e5e7eb; --brd-strong:#cbd5e1; --ring:rgba(79,70,229,.28);
+  --brand:#2563eb; --indigo:#4f46e5; --violet:#7c3aed;
+  --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444; --info:#0ea5e9;
+  --shadow:0 10px 22px rgba(2,6,23,.08);
+  --radius:14px; --radius-sm:12px; --radius-lg:18px;
+  --xs:.78rem; --sm:.88rem; --md:.96rem; --lg:1.08rem;
+}
+html[data-theme="dark"]{
+  --ink:#e5e7eb; --muted:#9aa0a6; --paper:#0b1220; --bg:#0a0f1c; --soft:#0f172a;
+  --brd:#1f2a44; --brd-strong:#2b3a5e; --ring:rgba(99,102,241,.3);
+  --shadow:0 16px 32px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+
+/* ---- Base (minimal to avoid conflicts) ---- */
+.results-ui *{box-sizing:border-box}
+.results-ui a{text-decoration:none;color:inherit}
+.results-ui img{max-width:100%;height:auto}
+.results-ui ::selection{background:rgba(37,99,235,.18)}
+.results-ui :focus-visible{outline:3px solid var(--ring); outline-offset:2px}
+.results-ui{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+            color:var(--ink)}
+
+/* ---- Layout helpers ---- */
+.container-bleed{margin-inline:auto;max-width:1150px;padding:12px}
+.stack-8>*+*{margin-top:8px} .stack-12>*+*{margin-top:12px} .stack-16>*+*{margin-top:16px}
+.grid{display:grid;gap:12px} .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width: 720px){ .grid-2{grid-template-columns:1fr} }
+
+/* ---- Header / Title bar ---- */
+.header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.header--glass{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.35));
+               backdrop-filter:blur(10px); border:1px solid var(--brd); border-radius:var(--radius); padding:10px 12px; box-shadow:var(--shadow)}
+html[data-theme="dark"] .header--glass{background:linear-gradient(180deg,rgba(16,24,40,.72),rgba(16,24,40,.5))}
+.lh,.rh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gradient-title{margin:0;font-size:26px;font-weight:900;letter-spacing:.2px;
+  background:linear-gradient(90deg,#0f172a,var(--brand),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{color:var(--muted);font-size:.88rem}
+
+/* ---- Buttons ---- */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--brd);border-radius:12px;
+     padding:9px 12px;font-weight:800;cursor:pointer;background:var(--paper);color:var(--ink);
+     transition:.18s transform,.2s box-shadow,.1s filter}
+.btn:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.btn.brand{background:linear-gradient(135deg,var(--brand),#60a5fa);border-color:transparent;color:#fff}
+.btn.ghost{background:transparent}
+.btn.warn{background:linear-gradient(135deg,var(--warn),#fb923c);border-color:transparent;color:#43290a}
+.btn i{font-size:18px}
+
+/* ---- Cards / Panels ---- */
+.card{background:var(--paper);border:1px solid var(--brd);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card .head{padding:10px 12px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card .body{padding:12px}
+.card .foot{padding:10px 12px;border-top:1px solid var(--brd);display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.card.glass{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.7)); border:1px solid rgba(255,255,255,.5)}
+html[data-theme="dark"] .card.glass{background:linear-gradient(180deg,rgba(10,16,28,.65),rgba(10,16,28,.45)); border-color:rgba(255,255,255,.08)}
+
+/* ---- Badges / Chips ---- */
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px solid var(--brd);padding:.28rem .6rem;font-weight:800}
+.badge.ok{background:rgba(22,163,74,.12);color:#065f46;border-color:rgba(16,185,129,.4)}
+.badge.warn{background:rgba(245,158,11,.12);color:#8a5a0a;border-color:rgba(245,158,11,.4)}
+.badge.bad{background:rgba(239,68,68,.12);color:#7f1d1d;border-color:rgba(239,68,68,.4)}
+
+/* ---- Tables ---- */
+.table{width:100%;border-collapse:separate;border-spacing:0;background:var(--paper);border:1px solid var(--brd);border-radius:14px;overflow:hidden}
+.table th,.table td{padding:.6rem .75rem;vertical-align:middle;border-bottom:1px solid var(--brd)}
+.table thead th{font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:linear-gradient(180deg,#fff,#f8fafc)}
+.table tbody tr:hover{background:rgba(37,99,235,.04)}
+.table .num{font-variant-numeric:tabular-nums;text-align:right}
+
+/* ---- Forms ---- */
+.form-grid{display:grid;gap:12px;grid-template-columns:repeat(12, minmax(0,1fr))}
+.form-col-6{grid-column:span 6} .form-col-4{grid-column:span 4} .form-col-3{grid-column:span 3} .form-col-12{grid-column:1/-1}
+@media (max-width:720px){ .form-col-6,.form-col-4,.form-col-3{grid-column:1/-1} }
+.form-field{display:flex;flex-direction:column;gap:6px}
+.form-field label{font-weight:700;color:var(--muted)}
+.form-field input,.form-field select,.form-field textarea{border:1px solid var(--brd);border-radius:12px;background:var(--paper);
+  padding:.6rem .7rem;outline:none;color:var(--ink);transition:border-color .2s, box-shadow .2s}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--indigo);box-shadow:0 0 0 4px var(--ring)}
+.help-text{font-size:.85rem;color:var(--muted)}
+
+/* ---- Utilities ---- */
+.muted{color:var(--muted)!important}
+.right{margin-left:auto} .center{display:flex;justify-content:center;align-items:center}
+.hide-mobile{@media (max-width:720px){ display:none!important }}
+
+/* ---- Print ---- */
+@media print{
+  .header,.btn,.foot{display:none!important}
+  .card{box-shadow:none;border:1px solid #d1d5db}
+  @page{size:A4;margin:10mm}
+}
+</style>
+
+<script>
+/* ================= Theme toggle ================= */
+(function(){
+  const saved = localStorage.getItem('results.theme');
+  const setTheme = (mode) => {
+    const html = document.documentElement;
+    if(mode==='dark'){ html.setAttribute('data-theme','dark'); } 
+    else { html.removeAttribute('data-theme'); }
+    localStorage.setItem('results.theme', mode);
+    document.dispatchEvent(new CustomEvent('results:themechange', { detail:{mode} }));
+  };
+  setTheme(saved || 'light');
+  addEventListener('click', (e)=>{
+    const btn = e.target.closest('.js-theme-toggle');
+    if(!btn) return;
+    const dark = document.documentElement.getAttribute('data-theme')==='dark';
+    setTheme(dark?'light':'dark');
+  });
+})();
+
+/* ================= Chart.js palette sync ================= */
+(function(){
+  if(!window.Chart) return;
+  const apply = () => {
+    const css = getComputedStyle(document.documentElement);
+    const grid = css.getPropertyValue('--brd').trim();
+    const ink = css.getPropertyValue('--ink').trim();
+    Chart.defaults.color = ink;
+    Chart.defaults.borderColor = grid;
+  };
+  apply();
+  document.addEventListener('results:themechange', apply);
+})();
+
+/* ================= Tiny table sorter (opt-in) ================= */
+(function(){
+  // Usage: add data-sortable to table; clicking on th toggles sorting for that column
+  addEventListener('click', (e)=>{
+    const th = e.target.closest('th'); if(!th) return;
+    const table = th.closest('table[data-sortable]'); if(!table) return;
+    const idx = Array.from(th.parentNode.children).indexOf(th);
+    const asc = th.dataset.sort !== 'asc';
+    for(const node of th.parentNode.children){ node.removeAttribute('data-sort'); }
+    th.dataset.sort = asc ? 'asc' : 'desc';
+    const tbody = table.tBodies[0];
+    const rows = Array.from(tbody.rows);
+    rows.sort((a,b)=>{
+      const A = a.cells[idx].innerText.trim();
+      const B = b.cells[idx].innerText.trim();
+      const nA = parseFloat(A.replace(/[^0-9.\-]/g,''));
+      const nB = parseFloat(B.replace(/[^0-9.\-]/g,''));
+      const bothNumeric = !isNaN(nA) && !isNaN(nB);
+      const res = bothNumeric ? (nA - nB) : A.localeCompare(B);
+      return asc ? res : -res;
+    });
+    rows.forEach(r=>tbody.appendChild(r));
+  });
+})();
+</script>

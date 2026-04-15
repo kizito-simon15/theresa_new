@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Content Albums{% endblock %}
+{% block page_title %}Album Management{% endblock %}
+{% block page_subtitle %}Organize media collections, visibility and gallery covers from one place.{% endblock %}
+{% block page_actions %}
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-primary" href="{% url 'content:staff_album_create' %}"><i class="bi bi-folder-plus me-1"></i> New Album</a>
+    <a class="btn btn-outline" href="{% url 'content:staff_photo_upload' %}"><i class="bi bi-cloud-arrow-up me-1"></i> Upload Photo</a>
+  </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .album-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .album-grid .album-item{grid-column:span 4}
+  @media (max-width: 991.98px){.album-grid .album-item{grid-column:span 6}}
+  @media (max-width: 575.98px){.album-grid .album-item{grid-column:span 12}}
+  .album-card{border-radius:24px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2);box-shadow:var(--shadow);height:100%}
+  .album-cover{height:220px;background:linear-gradient(135deg, rgba(99,102,241,.25), rgba(14,165,233,.10))}
+  .album-cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .album-meta{padding:14px}
+  .album-title{font-weight:900;letter-spacing:-.02em}
+  .filter-grid{display:grid;grid-template-columns:2fr 1fr auto;gap:12px}
+  @media (max-width: 767.98px){.filter-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app-card mb-3">
+  <div class="card-hd">
+    <div>
+      <div class="fw-bold">Filters</div>
+      <div class="text-muted small">Search albums by name, description or status.</div>
+    </div>
+  </div>
+  <div class="card-bd">
+    <form method="get" class="filter-grid">
+      <input class="form-control" type="text" name="q" value="{{ filters.q }}" placeholder="Search albums">
+      <select class="form-select" name="status">
+        <option value="">All status</option>
+        {% for value,label in status_choices %}
+          <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i> Apply</button>
+        <a class="btn btn-outline" href="{% url 'content:staff_album_list' %}">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="album-grid">
+  {% for album in object_list %}
+    <div class="album-item">
+      <div class="album-card">
+        <div class="album-cover">
+          {% if album.cover %}
+            <img src="{{ album.cover.url }}" alt="{{ album.name }}">
+          {% elif album.cover_path %}
+            <img src="{{ MEDIA_URL }}{{ album.cover_path }}" alt="{{ album.name }}">
+          {% endif %}
+        </div>
+        <div class="album-meta">
+          <div class="d-flex justify-content-between gap-2 align-items-start">
+            <div>
+              <div class="album-title">{{ album.name }}</div>
+              <div class="text-muted small">{% if album.category %}{{ album.category.name }} • {% endif %}{{ album.created|date:'d M Y' }}</div>
+            </div>
+            {% if album.status == 'PUB' %}<span class="badge-soft ok">Published</span>{% elif album.status == 'SCHED' %}<span class="badge-soft warn">Scheduled</span>{% else %}<span class="badge-soft">Draft</span>{% endif %}
+          </div>
+          {% if album.description %}<div class="text-muted small mt-2">{{ album.description|truncatechars:120 }}</div>{% endif %}
+          <div class="d-flex gap-2 flex-wrap mt-3">
+            {% if album.featured %}<span class="badge-soft warn"><i class="bi bi-star-fill me-1"></i> Featured</span>{% endif %}
+            <span class="badge-soft info"><i class="bi bi-images me-1"></i>{{ album.photos_total }} photos</span>
+            <span class="badge-soft"><i class="bi bi-eye me-1"></i>{{ album.photos_public }} public</span>
+          </div>
+          <div class="d-flex gap-2 mt-3 flex-wrap">
+            <a class="btn btn-outline btn-sm" href="{% url 'content:photo_list' album.slug %}" target="_blank" rel="noopener"><i class="bi bi-eye me-1"></i> Preview</a>
+            <a class="btn btn-outline btn-sm" href="{% url 'content:staff_album_update' album.slug %}"><i class="bi bi-pencil me-1"></i> Edit</a>
+            <a class="btn btn-outline-danger btn-sm" href="{% url 'content:staff_album_delete' album.slug %}"><i class="bi bi-trash me-1"></i> Delete</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="app-card p-4 text-center">
+        <div class="mb-2" style="font-size:32px;">📁</div>
+        <div class="fw-bold">No albums found</div>
+        <div class="text-muted small">Create an album or upload photos to get started.</div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{% include "content/partials/pagination.html" %}
+{% endblock %}

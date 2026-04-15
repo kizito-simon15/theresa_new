@@ -1,0 +1,404 @@
+{% load static %}
+
+{% with rm=request.resolver_match %}
+{% with view=rm.view_name|default_if_none:'' app=rm.app_name|default_if_none:'' name=rm.url_name|default_if_none:'' kw=rm.kwargs %}
+<div class="sb-shell">
+  <!-- Header / logo -->
+  <div class="sb-header">
+    <div class="sb-logo-wrap">
+      <div class="sb-logo-badge">
+        <img src="{% static 'images/school-logo.jpg' %}" alt="School logo" class="sb-logo" loading="lazy">
+      </div>
+      <div class="sb-brand-text">
+        <span class="sb-brand-name">Theresa SMS</span>
+        <span class="sb-brand-tag">Manager</span>
+      </div>
+    </div>
+    <button id="sbClose" class="vs-icon sb-close d-lg-none" aria-label="Close sidebar" title="Close menu">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="sb-scroll">
+    <nav class="sb-nav" aria-label="Primary navigation">
+      <!-- Overview & People -->
+      <details class="sb-section" data-key="grp-overview" open>
+        <summary class="sb-section-header">
+          <span class="sb-section-label">Overview &amp; People</span>
+          <i class="bi bi-chevron-down sb-section-chevron"></i>
+        </summary>
+        <div class="sb-links">
+          {% url 'index-home' as url_home %}
+          <a href="{{ url_home }}"
+             class="sb-link {% if view == 'index-home' %}active{% endif %}"
+             {% if view == 'index-home' %}aria-current="page"{% endif %}>
+            <span class="sb-link-icon sb-link-icon--indigo">
+              <i class="bi bi-speedometer2"></i>
+            </span>
+            <span class="sb-link-label">Overview</span>
+          </a>
+
+          {% url 'student-list' as url_students %}
+          <a href="{{ url_students }}"
+             class="sb-link {% if view == 'student-list' %}active{% endif %}"
+             {% if view == 'student-list' %}aria-current="page"{% endif %}>
+            <span class="sb-link-icon sb-link-icon--blue">
+              <i class="bi bi-mortarboard-fill"></i>
+            </span>
+            <span class="sb-link-label">Students</span>
+          </a>
+
+          {% url 'staff-list' as url_staff %}
+          <a href="{{ url_staff }}"
+             class="sb-link {% if view == 'staff-list' %}active{% endif %}"
+             {% if view == 'staff-list' %}aria-current="page"{% endif %}>
+            <span class="sb-link-icon sb-link-icon--teal">
+              <i class="bi bi-people-fill"></i>
+            </span>
+            <span class="sb-link-label">Staff</span>
+          </a>
+
+          {% url 'completed-students' as url_alumni %}
+          <a href="{{ url_alumni }}"
+             class="sb-link {% if view == 'completed-students' %}active{% endif %}"
+             {% if view == 'completed-students' %}aria-current="page"{% endif %}>
+            <span class="sb-link-icon sb-link-icon--yellow">
+              <i class="bi bi-award-fill"></i>
+            </span>
+            <span class="sb-link-label">Alumni</span>
+          </a>
+        </div>
+      </details>
+
+      <!-- Results -->
+      <details class="sb-section" data-key="grp-results" {% if app == 'result' %}open{% endif %}>
+        <summary class="sb-section-header">
+          <span class="sb-section-label">Results</span>
+          <i class="bi bi-chevron-down sb-section-chevron"></i>
+        </summary>
+        <div class="sb-links">
+
+          <a href="{% url 'result:home' %}"
+             class="sb-link {% if view == 'result:home' or view == 'result:results-home' %}active{% endif %}"
+             {% if view == 'result:home' or view == 'result:results-home' %}aria-current="page"{% endif %}>
+            <span class="sb-link-icon sb-link-icon--indigo">
+              <i class="bi bi-house-door-fill"></i>
+            </span>
+            <span class="sb-link-label">Results home</span>
+          </a>
+
+          <a href="{% url 'result:window-list' %}"
+             class="sb-link {% if view in 'result:window-list result:window-detail result:window-edit result:window-status result:window-toggle result:window-delete' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--blue">
+              <i class="bi bi-calendar2-week-fill"></i>
+            </span>
+            <span class="sb-link-label">Exam windows</span>
+          </a>
+
+          <a href="{% url 'result:assign-list' %}"
+             class="sb-link {% if view in 'result:assign-list result:assign-create result:assign-bulk result:assign-delete' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--teal">
+              <i class="bi bi-people"></i>
+            </span>
+            <span class="sb-link-label">Subjects &amp; teachers</span>
+          </a>
+
+          <a href="{% url 'result:entry-select' %}"
+             class="sb-link {% if view == 'result:entry-select' or view == 'result:entry-grid' %}active{% endif %}"
+             {% if view == 'result:entry-select' or view == 'result:entry-grid' %}aria-current="page"{% endif %}>
+            <span class="sb-link-icon sb-link-icon--orange">
+              <i class="bi bi-pencil-square"></i>
+            </span>
+            <span class="sb-link-label">Enter scores</span>
+          </a>
+
+          <a href="{% url 'result:moderation-queue' %}"
+             class="sb-link {% if view in 'result:moderation-queue result:moderation-action result:moderation-approve-selected result:moderation-approve-window result:moderation-rejected' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--pink">
+              <i class="bi bi-flask"></i>
+            </span>
+            <span class="sb-link-label">Moderation</span>
+          </a>
+        </div>
+      </details>
+
+      <!-- Library & Comms -->
+      <details class="sb-section" data-key="grp-library">
+        <summary class="sb-section-header">
+          <span class="sb-section-label">Library &amp; Comms</span>
+          <i class="bi bi-chevron-down sb-section-chevron"></i>
+        </summary>
+        <div class="sb-links">
+          {% url 'library_dashboard' as url_library %}
+          <a href="{{ url_library }}"
+             class="sb-link {% if view == 'library_dashboard' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--purple">
+              <i class="bi bi-bookshelf"></i>
+            </span>
+            <span class="sb-link-label">Library</span>
+          </a>
+
+          {% url 'sms_history' as url_sms %}
+          <a href="{{ url_sms }}"
+             class="sb-link {% if view == 'sms_history' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--blue">
+              <i class="bi bi-chat-left-text-fill"></i>
+            </span>
+            <span class="sb-link-label">SMS history</span>
+          </a>
+        </div>
+      </details>
+
+      <!-- Management -->
+      {% with rv=request.resolver_match.view_name %}
+      <details class="sb-section" data-key="grp-management"
+               {% if rv == 'management_home' or rv == 'corecode:management_home' %}open{% endif %}>
+        <summary class="sb-section-header">
+          <span class="sb-section-label">Management</span>
+          <i class="bi bi-chevron-down sb-section-chevron"></i>
+        </summary>
+        <div class="sb-links">
+          {% url 'corecode:management_home' as url_mgmt_ns %}
+          {% url 'management_home' as url_mgmt_plain %}
+          {% with href_mgmt=url_mgmt_ns|default:url_mgmt_plain|default:'/management/home/' %}
+            <a href="{{ href_mgmt }}"
+               class="sb-link {% if rv == 'management_home' or rv == 'corecode:management_home' or request.path == href_mgmt or request.path == '/management/home/' %}active{% endif %}">
+              <span class="sb-link-icon sb-link-icon--indigo">
+                <i class="bi bi-sliders2-vertical"></i>
+              </span>
+              <span class="sb-link-label">Management home</span>
+            </a>
+          {% endwith %}
+        </div>
+      </details>
+      {% endwith %}
+
+      <!-- Administration -->
+      <details class="sb-section" data-key="grp-admin">
+        <summary class="sb-section-header">
+          <span class="sb-section-label">Administration</span>
+          <i class="bi bi-chevron-down sb-section-chevron"></i>
+        </summary>
+        <div class="sb-links">
+          {% url 'accounts_dashboard' as url_accounts %}
+          <a href="{{ url_accounts }}"
+             class="sb-link {% if view == 'accounts_dashboard' %}active{% endif %}">
+            <span class="sb-link-icon sb-link-icon--teal">
+              <i class="bi bi-person-badge-fill"></i>
+            </span>
+            <span class="sb-link-label">Users</span>
+          </a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</div>
+{% endwith %}
+{% endwith %}
+
+<style>
+  .sb-shell{
+    display:flex;
+    flex-direction:column;
+    gap:0.9rem;
+    min-height:100%;
+  }
+
+  .sb-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:0.75rem;
+    padding:0 .2rem .4rem;
+    border-bottom:1px solid rgba(15,23,42,.55);
+  }
+
+  .sb-logo-wrap{
+    display:flex;
+    align-items:center;
+    gap:0.65rem;
+  }
+
+  .sb-logo-badge{
+    width:46px;
+    height:46px;
+    border-radius:18px;
+    padding:2px;
+    background:conic-gradient(from 220deg,#4f46e5,#22d3ee,#f97316,#4f46e5);
+    box-shadow:0 8px 18px rgba(15,23,42,.9);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .sb-logo{
+    width:38px;
+    height:38px;
+    border-radius:14px;
+    object-fit:cover;
+    box-shadow:0 0 0 2px rgba(15,23,42,.9);
+  }
+
+  .sb-brand-text{
+    display:flex;
+    flex-direction:column;
+  }
+  .sb-brand-name{
+    font-size:.9rem;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+  }
+  .sb-brand-tag{
+    font-size:.75rem;
+    color:rgba(226,232,240,.76);
+  }
+
+  .sb-close{
+    width:34px;
+    height:34px;
+    box-shadow:0 10px 24px rgba(15,23,42,.85);
+  }
+
+  .sb-scroll{
+    margin-top:.4rem;
+    padding-bottom:.6rem;
+  }
+
+  .sb-nav{
+    display:flex;
+    flex-direction:column;
+    gap:.6rem;
+  }
+
+  .sb-section{
+    border-radius:18px;
+    background:linear-gradient(135deg,rgba(15,23,42,.86),rgba(15,23,42,.94));
+    border:1px solid rgba(148,163,184,.45);
+    box-shadow:0 12px 30px rgba(15,23,42,.85);
+    overflow:hidden;
+  }
+
+  .sb-section[open]{
+    border-color:rgba(129,140,248,.85);
+    box-shadow:0 18px 40px rgba(15,23,42,.95);
+  }
+
+  .sb-section-header{
+    list-style:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:.55rem .85rem;
+    font-size:.72rem;
+    text-transform:uppercase;
+    letter-spacing:.16em;
+    color:#9ca3af;
+    background:radial-gradient(circle at 0 0,rgba(129,140,248,.32) 0,transparent 55%);
+  }
+  .sb-section-header::-webkit-details-marker{display:none;}
+
+  .sb-section-label{
+    white-space:nowrap;
+  }
+
+  .sb-section-chevron{
+    font-size:.8rem;
+    transition:transform .18s;
+  }
+  .sb-section[open] .sb-section-chevron{
+    transform:rotate(180deg);
+  }
+
+  .sb-links{
+    padding:.35rem .5rem .55rem;
+    display:flex;
+    flex-direction:column;
+    gap:.25rem;
+  }
+
+  .sb-link{
+    display:flex;
+    align-items:center;
+    gap:.55rem;
+    padding:.48rem .55rem;
+    border-radius:14px;
+    font-size:.86rem;
+    font-weight:600;
+    color:#e5e7eb;
+    background:linear-gradient(135deg,rgba(15,23,42,.9),rgba(15,23,42,.95));
+    box-shadow:0 0 0 rgba(0,0,0,0);
+    transition:
+      background .14s,
+      box-shadow .14s,
+      transform .08s,
+      border-color .14s;
+    border:1px solid transparent;
+  }
+
+  .sb-link-icon{
+    width:26px;
+    height:26px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:.9rem;
+    color:#0b1120;
+    background:#e5e7eb;
+  }
+
+  .sb-link-icon--indigo  { background:#e0e7ff; color:#3730a3; }
+  .sb-link-icon--blue    { background:#dbeafe; color:#1d4ed8; }
+  .sb-link-icon--teal    { background:#ccfbf1; color:#0f766e; }
+  .sb-link-icon--emerald { background:#d1fae5; color:#047857; }
+  .sb-link-icon--yellow  { background:#fef9c3; color:#92400e; }
+  .sb-link-icon--orange  { background:#ffedd5; color:#c2410c; }
+  .sb-link-icon--pink    { background:#fce7f3; color:#be185d; }
+  .sb-link-icon--purple  { background:#ede9fe; color:#6d28d9; }
+
+  .sb-link-label{
+    white-space:nowrap;
+  }
+
+  .sb-link:hover{
+    background:linear-gradient(135deg,#1f2937,#020617);
+    transform:translateY(-1px);
+    box-shadow:0 8px 18px rgba(0,0,0,.65);
+    border-color:rgba(148,163,184,.75);
+  }
+
+  .sb-link.active{
+    background:linear-gradient(135deg,#4f46e5,#6366f1);
+    border-color:rgba(191,219,254,.95);
+    box-shadow:0 10px 24px rgba(37,99,235,.95);
+  }
+  .sb-link.active .sb-link-icon{
+    background:#0b1120;
+    color:#facc15;
+  }
+</style>
+
+<script>
+  // close button ties into topbar toggle
+  document.getElementById('sbClose')?.addEventListener('click', () => {
+    document.getElementById('vsToggle')?.click?.();
+  });
+
+  // Persist open/closed state per section
+  (function() {
+    const KEY = 'sb-sections-state';
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) {}
+
+    document.querySelectorAll('.sb-section[data-key]').forEach(sec => {
+      const k = sec.getAttribute('data-key');
+      if (k in state) sec.open = !!state[k];
+      sec.addEventListener('toggle', () => {
+        state[k] = sec.open;
+        localStorage.setItem(KEY, JSON.stringify(state));
+      });
+    });
+  })();
+</script>

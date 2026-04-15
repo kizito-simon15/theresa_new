@@ -1,0 +1,872 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Student Fees Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   FINANCE • INVOICE LIST
+   Compact dashboard inspired by crop/processed-product style
+   ========================================================= */
+.finx{
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --cyan:#06b6d4;
+  --sky:#0ea5e9;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#f43f5e;
+  --slate:#64748b;
+  --text:#0f172a;
+
+  --page-bg:
+      radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+      #f6f7fb;
+
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --line-soft:rgba(148,163,184,.18);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --radius:18px;
+  --pill:999px;
+  --ring:rgba(79,70,229,.16);
+
+  background:var(--page-bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--text);
+  font:13px/1.42 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.finx *, .finx *::before, .finx *::after{box-sizing:border-box}
+.finx a{color:inherit;text-decoration:none}
+.finx a:hover{text-decoration:none}
+.finx .muted{color:var(--slate)}
+
+.finx .shell{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+/* Topbar */
+.finx .topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.finx .brand{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+.finx .mark{
+  width:40px;
+  height:40px;
+  border-radius:14px;
+  background:linear-gradient(135deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+  font-size:16px;
+  box-shadow:0 16px 35px rgba(79,70,229,.24);
+}
+.finx .headline h2{
+  margin:0;
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:-.2px;
+}
+.finx .headline .sub{
+  margin-top:3px;
+  color:var(--slate);
+  font-size:11.5px;
+  font-weight:700;
+}
+.finx .headline .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.finx .mini-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:900;
+}
+.finx .mini-chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+}
+
+.finx .actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.finx .btnx{
+  border:none;
+  border-radius:999px;
+  padding:8px 11px;
+  font:900 11px Inter,sans-serif;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:transform .12s ease, filter .12s ease, border-color .12s ease;
+  user-select:none;
+}
+.finx .btnx:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.finx .btnx-primary{
+  background:linear-gradient(120deg, rgba(79,70,229,.96), rgba(6,182,212,.96));
+  color:#fff;
+  border-color:rgba(79,70,229,.28);
+}
+.finx .btnx-soft{
+  background:var(--card-soft);
+  color:var(--text);
+  border-color:var(--line);
+}
+.finx .btnx-emerald{
+  background:linear-gradient(120deg, rgba(16,185,129,.96), rgba(5,150,105,.96));
+  color:#fff;
+  border-color:rgba(16,185,129,.28);
+}
+.finx .btnx-amber{
+  background:linear-gradient(120deg, rgba(245,158,11,.95), rgba(249,115,22,.95));
+  color:#111827;
+  border-color:rgba(245,158,11,.25);
+}
+
+/* KPIs */
+.finx .kpis{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:10px;
+  margin-top:12px;
+}
+.finx .kpi{
+  position:relative;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:10px 11px;
+  overflow:hidden;
+}
+.finx .kpi small{
+  display:block;
+  color:var(--slate);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:5px;
+}
+.finx .kpi .v{
+  font-size:14px;
+  font-weight:900;
+  letter-spacing:-.2px;
+  line-height:1.15;
+}
+.finx .kpi .tag{
+  position:absolute;
+  right:10px;
+  top:10px;
+  padding:3px 7px;
+  border-radius:999px;
+  font-size:9px;
+  font-weight:900;
+  border:1px solid var(--line-soft);
+  background:#fff;
+}
+.finx .tag.i{color:var(--indigo);border-color:rgba(79,70,229,.22)}
+.finx .tag.g{color:var(--emerald);border-color:rgba(16,185,129,.22)}
+.finx .tag.c{color:var(--cyan);border-color:rgba(6,182,212,.22)}
+.finx .tag.s{color:var(--sky);border-color:rgba(14,165,233,.22)}
+.finx .tag.r{color:var(--rose);border-color:rgba(244,63,94,.22)}
+.finx .tag.a{color:var(--amber);border-color:rgba(245,158,11,.22)}
+.finx .kpi .note{
+  margin-top:4px;
+  color:var(--slate);
+  font-size:10.5px;
+  font-weight:700;
+}
+
+/* Filter bar */
+.finx .filterbar{
+  margin-top:12px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  padding:11px;
+  border-radius:16px;
+  background:var(--card);
+  border:1px solid var(--line);
+  box-shadow:0 12px 32px rgba(15,23,42,.05);
+}
+.finx .fld{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.finx .fld label{
+  font-size:10px;
+  font-weight:900;
+  color:var(--slate);
+  letter-spacing:.10em;
+  text-transform:uppercase;
+  margin-left:8px;
+}
+.finx .fld input,
+.finx .fld select{
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  border-radius:999px;
+  padding:8px 11px;
+  outline:none;
+  font:800 12px Inter,sans-serif;
+  color:var(--text);
+  min-width:140px;
+  transition:.15s ease;
+}
+.finx .fld input:focus,
+.finx .fld select:focus{
+  border-color:var(--indigo);
+  box-shadow:0 0 0 4px var(--ring);
+}
+.finx .fld.search input{min-width:240px}
+.finx .filter-tip{
+  flex-basis:100%;
+  margin-top:2px;
+  color:var(--slate);
+  font-size:11px;
+  font-weight:700;
+}
+
+/* Table card */
+.finx .table-card{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  background:var(--card);
+}
+.finx .table-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:11px 13px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.finx .table-head .t-title{
+  font-size:13px;
+  font-weight:900;
+}
+.finx .table-head .t-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  color:var(--slate);
+  font-size:11px;
+  font-weight:800;
+}
+
+/* Table */
+.finx .table-wrap{
+  overflow:auto;
+  background:var(--card-soft);
+}
+.finx table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  min-width:1320px;
+}
+.finx th, .finx td{
+  padding:8px 9px;
+  vertical-align:middle;
+  border-bottom:1px solid rgba(148,163,184,.14);
+}
+.finx thead{background:rgba(15,23,42,.04)}
+.finx thead th{
+  color:var(--text);
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:.10em;
+  font-weight:900;
+  position:sticky;
+  top:0;
+  z-index:1;
+  backdrop-filter:blur(6px);
+}
+.finx tbody tr:nth-child(odd){background:#ffffff}
+.finx tbody tr:nth-child(even){background:#fbfdff}
+.finx tbody tr:hover{background:rgba(6,182,212,.08)}
+.finx .right{text-align:right}
+.finx .nowrap{white-space:nowrap}
+.finx .student-cell{
+  min-width:220px;
+}
+.finx .student-name{
+  font-weight:900;
+  letter-spacing:-.1px;
+}
+.finx .student-sub{
+  margin-top:2px;
+  color:var(--slate);
+  font-size:10.5px;
+  font-weight:700;
+}
+
+/* Badges */
+.finx .badge{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:3px 8px;
+  border-radius:999px;
+  font-weight:900;
+  font-size:10px;
+  border:1px solid rgba(148,163,184,.20);
+  background:rgba(148,163,184,.10);
+}
+.finx .badge.due{
+  border-color:rgba(244,63,94,.20);
+  background:rgba(244,63,94,.10);
+  color:#9f1239;
+}
+.finx .badge.paid{
+  border-color:rgba(16,185,129,.20);
+  background:rgba(16,185,129,.10);
+  color:#065f46;
+}
+.finx .badge.credit{
+  border-color:rgba(14,165,233,.20);
+  background:rgba(14,165,233,.10);
+  color:#155e75;
+}
+.finx .money-pos{color:var(--emerald);font-weight:900}
+.finx .money-neg{color:var(--rose);font-weight:900}
+.finx .money-credit{color:var(--sky);font-weight:900}
+
+/* Action icons */
+.finx .act{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.finx .icon-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:32px;height:32px;
+  border-radius:999px;
+  background:rgba(148,163,184,.14);
+  border:1px solid rgba(148,163,184,.18);
+  color:var(--text);
+  text-decoration:none;
+  font-size:13px;
+  transition:transform .12s ease, filter .12s ease;
+}
+.finx .icon-btn:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.finx .icon-btn.view{
+  background:rgba(79,70,229,.12);
+  border-color:rgba(79,70,229,.20);
+  color:var(--indigo);
+}
+.finx .icon-btn.edit{
+  background:rgba(245,158,11,.12);
+  border-color:rgba(245,158,11,.20);
+  color:#92400e;
+}
+.finx .icon-btn.receipt{
+  background:rgba(16,185,129,.12);
+  border-color:rgba(16,185,129,.20);
+  color:#166534;
+}
+.finx .icon-btn.print{
+  background:rgba(6,182,212,.12);
+  border-color:rgba(6,182,212,.20);
+  color:#155e75;
+}
+
+/* Bulk bar */
+.finx .bulk-bar{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  padding:10px 13px;
+  border-top:1px solid var(--line);
+  background:#fbfcff;
+}
+.finx .bulk-note{
+  color:var(--slate);
+  font-size:11px;
+  font-weight:800;
+}
+
+/* Pagination */
+.finx .pager{
+  margin-top:12px;
+  color:var(--slate);
+  font-size:12px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+}
+.finx .pager a,
+.finx .pager span.p{
+  border:1px solid var(--line);
+  padding:7px 11px;
+  border-radius:999px;
+  text-decoration:none;
+  background:var(--card);
+  font-weight:800;
+}
+.finx .pager a{color:var(--text)}
+.finx .pager .p.current{
+  background:linear-gradient(120deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+  color:#fff;
+  border-color:transparent;
+}
+.finx .pager-meta{
+  width:100%;
+  text-align:center;
+  color:var(--slate);
+  font-size:11px;
+  font-weight:700;
+  margin-top:2px;
+}
+
+/* Mobile */
+@media(max-width:1180px){
+  .finx .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .finx{padding:10px}
+  .finx .shell{padding:10px}
+  .finx .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .finx .fld.search input{min-width:180px}
+}
+@media(max-width:560px){
+  .finx .kpis{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+  .finx table{min-width:0}
+  .finx thead{display:none}
+  .finx table, .finx tbody, .finx tr, .finx td{display:block;width:100%}
+  .finx tr{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    margin:10px;
+    overflow:hidden;
+    box-shadow:0 8px 22px rgba(15,23,42,.05);
+  }
+  .finx td{border-bottom:1px solid rgba(148,163,184,.14)}
+  .finx td:last-child{border-bottom:none}
+  .finx td::before{
+    content:attr(data-label);
+    display:block;
+    font-size:10px;
+    font-weight:900;
+    color:var(--slate);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .finx .right{text-align:left}
+  .finx .act{justify-content:flex-start}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="finx">
+  <div class="shell">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">F</div>
+        <div class="headline">
+          <h2>💰 Student Fees Dashboard</h2>
+          <div class="sub">Invoices • Receipts • Wallet Credit • Outstanding Balances</div>
+          <div class="meta">
+            <span class="mini-chip primary">AUTO FILTER ACTIVE</span>
+            <span class="mini-chip">Current time: {{ now|date:"d M Y H:i" }}</span>
+            {% if session_sel %}
+              <span class="mini-chip">Session selected</span>
+            {% endif %}
+            {% if installment_sel %}
+              <span class="mini-chip">Installment selected</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="{% url 'invoice-create' %}" class="btnx btnx-primary">➕ New Invoice</a>
+        <a href="{% url 'advance-receipt-create' %}" class="btnx btnx-emerald">💳 Wallet Top-up</a>
+        <a href="{% url 'school-fees-create' %}" class="btnx btnx-amber">🏷️ Annual Fees</a>
+        <a href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if class_filter %}class_filter={{ class_filter|urlencode }}&{% endif %}{% if session_sel %}session={{ session_sel|urlencode }}&{% endif %}{% if installment_sel %}installment={{ installment_sel|urlencode }}&{% endif %}{% if fee_category %}fee_category={{ fee_category|urlencode }}&{% endif %}{% if status_sel %}status={{ status_sel|urlencode }}&{% endif %}export=csv" class="btnx btnx-soft">⬇️ Export CSV</a>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <span class="tag i">EXPECTED</span>
+        <small>Total expected</small>
+        <div class="v" style="color:var(--indigo)">{{ total_expected|intcomma }}</div>
+      </div>
+
+      <div class="kpi">
+        <span class="tag g">CASH</span>
+        <small>Paid cash</small>
+        <div class="v" style="color:var(--emerald)">{{ total_paid|intcomma }}</div>
+        <div class="note">Cash / bank / mobile only</div>
+      </div>
+
+      <div class="kpi">
+        <span class="tag c">CREDIT</span>
+        <small>Credit applied</small>
+        <div class="v" style="color:var(--cyan)">{{ total_credit|intcomma }}</div>
+      </div>
+
+      <div class="kpi">
+        <span class="tag s">WALLET</span>
+        <small>Unapplied wallet</small>
+        <div class="v" style="color:var(--sky)">{{ total_ucredit|intcomma }}</div>
+      </div>
+
+      <div class="kpi">
+        <span class="tag r">DUE</span>
+        <small>Total due</small>
+        <div class="v" style="color:var(--rose)">{{ total_balance|intcomma }}</div>
+      </div>
+
+      <div class="kpi">
+        <span class="tag a">OVERPAY</span>
+        <small>Total overpaid</small>
+        <div class="v" style="color:var(--amber)">{{ total_overpaid|intcomma }}</div>
+      </div>
+    </div>
+
+    <form method="get" id="filterForm" class="filterbar">
+      <div class="fld search">
+        <label for="q">Search</label>
+        <input id="q" name="q" value="{{ q|default:'' }}" placeholder="Student name / reg no / invoice no">
+      </div>
+
+      <div class="fld">
+        <label for="class_filter">Class</label>
+        <select id="class_filter" name="class_filter">
+          <option value="">All classes</option>
+          {% for cls in classes %}
+            <option value="{{ cls.id }}" {% if class_filter == cls.id|stringformat:"s" %}selected{% endif %}>{{ cls.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="fld">
+        <label for="session">Session</label>
+        <select id="session" name="session">
+          <option value="">Current session</option>
+          {% for s in sessions %}
+            <option value="{{ s.id }}" {% if session_sel == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="fld">
+        <label for="installment">Installment</label>
+        <select id="installment" name="installment">
+          <option value="">Current installment</option>
+          {% for inst in installments %}
+            <option value="{{ inst.id }}" {% if installment_sel == inst.id|stringformat:"s" %}selected{% endif %}>{{ inst.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="fld">
+        <label for="fee_category">Fee category</label>
+        <select id="fee_category" name="fee_category">
+          <option value="">All categories</option>
+          {% for c in fee_categories %}
+            <option value="{{ c }}" {% if fee_category == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="fld">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="">Any status</option>
+          <option value="open" {% if status_sel == "open" %}selected{% endif %}>Open only</option>
+          <option value="closed" {% if status_sel == "closed" %}selected{% endif %}>Closed only</option>
+        </select>
+      </div>
+
+      {% if q or class_filter or session_sel or installment_sel or fee_category or status_sel %}
+        <div>
+          <label style="visibility:hidden;display:block">Clear</label>
+          <a href="{% url 'invoice-list' %}" class="btnx btnx-soft">✖ Clear</a>
+        </div>
+      {% endif %}
+
+      <div class="filter-tip">
+        Tip: session + installment filters now follow the current cycle by default unless you choose another one.
+      </div>
+    </form>
+
+    <div class="table-card">
+      <div class="table-head">
+        <div class="t-title">📋 Students overview</div>
+        <div class="t-meta">
+          <span>{{ page_obj.paginator.count }} total rows</span>
+          <span>•</span>
+          <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        </div>
+      </div>
+
+      <form method="post" id="bulkForm">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="bulk_delete">
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:44px"><input type="checkbox" id="selAll" aria-label="Select all"></th>
+                <th style="width:58px">#</th>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Category</th>
+                <th>Latest Session</th>
+                <th>Latest Inst.</th>
+                <th class="right">Expected</th>
+                <th class="right">Paid Cash</th>
+                <th class="right">Credit</th>
+                <th class="right">Wallet</th>
+                <th class="right">Balance</th>
+                <th style="width:170px;text-align:center">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for row in students %}
+                <tr>
+                  <td data-label="Select">
+                    {% if row.latest_invoice_id %}
+                      <input type="checkbox" name="ids" value="{{ row.latest_invoice_id }}" aria-label="Select {{ row.student }}">
+                    {% endif %}
+                  </td>
+
+                  <td data-label="#" class="muted">
+                    {{ forloop.counter0|add:page_obj.start_index }}
+                  </td>
+
+                  <td data-label="Student" class="student-cell">
+                    <div class="student-name">{{ row.student.firstname }} {{ row.student.surname }}</div>
+                    <div class="student-sub">
+                      {{ row.student.registration_number|default:"No Reg." }}
+                    </div>
+                    <div style="margin-top:6px">
+                      {% if row.balance < 0 %}
+                        <span class="badge credit">CREDIT</span>
+                      {% elif row.balance > 0 %}
+                        <span class="badge due">DUE</span>
+                      {% else %}
+                        <span class="badge paid">PAID</span>
+                      {% endif %}
+                    </div>
+                  </td>
+
+                  <td data-label="Class" class="nowrap">{{ row.student_class.name|default:"—" }}</td>
+                  <td data-label="Category">{{ row.category|default:"—" }}</td>
+                  <td data-label="Latest Session" class="nowrap">{{ row.latest_session.name|default:"—" }}</td>
+                  <td data-label="Latest Installment" class="nowrap">{{ row.latest_inst.name|default:"—" }}</td>
+
+                  <td data-label="Expected" class="right">{{ row.total_expected|intcomma }}</td>
+                  <td data-label="Paid Cash" class="right money-pos">{{ row.total_paid_cash|intcomma }}</td>
+                  <td data-label="Credit" class="right money-credit">{{ row.credit_applied|intcomma }}</td>
+                  <td data-label="Wallet" class="right money-credit">{{ row.unapplied_credit|default:0|intcomma }}</td>
+
+                  {% if row.balance < 0 %}
+                    <td data-label="Balance" class="right money-credit">{{ row.balance|intcomma }}</td>
+                  {% elif row.balance > 0 %}
+                    <td data-label="Balance" class="right money-neg">{{ row.balance|intcomma }}</td>
+                  {% else %}
+                    <td data-label="Balance" class="right"><strong>0</strong></td>
+                  {% endif %}
+
+                  <td data-label="Actions">
+                    {% if row.latest_invoice_id %}
+                      <div class="act">
+                        <a class="icon-btn view" href="{% url 'invoice-detail' pk=row.latest_invoice_id %}" title="View invoice">👁️</a>
+                        <a class="icon-btn edit" href="{% url 'invoice-update' pk=row.latest_invoice_id %}" title="Edit invoice">✏️</a>
+                        <a class="icon-btn receipt" href="{% url 'receipt-create' %}?invoice={{ row.latest_invoice_id }}" title="Record receipt">💵</a>
+                        <a class="icon-btn print" href="{% url 'invoice-print' pk=row.latest_invoice_id %}" title="Print invoice">🖨️</a>
+                      </div>
+                    {% else %}
+                      <span class="muted">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="13" style="padding:14px;color:var(--slate)">No students found.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bulk-bar">
+          <div class="bulk-note">Bulk action: select latest invoices you want to delete.</div>
+          <button type="submit" class="btnx btnx-soft" id="bulkDelete" disabled>🗑️ Delete Selected</button>
+        </div>
+      </form>
+    </div>
+
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+      <div class="pager">
+        {% if page_obj.has_previous %}
+          <a href="?page=1{% if q %}&q={{ q|urlencode }}{% endif %}{% if class_filter %}&class_filter={{ class_filter|urlencode }}{% endif %}{% if session_sel %}&session={{ session_sel|urlencode }}{% endif %}{% if installment_sel %}&installment={{ installment_sel|urlencode }}{% endif %}{% if fee_category %}&fee_category={{ fee_category|urlencode }}{% endif %}{% if status_sel %}&status={{ status_sel|urlencode }}{% endif %}">« First</a>
+          <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if class_filter %}&class_filter={{ class_filter|urlencode }}{% endif %}{% if session_sel %}&session={{ session_sel|urlencode }}{% endif %}{% if installment_sel %}&installment={{ installment_sel|urlencode }}{% endif %}{% if fee_category %}&fee_category={{ fee_category|urlencode }}{% endif %}{% if status_sel %}&status={{ status_sel|urlencode }}{% endif %}">‹ Prev</a>
+        {% endif %}
+
+        <span class="p current">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if class_filter %}&class_filter={{ class_filter|urlencode }}{% endif %}{% if session_sel %}&session={{ session_sel|urlencode }}{% endif %}{% if installment_sel %}&installment={{ installment_sel|urlencode }}{% endif %}{% if fee_category %}&fee_category={{ fee_category|urlencode }}{% endif %}{% if status_sel %}&status={{ status_sel|urlencode }}{% endif %}">Next ›</a>
+          <a href="?page={{ page_obj.paginator.num_pages }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if class_filter %}&class_filter={{ class_filter|urlencode }}{% endif %}{% if session_sel %}&session={{ session_sel|urlencode }}{% endif %}{% if installment_sel %}&installment={{ installment_sel|urlencode }}{% endif %}{% if fee_category %}&fee_category={{ fee_category|urlencode }}{% endif %}{% if status_sel %}&status={{ status_sel|urlencode }}{% endif %}">Last »</a>
+        {% endif %}
+
+        <div class="pager-meta">
+          Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  // ============================================
+  // AUTO FILTER
+  // ============================================
+  const form = document.getElementById('filterForm');
+  if (form) {
+    const q = document.getElementById('q');
+    const classSel = document.getElementById('class_filter');
+    const sessionSel = document.getElementById('session');
+    const installmentSel = document.getElementById('installment');
+    const feeSel = document.getElementById('fee_category');
+    const statusSel = document.getElementById('status');
+
+    let timer = null;
+
+    const submitNow = () => {
+      if (typeof form.requestSubmit === "function") form.requestSubmit();
+      else form.submit();
+    };
+
+    const submitDebounced = (ms=450) => {
+      clearTimeout(timer);
+      timer = setTimeout(submitNow, ms);
+    };
+
+    if (q) {
+      q.addEventListener('input', () => {
+        sessionStorage.setItem('fin_invoice_focus_q', '1');
+        submitDebounced(450);
+      });
+
+      q.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitDebounced(10);
+        }
+      });
+
+      window.addEventListener('pageshow', () => {
+        if (sessionStorage.getItem('fin_invoice_focus_q') === '1') {
+          sessionStorage.removeItem('fin_invoice_focus_q');
+          q.focus();
+          const v = q.value;
+          q.value = '';
+          q.value = v;
+        }
+      });
+    }
+
+    [classSel, sessionSel, installmentSel, feeSel, statusSel].forEach(el => {
+      if (!el) return;
+      el.addEventListener('change', submitNow);
+    });
+  }
+
+  // ============================================
+  // BULK SELECT / DELETE
+  // ============================================
+  const selAll = document.getElementById('selAll');
+  const bulkBtn = document.getElementById('bulkDelete');
+
+  const syncState = () => {
+    const boxes = [...document.querySelectorAll('input[name="ids"]')];
+    const checked = boxes.filter(cb => cb.checked);
+    if (selAll) selAll.checked = boxes.length && checked.length === boxes.length;
+    if (bulkBtn) bulkBtn.disabled = checked.length === 0;
+  };
+
+  if (selAll) {
+    selAll.addEventListener('change', e => {
+      document.querySelectorAll('input[name="ids"]').forEach(cb => cb.checked = e.target.checked);
+      syncState();
+    });
+  }
+
+  document.addEventListener('change', e => {
+    if (e.target && e.target.name === 'ids') syncState();
+  });
+
+  const bulkForm = document.getElementById('bulkForm');
+  if (bulkForm) {
+    bulkForm.addEventListener('submit', e => {
+      const cnt = document.querySelectorAll('input[name="ids"]:checked').length;
+      if (!cnt || !confirm(`Delete ${cnt} invoice(s)?`)) e.preventDefault();
+    });
+  }
+
+  syncState();
+})();
+</script>
+{% endblock %}

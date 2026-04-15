@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}
+  {% if form.instance.pk %}Edit Seasonal Product{% else %}Add Seasonal Product{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pri:#1e3a8a;
+  --pri2:#2563eb;
+  --ok:#10b981;
+  --danger:#ef4444;
+  --bg:#0b1120;
+  --card:#ffffff;
+  --line:#e5e7eb;
+  --mut:#64748b;
+  --ink:#0f172a;
+  --rad-lg:24px;
+  --rad-md:16px;
+  --shadow-lg:0 22px 45px rgba(15,23,42,.35);
+  --shadow-md:0 10px 26px rgba(15,23,42,.18);
+}
+
+html,body{
+  background:radial-gradient(circle at top,#1d2958 0,#020617 48%,#020617 100%);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink);
+}
+
+/* shell */
+.sp-shell{
+  max-width: 1120px;
+  margin:1.75rem auto 2.5rem;
+  padding:0 1.25rem 0;
+  box-sizing:border-box;
+}
+
+/* main card */
+.sp-card{
+  background:var(--card);
+  border-radius:var(--rad-lg);
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+  opacity:0;
+  transform:translateY(32px);
+  transition:opacity .35s ease, transform .35s ease;
+}
+.sp-card.show{opacity:1;transform:translateY(0);}
+
+/* header */
+.sp-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.75rem 1.2rem;
+  padding:.95rem 1.6rem;
+  background:linear-gradient(115deg,#020617 0,#111827 36%,#1d4ed8 78%,#38bdf8 100%);
+  color:#e5e7eb;
+}
+.sp-title{
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+}
+.sp-title-icon{
+  width:28px;height:28px;border-radius:999px;
+  background:rgba(15,23,42,.7);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;
+}
+.sp-header h1{
+  margin:0;
+  font-size:1.1rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  font-weight:800;
+}
+.sp-header-sub{font-size:.78rem;opacity:.78;}
+.sp-header-right{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:.45rem;
+}
+
+/* buttons */
+.btn{
+  border:none;
+  border-radius:999px;
+  padding:.42rem .95rem;
+  font-size:.8rem;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  text-decoration:none;
+  transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  white-space:nowrap;
+}
+.btn-sm{padding:.35rem .8rem;font-size:.76rem;}
+.btn-ghost{background:rgba(15,23,42,.2);color:#e5e7ff;}
+.btn-back{
+  background:#f97373;color:#fff;
+  box-shadow:0 10px 24px rgba(248,113,113,.35);
+}
+.btn-primary{
+  background:var(--ok);
+  color:#ecfdf5;
+  box-shadow:0 14px 32px rgba(16,185,129,.35);
+}
+.btn-outline{
+  background:#fff;
+  color:#0f172a;
+  border:1px solid #e5e7eb;
+}
+.btn:hover{filter:brightness(.96);transform:translateY(-1px);}
+
+/* body */
+.sp-body{padding:1.15rem 1.6rem 1.4rem;}
+
+/* alerts */
+.sp-alert{
+  border-radius:var(--rad-md);
+  padding:.65rem .9rem;
+  font-size:.8rem;
+  margin-bottom:.75rem;
+}
+.sp-alert-error{
+  background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;
+}
+.sp-alert-info{
+  background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;
+}
+
+/* grid */
+.sp-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.9rem 1.1rem;
+}
+.sp-grid-full{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;}
+@media (max-width:880px){
+  .sp-grid{grid-template-columns:minmax(0,1fr);}
+  .sp-header{flex-direction:column;align-items:flex-start;}
+  .sp-header-right{align-items:flex-start;}
+}
+
+/* fields */
+.field{display:flex;flex-direction:column;gap:.25rem;}
+.field-label{
+  font-size:.78rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;
+  color:#64748b;
+}
+.field-hint{font-size:.76rem;color:var(--mut);}
+.field-error{font-size:.76rem;color:#b91c1c;}
+
+.input,.select,textarea{
+  width:100%;
+  border-radius:var(--rad-md);
+  border:1px solid #cbd5e1;
+  padding:.55rem .75rem;
+  font-size:.86rem;
+  background:#ffffff;
+}
+.input:focus,.select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--pri2);
+  box-shadow:0 0 0 2px rgba(37,99,235,.18);
+}
+textarea{min-height:80px;resize:vertical;}
+
+/* toggle */
+.inline-switch{
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+  font-size:.86rem;
+  background:#f8fafc;
+  border:1px dashed #cbd5e1;
+  padding:.7rem .8rem;
+  border-radius:var(--rad-md);
+}
+.inline-switch input[type="checkbox"]{
+  width:40px;height:22px;border-radius:999px;
+  appearance:none;background:#e5e7eb;position:relative;
+  cursor:pointer;outline:none;transition:.15s;
+}
+.inline-switch input[type="checkbox"]::after{
+  content:"";position:absolute;top:2px;left:2px;
+  width:18px;height:18px;border-radius:999px;
+  background:#ffffff;transition:.15s;
+}
+.inline-switch input[type="checkbox"]:checked{background:var(--pri2);}
+.inline-switch input[type="checkbox"]:checked::after{left:20px;}
+
+/* footer */
+.sp-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.75rem;
+  margin-top:1.1rem;
+  padding:.75rem 1.1rem .85rem;
+  border-top:1px solid var(--line);
+  background:#f9fafb;
+  border-radius:0 0 var(--rad-lg) var(--rad-lg);
+}
+.sp-footer-actions{display:flex;flex-wrap:wrap;gap:.45rem;}
+
+.small-muted{font-size:.76rem;color:#9ca3af;}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const card = document.querySelector(".sp-card");
+  if (card) { setTimeout(() => card.classList.add("show"), 40); }
+});
+</script>
+{% endblock %}
+
+{% block content %}
+{% url 'home' as HOME_URL %}
+
+<div class="sp-shell">
+  <div class="sp-card">
+    <div class="sp-header">
+      <div class="sp-title">
+        <div class="sp-title-icon">📦</div>
+        <div>
+          <h1>{% if form.instance.pk %}Edit Seasonal Product{% else %}Add Seasonal Product{% endif %}</h1>
+          <div class="sp-header-sub">
+            Unda au hariri bidhaa ya msimu (raw). Unaweza kuweka kama “processable”.
+          </div>
+        </div>
+      </div>
+
+      <div class="sp-header-right">
+        <div class="small-muted">
+          Today: {% now "d M Y" %} • Session: {{ session_label|default:"—" }}
+        </div>
+        <div style="display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end;">
+          <a href="{% url 'seasonalproduct_list' %}" class="btn btn-sm btn-ghost">Products</a>
+          <a href="{% url 'seasonalpurchase_list' %}" class="btn btn-sm btn-ghost">Purchases</a>
+          <a href="{{ HOME_URL|default:'/' }}" class="btn btn-sm btn-back">🏠 Home</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sp-body">
+      {% if form.non_field_errors %}
+        <div class="sp-alert sp-alert-error">
+          {% for e in form.non_field_errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+        </div>
+      {% else %}
+        <div class="sp-alert sp-alert-info">
+          Jaza taarifa za product. Ukiweka <strong>Processable</strong> maana yake inaweza kusindikwa (mf. mahindi → unga).
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="sp-grid">
+          <div class="field">
+            <label class="field-label">Product name</label>
+            {{ form.name|add_class:"input" }}
+            <div class="field-hint">Mfano: Mahindi, Maharage, Mchele...</div>
+            {% for e in form.name.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="field">
+            <label class="field-label">Unit</label>
+            {{ form.unit|add_class:"input" }}
+            <div class="field-hint">Mfano: kg (default kwa stock calculations).</div>
+            {% for e in form.unit.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div class="sp-grid" style="margin-top:.9rem;">
+          <div class="field">
+            <label class="field-label">Default bag weight (kg) (optional)</label>
+            {{ form.default_bag_weight_kg|add_class:"input" }}
+            <div class="field-hint">Hiari: Bag 1 = Kg ngapi? (itasaidia conversion).</div>
+            {% for e in form.default_bag_weight_kg.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="field">
+            <label class="field-label">Processable</label>
+            <label class="inline-switch">
+              {{ form.processable }}
+              <span>Processable (linasindikika)</span>
+            </label>
+            {% for e in form.processable.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div class="sp-footer">
+          <div class="small-muted">
+            Ukihitaji “Back”, tumia Cancel au Products list.
+          </div>
+          <div class="sp-footer-actions">
+            <button type="submit" class="btn btn-primary">💾 Save</button>
+            <a href="{% url 'seasonalproduct_list' %}" class="btn btn-outline">✖ Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

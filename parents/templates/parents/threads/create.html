@@ -1,0 +1,492 @@
+{% extends "parents/base.html" %}
+{% load static %}
+
+{% block title %}Thread Mpya{% endblock %}
+{% block page_kicker %}Subject thread{% endblock %}
+{% block page_title %}Thread mpya{% endblock %}
+{% block page_subtitle %}Fungua thread mpya ya mazungumzo kwa muonekano wa kisasa, safi na wenye clarity nzuri bila duplication ya student title ndani ya body.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .tc-page,
+  .tc-stack,
+  .tc-grid,
+  .tc-form-grid,
+  .tc-chip-row,
+  .tc-actions,
+  .tc-note-list,
+  .tc-side-list{
+    display:grid;
+    gap:14px;
+  }
+
+  .tc-page{gap:18px}
+
+  .tc-surface{
+    background:linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.58));
+    border:1px solid var(--pp-line);
+    border-radius:26px;
+    box-shadow:0 14px 34px rgba(2,8,23,.06);
+    overflow:hidden;
+    backdrop-filter:blur(14px);
+  }
+  html[data-theme="midnight"] .tc-surface{
+    background:linear-gradient(180deg, rgba(12,24,36,.84), rgba(12,24,36,.72));
+  }
+
+  .tc-summary{
+    padding:16px;
+    display:grid;
+    gap:14px;
+    background:
+      radial-gradient(circle at top right, rgba(255,255,255,.14), transparent 28%),
+      linear-gradient(135deg, rgba(14,165,233,.08), rgba(16,185,129,.06));
+  }
+
+  .tc-summary-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .tc-summary-title{
+    margin:0;
+    font-size:.92rem;
+    line-height:1.16;
+    font-weight:740;
+    letter-spacing:-.025em;
+    color:var(--pp-text);
+  }
+
+  .tc-summary-sub{
+    margin:.24rem 0 0;
+    font-size:.7rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+    max-width:64ch;
+  }
+
+  .tc-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .tc-chip{
+    min-height:36px;
+    padding:0 .92rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    background:rgba(255,255,255,.82);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text-2);
+    font-size:.7rem;
+    font-weight:700;
+    text-decoration:none;
+  }
+  html[data-theme="midnight"] .tc-chip{background:rgba(16,31,44,.78)}
+  .tc-chip.is-primary{
+    color:#fff;
+    border-color:transparent;
+    background:var(--pp-nav-active);
+  }
+
+  .tc-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 320px;
+    gap:16px;
+    align-items:start;
+  }
+
+  .tc-card-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    padding:16px 16px 12px;
+    border-bottom:1px solid rgba(8,47,73,.08);
+  }
+
+  .tc-title{
+    margin:0;
+    font-size:.9rem;
+    line-height:1.16;
+    font-weight:740;
+    letter-spacing:-.025em;
+    color:var(--pp-text);
+  }
+
+  .tc-sub{
+    margin:.24rem 0 0;
+    font-size:.7rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .tc-link{
+    font-size:.68rem;
+    line-height:1.3;
+    font-weight:700;
+    color:var(--pp-primary);
+    text-decoration:none;
+    white-space:nowrap;
+  }
+
+  .tc-main-body,
+  .tc-side-body{padding:16px}
+
+  .tc-composer{
+    padding:14px;
+    border-radius:24px;
+    background:rgba(255,255,255,.76);
+    border:1px solid rgba(8,47,73,.08);
+    display:grid;
+    gap:14px;
+  }
+  html[data-theme="midnight"] .tc-composer{background:rgba(16,31,44,.76)}
+
+  .tc-composer-top{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .tc-avatar{
+    width:48px;
+    height:48px;
+    border-radius:17px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    font-size:1rem;
+    font-weight:760;
+    flex:0 0 auto;
+    background:var(--pp-brand-grad);
+    box-shadow:0 16px 24px rgba(14,165,233,.18);
+  }
+
+  .tc-composer-copy{min-width:0;flex:1 1 auto}
+
+  .tc-composer-name{
+    font-size:.82rem;
+    line-height:1.14;
+    font-weight:720;
+    color:var(--pp-text);
+  }
+
+  .tc-composer-meta{
+    margin-top:4px;
+    font-size:.68rem;
+    line-height:1.62;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .tc-form{display:grid;gap:14px}
+
+  .tc-form-grid{
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+
+  .tc-field{display:grid;gap:8px}
+
+  .tc-label{
+    font-size:.68rem;
+    line-height:1.4;
+    font-weight:700;
+    color:var(--pp-text);
+    padding:0 4px;
+  }
+
+  .tc-input-shell{
+    border:1px solid var(--pp-line);
+    border-radius:20px;
+    background:rgba(255,255,255,.88);
+    padding:13px 14px;
+    transition:.18s ease;
+    box-shadow:0 8px 18px rgba(15,23,42,.03);
+  }
+  html[data-theme="midnight"] .tc-input-shell{background:rgba(16,31,44,.82)}
+  .tc-input-shell:focus-within{
+    border-color:color-mix(in srgb, var(--pp-primary) 45%, var(--pp-line));
+    box-shadow:0 0 0 4px rgba(37,99,235,.08);
+  }
+
+  .tc-input-shell input,
+  .tc-input-shell textarea,
+  .tc-input-shell select{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--pp-text);
+    font-size:.82rem;
+    font-weight:560;
+  }
+
+  .tc-input-shell textarea{
+    min-height:180px;
+    resize:vertical;
+    line-height:1.82;
+  }
+
+  .tc-help{
+    font-size:.66rem;
+    line-height:1.68;
+    font-weight:520;
+    color:var(--pp-muted);
+    padding:0 4px;
+  }
+
+  .tc-error-list{display:grid;gap:8px}
+
+  .tc-error{
+    padding:11px 13px;
+    border-radius:16px;
+    border:1px solid rgba(239,68,68,.18);
+    background:rgba(239,68,68,.08);
+    color:#b91c1c;
+    font-size:.68rem;
+    font-weight:560;
+    line-height:1.65;
+  }
+
+  .tc-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .tc-note-list{max-width:56ch;gap:6px}
+
+  .tc-note{
+    font-size:.66rem;
+    line-height:1.7;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  .tc-btn-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .tc-btn{
+    min-height:44px;
+    padding:0 16px;
+    border:none;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    cursor:pointer;
+    text-decoration:none;
+    font-size:.72rem;
+    font-weight:700;
+    transition:.18s ease;
+  }
+  .tc-btn:hover{transform:translateY(-1px)}
+
+  .tc-btn-soft{
+    background:rgba(255,255,255,.86);
+    border:1px solid var(--pp-line);
+    color:var(--pp-text);
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+  }
+  html[data-theme="midnight"] .tc-btn-soft{background:rgba(16,31,44,.86)}
+
+  .tc-btn-primary{
+    color:#fff;
+    background:var(--pp-nav-active);
+    box-shadow:0 14px 28px rgba(37,99,235,.2);
+  }
+
+  .tc-side{display:grid;gap:16px}
+
+  .tc-side-block{
+    padding:14px;
+    border-radius:22px;
+    border:1px solid rgba(8,47,73,.08);
+    background:rgba(255,255,255,.74);
+    display:grid;
+    gap:8px;
+  }
+  html[data-theme="midnight"] .tc-side-block{background:rgba(16,31,44,.74)}
+
+  .tc-side-label{
+    font-size:.62rem;
+    line-height:1.4;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--pp-muted);
+  }
+
+  .tc-side-value{
+    font-size:.76rem;
+    line-height:1.65;
+    font-weight:680;
+    color:var(--pp-text);
+  }
+
+  .tc-side-text{
+    font-size:.68rem;
+    line-height:1.72;
+    font-weight:520;
+    color:var(--pp-muted);
+  }
+
+  @media (max-width: 991.98px){
+    .tc-layout{grid-template-columns:1fr}
+  }
+
+  @media (max-width: 760px){
+    .tc-actions{align-items:stretch}
+    .tc-btn-row{width:100%;display:grid;grid-template-columns:1fr}
+    .tc-btn{width:100%}
+  }
+
+  @media (max-width: 430px){
+    .tc-summary,
+    .tc-main-body,
+    .tc-side-body{padding:14px}
+    .tc-surface{border-radius:24px}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tc-page">
+  <section class="tc-surface tc-summary">
+    <div class="tc-summary-head">
+      <div>
+        <h3 class="tc-summary-title">Thread composer</h3>
+        <p class="tc-summary-sub">Hii page imeboreshwa ili ifanane na messages, chat detail, na create_parents. Student title ya juu haijarudiwa tena ndani ya body.</p>
+      </div>
+    </div>
+
+    <div class="tc-chip-row">
+      <span class="tc-chip is-primary"><i class="bi bi-chat-left-quote-fill"></i><span>New discussion thread</span></span>
+      {% if student %}<span class="tc-chip"><i class="bi bi-person-badge"></i><span>{{ student }}</span></span>{% endif %}
+      {% if form.subject_id.value %}<span class="tc-chip"><i class="bi bi-book"></i><span>Subject linked</span></span>{% endif %}
+      {% if form.window_id.value %}<span class="tc-chip"><i class="bi bi-calendar3"></i><span>Window linked</span></span>{% endif %}
+    </div>
+  </section>
+
+  <div class="tc-layout">
+    <section class="tc-surface">
+      <div class="tc-card-head">
+        <div>
+          <h2 class="tc-title">Andika thread mpya</h2>
+          <p class="tc-sub">Tumia kichwa na maelezo yaliyo wazi ili mwalimu au academic staff waelewe mada moja kwa moja.</p>
+        </div>
+        {% if back_url %}<a href="{{ back_url }}" class="tc-link">rudi nyuma</a>{% endif %}
+      </div>
+
+      <div class="tc-main-body">
+        <div class="tc-composer">
+          <div class="tc-composer-top">
+            <div class="tc-avatar">{{ request.user.username|default:"P"|slice:":1"|upper }}</div>
+            <div class="tc-composer-copy">
+              <div class="tc-composer-name">{{ request.user.username|default:"Mzazi" }}</div>
+              <div class="tc-composer-meta">Thread nzuri huanza na title fupi, body iliyoeleweka, na context moja ya mada.</div>
+            </div>
+          </div>
+
+          {% if form.errors %}
+            <div class="tc-error-list">
+              {% for field in form %}
+                {% for error in field.errors %}
+                  <div class="tc-error">{{ error }}</div>
+                {% endfor %}
+              {% endfor %}
+              {% for error in form.non_field_errors %}
+                <div class="tc-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <form method="post" class="tc-form">
+            {% csrf_token %}
+            {{ form.subject_id }}
+            {{ form.window_id }}
+
+            <div class="tc-form-grid">
+              <div class="tc-field">
+                <label class="tc-label" for="{{ form.title.id_for_label }}">Kichwa cha thread</label>
+                <div class="tc-input-shell">{{ form.title }}</div>
+                <div class="tc-help">Mfano: Ufafanuzi wa result ya midterm, maendeleo ya somo fulani, au follow-up ya assignment.</div>
+              </div>
+
+              <div class="tc-field">
+                <label class="tc-label" for="{{ form.body.id_for_label }}">Maelezo</label>
+                <div class="tc-input-shell">{{ form.body }}</div>
+                <div class="tc-help">Andika kwa kifupi lakini kwa uwazi. Weka issue moja kuu ili thread ibaki clean na easy kufuatilia.</div>
+              </div>
+            </div>
+
+            <div class="tc-actions">
+              <div class="tc-note-list">
+                <div class="tc-note">Epuka title ndefu sana. Maneno machache yenye maana huwa yanaonekana better na kurahisisha reply.</div>
+                <div class="tc-note">Ukihitaji mada nyingine tofauti, fungua thread nyingine badala ya kuchanganya topics nyingi kwenye thread moja.</div>
+              </div>
+
+              <div class="tc-btn-row">
+                {% if back_url %}
+                  <a href="{{ back_url }}" class="tc-btn tc-btn-soft"><i class="bi bi-arrow-left"></i><span>Rudi</span></a>
+                {% endif %}
+                <button type="submit" class="tc-btn tc-btn-primary"><i class="bi bi-send-fill"></i><span>Fungua thread</span></button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <aside class="tc-side">
+      <section class="tc-surface">
+        <div class="tc-card-head">
+          <div>
+            <h2 class="tc-title">Thread guide</h2>
+            <p class="tc-sub">Muhtasari wa matumizi ya thread ndani ya parent portal.</p>
+          </div>
+        </div>
+
+        <div class="tc-side-body">
+          <div class="tc-side-block">
+            <div class="tc-side-label">Student context</div>
+            <div class="tc-side-value">{{ student|default:"Current student" }}</div>
+          </div>
+
+          <div class="tc-side-block">
+            <div class="tc-side-label">Purpose</div>
+            <div class="tc-side-value">Academic / teacher follow-up</div>
+          </div>
+
+          <div class="tc-side-block">
+            <div class="tc-side-label">Recommendation</div>
+            <div class="tc-side-text">Thread ni bora pale unapohitaji kufuatilia mada moja maalum kwa muda. Inarahisisha replies, status na history ya mazungumzo.</div>
+          </div>
+
+          <div class="tc-side-block">
+            <div class="tc-side-label">Best practice</div>
+            <div class="tc-side-text">Tumia title inayotaja mada moja, kisha body iwe na context ya tatizo, swali au ufafanuzi unaotaka.</div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

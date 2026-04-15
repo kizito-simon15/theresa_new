@@ -1,0 +1,1415 @@
+{% extends "bursor/bursor_base.html" %}
+{% load widget_tweaks humanize %}
+
+{% block title %}{% if object %}Update Invoice • Bursor{% else %}Add Invoice • Bursor{% endif %}{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   BURSOR • INVOICE FORM
+   Adapted from finance/invoice_form.html
+   ========================================================= */
+.finv{
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --cyan:#06b6d4;
+  --sky:#0ea5e9;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+  --slate:#64748b;
+  --text:#0f172a;
+
+  --page-bg:
+      radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+      #f6f7fb;
+
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --line-soft:rgba(148,163,184,.18);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --ring:rgba(79,70,229,.16);
+
+  background:var(--page-bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--text);
+  font:13px/1.42 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.finv *, .finv *::before, .finv *::after{box-sizing:border-box}
+.finv a{color:inherit;text-decoration:none}
+.finv .muted{color:var(--slate)}
+
+.finv .shell{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+/* Topbar */
+.finv .topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.finv .brand{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+.finv .mark{
+  width:40px;height:40px;border-radius:14px;
+  background:linear-gradient(135deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;
+  box-shadow:0 16px 35px rgba(79,70,229,.24);
+}
+.finv .headline h2{
+  margin:0;
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:-.2px;
+}
+.finv .headline .sub{
+  margin-top:3px;
+  color:var(--slate);
+  font-size:11.5px;
+  font-weight:700;
+}
+.finv .headline .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.finv .mini-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:900;
+}
+.finv .mini-chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+}
+
+.finv .actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.finv .btnx{
+  border:none;
+  border-radius:999px;
+  padding:8px 11px;
+  font:900 11px Inter,sans-serif;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:transform .12s ease, filter .12s ease, border-color .12s ease;
+  user-select:none;
+  white-space:nowrap;
+}
+.finv .btnx:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.finv .btnx-primary{
+  background:linear-gradient(120deg, rgba(79,70,229,.96), rgba(6,182,212,.96));
+  color:#fff;
+  border-color:rgba(79,70,229,.28);
+}
+.finv .btnx-soft{
+  background:var(--card-soft);
+  color:var(--text);
+  border-color:var(--line);
+}
+.finv .btnx-emerald{
+  background:linear-gradient(120deg, rgba(16,185,129,.96), rgba(5,150,105,.96));
+  color:#fff;
+  border-color:rgba(16,185,129,.28);
+}
+
+/* Steps */
+.finv .steps{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.finv .step{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 11px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  font-size:11px;
+  font-weight:900;
+}
+.finv .step .n{
+  width:20px;height:20px;border-radius:999px;
+  background:rgba(79,70,229,.12);
+  color:var(--indigo);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:10px;
+}
+
+/* Layout */
+.finv .grid{
+  margin-top:12px;
+  display:grid;
+  gap:12px;
+}
+@media(min-width:1080px){
+  .finv .grid{grid-template-columns:minmax(0,1fr) 410px}
+}
+@media(min-width:1400px){
+  .finv .grid{grid-template-columns:minmax(0,1fr) 450px}
+}
+
+/* Cards */
+.finv .card{
+  border:1px solid var(--line);
+  background:var(--card);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(15,23,42,.05);
+}
+.finv .card-h{
+  padding:12px 13px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.finv .card-h h3{
+  margin:0;
+  font-size:13px;
+  font-weight:900;
+}
+.finv .card-h .mini{
+  color:var(--slate);
+  font-size:11px;
+  font-weight:800;
+}
+.finv .card-b{padding:13px}
+
+/* Alert */
+.finv .alert{
+  border:1px solid rgba(239,68,68,.20);
+  background:rgba(239,68,68,.08);
+  color:#991b1b;
+  border-radius:14px;
+  padding:10px 12px;
+  margin-bottom:12px;
+}
+.finv .alert b{font-weight:900}
+.finv .alert ul{margin:7px 0 0;padding-left:18px;font-size:12px}
+
+/* Quickbar */
+.finv .quickbar{
+  display:grid;
+  gap:10px;
+  padding:11px;
+  border-radius:16px;
+  background:var(--card-soft);
+  border:1px solid var(--line);
+  margin-bottom:12px;
+}
+@media(min-width:860px){
+  .finv .quickbar{grid-template-columns:1.1fr 1fr 1.1fr auto}
+}
+.finv .q-mini{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:2px;
+}
+.finv .pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  background:#fff;
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:900;
+  color:#334155;
+}
+.finv .pill strong{color:var(--text)}
+
+/* Form grid */
+.finv .form-grid{
+  display:grid;
+  gap:12px;
+}
+@media(min-width:840px){
+  .finv .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.finv .span-2{grid-column:1/-1}
+
+.finv .field label{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:0 0 6px;
+  font-size:11px;
+  color:#334155;
+  font-weight:900;
+  letter-spacing:.03em;
+}
+.finv .star{color:var(--rose)}
+
+.finv .ctl{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  border-radius:14px;
+  padding:10px 12px;
+  outline:none;
+  transition:.15s ease;
+  font:800 12px Inter,sans-serif;
+  color:var(--text);
+}
+.finv select.ctl{border-radius:999px}
+.finv textarea.ctl{min-height:92px;resize:vertical;border-radius:16px}
+.finv .ctl:focus{
+  border-color:var(--indigo);
+  box-shadow:0 0 0 4px var(--ring);
+  background:#fff;
+}
+.finv .ctl[readonly],
+.finv .ctl:disabled{
+  background:#f1f5f9;
+  color:#334155;
+}
+.finv .ctl.is-invalid{
+  border-color:var(--rose)!important;
+  box-shadow:0 0 0 4px rgba(239,68,68,.10)!important;
+}
+.finv .err{
+  margin-top:6px;
+  color:#b91c1c;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.3;
+}
+.finv .help{
+  margin-top:6px;
+  color:var(--slate);
+  font-size:11px;
+  font-weight:700;
+}
+.finv .help.ok{color:#047857;font-weight:900}
+.finv .help.warn{color:#b45309;font-weight:900}
+.finv .help.bad{color:#b91c1c;font-weight:900}
+.finv .help.info{color:#155e75;font-weight:900}
+
+.finv .inline-chips{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+
+/* Summary */
+.finv .side{
+  position:sticky;
+  top:84px;
+}
+@media(max-width:1079px){
+  .finv .side{position:static}
+}
+.finv .summary{
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(15,23,42,.05);
+}
+.finv .summary-h{
+  padding:13px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:8px;
+}
+.finv .summary-h h4{
+  margin:0;
+  font-size:13px;
+  font-weight:900;
+}
+.finv .summary-h small{
+  display:block;
+  margin-top:3px;
+  color:var(--slate);
+  font-size:11px;
+  font-weight:700;
+}
+.finv .summary-b{
+  padding:13px;
+  display:grid;
+  gap:10px;
+}
+.finv .kv{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:14px;
+  padding:10px 11px;
+}
+.finv .kv small{
+  display:block;
+  color:var(--slate);
+  font-size:10px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:4px;
+}
+.finv .kv .v{
+  font-size:12px;
+  font-weight:900;
+  color:var(--text);
+}
+.finv .kv .big{
+  font-size:15px;
+}
+.finv .kv-grid{
+  display:grid;
+  gap:10px;
+  grid-template-columns:1fr 1fr;
+}
+@media(max-width:520px){
+  .finv .kv-grid{grid-template-columns:1fr}
+}
+.finv .kv.total{
+  border-color:rgba(79,70,229,.18);
+  background:rgba(79,70,229,.05);
+}
+.finv .kv.total .v{color:var(--indigo)}
+.finv .kv.warn{
+  border-color:rgba(245,158,11,.18);
+  background:rgba(245,158,11,.05);
+}
+.finv .kv.warn .v{color:#92400e}
+.finv .kv.credit{
+  border-color:rgba(14,165,233,.18);
+  background:rgba(14,165,233,.05);
+}
+.finv .kv.credit .v{color:#155e75}
+
+.finv .summary-actions{
+  padding:11px 13px;
+  border-top:1px solid var(--line);
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+/* Footer */
+.finv .footer{
+  position:sticky;
+  bottom:0;
+  z-index:20;
+  padding-top:12px;
+  background:linear-gradient(0deg, rgba(246,247,251,.98), rgba(246,247,251,0));
+}
+.finv .footer-bar{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);
+  border-radius:18px;
+  box-shadow:0 14px 34px rgba(15,23,42,.08);
+  padding:10px;
+  display:flex;
+  gap:8px;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+}
+@media(max-width:540px){
+  .finv .footer-bar .btnx{flex:1 1 180px;justify-content:center}
+}
+
+.finv .statusbar{
+  display:none;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+  color:#334155;
+  font-size:11px;
+  font-weight:900;
+}
+.finv .statusbar.on{display:flex}
+.finv .dot{
+  width:9px;height:9px;border-radius:999px;background:var(--indigo);
+  animation:finvpulse 1s infinite;
+}
+@keyframes finvpulse{
+  0%{opacity:.2}
+  50%{opacity:1}
+  100%{opacity:.2}
+}
+
+.finv .toast{
+  position:fixed;
+  right:14px;
+  bottom:14px;
+  z-index:80;
+  display:none;
+  max-width:70ch;
+  padding:.78rem .95rem;
+  border-radius:14px;
+  color:#fff;
+  background:#111827;
+  box-shadow:var(--shadow);
+  font-weight:800;
+  font-size:12px;
+}
+.finv .toast.on{display:block}
+.finv .toast.ok{background:#065f46}
+.finv .toast.bad{background:#991b1b}
+
+@media(max-width:760px){
+  .finv{padding:10px}
+  .finv .shell{padding:10px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="finv">
+  <div class="shell"
+       id="invRoot"
+       data-term-id="{{ academic_term_id|default:'' }}"
+       data-cur-session="{{ current_session_id|default:'' }}"
+       data-cur-installment="{{ current_installment_id|default:'' }}">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">B</div>
+        <div class="headline">
+          <h2>{% if object %}🧾 Update Bursor Invoice{% else %}🧾 Create Bursor Invoice{% endif %}</h2>
+          <div class="sub">Fast class → student → fee flow, with live arrears and annual cap preview.</div>
+          <div class="meta">
+            <span class="mini-chip primary">BURSOR WORKFLOW</span>
+            <span class="mini-chip">Current session: {{ current_session_id|default:"—" }}</span>
+            <span class="mini-chip">Current installment: {{ current_installment_id|default:"—" }}</span>
+            {% if object %}
+              <span class="mini-chip">Editing existing invoice</span>
+            {% else %}
+              <span class="mini-chip">New invoice entry</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="{% url 'bursor:bursor_invoice_list' %}" class="btnx btnx-soft">← Back to List</a>
+        <a href="{% url 'bursor:bursor_advance_receipt_create' %}" class="btnx btnx-emerald">💳 Wallet Top-up</a>
+        <a href="{% url 'bursor:bursor_schoolfees_create' %}" class="btnx btnx-soft">🏷️ Annual Fees</a>
+      </div>
+    </div>
+
+    <div class="steps">
+      <span class="step"><span class="n">1</span> Search class</span>
+      <span class="step"><span class="n">2</span> Select student</span>
+      <span class="step"><span class="n">3</span> Choose fee & plan</span>
+      <span class="step"><span class="n">4</span> Confirm amount & save</span>
+    </div>
+
+    <div class="grid">
+
+      <section class="card">
+        <div class="card-h">
+          <h3>Invoice details</h3>
+          <div class="mini">Use the quick filters first for a faster workflow.</div>
+        </div>
+
+        <div class="card-b">
+          {% if form.errors %}
+            <div class="alert" role="alert" aria-live="assertive">
+              <b>There are some errors in the form.</b>
+              Please correct the highlighted fields.
+              {% if form.non_field_errors %}
+                <ul>
+                  {% for e in form.non_field_errors %}
+                    <li>{{ e }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <div class="quickbar">
+            <div class="field">
+              <label for="classSearch">🏫 Search class</label>
+              <input id="classSearch" class="ctl" type="search" placeholder="Type class name e.g. Form 1A" autocomplete="off">
+              <div class="help">This filters only the class dropdown.</div>
+            </div>
+
+            <div class="field">
+              <label for="classFilter">🏫 Select class</label>
+              <select id="classFilter" class="ctl">
+                <option value="">— All classes —</option>
+              </select>
+              <div class="help">Choose a class to narrow student results.</div>
+            </div>
+
+            <div class="field">
+              <label for="studentSearch">🔎 Search student</label>
+              <input id="studentSearch" class="ctl" type="search" placeholder="Type name or reg no..." autocomplete="off">
+              <div class="help">This filters students within the selected class.</div>
+            </div>
+
+            <div class="field">
+              <label>&nbsp;</label>
+              <button type="button" class="btnx btnx-soft" id="clearFiltersBtn">Clear Filters</button>
+            </div>
+
+            <div class="q-mini span-2">
+              <span class="pill" id="eligible-pill">Eligible: <strong>—</strong></span>
+              <span class="pill" id="showing-pill">Showing: <strong>—</strong></span>
+            </div>
+          </div>
+
+          <form method="post" id="invoiceForm" {% if object.pk %}data-invoice-id="{{ object.pk }}"{% endif %} novalidate>
+            {% csrf_token %}
+
+            <div class="form-grid">
+
+              <div class="field span-2">
+                <label for="{{ form.student.id_for_label }}">👩‍🎓 Student <span class="star">*</span></label>
+                {% if form.student.errors %}
+                  {{ form.student|add_class:"ctl is-invalid"|attr:"aria-invalid:true" }}
+                {% else %}
+                  {{ form.student|add_class:"ctl" }}
+                {% endif %}
+                <div class="err">{% for e in form.student.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+
+                <div class="inline-chips">
+                  <span class="pill">Class: <strong><input id="cls-box" class="ctl" style="padding:4px 10px;max-width:220px" readonly></strong></span>
+                  <span class="pill">Cycle defaults follow current session/installment</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="{{ form.session.id_for_label }}">📅 Session <span class="star">*</span></label>
+                {% if form.session.errors %}
+                  {{ form.session|add_class:"ctl is-invalid"|attr:"aria-invalid:true" }}
+                {% else %}
+                  {{ form.session|add_class:"ctl" }}
+                {% endif %}
+                <div class="err">{% for e in form.session.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+
+              <div class="field">
+                <label for="{{ form.installment.id_for_label }}">🗓️ Installment <span class="star">*</span></label>
+                {% if form.installment.errors %}
+                  {{ form.installment|add_class:"ctl is-invalid"|attr:"aria-invalid:true" }}
+                {% else %}
+                  {{ form.installment|add_class:"ctl" }}
+                {% endif %}
+                <div class="err">{% for e in form.installment.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+
+              <div class="field">
+                <label for="{{ form.school_fees.id_for_label }}">🏷️ School Fees <span class="star">*</span></label>
+                {% if form.school_fees.errors %}
+                  {{ form.school_fees|add_class:"ctl is-invalid"|attr:"aria-invalid:true" }}
+                {% else %}
+                  {{ form.school_fees|add_class:"ctl" }}
+                {% endif %}
+                <div class="err">{% for e in form.school_fees.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+                <div id="remaining-hint" class="help" aria-live="polite"></div>
+                <div id="suggest-hint" class="help" aria-live="polite"></div>
+              </div>
+
+              <div class="field">
+                <label for="{{ form.payment_plan.id_for_label }}">📌 Payment Plan <span class="star">*</span></label>
+                {% if form.payment_plan.errors %}
+                  {{ form.payment_plan|add_class:"ctl is-invalid"|attr:"aria-invalid:true" }}
+                {% else %}
+                  {{ form.payment_plan|add_class:"ctl" }}
+                {% endif %}
+                <div class="err">{% for e in form.payment_plan.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+
+              <div class="field">
+                <label for="{{ form.invoice_amount.id_for_label }}">💵 Invoice Amount (TZS) <span class="star">*</span></label>
+                {% if form.invoice_amount.errors %}
+                  {{ form.invoice_amount|add_class:"ctl is-invalid"|attr:"aria-invalid:true"|attr:"inputmode:decimal"|attr:"autocomplete:off" }}
+                {% else %}
+                  {{ form.invoice_amount|add_class:"ctl"|attr:"inputmode:decimal"|attr:"autocomplete:off" }}
+                {% endif %}
+                <div class="err">{% for e in form.invoice_amount.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+                <div id="amount-preview-hint" class="help info"></div>
+              </div>
+
+              <div class="field">
+                <label for="{{ form.balance_from_previous_install.id_for_label|default:'fake-prevbal' }}">📉 Previous Balance</label>
+                {% if form.balance_from_previous_install %}
+                  {{ form.balance_from_previous_install|add_class:"ctl"|attr:"readonly:true" }}
+                  <div class="err">{% for e in form.balance_from_previous_install.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+                {% else %}
+                  <input id="fake-prevbal" class="ctl" type="text" value="" readonly>
+                {% endif %}
+                <div id="prev-breakdown-hint" class="help"></div>
+              </div>
+
+              {% if form.student_wallet_credit %}
+                <div class="field">
+                  <label for="{{ form.student_wallet_credit.id_for_label }}">💠 Student Wallet Credit</label>
+                  {{ form.student_wallet_credit|add_class:"ctl"|attr:"readonly:true" }}
+                </div>
+              {% elif form.student_credit %}
+                <div class="field">
+                  <label for="{{ form.student_credit.id_for_label }}">💠 Student Wallet Credit</label>
+                  {{ form.student_credit|add_class:"ctl"|attr:"readonly:true" }}
+                </div>
+              {% endif %}
+
+              <div class="field">
+                <label for="{{ form.due_date.id_for_label }}">⏰ Due Date <span class="star">*</span></label>
+                {% if form.due_date.errors %}
+                  {{ form.due_date|add_class:"ctl is-invalid"|attr:"aria-invalid:true" }}
+                {% else %}
+                  {{ form.due_date|add_class:"ctl" }}
+                {% endif %}
+                <div class="err">{% for e in form.due_date.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+
+              <div class="field">
+                <label for="{{ form.status.id_for_label }}">✅ Status</label>
+                {% if form.status.errors %}
+                  {{ form.status|add_class:"ctl is-invalid"|attr:"aria-invalid:true" }}
+                {% else %}
+                  {{ form.status|add_class:"ctl" }}
+                {% endif %}
+                <div class="err">{% for e in form.status.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+
+              <div class="field span-2">
+                <label for="{{ form.notes.id_for_label }}">📝 Notes</label>
+                {% if form.notes.errors %}
+                  {{ form.notes|add_class:"ctl is-invalid"|attr:"aria-invalid:true" }}
+                {% else %}
+                  {{ form.notes|add_class:"ctl" }}
+                {% endif %}
+                <div class="err">{% for e in form.notes.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+
+            </div>
+
+            <div class="statusbar" id="statusbar" aria-live="polite">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="statusmsg">Working…</span>
+            </div>
+
+            <div class="footer">
+              <div class="footer-bar">
+                <button class="btnx btnx-primary" type="submit" id="saveBtn">
+                  {% if object %}💾 Save Changes{% else %}➕ Add Invoice{% endif %}
+                </button>
+                <a class="btnx btnx-soft" href="{% url 'bursor:bursor_invoice_list' %}">✖ Cancel</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="summary">
+          <div class="summary-h">
+            <div>
+              <h4>📌 Live summary</h4>
+              <small>Updates as you fill the form</small>
+            </div>
+            <span class="pill">TZS</span>
+          </div>
+
+          <div class="summary-b">
+            <div class="kv">
+              <small>Student</small>
+              <div id="sum_student" class="v big">—</div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Class</small>
+                <div id="sum_class" class="v">—</div>
+              </div>
+              <div class="kv">
+                <small>Due date</small>
+                <div id="sum_duedate" class="v">—</div>
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Session</small>
+                <div id="sum_session" class="v">—</div>
+              </div>
+              <div class="kv">
+                <small>Installment</small>
+                <div id="sum_inst" class="v">—</div>
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Category</small>
+                <div id="sum_fee" class="v">—</div>
+              </div>
+              <div class="kv">
+                <small>Plan</small>
+                <div id="sum_plan" class="v">—</div>
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Amount</small>
+                <div id="sum_amount" class="v big">—</div>
+              </div>
+              <div class="kv warn">
+                <small>Previous balance</small>
+                <div id="sum_prevbal" class="v">—</div>
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Same-session previous</small>
+                <div id="sum_prev_same" class="v">—</div>
+              </div>
+              <div class="kv">
+                <small>Other-session previous</small>
+                <div id="sum_prev_other" class="v">—</div>
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv credit">
+                <small>Wallet credit</small>
+                <div id="sum_credit" class="v">—</div>
+              </div>
+              <div class="kv">
+                <small>Annual remaining</small>
+                <div id="sum_remaining" class="v">—</div>
+              </div>
+            </div>
+
+            <div class="kv total">
+              <small>Total payable</small>
+              <div id="sum_total" class="v big">—</div>
+            </div>
+          </div>
+
+          <div class="summary-actions">
+            <a class="btnx btnx-soft" href="{% url 'bursor:bursor_invoice_list' %}">📋 Invoice List</a>
+            <a class="btnx btnx-soft" href="{% url 'bursor:bursor_receipt_create' %}">➕ Receipt</a>
+            <a class="btnx btnx-emerald" href="{% url 'bursor:bursor_advance_receipt_create' %}">💳 Wallet</a>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = (s) => document.querySelector(s);
+
+  const root = $('#invRoot');
+  const form = $('#invoiceForm');
+  const invoiceId = form?.dataset?.invoiceId || '';
+
+  const curSess = root?.dataset?.curSession || '';
+  const curInst = root?.dataset?.curInstallment || '';
+
+  const student = $('#id_student');
+  const sessionSel = $('#id_session');
+  const instSel = $('#id_installment');
+  const feeSel = $('#id_school_fees');
+  const planSel = $('#id_payment_plan');
+  const amount = $('#id_invoice_amount');
+  const due = $('#id_due_date');
+  const statusSel = $('#id_status');
+
+  const classSearch = $('#classSearch');
+  const classFilter = $('#classFilter');
+  const studentSearch = $('#studentSearch');
+  const clearFiltersBtn = $('#clearFiltersBtn');
+  const eligiblePill = $('#eligible-pill');
+  const showingPill = $('#showing-pill');
+
+  const prevBal = $('#id_balance_from_previous_install') || $('#fake-prevbal');
+  const creditFld = $('#id_student_wallet_credit') || $('#id_student_credit');
+  const clsBox = $('#cls-box');
+
+  const remainHint = $('#remaining-hint');
+  const suggestHint = $('#suggest-hint');
+  const prevBreakdownHint = $('#prev-breakdown-hint');
+  const amountPreviewHint = $('#amount-preview-hint');
+
+  const statusbar = $('#statusbar');
+  const statusmsg = $('#statusmsg');
+  const saveBtn = $('#saveBtn');
+  const toast = $('#toast');
+
+  const nf = new Intl.NumberFormat('en-TZ');
+
+  const summaryEls = {
+    student: $('#sum_student'),
+    className: $('#sum_class'),
+    session: $('#sum_session'),
+    inst: $('#sum_inst'),
+    fee: $('#sum_fee'),
+    plan: $('#sum_plan'),
+    amount: $('#sum_amount'),
+    prevbal: $('#sum_prevbal'),
+    prevSame: $('#sum_prev_same'),
+    prevOther: $('#sum_prev_other'),
+    total: $('#sum_total'),
+    duedate: $('#sum_duedate'),
+    credit: $('#sum_credit'),
+    remaining: $('#sum_remaining'),
+  };
+
+  const state = {
+    eligibleAll: [],
+    eligibleTotal: 0,
+    classOptions: [],
+    prevSame: 0,
+    prevOther: 0,
+    annualRemaining: null,
+    annualCanCreate: true,
+  };
+
+  const showToast = (msg, kind='') => {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.className = 'toast ' + (kind || '');
+    toast.classList.add('on');
+    setTimeout(() => toast.classList.remove('on'), 2300);
+  };
+
+  const setStatus = (msg=null) => {
+    if (!statusbar || !statusmsg) return;
+    if (msg) {
+      statusmsg.textContent = msg;
+      statusbar.classList.add('on');
+    } else {
+      statusbar.classList.remove('on');
+    }
+  };
+
+  const txt = (sel) => sel?.options?.[sel.selectedIndex]?.text?.trim() || '—';
+
+  const toNumber = (v) => {
+    const s = String(v ?? '').replace(/[, ]+/g, '').trim();
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const nfmt = (v) => nf.format(toNumber(v));
+
+  const debounce = (fn, ms=250) => {
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), ms);
+    };
+  };
+
+  const safeJson = async (resp) => {
+    try { return await resp.json(); }
+    catch(e){ return null; }
+  };
+
+  function setPills(showingCount){
+    if (eligiblePill) eligiblePill.innerHTML = `Eligible: <strong>${state.eligibleTotal || 0}</strong>`;
+    if (showingPill) showingPill.innerHTML = `Showing: <strong>${showingCount ?? 0}</strong>`;
+  }
+
+  function normalize(s){ return (s || '').toString().toLowerCase().trim(); }
+
+  function updatePreview(){
+    const amountVal = toNumber(amount?.value);
+    const prevVal = toNumber(prevBal?.value);
+    const totalVal = amountVal + prevVal;
+    const remainingText =
+      state.annualRemaining === null
+        ? '—'
+        : `${nf.format(Math.max(0, state.annualRemaining))} TZS`;
+
+    if (summaryEls.student) summaryEls.student.textContent = txt(student);
+    if (summaryEls.className) summaryEls.className.textContent = clsBox?.value || '—';
+    if (summaryEls.session) summaryEls.session.textContent = txt(sessionSel);
+    if (summaryEls.inst) summaryEls.inst.textContent = txt(instSel);
+    if (summaryEls.fee) summaryEls.fee.textContent = txt(feeSel);
+    if (summaryEls.plan) summaryEls.plan.textContent = txt(planSel);
+    if (summaryEls.amount) summaryEls.amount.textContent = amountVal ? `${nf.format(amountVal)} TZS` : '—';
+    if (summaryEls.prevbal) summaryEls.prevbal.textContent = prevVal ? `${nf.format(prevVal)} TZS` : '0 TZS';
+    if (summaryEls.prevSame) summaryEls.prevSame.textContent = `${nf.format(state.prevSame || 0)} TZS`;
+    if (summaryEls.prevOther) summaryEls.prevOther.textContent = `${nf.format(state.prevOther || 0)} TZS`;
+    if (summaryEls.total) summaryEls.total.textContent = totalVal ? `${nf.format(totalVal)} TZS` : '—';
+    if (summaryEls.duedate) summaryEls.duedate.textContent = due?.value || '—';
+    if (summaryEls.credit) summaryEls.credit.textContent = creditFld ? `${nfmt(creditFld.value)} TZS` : '—';
+    if (summaryEls.remaining) {
+      summaryEls.remaining.textContent = remainingText;
+      summaryEls.remaining.style.color = state.annualCanCreate ? '' : '#b91c1c';
+    }
+
+    if (amountPreviewHint) {
+      amountPreviewHint.textContent = amountVal ? `Formatted amount: ${nf.format(amountVal)} TZS` : '';
+    }
+  }
+
+  function buildClassOptionsFromEligible(){
+    if (!classFilter) return;
+    const keep = classFilter.value || '';
+    classFilter.innerHTML = '';
+    classFilter.add(new Option('— All classes —', '', true, false));
+
+    state.classOptions.forEach(c => {
+      const opt = new Option(c.name, c.id, false, false);
+      opt.dataset.rawName = c.raw_name || c.name.split(' (')[0];
+      classFilter.add(opt);
+    });
+
+    if ([...classFilter.options].some(o => String(o.value) === String(keep))) {
+      classFilter.value = keep;
+    } else {
+      classFilter.value = '';
+    }
+  }
+
+  function applyClassSearch(){
+    const q = normalize(classSearch?.value);
+    if (!classFilter) return;
+
+    const opts = [...classFilter.options];
+    opts.forEach((o, idx) => {
+      if (idx === 0) { o.hidden = false; return; }
+      if (!q) { o.hidden = false; return; }
+      const raw = o.dataset.rawName || o.text;
+      o.hidden = !normalize(raw).includes(q);
+    });
+
+    const selOpt = classFilter.options[classFilter.selectedIndex];
+    if (selOpt && selOpt.hidden && selOpt.index !== 0) classFilter.value = '';
+  }
+
+  function applyStudentFilters(){
+    const cls = classFilter?.value ? String(classFilter.value) : '';
+    const q = normalize(studentSearch?.value);
+
+    let filtered = state.eligibleAll;
+    if (cls) filtered = filtered.filter(x => String(x.class_id || '') === cls);
+    if (q) {
+      filtered = filtered.filter(x => {
+        const name = normalize(x.name);
+        const reg = normalize(x.registration);
+        const cname = normalize(x.class_name);
+        return name.includes(q) || reg.includes(q) || cname.includes(q);
+      });
+    }
+
+    const prevVal = student?.value || '';
+    if (student) {
+      student.innerHTML = '';
+      const ph = new Option('— Select student —', '', true, false);
+      ph.disabled = true;
+      student.add(ph);
+
+      filtered.forEach(x => {
+        student.add(new Option(x.name, x.id, false, false));
+      });
+
+      if (filtered.some(x => String(x.id) === String(prevVal))) {
+        student.value = prevVal;
+      } else {
+        student.value = '';
+        if (clsBox) clsBox.value = '';
+        if (prevBal) prevBal.value = '';
+        if (creditFld) creditFld.value = '';
+        state.prevSame = 0;
+        state.prevOther = 0;
+      }
+    }
+
+    setPills(filtered.length);
+
+    if (student?.value) {
+      const pick = state.eligibleAll.find(x => String(x.id) === String(student.value));
+      if (pick && clsBox) clsBox.value = pick.class_name || '—';
+    }
+
+    updatePreview();
+    fetchPrevBalance();
+    fetchRemaining();
+  }
+
+  let cPrev, cRemain, cEligible, cFees, cLastFee, cFeeMeta;
+  const abort = (c) => { try { c?.abort(); } catch(e){} };
+
+  async function fetchPrevBalance(){
+    abort(cPrev); cPrev = new AbortController();
+    const sid = student?.value, sess = sessionSel?.value, inst = instSel?.value;
+    if (!sid || !sess || !inst) {
+      state.prevSame = 0;
+      state.prevOther = 0;
+      if (prevBreakdownHint) prevBreakdownHint.textContent = '';
+      updatePreview();
+      return;
+    }
+
+    try{
+      const r = await fetch(`{% url 'bursor:bursor_api_get_student_balance' %}?student_id=${encodeURIComponent(sid)}&session_id=${encodeURIComponent(sess)}&installment_id=${encodeURIComponent(inst)}`, {signal:cPrev.signal});
+      const d = await safeJson(r);
+      if (d) {
+        if (typeof d.balance !== 'undefined' && prevBal) prevBal.value = d.balance;
+        state.prevSame = Number(d.same_session || 0);
+        state.prevOther = Number(d.other_sessions || 0);
+
+        if (prevBreakdownHint) {
+          prevBreakdownHint.textContent =
+            `Same-session previous: ${nf.format(state.prevSame)} TZS • Other-session previous: ${nf.format(state.prevOther)} TZS`;
+        }
+      }
+    }catch(e){}
+
+    updatePreview();
+  }
+
+  async function fetchRemaining(){
+    abort(cRemain); cRemain = new AbortController();
+    const sid = student?.value, sess = sessionSel?.value, sfid = feeSel?.value;
+    if (!sid || !sess || !sfid) {
+      state.annualRemaining = null;
+      state.annualCanCreate = true;
+      if (remainHint) remainHint.textContent = '';
+      updatePreview();
+      return;
+    }
+
+    const q = new URLSearchParams({
+      student_id: sid,
+      session_id: sess,
+      school_fees_id: sfid,
+      invoice_amount: String(toNumber(amount?.value))
+    });
+    if (invoiceId) q.append('invoice_id', invoiceId);
+
+    try{
+      const r = await fetch(`{% url 'bursor:bursor_api_get_remaining_balance' %}?` + q.toString(), {signal:cRemain.signal});
+      const d = await safeJson(r);
+
+      if (d && typeof d.remaining_balance !== 'undefined'){
+        state.annualRemaining = Number(d.remaining_balance || 0);
+        state.annualCanCreate = !!d.can_create;
+
+        if (remainHint){
+          const annual = Number(d.annual || 0);
+          const existing = Number(d.total_existing || 0);
+          const entered = Number(d.entered_amount || 0);
+          const raw = Number(d.raw_remaining || 0);
+
+          if (raw >= 0) {
+            remainHint.className = 'help ok';
+            remainHint.textContent =
+              `Annual: ${nf.format(annual)} TZS • Existing: ${nf.format(existing)} TZS • Entered: ${nf.format(entered)} TZS • Remaining: ${nf.format(raw)} TZS`;
+          } else {
+            remainHint.className = 'help bad';
+            remainHint.textContent =
+              `Entered amount exceeds annual category limit by ${nf.format(Math.abs(raw))} TZS`;
+          }
+        }
+      }
+    }catch(e){}
+
+    updatePreview();
+  }
+
+  async function pickLastSchoolFees(){
+    abort(cLastFee); cLastFee = new AbortController();
+    const sid = student?.value, sess = sessionSel?.value;
+    if (!sid || !sess) return;
+
+    try{
+      const r = await fetch(`{% url 'bursor:bursor_api_last_school_fees' %}?student_id=${encodeURIComponent(sid)}&session_id=${encodeURIComponent(sess)}`, {signal:cLastFee.signal});
+      const d = await safeJson(r);
+      if (d?.id && feeSel?.querySelector(`option[value="${d.id}"]`)) {
+        feeSel.value = String(d.id);
+      }
+    }catch(e){}
+  }
+
+  async function refreshSchoolFeesOptions(){
+    abort(cFees); cFees = new AbortController();
+    const sess = sessionSel?.value;
+    if (!sess || !feeSel) return;
+
+    const keep = feeSel.value;
+    setStatus('Loading fee categories…');
+    feeSel.innerHTML = '';
+
+    try{
+      const r = await fetch(`{% url 'bursor:bursor_api_school_fees_options' %}?session_id=${encodeURIComponent(sess)}`, {signal:cFees.signal});
+      const d = await safeJson(r);
+      const list = d?.results || [];
+
+      const ph = new Option('— Select school fee —', '', true, false);
+      ph.disabled = true;
+      feeSel.add(ph);
+
+      list.forEach(x => feeSel.add(new Option(x.text, x.id, false, false)));
+
+      if (keep && list.some(x => String(x.id) === String(keep))) {
+        feeSel.value = String(keep);
+      } else {
+        await pickLastSchoolFees();
+      }
+    }catch(e){
+      const ph = new Option('No options', '', true, false);
+      ph.disabled = true;
+      feeSel.add(ph);
+    }finally{
+      setStatus(null);
+    }
+
+    await fetchFeeMeta();
+    await fetchRemaining();
+    updatePreview();
+  }
+
+  async function fetchFeeMeta(){
+    abort(cFeeMeta); cFeeMeta = new AbortController();
+    if (suggestHint) suggestHint.textContent = '';
+
+    const category = txt(feeSel).split('—')[0].trim();
+    const sess = sessionSel?.value;
+    if (!category || !sess) return;
+
+    try{
+      const url = `{% url 'bursor:bursor_api_get_school_fees' %}?session_id=${encodeURIComponent(sess)}&category=${encodeURIComponent(category)}`;
+      const r = await fetch(url, {signal:cFeeMeta.signal});
+      const d = await safeJson(r);
+
+      if (suggestHint && d && (d.installment || d.annual)) {
+        const ann = d.annual ? `Annual: ${nf.format(d.annual)} TZS` : '';
+        const inst = d.installment
+          ? `Suggested installment: <a href="#" id="fillInstallment" style="font-weight:900;color:#4f46e5"> ${nf.format(d.installment)} TZS</a>`
+          : '';
+
+        suggestHint.className = 'help info';
+        suggestHint.innerHTML = [inst, ann].filter(Boolean).join(' &nbsp;•&nbsp; ');
+
+        const fill = document.getElementById('fillInstallment');
+        if (fill){
+          fill.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (amount){
+              amount.value = String(d.installment || 0);
+              amount.dispatchEvent(new Event('input', {bubbles:true}));
+            }
+          });
+        }
+      }
+    }catch(e){}
+  }
+
+  async function fetchStudentCredit(){
+    if (!creditFld || !student?.value) return;
+    const pick = state.eligibleAll.find(x => String(x.id) === String(student.value));
+    if (pick && typeof pick.credit !== 'undefined') {
+      creditFld.value = pick.credit;
+      updatePreview();
+    }
+  }
+
+  async function refreshEligibleStudents(){
+    abort(cEligible); cEligible = new AbortController();
+    const sess = sessionSel?.value;
+    const inst = instSel?.value;
+
+    if (!sess || !inst){
+      state.eligibleAll = [];
+      state.eligibleTotal = 0;
+      state.classOptions = [];
+      buildClassOptionsFromEligible();
+      applyClassSearch();
+      applyStudentFilters();
+      return;
+    }
+
+    setStatus('Loading eligible students & classes…');
+
+    try{
+      const qs = new URLSearchParams({session_id:sess, installment_id:inst});
+      if (invoiceId) qs.append('invoice_id', invoiceId);
+      if (classFilter?.value) qs.append('class_id', classFilter.value);
+
+      const r = await fetch(`{% url 'bursor:bursor_api_eligible_students' %}?` + qs.toString(), {signal:cEligible.signal});
+      const d = await safeJson(r);
+
+      state.eligibleAll = d?.results || [];
+      state.eligibleTotal = state.eligibleAll.length;
+      state.classOptions = d?.classes || [];
+
+      buildClassOptionsFromEligible();
+      applyClassSearch();
+      applyStudentFilters();
+    }catch(e){
+      state.eligibleAll = [];
+      state.eligibleTotal = 0;
+      state.classOptions = [];
+      buildClassOptionsFromEligible();
+      applyClassSearch();
+      applyStudentFilters();
+    }finally{
+      setStatus(null);
+    }
+  }
+
+  (function seedDefaults(){
+    if (curSess && sessionSel && !sessionSel.value) sessionSel.value = String(curSess);
+    if (curInst && instSel && !instSel.value) instSel.value = String(curInst);
+    if (due && !due.value){
+      const d = new Date();
+      d.setDate(d.getDate() + 14);
+      const m = String(d.getMonth()+1).padStart(2,'0');
+      const day = String(d.getDate()).padStart(2,'0');
+      due.value = `${d.getFullYear()}-${m}-${day}`;
+    }
+  })();
+
+  const runClassSearch = debounce(() => { applyClassSearch(); }, 80);
+  const runStudentFilter = debounce(() => { applyStudentFilters(); }, 120);
+
+  classSearch?.addEventListener('input', runClassSearch);
+  classFilter?.addEventListener('change', runStudentFilter);
+  studentSearch?.addEventListener('input', runStudentFilter);
+
+  clearFiltersBtn?.addEventListener('click', () => {
+    if (classSearch) classSearch.value = '';
+    if (classFilter) classFilter.value = '';
+    if (studentSearch) studentSearch.value = '';
+    applyClassSearch();
+    applyStudentFilters();
+  });
+
+  student?.addEventListener('change', async () => {
+    const pick = state.eligibleAll.find(x => String(x.id) === String(student.value));
+    if (pick && clsBox) clsBox.value = pick.class_name || '—';
+    await fetchPrevBalance();
+    await fetchStudentCredit();
+    await refreshSchoolFeesOptions();
+    await fetchRemaining();
+    updatePreview();
+  });
+
+  sessionSel?.addEventListener('change', async () => {
+    if (classSearch) classSearch.value = '';
+    if (classFilter) classFilter.value = '';
+    if (studentSearch) studentSearch.value = '';
+    await refreshEligibleStudents();
+    await refreshSchoolFeesOptions();
+    updatePreview();
+  });
+
+  instSel?.addEventListener('change', async () => {
+    if (classSearch) classSearch.value = '';
+    if (classFilter) classFilter.value = '';
+    if (studentSearch) studentSearch.value = '';
+    await refreshEligibleStudents();
+    await fetchPrevBalance();
+    updatePreview();
+  });
+
+  feeSel?.addEventListener('change', async () => {
+    await fetchFeeMeta();
+    await fetchRemaining();
+    updatePreview();
+  });
+
+  planSel?.addEventListener('change', updatePreview);
+  statusSel?.addEventListener('change', updatePreview);
+  amount?.addEventListener('input', debounce(() => {
+    fetchRemaining();
+    updatePreview();
+  }, 200));
+  due?.addEventListener('change', updatePreview);
+
+  form?.addEventListener('submit', (e) => {
+    const must = [student, sessionSel, instSel, feeSel, planSel, amount, due].filter(Boolean);
+    const missing = must.filter(x => !String(x.value || '').trim());
+
+    if (missing.length){
+      e.preventDefault();
+      showToast('Please fill all required fields (*)', 'bad');
+      missing[0].focus();
+      return;
+    }
+
+    if (toNumber(amount.value) <= 0){
+      e.preventDefault();
+      showToast('Amount must be greater than 0', 'bad');
+      amount.focus();
+      return;
+    }
+
+    if (state.annualCanCreate === false){
+      e.preventDefault();
+      showToast('Invoice amount exceeds annual category limit', 'bad');
+      amount.focus();
+      return;
+    }
+
+    if (saveBtn) saveBtn.disabled = true;
+    setStatus('Submitting…');
+  });
+
+  (async function init(){
+    updatePreview();
+    await refreshSchoolFeesOptions();
+    await refreshEligibleStudents();
+    await fetchFeeMeta();
+    await fetchRemaining();
+    await fetchStudentCredit();
+    updatePreview();
+  })();
+});
+</script>
+{% endblock %}

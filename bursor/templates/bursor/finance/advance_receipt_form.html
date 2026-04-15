@@ -1,0 +1,823 @@
+{% extends "bursor/bursor_base.html" %}
+{% load widget_tweaks humanize %}
+
+{% block title %}{{ object|yesno:"Update Wallet Top-up,Wallet Top-up" }} • Bursor{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   BURSOR • ADVANCE RECEIPT FORM
+   Wallet top-up / unapplied credit entry
+   ========================================================= */
+.afin{
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --cyan:#06b6d4;
+  --sky:#0ea5e9;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+  --slate:#64748b;
+  --text:#0f172a;
+
+  --page-bg:
+      radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+      #f6f7fb;
+
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --line-soft:rgba(148,163,184,.18);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --ring:rgba(79,70,229,.16);
+
+  background:var(--page-bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--text);
+  font:13px/1.42 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.afin *, .afin *::before, .afin *::after{box-sizing:border-box}
+.afin a{color:inherit;text-decoration:none}
+.afin .muted{color:var(--slate)}
+
+.afin .shell{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+/* topbar */
+.afin .topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.afin .brand{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+.afin .mark{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;
+  box-shadow:0 16px 35px rgba(79,70,229,.24);
+}
+.afin .headline h2{
+  margin:0;
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:-.2px;
+}
+.afin .headline .sub{
+  margin-top:3px;
+  color:var(--slate);
+  font-size:11.5px;
+  font-weight:700;
+}
+.afin .headline .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.afin .mini-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:900;
+}
+.afin .mini-chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+}
+.afin .actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.afin .btnx{
+  border:none;
+  border-radius:999px;
+  padding:8px 11px;
+  font:900 11px Inter,sans-serif;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:transform .12s ease, filter .12s ease, border-color .12s ease;
+  user-select:none;
+  white-space:nowrap;
+}
+.afin .btnx:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.afin .btnx-primary{
+  background:linear-gradient(120deg, rgba(79,70,229,.96), rgba(6,182,212,.96));
+  color:#fff;
+  border-color:rgba(79,70,229,.28);
+}
+.afin .btnx-soft{
+  background:var(--card-soft);
+  color:var(--text);
+  border-color:var(--line);
+}
+.afin .btnx-emerald{
+  background:linear-gradient(120deg, rgba(16,185,129,.96), rgba(5,150,105,.96));
+  color:#fff;
+  border-color:rgba(16,185,129,.28);
+}
+
+/* chips */
+.afin .chips{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.afin .chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 11px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  font-size:11px;
+  font-weight:900;
+}
+.afin .chip .dot{
+  width:8px;height:8px;border-radius:999px;background:#cbd5e1;
+}
+.afin .chip.credit{background:rgba(14,165,233,.08);border-color:rgba(14,165,233,.18);color:#155e75}
+.afin .chip.credit .dot{background:var(--sky)}
+.afin .chip.good{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.18);color:#065f46}
+.afin .chip.good .dot{background:var(--emerald)}
+.afin .chip.total{background:rgba(79,70,229,.08);border-color:rgba(79,70,229,.18);color:#3730a3}
+.afin .chip.total .dot{background:var(--indigo)}
+
+/* layout */
+.afin .grid{
+  margin-top:12px;
+  display:grid;
+  gap:12px;
+}
+@media(min-width:1080px){
+  .afin .grid{grid-template-columns:390px minmax(0,1fr)}
+}
+@media(min-width:1400px){
+  .afin .grid{grid-template-columns:430px minmax(0,1fr)}
+}
+
+/* cards */
+.afin .card{
+  border:1px solid var(--line);
+  background:var(--card);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(15,23,42,.05);
+}
+.afin .card-h{
+  padding:12px 13px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.afin .card-h h3{
+  margin:0;
+  font-size:13px;
+  font-weight:900;
+}
+.afin .card-h .mini{
+  color:var(--slate);
+  font-size:11px;
+  font-weight:800;
+}
+.afin .card-b{padding:13px}
+
+/* summary */
+.afin .snapshot-grid{
+  display:grid;
+  gap:10px;
+}
+.afin .kv{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:14px;
+  padding:10px 11px;
+}
+.afin .kv small{
+  display:block;
+  color:var(--slate);
+  font-size:10px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:4px;
+}
+.afin .kv .v{
+  font-size:13px;
+  font-weight:900;
+  color:var(--text);
+}
+.afin .kv .big{
+  font-size:16px;
+}
+.afin .kv-grid{
+  display:grid;
+  gap:10px;
+  grid-template-columns:1fr 1fr;
+}
+@media(max-width:520px){
+  .afin .kv-grid{grid-template-columns:1fr}
+}
+.afin .kv.total{
+  border-color:rgba(79,70,229,.18);
+  background:rgba(79,70,229,.05);
+}
+.afin .kv.total .v{color:var(--indigo)}
+.afin .kv.credit{
+  border-color:rgba(14,165,233,.20);
+  background:rgba(14,165,233,.06);
+}
+.afin .kv.credit .v{color:#155e75}
+.afin .note-box{
+  border:1px dashed rgba(148,163,184,.35);
+  background:rgba(248,250,252,.75);
+  border-radius:14px;
+  padding:11px;
+  color:#334155;
+  font-size:12px;
+  line-height:1.45;
+  font-weight:700;
+}
+
+/* form */
+.afin .alert{
+  border:1px solid rgba(239,68,68,.20);
+  background:rgba(239,68,68,.08);
+  color:#991b1b;
+  border-radius:14px;
+  padding:10px 12px;
+  margin-bottom:12px;
+}
+.afin .alert ul{margin:7px 0 0;padding-left:18px;font-size:12px}
+
+.afin .form-grid{
+  display:grid;
+  gap:12px;
+}
+@media(min-width:860px){
+  .afin .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.afin .span-2{grid-column:1/-1}
+
+.afin .field label{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:0 0 6px;
+  font-size:11px;
+  color:#334155;
+  font-weight:900;
+  letter-spacing:.03em;
+}
+.afin .star{color:var(--rose)}
+
+.afin .input-wrap{position:relative}
+.afin .icon{
+  position:absolute;
+  left:12px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#94a3b8;
+  font-size:12px;
+  font-weight:900;
+}
+.afin .ctl{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  border-radius:14px;
+  padding:10px 12px 10px 36px;
+  outline:none;
+  transition:.15s ease;
+  font:800 12px Inter,sans-serif;
+  color:var(--text);
+}
+.afin select.ctl{border-radius:999px}
+.afin textarea.ctl{
+  min-height:100px;
+  resize:vertical;
+  border-radius:16px;
+  padding-left:12px;
+}
+.afin .ctl:focus{
+  border-color:var(--indigo);
+  box-shadow:0 0 0 4px var(--ring);
+  background:#fff;
+}
+.afin .ctl.is-invalid{
+  border-color:var(--rose)!important;
+  box-shadow:0 0 0 4px rgba(239,68,68,.10)!important;
+}
+.afin .err{
+  margin-top:6px;
+  color:#b91c1c;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.3;
+}
+.afin .help{
+  margin-top:6px;
+  color:var(--slate);
+  font-size:11px;
+  font-weight:700;
+}
+.afin .help.ok{color:#047857;font-weight:900}
+.afin .help.info{color:#155e75;font-weight:900}
+.afin .help.warn{color:#b45309;font-weight:900}
+
+.afin .chips-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.afin .amt-chip{
+  border:1px dashed #94a3b8;
+  border-radius:999px;
+  padding:6px 10px;
+  font-size:11px;
+  font-weight:900;
+  color:#334155;
+  background:#fff;
+  cursor:pointer;
+  transition:.12s ease;
+}
+.afin .amt-chip:hover{
+  border-color:var(--indigo);
+  color:var(--indigo);
+  background:rgba(79,70,229,.04);
+}
+
+/* footer */
+.afin .footer{
+  position:sticky;
+  bottom:0;
+  z-index:20;
+  padding-top:12px;
+  background:linear-gradient(0deg, rgba(246,247,251,.98), rgba(246,247,251,0));
+}
+.afin .footer-bar{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);
+  border-radius:18px;
+  box-shadow:0 14px 34px rgba(15,23,42,.08);
+  padding:10px;
+  display:flex;
+  gap:8px;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+}
+@media(max-width:540px){
+  .afin .footer-bar .btnx{flex:1 1 180px;justify-content:center}
+}
+
+/* toast */
+.afin .toast{
+  position:fixed;
+  right:14px;
+  bottom:14px;
+  z-index:80;
+  display:none;
+  max-width:70ch;
+  padding:.78rem .95rem;
+  border-radius:14px;
+  color:#fff;
+  background:#111827;
+  box-shadow:var(--shadow);
+  font-weight:800;
+  font-size:12px;
+}
+.afin .toast.on{display:block}
+.afin .toast.ok{background:#065f46}
+.afin .toast.bad{background:#991b1b}
+
+@media(max-width:760px){
+  .afin{padding:10px}
+  .afin .shell{padding:10px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="afin">
+  <div class="shell">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">W</div>
+        <div class="headline">
+          <h2>{{ object|yesno:"💾 Update Wallet Top-up,💳 Wallet Top-up" }}</h2>
+          <div class="sub">
+            Create unapplied credit for a student wallet, ready for future invoice allocation.
+          </div>
+          <div class="meta">
+            <span class="mini-chip primary">BURSOR WALLET FLOW</span>
+            <span class="mini-chip">Advance credit entry</span>
+            {% if object %}
+              <span class="mini-chip">Editing existing top-up</span>
+            {% else %}
+              <span class="mini-chip">New wallet top-up</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btnx btnx-soft" href="{% url 'bursor:bursor_invoice_list' %}">← Back</a>
+        <a class="btnx btnx-soft" href="{% url 'bursor:bursor_receipt_create' %}">🧾 Normal Receipt</a>
+        {% if object and object.student_id %}
+          <a class="btnx btnx-emerald" href="{% url 'bursor:bursor_wallet_history' object.student_id %}">📜 Wallet History</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="chips">
+      <span class="chip credit"><span class="dot"></span> UNAPPLIED CREDIT</span>
+      <span class="chip good"><span class="dot"></span> CAN BE USED LATER</span>
+      <span class="chip total"><span class="dot"></span> WALLET TOP-UP ENTRY</span>
+    </div>
+
+    <div class="grid">
+
+      <aside class="card">
+        <div class="card-h">
+          <h3>📌 Wallet Snapshot</h3>
+          <div class="mini">Live summary of this top-up</div>
+        </div>
+
+        <div class="card-b">
+          <div class="snapshot-grid">
+            <div class="kv">
+              <small>Student</small>
+              <div class="v" id="sum_student">
+                {% if object and object.student %}{{ object.student }}{% else %}—{% endif %}
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Payment method</small>
+                <div class="v" id="sum_method">
+                  {% if object and object.payment_method %}{{ object.get_payment_method_display|default:object.payment_method }}{% else %}—{% endif %}
+                </div>
+              </div>
+              <div class="kv">
+                <small>Date</small>
+                <div class="v" id="sum_date">
+                  {% if object and object.date_paid %}{{ object.date_paid|date:"d M Y" }}{% else %}—{% endif %}
+                </div>
+              </div>
+            </div>
+
+            <div class="kv credit">
+              <small>Top-up amount</small>
+              <div class="v big" id="sum_amount">
+                {% if object and object.amount %}{{ object.amount|intcomma }} TZS{% else %}—{% endif %}
+              </div>
+            </div>
+
+            <div class="kv total">
+              <small>Wallet effect</small>
+              <div class="v big" id="sum_effect">
+                {% if object and object.amount %}+{{ object.amount|intcomma }} TZS{% else %}—{% endif %}
+              </div>
+            </div>
+
+            <div class="note-box">
+              <strong>How this works:</strong>
+              This entry does not immediately settle a specific invoice. It adds credit to the student wallet so bursor can apply it later to open balances.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="card-h">
+          <h3>💳 Wallet Top-up Form</h3>
+          <div class="mini">Fill the fields carefully and save once.</div>
+        </div>
+
+        <div class="card-b">
+          {% if form.errors %}
+            <div class="alert" role="alert" aria-live="assertive">
+              <strong>Please fix the highlighted errors.</strong>
+              {% if form.non_field_errors %}
+                <ul>
+                  {% for e in form.non_field_errors %}
+                    <li>{{ e }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <form method="post" id="advanceForm" novalidate>
+            {% csrf_token %}
+            {% for hidden in form.hidden_fields %}
+              {{ hidden }}
+            {% endfor %}
+
+            <div class="form-grid">
+
+              {% if form.student %}
+              <div class="field span-2">
+                <label for="{{ form.student.id_for_label }}">👩‍🎓 Student <span class="star">*</span></label>
+                <div class="input-wrap">
+                  <span class="icon">👤</span>
+                  {% if form.student.errors %}
+                    {{ form.student|add_class:"ctl is-invalid" }}
+                  {% else %}
+                    {{ form.student|add_class:"ctl" }}
+                  {% endif %}
+                </div>
+                <div class="err">{% for e in form.student.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+                <div class="help info">Choose the student whose wallet should receive this credit.</div>
+              </div>
+              {% endif %}
+
+              {% if form.amount %}
+              <div class="field">
+                <label for="{{ form.amount.id_for_label }}">💵 Amount (TZS) <span class="star">*</span></label>
+                <div class="input-wrap">
+                  <span class="icon">TZS</span>
+                  {% if form.amount.errors %}
+                    {{ form.amount|add_class:"ctl is-invalid"|attr:"placeholder:Enter amount e.g. 50,000"|attr:"autocomplete:off"|attr:"inputmode:decimal" }}
+                  {% else %}
+                    {{ form.amount|add_class:"ctl"|attr:"placeholder:Enter amount e.g. 50,000"|attr:"autocomplete:off"|attr:"inputmode:decimal" }}
+                  {% endif %}
+                </div>
+                <div class="err">{% for e in form.amount.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+
+                <div class="help ok" id="amountPreviewWrap" style="display:none">
+                  Formatted amount: <strong id="amountPreview"></strong>
+                </div>
+
+                <div class="chips-row" aria-label="Quick amounts">
+                  <button type="button" class="amt-chip" data-add="10000">10,000</button>
+                  <button type="button" class="amt-chip" data-add="20000">20,000</button>
+                  <button type="button" class="amt-chip" data-add="50000">50,000</button>
+                  <button type="button" class="amt-chip" data-add="100000">100,000</button>
+                </div>
+              </div>
+              {% endif %}
+
+              {% if form.date_paid %}
+              <div class="field">
+                <label for="{{ form.date_paid.id_for_label }}">📆 Date Paid <span class="star">*</span></label>
+                <div class="input-wrap">
+                  <span class="icon">📅</span>
+                  {% if form.date_paid.errors %}
+                    {{ form.date_paid|add_class:"ctl is-invalid" }}
+                  {% else %}
+                    {{ form.date_paid|add_class:"ctl" }}
+                  {% endif %}
+                </div>
+                <div class="err">{% for e in form.date_paid.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+              {% endif %}
+
+              {% if form.payment_method %}
+              <div class="field">
+                <label for="{{ form.payment_method.id_for_label }}">🏦 Payment Method <span class="star">*</span></label>
+                <div class="input-wrap">
+                  <span class="icon">🏦</span>
+                  {% if form.payment_method.errors %}
+                    {{ form.payment_method|add_class:"ctl is-invalid" }}
+                  {% else %}
+                    {{ form.payment_method|add_class:"ctl" }}
+                  {% endif %}
+                </div>
+                <div class="err">{% for e in form.payment_method.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+              {% endif %}
+
+              {% if form.transaction_reference %}
+              <div class="field">
+                <label for="{{ form.transaction_reference.id_for_label }}">🔖 Reference</label>
+                <div class="input-wrap">
+                  <span class="icon">#</span>
+                  {% if form.transaction_reference.errors %}
+                    {{ form.transaction_reference|add_class:"ctl is-invalid"|attr:"placeholder:Bank / M-Pesa ref." }}
+                  {% else %}
+                    {{ form.transaction_reference|add_class:"ctl"|attr:"placeholder:Bank / M-Pesa ref." }}
+                  {% endif %}
+                </div>
+                <div class="err">{% for e in form.transaction_reference.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+              {% endif %}
+
+              {% if form.comment %}
+              <div class="field span-2">
+                <label for="{{ form.comment.id_for_label }}">📝 Comment</label>
+                {% if form.comment.errors %}
+                  {{ form.comment|add_class:"ctl is-invalid"|attr:"placeholder:Optional note..." }}
+                {% else %}
+                  {{ form.comment|add_class:"ctl"|attr:"placeholder:Optional note..." }}
+                {% endif %}
+                <div class="err">{% for e in form.comment.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+              {% elif form.notes %}
+              <div class="field span-2">
+                <label for="{{ form.notes.id_for_label }}">📝 Notes</label>
+                {% if form.notes.errors %}
+                  {{ form.notes|add_class:"ctl is-invalid"|attr:"placeholder:Optional note..." }}
+                {% else %}
+                  {{ form.notes|add_class:"ctl"|attr:"placeholder:Optional note..." }}
+                {% endif %}
+                <div class="err">{% for e in form.notes.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+              {% endif %}
+
+              {# render any remaining visible fields not explicitly handled above #}
+              {% for field in form.visible_fields %}
+                {% if field.name != 'student' and field.name != 'amount' and field.name != 'date_paid' and field.name != 'payment_method' and field.name != 'transaction_reference' and field.name != 'comment' and field.name != 'notes' %}
+                  <div class="field {% if field.name == 'description' or field.name == 'narration' %}span-2{% endif %}">
+                    <label for="{{ field.id_for_label }}">
+                      {{ field.label }}
+                      {% if field.field.required %}<span class="star">*</span>{% endif %}
+                    </label>
+                    {% if field.field.widget.input_type == 'textarea' %}
+                      {% if field.errors %}
+                        {{ field|add_class:"ctl is-invalid" }}
+                      {% else %}
+                        {{ field|add_class:"ctl" }}
+                      {% endif %}
+                    {% else %}
+                      <div class="input-wrap">
+                        <span class="icon">•</span>
+                        {% if field.errors %}
+                          {{ field|add_class:"ctl is-invalid" }}
+                        {% else %}
+                          {{ field|add_class:"ctl" }}
+                        {% endif %}
+                      </div>
+                    {% endif %}
+                    <div class="err">{% for e in field.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+                    {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+
+            </div>
+
+            <div class="footer">
+              <div class="footer-bar">
+                <a class="btnx btnx-soft" href="{% url 'bursor:bursor_invoice_list' %}">← Back</a>
+                <button class="btnx btnx-primary" type="submit" id="saveBtn">
+                  {{ object|yesno:"💾 Save Top-up,➕ Create Top-up" }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const form = document.getElementById('advanceForm');
+  const amount = document.getElementById('id_amount');
+  const student = document.getElementById('id_student');
+  const method = document.getElementById('id_payment_method');
+  const datePaid = document.getElementById('id_date_paid');
+  const saveBtn = document.getElementById('saveBtn');
+  const toast = document.getElementById('toast');
+
+  const amountPreviewWrap = document.getElementById('amountPreviewWrap');
+  const amountPreview = document.getElementById('amountPreview');
+
+  const sumStudent = document.getElementById('sum_student');
+  const sumMethod = document.getElementById('sum_method');
+  const sumDate = document.getElementById('sum_date');
+  const sumAmount = document.getElementById('sum_amount');
+  const sumEffect = document.getElementById('sum_effect');
+
+  const chips = document.querySelectorAll('.amt-chip');
+
+  function showToast(msg, kind='ok'){
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.className = 'toast ' + kind + ' on';
+    setTimeout(() => toast.classList.remove('on'), 2200);
+  }
+
+  function unformat(v){
+    return Number((v || '').toString().replace(/[^0-9.]/g,'')) || 0;
+  }
+
+  function fmt(n){
+    return n.toLocaleString('en-US');
+  }
+
+  function selText(el){
+    return el && el.options && el.selectedIndex >= 0
+      ? el.options[el.selectedIndex].text
+      : '—';
+  }
+
+  function updatePreview(){
+    const raw = unformat(amount?.value);
+
+    if (amountPreviewWrap && amountPreview){
+      if (!raw){
+        amountPreviewWrap.style.display = 'none';
+        amountPreview.textContent = '';
+      } else {
+        amountPreviewWrap.style.display = 'block';
+        amountPreview.textContent = fmt(raw);
+      }
+    }
+
+    if (sumStudent) sumStudent.textContent = student ? selText(student) : '—';
+    if (sumMethod) sumMethod.textContent = method ? selText(method) : '—';
+    if (sumDate) sumDate.textContent = datePaid?.value || '—';
+    if (sumAmount) sumAmount.textContent = raw ? `${fmt(raw)} TZS` : '—';
+    if (sumEffect) sumEffect.textContent = raw ? `+${fmt(raw)} TZS` : '—';
+  }
+
+  chips.forEach(ch => {
+    ch.addEventListener('click', () => {
+      if (!amount) return;
+      const add = Number(ch.dataset.add || 0);
+      amount.value = fmt(add);
+      amount.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+  });
+
+  amount?.addEventListener('input', updatePreview);
+  amount?.addEventListener('blur', () => {
+    const raw = unformat(amount.value);
+    if (raw > 0) amount.value = fmt(raw);
+    updatePreview();
+  });
+
+  student?.addEventListener('change', updatePreview);
+  method?.addEventListener('change', updatePreview);
+  datePaid?.addEventListener('change', updatePreview);
+
+  form?.addEventListener('submit', (e) => {
+    if (amount) {
+      const raw = unformat(amount.value);
+      if (raw <= 0){
+        e.preventDefault();
+        showToast('Amount must be greater than 0', 'bad');
+        amount.focus();
+        return;
+      }
+      amount.value = String(raw);
+    }
+
+    if (saveBtn){
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+    }
+  });
+
+  updatePreview();
+})();
+</script>
+{% endblock %}

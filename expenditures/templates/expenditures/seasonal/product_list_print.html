@@ -1,0 +1,71 @@
+{% load humanize %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Seasonal Products — Print</title>
+  <style>
+    @page{ size:A4; margin:14mm 12mm 16mm 12mm }
+    html,body{ font: 12px/1.5 Inter,system-ui,Arial,sans-serif; color:#111; background:#fff }
+    h1{ margin:0 0 8px; font-size:18px }
+    .meta{ font-size:11px; color:#444; margin-bottom:10px }
+    table{ width:100%; border-collapse:collapse; font-size:11px }
+    th,td{ padding:6px 8px; border:1px solid #ccc; vertical-align:top }
+    thead th{ background:#f3f3f3 }
+    .right{text-align:right}
+    .mut{ color:#555 }
+    .kpis{ display:flex; gap:10px; margin:8px 0 12px }
+    .kpi{ border:1px solid #ccc; padding:6px 10px; border-radius:8px; font-weight:700; font-size:11px }
+    @media print{ .no-print{ display:none } }
+  </style>
+</head>
+<body onload="window.print()">
+
+  <div class="no-print" style="text-align:right;margin-bottom:8px">
+    <button onclick="window.print()">Print</button>
+  </div>
+
+  <h1>Seasonal Products</h1>
+  <div class="meta">
+    Printed on {% now "d M Y, H:i" %} • Totals below reflect current data
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">Bags: <span>{{ total_bags|floatformat:0 }}</span></div>
+    <div class="kpi">Kilograms: <span>{{ total_kg|floatformat:2|intcomma }}</span></div>
+    <div class="kpi">Processed: <span>{{ total_processed|floatformat:2|intcomma }}</span></div>
+    <div class="kpi">Remaining: <span>{{ total_remaining|floatformat:2|intcomma }}</span></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Product</th><th>Unit</th>
+        <th class="right">Bags</th>
+        <th class="right">Kg total</th>
+        <th class="right">Kg processed</th>
+        <th class="right">Kg remaining</th>
+        <th class="right">Latest price</th>
+        <th class="right">Avg price</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ r.name }}{% if r.processable %} <span class="mut">(processable)</span>{% endif %}</td>
+        <td>{{ r.unit }}</td>
+        <td class="right">{{ r.bags_total|floatformat:0 }}</td>
+        <td class="right">{{ r.kg_total|floatformat:2|intcomma }}</td>
+        <td class="right">{{ r.kg_processed|floatformat:2|intcomma }}</td>
+        <td class="right">{{ r.kg_remaining|floatformat:2|intcomma }}</td>
+        <td class="right">{% if r.latest_price %}{{ r.latest_price|floatformat:0|intcomma }}{% else %}—{% endif %}</td>
+        <td class="right">{% if r.avg_price %}{{ r.avg_price|floatformat:0|intcomma }}{% else %}—{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9">No seasonal products.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

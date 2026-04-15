@@ -1,0 +1,695 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Super Admin Dashboard • {{ school_name|default:"School" }}{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+:root{
+  --bg:#f5f7fb;
+  --paper:#ffffff;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --soft:#f8fafc;
+  --blue:#2563eb;
+  --cyan:#0891b2;
+  --green:#16a34a;
+  --amber:#d97706;
+  --red:#dc2626;
+  --violet:#7c3aed;
+  --shadow:0 14px 34px rgba(15,23,42,.07);
+  --r-xl:24px;
+  --r-lg:18px;
+  --r-md:14px;
+}
+
+html,body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Inter,system-ui,sans-serif;
+}
+
+.superdash{
+  padding-bottom:20px;
+}
+
+.top-wrap{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:26px;
+  box-shadow:var(--shadow);
+  padding:20px;
+}
+
+.top-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+
+.top-kicker{
+  font-size:.8rem;
+  font-weight:800;
+  color:var(--muted);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+
+.top-title{
+  margin:.35rem 0 0;
+  font-size:clamp(1.2rem,2vw,1.7rem);
+  font-weight:900;
+  color:var(--ink);
+}
+
+.top-sub{
+  margin-top:.5rem;
+  color:var(--muted);
+  max-width:920px;
+}
+
+.top-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.meta-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  padding:.55rem .82rem;
+  border-radius:999px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  color:var(--ink);
+  font-size:.82rem;
+  font-weight:800;
+}
+
+.context-grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:10px;
+  margin-top:16px;
+}
+
+.context-box{
+  grid-column:span 3;
+  background:var(--soft);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px 15px;
+}
+
+.context-box .label{
+  font-size:.78rem;
+  color:var(--muted);
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+
+.context-box .value{
+  margin-top:6px;
+  font-size:1rem;
+  font-weight:900;
+  color:var(--ink);
+}
+
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:12px;
+  margin-top:14px;
+  align-items:start;
+}
+
+.kpi-card{
+  grid-column:span 3;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  padding:16px;
+}
+
+.kpi-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.kpi-icon{
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1rem;
+  border:1px solid;
+}
+
+.kpi-card.blue .kpi-icon{background:#eff6ff;color:#1d4ed8;border-color:#dbeafe}
+.kpi-card.green .kpi-icon{background:#ecfdf5;color:#15803d;border-color:#bbf7d0}
+.kpi-card.amber .kpi-icon{background:#fffbeb;color:#b45309;border-color:#fde68a}
+.kpi-card.red .kpi-icon{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.kpi-card.violet .kpi-icon{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}
+.kpi-card.cyan .kpi-icon{background:#ecfeff;color:#0f766e;border-color:#a5f3fc}
+
+.kpi-label{
+  margin-top:12px;
+  font-size:.82rem;
+  color:var(--muted);
+  font-weight:800;
+}
+
+.kpi-value{
+  margin-top:4px;
+  font-size:1.35rem;
+  font-weight:900;
+  color:var(--ink);
+}
+
+.kpi-meta{
+  margin-top:3px;
+  font-size:.8rem;
+  color:var(--muted);
+}
+
+.section-card{
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  background:var(--paper);
+  height:100%;
+}
+
+.section-card .card-header{
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  padding:16px 18px;
+}
+
+.section-card .card-body{
+  padding:18px;
+}
+
+.section-title{
+  font-weight:900;
+  font-size:1rem;
+  color:var(--ink);
+  margin:0;
+}
+
+.section-sub{
+  margin-top:2px;
+  color:var(--muted);
+  font-size:.84rem;
+}
+
+.metric-tile{
+  background:linear-gradient(180deg,#ffffff 0%, #f8fafc 100%);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px;
+  height:100%;
+}
+
+.metric-label{
+  color:var(--muted);
+  font-size:.82rem;
+  font-weight:700;
+  line-height:1.25;
+}
+
+.metric-value{
+  margin-top:6px;
+  font-size:1.2rem;
+  font-weight:900;
+  color:var(--ink);
+}
+
+.chart-box{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px;
+  height:100%;
+}
+
+.chart-wrap{
+  position:relative;
+  height:320px;
+}
+
+.chart-wrap.sm{
+  height:250px;
+}
+
+.empty-box{
+  border:1px dashed var(--line);
+  border-radius:18px;
+  padding:32px 18px;
+  text-align:center;
+  color:var(--muted);
+  background:var(--soft);
+}
+
+.window-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.window-item{
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px;
+  background:#fff;
+}
+
+.window-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.window-title{
+  font-weight:900;
+  color:var(--ink);
+  line-height:1.2;
+}
+
+.window-meta{
+  color:var(--muted);
+  font-size:.83rem;
+  margin-top:4px;
+}
+
+.badge-soft{
+  display:inline-flex;
+  align-items:center;
+  gap:.4rem;
+  padding:.32rem .7rem;
+  border-radius:999px;
+  font-size:.78rem;
+  font-weight:800;
+  border:1px solid;
+}
+
+.b-ok{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.b-warn{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.b-bad{background:#fee2e2;color:#7f1d1d;border-color:#fecaca}
+.b-info{background:#e0f2fe;color:#075985;border-color:#bae6fd}
+.b-violet{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}
+
+.note-box{
+  margin-top:14px;
+  padding:14px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  border-radius:16px;
+}
+
+@media (max-width: 1199.98px){
+  .context-box{grid-column:span 6}
+  .kpi-card{grid-column:span 6}
+}
+
+@media (max-width: 767.98px){
+  .context-box{grid-column:span 12}
+  .kpi-card{grid-column:span 12}
+  .chart-wrap{height:280px}
+  .chart-wrap.sm{height:220px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2 superdash">
+
+  <!-- TOP HEADER -->
+  <section class="top-wrap">
+    <div class="top-head">
+      <div>
+        <div class="top-kicker">Super Admin Overview</div>
+        <h1 class="top-title">Academic System Dashboard</h1>
+        <div class="top-sub">
+          Muonekano wa jumla wa mfumo kwa upande wa super user: students, staff, exam windows, moderation, published results, na parent engagement.
+        </div>
+      </div>
+
+      <div class="top-meta">
+        <span class="meta-chip"><i class="bi bi-buildings"></i> {{ school_name|default:"School" }}</span>
+        <span class="meta-chip"><i class="bi bi-calendar-event"></i> {{ year }}</span>
+      </div>
+    </div>
+
+    <div class="context-grid">
+      <div class="context-box">
+        <div class="label">Current Session</div>
+        <div class="value">{{ current_session|default:"Not set" }}</div>
+      </div>
+      <div class="context-box">
+        <div class="label">Current Term</div>
+        <div class="value">{{ current_term|default:"Not set" }}</div>
+      </div>
+      <div class="context-box">
+        <div class="label">Current Exam</div>
+        <div class="value">{{ current_exam|default:"Not set" }}</div>
+      </div>
+      {% if current_installment is not None %}
+      <div class="context-box">
+        <div class="label">Current Installment</div>
+        <div class="value">{{ current_installment|default:"Not set" }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- KPI ROW -->
+  <section class="kpi-grid">
+    <div class="kpi-card blue">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-people-fill"></i></div></div>
+      <div class="kpi-label">Total Students</div>
+      <div class="kpi-value">{{ total_students|default:0|intcomma }}</div>
+      <div class="kpi-meta">Registered learners</div>
+    </div>
+
+    <div class="kpi-card green">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-person-check-fill"></i></div></div>
+      <div class="kpi-label">Active Students</div>
+      <div class="kpi-value">{{ active_students|default:0|intcomma }}</div>
+      <div class="kpi-meta">Current active records</div>
+    </div>
+
+    <div class="kpi-card amber">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-diagram-3-fill"></i></div></div>
+      <div class="kpi-label">Assigned This Term</div>
+      <div class="kpi-value">{{ assigned_students|default:0|intcomma }}</div>
+      <div class="kpi-meta">{{ assigned_pct|default:0 }}% of active students</div>
+    </div>
+
+    <div class="kpi-card violet">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-briefcase-fill"></i></div></div>
+      <div class="kpi-label">Staff</div>
+      <div class="kpi-value">{{ total_staff|default:0|intcomma }}</div>
+      <div class="kpi-meta">Teaching & admin team</div>
+    </div>
+
+    <div class="kpi-card cyan">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-door-open-fill"></i></div></div>
+      <div class="kpi-label">Open Windows</div>
+      <div class="kpi-value">{{ open_windows|default:0|intcomma }}</div>
+      <div class="kpi-meta">Ready for mark entry</div>
+    </div>
+
+    <div class="kpi-card red">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-check2-square"></i></div></div>
+      <div class="kpi-label">Submitted Entries</div>
+      <div class="kpi-value">{{ submitted_entries|default:0|intcomma }}</div>
+      <div class="kpi-meta">Waiting moderation</div>
+    </div>
+
+    <div class="kpi-card blue">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-journal-bookmark-fill"></i></div></div>
+      <div class="kpi-label">Subjects</div>
+      <div class="kpi-value">{{ total_subjects|default:0|intcomma }}</div>
+      <div class="kpi-meta">Academic subjects</div>
+    </div>
+
+    <div class="kpi-card green">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-building-fill"></i></div></div>
+      <div class="kpi-label">Classes</div>
+      <div class="kpi-value">{{ total_classes|default:0|intcomma }}</div>
+      <div class="kpi-meta">Student classes</div>
+    </div>
+  </section>
+
+  <div class="row g-3 mt-1">
+
+    <!-- FULL WIDTH TREND -->
+    <div class="col-12">
+      <div class="card section-card">
+        <div class="card-header">
+          <h5 class="section-title"><i class="bi bi-activity me-2"></i>Academic Activity Trend</h5>
+          <div class="section-sub">Windows created, submitted entries, and published results</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-box">
+            <div class="chart-wrap">
+              <canvas id="academicTrendChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENT ANALYTICS -->
+    <div class="col-12 col-xl-7">
+      <div class="card section-card">
+        <div class="card-header">
+          <h5 class="section-title"><i class="bi bi-people me-2"></i>Student Analytics</h5>
+          <div class="section-sub">Gender and class distribution</div>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-12 col-lg-5">
+              <div class="chart-box">
+                <div class="chart-wrap sm">
+                  <canvas id="genderChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-7">
+              <div class="chart-box">
+                <div class="chart-wrap sm">
+                  <canvas id="classChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS WORKFLOW -->
+    <div class="col-12 col-xl-5">
+      <div class="card section-card">
+        <div class="card-header">
+          <h5 class="section-title"><i class="bi bi-journal-check me-2"></i>Results Workflow</h5>
+          <div class="section-sub">Moderation and publication summary</div>
+        </div>
+        <div class="card-body">
+          <div class="row g-2">
+            <div class="col-12 col-sm-6">
+              <div class="metric-tile">
+                <div class="metric-label">Draft Entries</div>
+                <div class="metric-value">{{ draft_entries|default:0|intcomma }}</div>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <div class="metric-tile">
+                <div class="metric-label">Submitted Entries</div>
+                <div class="metric-value">{{ submitted_entries|default:0|intcomma }}</div>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <div class="metric-tile">
+                <div class="metric-label">Approved Entries</div>
+                <div class="metric-value">{{ approved_entries|default:0|intcomma }}</div>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <div class="metric-tile">
+                <div class="metric-label">Rejected Entries</div>
+                <div class="metric-value">{{ rejected_entries|default:0|intcomma }}</div>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <div class="metric-tile">
+                <div class="metric-label">Closed Windows</div>
+                <div class="metric-value">{{ closed_windows|default:0|intcomma }}</div>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <div class="metric-tile">
+                <div class="metric-label">Published Windows</div>
+                <div class="metric-value">{{ published_windows|default:0|intcomma }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="note-box">
+            <div class="fw-bold">Latest published window</div>
+            <div class="muted small mt-1">
+              {% if latest_published_window %}
+                {{ latest_published_window }}
+                {% if latest_published_avg is not None %}
+                  • Avg: <b>{{ latest_published_avg|floatformat:1 }}</b>
+                {% endif %}
+              {% else %}
+                No published result yet.
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT WINDOWS -->
+    <div class="col-12 col-xl-8">
+      <div class="card section-card">
+        <div class="card-header">
+          <h5 class="section-title"><i class="bi bi-clock-history me-2"></i>Recent Exam Windows</h5>
+          <div class="section-sub">Latest exam windows in the system</div>
+        </div>
+        <div class="card-body">
+          {% if recent_windows %}
+            <div class="window-list">
+              {% for w in recent_windows %}
+                <div class="window-item">
+                  <div class="window-top">
+                    <div>
+                      <div class="window-title">{{ w.name }}</div>
+                      <div class="window-meta">
+                        {{ w.exam_type|default:"—" }} • {{ w.session|default:"—" }} • {{ w.term|default:"—" }}
+                      </div>
+                    </div>
+                    <span class="badge-soft {{ w.status_class }}">{{ w.status }}</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-box">
+              <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
+              No exam windows available yet.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- PARENT ENGAGEMENT -->
+    <div class="col-12 col-xl-4">
+      <div class="card section-card">
+        <div class="card-header">
+          <h5 class="section-title"><i class="bi bi-chat-dots me-2"></i>Parent Engagement</h5>
+          <div class="section-sub">Communication statistics</div>
+        </div>
+        <div class="card-body">
+          <div class="row g-2">
+            <div class="col-6">
+              <div class="metric-tile">
+                <div class="metric-label">Forums</div>
+                <div class="metric-value">{{ total_forums|default:0|intcomma }}</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="metric-tile">
+                <div class="metric-label">Topics</div>
+                <div class="metric-value">{{ total_topics|default:0|intcomma }}</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="metric-tile">
+                <div class="metric-label">Replies</div>
+                <div class="metric-value">{{ total_replies|default:0|intcomma }}</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="metric-tile">
+                <div class="metric-label">Announcements</div>
+                <div class="metric-value">{{ total_announcements|default:0|intcomma }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="note-box">
+            <div class="muted small">
+              Hapa tumeacha statistics tu bila quick links wala academic-panel shortcuts.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const months = {{ months|safe }};
+  const windowsCreated = {{ windows_created_m|safe }};
+  const entriesSubmitted = {{ entries_submitted_m|safe }};
+  const resultsPublished = {{ results_published_m|safe }};
+
+  new Chart(document.getElementById("academicTrendChart"), {
+    type: "line",
+    data: {
+      labels: months,
+      datasets: [
+        { label: "Windows Created", data: windowsCreated, tension: 0.35, fill: false },
+        { label: "Submitted Entries", data: entriesSubmitted, tension: 0.35, fill: false },
+        { label: "Published Results", data: resultsPublished, tension: 0.35, fill: false },
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "top" } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+
+  const genderLabels = {{ gender_labels|safe }};
+  const genderVals = {{ gender_vals|safe }};
+  new Chart(document.getElementById("genderChart"), {
+    type: "doughnut",
+    data: {
+      labels: genderLabels,
+      datasets: [{ data: genderVals }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "68%",
+      plugins: { legend: { position: "bottom" } }
+    }
+  });
+
+  const classLabels = {{ class_labels|safe }};
+  const classVals = {{ class_vals|safe }};
+  new Chart(document.getElementById("classChart"), {
+    type: "bar",
+    data: {
+      labels: classLabels,
+      datasets: [{ label: "Students", data: classVals }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0 } }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

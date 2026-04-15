@@ -1,0 +1,970 @@
+{% extends "base.html" %}
+{% load widget_tweaks humanize %}
+
+{% block title %}{{ object|yesno:"Update Receipt,Record Payment" }}{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   FINANCE • RECEIPT FORM
+   Advanced version aligned with new receipt create logic
+   ========================================================= */
+.finr{
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --cyan:#06b6d4;
+  --sky:#0ea5e9;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+  --slate:#64748b;
+  --text:#0f172a;
+
+  --page-bg:
+      radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+      #f6f7fb;
+
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --line-soft:rgba(148,163,184,.18);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --ring:rgba(79,70,229,.16);
+
+  background:var(--page-bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--text);
+  font:13px/1.42 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.finr *, .finr *::before, .finr *::after{box-sizing:border-box}
+.finr a{color:inherit;text-decoration:none}
+.finr .muted{color:var(--slate)}
+
+.finr .shell{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+/* Topbar */
+.finr .topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.finr .brand{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+.finr .mark{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;
+  box-shadow:0 16px 35px rgba(79,70,229,.24);
+}
+.finr .headline h2{
+  margin:0;
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:-.2px;
+}
+.finr .headline .sub{
+  margin-top:3px;
+  color:var(--slate);
+  font-size:11.5px;
+  font-weight:700;
+}
+.finr .headline .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.finr .mini-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:900;
+}
+.finr .mini-chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+}
+
+.finr .actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.finr .btnx{
+  border:none;
+  border-radius:999px;
+  padding:8px 11px;
+  font:900 11px Inter,sans-serif;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:transform .12s ease, filter .12s ease, border-color .12s ease;
+  user-select:none;
+  white-space:nowrap;
+}
+.finr .btnx:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.finr .btnx-primary{
+  background:linear-gradient(120deg, rgba(79,70,229,.96), rgba(6,182,212,.96));
+  color:#fff;
+  border-color:rgba(79,70,229,.28);
+}
+.finr .btnx-soft{
+  background:var(--card-soft);
+  color:var(--text);
+  border-color:var(--line);
+}
+.finr .btnx-emerald{
+  background:linear-gradient(120deg, rgba(16,185,129,.96), rgba(5,150,105,.96));
+  color:#fff;
+  border-color:rgba(16,185,129,.28);
+}
+.finr .btnx-amber{
+  background:linear-gradient(120deg, rgba(245,158,11,.95), rgba(249,115,22,.95));
+  color:#111827;
+  border-color:rgba(245,158,11,.25);
+}
+
+/* Status chips */
+.finr .chips{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.finr .chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 11px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  font-size:11px;
+  font-weight:900;
+}
+.finr .chip .dot{
+  width:8px;height:8px;border-radius:999px;background:#cbd5e1;
+}
+.finr .chip.open{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.18);color:#9f1239}
+.finr .chip.open .dot{background:var(--rose)}
+.finr .chip.closed{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.18);color:#065f46}
+.finr .chip.closed .dot{background:var(--emerald)}
+.finr .chip.credit{background:rgba(14,165,233,.08);border-color:rgba(14,165,233,.18);color:#155e75}
+.finr .chip.credit .dot{background:var(--sky)}
+.finr .chip.warn{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.18);color:#92400e}
+.finr .chip.warn .dot{background:var(--amber)}
+.finr .chip.total{background:rgba(79,70,229,.08);border-color:rgba(79,70,229,.18);color:#3730a3}
+.finr .chip.total .dot{background:var(--indigo)}
+
+/* Layout */
+.finr .grid{
+  margin-top:12px;
+  display:grid;
+  gap:12px;
+}
+@media(min-width:1080px){
+  .finr .grid{grid-template-columns:390px minmax(0,1fr)}
+}
+@media(min-width:1400px){
+  .finr .grid{grid-template-columns:430px minmax(0,1fr)}
+}
+
+/* Cards */
+.finr .card{
+  border:1px solid var(--line);
+  background:var(--card);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(15,23,42,.05);
+}
+.finr .card-h{
+  padding:12px 13px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.finr .card-h h3{
+  margin:0;
+  font-size:13px;
+  font-weight:900;
+}
+.finr .card-h .mini{
+  color:var(--slate);
+  font-size:11px;
+  font-weight:800;
+}
+.finr .card-b{padding:13px}
+
+/* Snapshot */
+.finr .snapshot-grid{
+  display:grid;
+  gap:10px;
+}
+.finr .kv{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:14px;
+  padding:10px 11px;
+}
+.finr .kv small{
+  display:block;
+  color:var(--slate);
+  font-size:10px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:4px;
+}
+.finr .kv .v{
+  font-size:13px;
+  font-weight:900;
+  color:var(--text);
+}
+.finr .kv .big{
+  font-size:16px;
+}
+.finr .kv-grid{
+  display:grid;
+  gap:10px;
+  grid-template-columns:1fr 1fr;
+}
+@media(max-width:520px){
+  .finr .kv-grid{grid-template-columns:1fr}
+}
+.finr .kv.total{
+  border-color:rgba(79,70,229,.18);
+  background:rgba(79,70,229,.05);
+}
+.finr .kv.total .v{color:var(--indigo)}
+.finr .kv.warn{
+  border-color:rgba(245,158,11,.20);
+  background:rgba(245,158,11,.06);
+}
+.finr .kv.warn .v{color:#92400e}
+.finr .kv.credit{
+  border-color:rgba(14,165,233,.20);
+  background:rgba(14,165,233,.06);
+}
+.finr .kv.credit .v{color:#155e75}
+
+.finr .progress{
+  margin-top:6px;
+  height:10px;
+  border-radius:999px;
+  background:#eef2f7;
+  overflow:hidden;
+  border:1px solid rgba(148,163,184,.18);
+}
+.finr .progress > i{
+  display:block;
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--emerald),#22c55e);
+}
+.finr .small{
+  color:var(--slate);
+  font-size:11px;
+  font-weight:700;
+}
+.finr .note-box{
+  border:1px dashed rgba(148,163,184,.35);
+  background:rgba(248,250,252,.75);
+  border-radius:14px;
+  padding:11px;
+  color:#334155;
+  font-size:12px;
+  line-height:1.45;
+  font-weight:700;
+}
+
+/* Form */
+.finr .alert{
+  border:1px solid rgba(239,68,68,.20);
+  background:rgba(239,68,68,.08);
+  color:#991b1b;
+  border-radius:14px;
+  padding:10px 12px;
+  margin-bottom:12px;
+}
+.finr .alert ul{margin:7px 0 0;padding-left:18px;font-size:12px}
+
+.finr .form-grid{
+  display:grid;
+  gap:12px;
+}
+@media(min-width:860px){
+  .finr .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.finr .span-2{grid-column:1/-1}
+
+.finr .field label{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:0 0 6px;
+  font-size:11px;
+  color:#334155;
+  font-weight:900;
+  letter-spacing:.03em;
+}
+.finr .star{color:var(--rose)}
+
+.finr .input-wrap{position:relative}
+.finr .icon{
+  position:absolute;
+  left:12px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#94a3b8;
+  font-size:12px;
+  font-weight:900;
+}
+.finr .ctl{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  border-radius:14px;
+  padding:10px 12px 10px 36px;
+  outline:none;
+  transition:.15s ease;
+  font:800 12px Inter,sans-serif;
+  color:var(--text);
+}
+.finr select.ctl{border-radius:999px}
+.finr textarea.ctl{
+  min-height:100px;
+  resize:vertical;
+  border-radius:16px;
+  padding-left:12px;
+}
+.finr .ctl:focus{
+  border-color:var(--indigo);
+  box-shadow:0 0 0 4px var(--ring);
+  background:#fff;
+}
+.finr .ctl.is-invalid{
+  border-color:var(--rose)!important;
+  box-shadow:0 0 0 4px rgba(239,68,68,.10)!important;
+}
+.finr .err{
+  margin-top:6px;
+  color:#b91c1c;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.3;
+}
+.finr .help{
+  margin-top:6px;
+  color:var(--slate);
+  font-size:11px;
+  font-weight:700;
+}
+.finr .help.ok{color:#047857;font-weight:900}
+.finr .help.warn{color:#b45309;font-weight:900}
+.finr .help.bad{color:#b91c1c;font-weight:900}
+.finr .help.info{color:#155e75;font-weight:900}
+
+/* Amount chips */
+.finr .chips-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.finr .amt-chip{
+  border:1px dashed #94a3b8;
+  border-radius:999px;
+  padding:6px 10px;
+  font-size:11px;
+  font-weight:900;
+  color:#334155;
+  background:#fff;
+  cursor:pointer;
+  transition:.12s ease;
+}
+.finr .amt-chip:hover{
+  border-color:var(--indigo);
+  color:var(--indigo);
+  background:rgba(79,70,229,.04);
+}
+
+/* Checkbox / cover prev */
+.finr .checkline{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  padding:11px 12px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+}
+.finr .checkline input{
+  margin-top:2px;
+  transform:scale(1.08);
+}
+.finr .checkline .ttl{
+  font-size:12px;
+  font-weight:900;
+  color:var(--text);
+}
+.finr .checkline .sub{
+  font-size:11px;
+  color:var(--slate);
+  font-weight:700;
+  line-height:1.3;
+}
+
+/* Footer */
+.finr .footer{
+  position:sticky;
+  bottom:0;
+  z-index:20;
+  padding-top:12px;
+  background:linear-gradient(0deg, rgba(246,247,251,.98), rgba(246,247,251,0));
+}
+.finr .footer-bar{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);
+  border-radius:18px;
+  box-shadow:0 14px 34px rgba(15,23,42,.08);
+  padding:10px;
+  display:flex;
+  gap:8px;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+}
+@media(max-width:540px){
+  .finr .footer-bar .btnx{flex:1 1 180px;justify-content:center}
+}
+
+/* Toast */
+.finr .toast{
+  position:fixed;
+  right:14px;
+  bottom:14px;
+  z-index:80;
+  display:none;
+  max-width:70ch;
+  padding:.78rem .95rem;
+  border-radius:14px;
+  color:#fff;
+  background:#111827;
+  box-shadow:var(--shadow);
+  font-weight:800;
+  font-size:12px;
+}
+.finr .toast.on{display:block}
+.finr .toast.ok{background:#065f46}
+.finr .toast.bad{background:#991b1b}
+
+@media(max-width:760px){
+  .finr{padding:10px}
+  .finr .shell{padding:10px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="finr">
+  <div class="shell">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">R</div>
+        <div class="headline">
+          <h2>{{ object|yesno:"💾 Update Receipt,💵 Record Payment" }}</h2>
+          {% if invoice %}
+            <div class="sub">
+              Invoice <strong>{{ invoice.invoice_number }}</strong> • {{ invoice.student }}
+              • {{ invoice.session }} • {{ invoice.installment }}
+            </div>
+          {% else %}
+            <div class="sub">Capture payment details clearly and safely.</div>
+          {% endif %}
+          <div class="meta">
+            <span class="mini-chip primary">RECEIPT FLOW</span>
+            {% if invoice %}
+              <span class="mini-chip">Invoice-linked payment</span>
+            {% else %}
+              <span class="mini-chip">General payment entry</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btnx btnx-soft"
+           href="{% if invoice %}{% url 'invoice-detail' pk=invoice.id %}{% else %}{% url 'invoice-list' %}{% endif %}">
+          ← Back
+        </a>
+        {% if invoice %}
+          <a href="{% url 'invoice-detail' invoice.pk %}" class="btnx btnx-soft">📄 Invoice Detail</a>
+        {% endif %}
+        <a href="{% url 'advance-receipt-create' %}" class="btnx btnx-emerald">💳 Wallet Top-up</a>
+      </div>
+    </div>
+
+    {% if invoice %}
+      <div class="chips">
+        {% if current_due > 0 %}
+          <span class="chip open"><span class="dot"></span> CURRENT DUE {{ current_due|intcomma }} TZS</span>
+        {% else %}
+          <span class="chip closed"><span class="dot"></span> CURRENT INVOICE CLEARED</span>
+        {% endif %}
+        {% if previous_due > 0 %}
+          <span class="chip warn"><span class="dot"></span> PREVIOUS DUE {{ previous_due|intcomma }} TZS</span>
+        {% endif %}
+        <span class="chip total"><span class="dot"></span> TOTAL DUE {{ total_due|intcomma }} TZS</span>
+        {% if wallet_credit > 0 %}
+          <span class="chip credit"><span class="dot"></span> WALLET {{ wallet_credit|intcomma }} TZS</span>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="grid">
+
+      {% if invoice %}
+      <aside class="card">
+        <div class="card-h">
+          <h3>📌 Invoice Snapshot</h3>
+          <div class="mini">Live context before saving payment</div>
+        </div>
+
+        <div class="card-b">
+          <div class="snapshot-grid">
+            <div class="kv">
+              <small>Student</small>
+              <div class="v">{{ invoice.student }}</div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Session</small>
+                <div class="v">{{ invoice.session }}</div>
+              </div>
+              <div class="kv">
+                <small>Installment</small>
+                <div class="v">{{ invoice.installment }}</div>
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Expected</small>
+                <div class="v big" style="color:var(--indigo)">{{ expected|default:0|intcomma }}</div>
+              </div>
+              <div class="kv">
+                <small>Paid</small>
+                <div class="v big" style="color:var(--emerald)">{{ total_paid|default:0|intcomma }}</div>
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv total">
+                <small>Current due</small>
+                <div class="v big" id="currentDueBox">{{ current_due|default:0|intcomma }}</div>
+              </div>
+              <div class="kv warn">
+                <small>Previous due</small>
+                <div class="v big" id="previousDueBox">{{ previous_due|default:0|intcomma }}</div>
+              </div>
+            </div>
+
+            <div class="kv total">
+              <small>Total due</small>
+              <div class="v big" id="totalDueBox">{{ total_due|default:0|intcomma }}</div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Same-session previous</small>
+                <div class="v">{{ previous_due_same_session|default:0|intcomma }} TZS</div>
+              </div>
+              <div class="kv">
+                <small>Other-session previous</small>
+                <div class="v">{{ previous_due_other_sessions|default:0|intcomma }} TZS</div>
+              </div>
+            </div>
+
+            <div class="kv credit">
+              <small>Wallet credit</small>
+              <div class="v big">{{ wallet_credit|default:0|intcomma }} TZS</div>
+            </div>
+
+            <div>
+              <div class="small" style="margin-bottom:6px">Current invoice progress</div>
+              <div class="progress" id="bar"
+                   data-paid="{{ total_paid|default:0 }}"
+                   data-exp="{{ expected|default:0 }}">
+                <i></i>
+              </div>
+            </div>
+
+            <div class="note-box">
+              <strong>Tip:</strong>
+              If <strong>Also cover previous balances</strong> is checked, payment will be routed to arrears first, then current invoice, then later invoices.
+            </div>
+          </div>
+        </div>
+      </aside>
+      {% endif %}
+
+      <section class="card">
+        <div class="card-h">
+          <h3>🧾 Payment Form</h3>
+          <div class="mini">Fill the fields below and save once.</div>
+        </div>
+
+        <div class="card-b">
+          {% if form.errors %}
+            <div class="alert" role="alert" aria-live="assertive">
+              <strong>Please fix the highlighted errors.</strong>
+              {% if form.non_field_errors %}
+                <ul>
+                  {% for e in form.non_field_errors %}
+                    <li>{{ e }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <form method="post" id="receiptForm" novalidate>
+            {% csrf_token %}
+            {% if form.invoice.is_hidden %}{{ form.invoice }}{% endif %}
+
+            <div class="form-grid">
+
+              {% if not invoice and form.invoice and not form.invoice.is_hidden %}
+                <div class="field span-2">
+                  <label for="{{ form.invoice.id_for_label }}">📄 Invoice <span class="star">*</span></label>
+                  <div class="input-wrap">
+                    <span class="icon">#</span>
+                    {% if form.invoice.errors %}
+                      {{ form.invoice|add_class:"ctl is-invalid" }}
+                    {% else %}
+                      {{ form.invoice|add_class:"ctl" }}
+                    {% endif %}
+                  </div>
+                  <div class="err">{% for e in form.invoice.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+                  <div class="help info">Choose the invoice you want to pay. If linked by URL, this field stays hidden automatically.</div>
+                </div>
+              {% endif %}
+
+              <div class="field">
+                <label for="{{ form.amount_paid.id_for_label }}">💵 Amount Paid (TZS) <span class="star">*</span></label>
+                <div class="input-wrap">
+                  <span class="icon">TZS</span>
+                  {% if form.amount_paid.errors %}
+                    {{ form.amount_paid|add_class:"ctl is-invalid"|attr:"placeholder:Enter amount e.g. 50,000"|attr:"autocomplete:off"|attr:"inputmode:decimal" }}
+                  {% else %}
+                    {{ form.amount_paid|add_class:"ctl"|attr:"placeholder:Enter amount e.g. 50,000"|attr:"autocomplete:off"|attr:"inputmode:decimal" }}
+                  {% endif %}
+                </div>
+                <div class="err">{% for e in form.amount_paid.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+
+                <div class="help ok" id="amountPreviewWrap" style="display:none">
+                  Formatted amount: <strong id="amountPreview"></strong>
+                </div>
+
+                <div class="help info" id="allocationModeHint" style="display:none">
+                  Comparing against: <strong id="allocationModeText">current due</strong>
+                </div>
+
+                <div class="help" id="amountCompareWrap" style="display:none">
+                  <span id="amountCompare"></span>
+                </div>
+
+                {% if invoice %}
+                  <div class="chips-row" aria-label="Quick amounts">
+                    <button type="button" class="amt-chip" data-add="10000">+10,000</button>
+                    <button type="button" class="amt-chip" data-add="20000">+20,000</button>
+                    <button type="button" class="amt-chip" data-add="50000">+50,000</button>
+                    <button type="button" class="amt-chip" data-fill="current">Fill Current</button>
+                    {% if total_due and total_due > current_due %}
+                      <button type="button" class="amt-chip" data-fill="total">Fill Total Due</button>
+                    {% endif %}
+                  </div>
+                  <div class="help">
+                    Current due ≈ <strong id="currentDueText">{{ current_due|default:0|intcomma }}</strong>
+                    {% if previous_due > 0 %}
+                      &nbsp;•&nbsp; Total due ≈ <strong id="totalDueText">{{ total_due|default:0|intcomma }}</strong>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="field">
+                <label for="{{ form.date_paid.id_for_label }}">📆 Date Paid <span class="star">*</span></label>
+                <div class="input-wrap">
+                  <span class="icon">📅</span>
+                  {% if form.date_paid.errors %}
+                    {{ form.date_paid|add_class:"ctl is-invalid" }}
+                  {% else %}
+                    {{ form.date_paid|add_class:"ctl" }}
+                  {% endif %}
+                </div>
+                <div class="err">{% for e in form.date_paid.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+
+              <div class="field">
+                <label for="{{ form.payment_method.id_for_label }}">🏦 Payment Method <span class="star">*</span></label>
+                <div class="input-wrap">
+                  <span class="icon">🏦</span>
+                  {% if form.payment_method.errors %}
+                    {{ form.payment_method|add_class:"ctl is-invalid" }}
+                  {% else %}
+                    {{ form.payment_method|add_class:"ctl" }}
+                  {% endif %}
+                </div>
+                <div class="err">{% for e in form.payment_method.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+
+              <div class="field">
+                <label for="{{ form.transaction_reference.id_for_label }}">🔖 Reference</label>
+                <div class="input-wrap">
+                  <span class="icon">#</span>
+                  {% if form.transaction_reference.errors %}
+                    {{ form.transaction_reference|add_class:"ctl is-invalid"|attr:"placeholder:Bank / M-Pesa ref." }}
+                  {% else %}
+                    {{ form.transaction_reference|add_class:"ctl"|attr:"placeholder:Bank / M-Pesa ref." }}
+                  {% endif %}
+                </div>
+                <div class="err">{% for e in form.transaction_reference.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+
+              {% if form.cover_prev %}
+                <div class="field">
+                  <label>📌 Allocation Mode</label>
+                  <div class="checkline">
+                    {{ form.cover_prev }}
+                    <div>
+                      <div class="ttl">Also cover previous balances</div>
+                      <div class="sub">
+                        When checked, payment is routed to previous dues first, then current invoice, then later invoices.
+                      </div>
+                    </div>
+                  </div>
+                  <div class="err">{% for e in form.cover_prev.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+                </div>
+              {% endif %}
+
+              <div class="field span-2">
+                <label for="{{ form.comment.id_for_label }}">📝 Comment</label>
+                <div class="input-wrap">
+                  {% if form.comment.errors %}
+                    {{ form.comment|add_class:"ctl is-invalid"|attr:"placeholder:Optional note..." }}
+                  {% else %}
+                    {{ form.comment|add_class:"ctl"|attr:"placeholder:Optional note..." }}
+                  {% endif %}
+                </div>
+                <div class="err">{% for e in form.comment.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+              </div>
+
+            </div>
+
+            <div class="footer">
+              <div class="footer-bar">
+                <a class="btnx btnx-soft"
+                   href="{% if invoice %}{% url 'invoice-detail' pk=invoice.id %}{% else %}{% url 'invoice-list' %}{% endif %}">
+                  ← Back
+                </a>
+                <button class="btnx btnx-primary" type="submit" id="saveBtn">
+                  {{ object|yesno:"💾 Save Receipt,➕ Record Payment" }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const form = document.getElementById('receiptForm');
+  const amount = document.getElementById('{{ form.amount_paid.id_for_label }}');
+  const bar = document.getElementById('bar');
+  const saveBtn = document.getElementById('saveBtn');
+  const toast = document.getElementById('toast');
+
+  const amountPreviewWrap = document.getElementById('amountPreviewWrap');
+  const amountPreview = document.getElementById('amountPreview');
+  const amountCompareWrap = document.getElementById('amountCompareWrap');
+  const amountCompare = document.getElementById('amountCompare');
+  const allocationModeHint = document.getElementById('allocationModeHint');
+  const allocationModeText = document.getElementById('allocationModeText');
+
+  const currentDueText = document.getElementById('currentDueText');
+  const totalDueText = document.getElementById('totalDueText');
+  const coverPrev = document.getElementById('id_cover_prev');
+
+  const chips = document.querySelectorAll('.amt-chip');
+
+  function showToast(msg, kind='ok'){
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.className = 'toast ' + kind + ' on';
+    setTimeout(() => toast.classList.remove('on'), 2200);
+  }
+
+  function unformat(v){
+    return Number((v || '').toString().replace(/[^0-9.]/g,'')) || 0;
+  }
+
+  function fmt(n){
+    return n.toLocaleString('en-US');
+  }
+
+  function getTargetDue(){
+    const currentDue = unformat(currentDueText?.textContent || '0');
+    const totalDue = unformat(totalDueText?.textContent || currentDue);
+    const useTotal = !!(coverPrev && coverPrev.checked);
+
+    return {
+      amount: useTotal ? totalDue : currentDue,
+      mode: useTotal ? 'total due' : 'current due'
+    };
+  }
+
+  function updateAmountPreview(){
+    if (!amount || !amountPreview || !amountPreviewWrap) return;
+
+    const raw = unformat(amount.value);
+
+    if (!raw){
+      amountPreviewWrap.style.display = 'none';
+      amountPreview.textContent = '';
+    } else {
+      amountPreviewWrap.style.display = 'block';
+      amountPreview.textContent = fmt(raw);
+    }
+
+    if (allocationModeHint && allocationModeText){
+      const tgt = getTargetDue();
+      allocationModeHint.style.display = 'block';
+      allocationModeText.textContent = tgt.mode;
+    }
+
+    if (amountCompareWrap && amountCompare){
+      const target = getTargetDue();
+      const targetDue = target.amount;
+
+      if (!raw || !targetDue){
+        amountCompareWrap.style.display = 'none';
+      } else {
+        amountCompareWrap.style.display = 'block';
+
+        if (raw < targetDue){
+          amountCompareWrap.className = 'help warn';
+          amountCompare.textContent = `Remaining after payment: ${fmt(targetDue - raw)} TZS`;
+        } else if (raw === targetDue){
+          amountCompareWrap.className = 'help ok';
+          amountCompare.textContent = `This payment exactly clears the ${target.mode}.`;
+        } else {
+          amountCompareWrap.className = 'help bad';
+          amountCompare.textContent = `Overpayment detected: ${fmt(raw - targetDue)} TZS may become wallet credit.`;
+        }
+      }
+    }
+  }
+
+  if (bar){
+    const paid = Number(bar.dataset.paid || 0);
+    const exp = Number(bar.dataset.exp || 0);
+    const pct = exp ? Math.max(0, Math.min(100, (paid / exp) * 100)) : 0;
+    const fill = bar.querySelector('i');
+    if (fill) fill.style.width = pct.toFixed(1) + '%';
+  }
+
+  chips.forEach(ch => {
+    ch.addEventListener('click', () => {
+      if (!amount) return;
+
+      const add = ch.dataset.add ? Number(ch.dataset.add) : 0;
+      const mode = ch.dataset.fill || '';
+      const current = unformat(amount.value);
+      const currentDue = unformat(currentDueText?.textContent || '0');
+      const totalDue = unformat(totalDueText?.textContent || currentDue);
+
+      let next = current + add;
+      if (mode === 'current') next = currentDue;
+      if (mode === 'total') next = totalDue;
+
+      amount.value = fmt(next);
+      amount.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+  });
+
+  amount?.addEventListener('input', updateAmountPreview);
+  amount?.addEventListener('blur', () => {
+    const raw = unformat(amount.value);
+    if (raw > 0) amount.value = fmt(raw);
+    updateAmountPreview();
+  });
+
+  coverPrev?.addEventListener('change', updateAmountPreview);
+
+  form?.addEventListener('submit', (e) => {
+    if (!amount) return;
+
+    const raw = unformat(amount.value);
+    if (raw <= 0){
+      e.preventDefault();
+      showToast('Amount must be greater than 0', 'bad');
+      amount.focus();
+      return;
+    }
+
+    amount.value = String(raw);
+
+    if (saveBtn){
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+    }
+  });
+
+  updateAmountPreview();
+})();
+</script>
+{% endblock %}

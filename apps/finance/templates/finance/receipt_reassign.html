@@ -1,0 +1,522 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Reassign Receipt{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+.finrr{
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --cyan:#06b6d4;
+  --sky:#0ea5e9;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+  --slate:#64748b;
+  --text:#0f172a;
+
+  --page-bg:
+      radial-gradient(1200px 650px at 5% -10%, rgba(79,70,229,.10), transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.08), transparent 60%),
+      #f6f7fb;
+
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --ring:rgba(79,70,229,.16);
+
+  background:var(--page-bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--text);
+  font:13px/1.42 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.finrr *, .finrr *::before, .finrr *::after{box-sizing:border-box}
+.finrr a{color:inherit;text-decoration:none}
+.finrr .muted{color:var(--slate)}
+
+.finrr .shell{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+.finrr .topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.finrr .brand{display:flex;gap:10px;align-items:flex-start}
+.finrr .mark{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;
+  box-shadow:0 16px 35px rgba(79,70,229,.24);
+}
+.finrr .headline h2{
+  margin:0;font-size:16px;font-weight:900;letter-spacing:-.2px;
+}
+.finrr .headline .sub{
+  margin-top:3px;color:var(--slate);font-size:11.5px;font-weight:700;
+}
+.finrr .headline .meta{
+  display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;
+}
+.finrr .mini-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--card-soft);color:#334155;
+  padding:5px 10px;border-radius:999px;font-size:10.5px;font-weight:900;
+}
+.finrr .mini-chip.primary{
+  border-color:rgba(79,70,229,.20);
+  background:rgba(79,70,229,.08);
+  color:var(--indigo);
+}
+
+.finrr .actions{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+}
+.finrr .btnx{
+  border:none;border-radius:999px;padding:8px 11px;
+  font:900 11px Inter,sans-serif;
+  display:inline-flex;align-items:center;gap:6px;
+  cursor:pointer;border:1px solid transparent;
+  transition:transform .12s ease, filter .12s ease;
+  user-select:none;white-space:nowrap;
+}
+.finrr .btnx:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.finrr .btnx-primary{
+  background:linear-gradient(120deg, rgba(79,70,229,.96), rgba(6,182,212,.96));
+  color:#fff;
+}
+.finrr .btnx-soft{
+  background:var(--card-soft);color:var(--text);border-color:var(--line);
+}
+.finrr .btnx-emerald{
+  background:linear-gradient(120deg, rgba(16,185,129,.96), rgba(5,150,105,.96));
+  color:#fff;
+}
+
+.finrr .chips{
+  display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;
+}
+.finrr .chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 11px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card-soft);color:#334155;font-size:11px;font-weight:900;
+}
+.finrr .chip .dot{width:8px;height:8px;border-radius:999px;background:#cbd5e1}
+.finrr .chip.info{background:rgba(79,70,229,.08);border-color:rgba(79,70,229,.18);color:#3730a3}
+.finrr .chip.info .dot{background:var(--indigo)}
+.finrr .chip.ok{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.18);color:#065f46}
+.finrr .chip.ok .dot{background:var(--emerald)}
+.finrr .chip.warn{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.18);color:#92400e}
+.finrr .chip.warn .dot{background:var(--amber)}
+
+.finrr .grid{
+  margin-top:12px;display:grid;gap:12px;
+}
+@media(min-width:1100px){
+  .finrr .grid{grid-template-columns:360px minmax(0,1fr)}
+}
+
+.finrr .card{
+  border:1px solid var(--line);
+  background:var(--card);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(15,23,42,.05);
+}
+.finrr .card-h{
+  padding:12px 13px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.finrr .card-h h3{
+  margin:0;font-size:13px;font-weight:900;
+}
+.finrr .card-h .mini{
+  color:var(--slate);font-size:11px;font-weight:800;
+}
+.finrr .card-b{padding:13px}
+
+.finrr .snapshot-grid{
+  display:grid;gap:10px;
+}
+.finrr .kv{
+  border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 11px;
+}
+.finrr .kv small{
+  display:block;color:var(--slate);font-size:10px;font-weight:900;
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;
+}
+.finrr .kv .v{
+  font-size:13px;font-weight:900;color:var(--text);
+}
+.finrr .kv .big{font-size:16px}
+.finrr .kv-grid{
+  display:grid;gap:10px;grid-template-columns:1fr 1fr;
+}
+@media(max-width:520px){
+  .finrr .kv-grid{grid-template-columns:1fr}
+}
+.finrr .note-box{
+  border:1px dashed rgba(148,163,184,.35);
+  background:rgba(248,250,252,.75);
+  border-radius:14px;padding:11px;color:#334155;font-size:12px;line-height:1.45;font-weight:700;
+}
+
+.finrr .stack{
+  display:grid;gap:8px;
+}
+.finrr .target{
+  position:relative;
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:16px;
+  padding:12px;
+  transition:.14s ease;
+}
+.finrr .target:hover{
+  border-color:rgba(79,70,229,.22);
+  box-shadow:0 10px 22px rgba(15,23,42,.06);
+}
+.finrr .target.active{
+  border-color:rgba(79,70,229,.35);
+  background:rgba(79,70,229,.05);
+}
+.finrr .target input[type="radio"]{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  cursor:pointer;
+}
+.finrr .target-top{
+  display:flex;justify-content:space-between;gap:10px;align-items:flex-start;
+}
+.finrr .target-title{
+  font-size:12px;font-weight:900;color:var(--text);
+}
+.finrr .target-sub{
+  margin-top:2px;font-size:10.5px;color:var(--slate);font-weight:700;
+}
+.finrr .target-badges{
+  display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;
+}
+.finrr .badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 8px;border-radius:999px;font-size:10px;font-weight:900;
+  border:1px solid rgba(148,163,184,.20);
+}
+.finrr .badge.open{background:rgba(239,68,68,.10);color:#9f1239;border-color:rgba(239,68,68,.20)}
+.finrr .badge.closed{background:rgba(16,185,129,.10);color:#065f46;border-color:rgba(16,185,129,.20)}
+.finrr .badge.cls{background:rgba(6,182,212,.10);color:#155e75;border-color:rgba(6,182,212,.20)}
+.finrr .money-due{color:var(--rose);font-weight:900}
+.finrr .money-ok{color:var(--emerald);font-weight:900}
+
+.finrr .toolbar{
+  margin-bottom:12px;
+  display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;
+  padding:11px;border-radius:16px;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 12px 32px rgba(15,23,42,.05);
+}
+.finrr .fld{display:flex;flex-direction:column;gap:4px}
+.finrr .fld label{
+  font-size:10px;font-weight:900;color:var(--slate);
+  letter-spacing:.10em;text-transform:uppercase;margin-left:8px;
+}
+.finrr .fld input,
+.finrr .fld select{
+  border:1px solid var(--line);background:var(--card-soft);border-radius:999px;
+  padding:8px 11px;outline:none;font:800 12px Inter,sans-serif;color:var(--text);
+  min-width:140px;transition:.15s ease;
+}
+.finrr .fld input:focus,
+.finrr .fld select:focus{
+  border-color:var(--indigo);box-shadow:0 0 0 4px var(--ring);background:#fff;
+}
+.finrr .fld.search input{min-width:260px}
+.finrr .toolbar-tip{
+  flex-basis:100%;margin-top:2px;color:var(--slate);font-size:11px;font-weight:700;
+}
+
+.finrr .footer{
+  position:sticky;bottom:0;z-index:20;padding-top:12px;
+  background:linear-gradient(0deg, rgba(246,247,251,.98), rgba(246,247,251,0));
+}
+.finrr .footer-bar{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);
+  border-radius:18px;
+  box-shadow:0 14px 34px rgba(15,23,42,.08);
+  padding:10px;
+  display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;
+}
+@media(max-width:540px){
+  .finrr .footer-bar .btnx{flex:1 1 180px;justify-content:center}
+}
+
+.finrr .empty{
+  padding:16px;border:1px dashed rgba(148,163,184,.35);border-radius:14px;
+  color:var(--slate);font-weight:800;background:rgba(248,250,252,.7);
+}
+
+@media(max-width:760px){
+  .finrr{padding:10px}
+  .finrr .shell{padding:10px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="finrr">
+  <div class="shell">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">↔</div>
+        <div class="headline">
+          <h2>🔀 Reassign Receipt</h2>
+          <div class="sub">
+            Move this receipt to another invoice for the same student.
+          </div>
+          <div class="meta">
+            <span class="mini-chip primary">RECEIPT MAINTENANCE</span>
+            {% if student %}
+              <span class="mini-chip">{{ student }}</span>
+            {% endif %}
+            {% if current_invoice %}
+              <span class="mini-chip">Current: {{ current_invoice.invoice_number }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btnx btnx-soft" href="{% if current_invoice %}{% url 'invoice-detail' current_invoice.pk %}{% else %}{% url 'invoice-list' %}{% endif %}">← Back</a>
+        <a class="btnx btnx-emerald" href="{% url 'receipt-update' receipt.pk %}">✏️ Edit Receipt</a>
+      </div>
+    </div>
+
+    <div class="chips">
+      <span class="chip info"><span class="dot"></span> RECEIPT {{ receipt.receipt_number|default:receipt.pk }}</span>
+      <span class="chip ok"><span class="dot"></span> SAME STUDENT ONLY</span>
+      <span class="chip warn"><span class="dot"></span> FULL MODEL SAVE WILL RUN</span>
+    </div>
+
+    <div class="grid">
+
+      <aside class="card">
+        <div class="card-h">
+          <h3>📌 Receipt Snapshot</h3>
+          <div class="mini">Current assignment details</div>
+        </div>
+        <div class="card-b">
+          <div class="snapshot-grid">
+            <div class="kv">
+              <small>Receipt number</small>
+              <div class="v">{{ receipt.receipt_number|default:receipt.pk }}</div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Amount</small>
+                <div class="v big">{{ receipt.amount_paid|intcomma }} TZS</div>
+              </div>
+              <div class="kv">
+                <small>Date paid</small>
+                <div class="v">{{ receipt.date_paid|date:"d M Y"|default:"—" }}</div>
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Method</small>
+                <div class="v">{{ receipt.get_payment_method_display }}</div>
+              </div>
+              <div class="kv">
+                <small>Reference</small>
+                <div class="v">{{ receipt.transaction_reference|default:"—" }}</div>
+              </div>
+            </div>
+
+            <div class="kv">
+              <small>Current invoice</small>
+              <div class="v">
+                {% if current_invoice %}
+                  {{ current_invoice.invoice_number }}
+                {% else %}
+                  —
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="note-box">
+              Reassign only when the receipt was attached to the wrong invoice. The target invoice must belong to the same student.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="card-h">
+          <h3>🧾 Choose New Invoice</h3>
+          <div class="mini">{{ targets|length }} target invoice{{ targets|length|pluralize }}</div>
+        </div>
+
+        <div class="card-b">
+          {% if targets %}
+            <div class="toolbar">
+              <div class="fld search">
+                <label for="invoiceSearch">Search</label>
+                <input id="invoiceSearch" type="search" placeholder="Invoice no / session / installment / class">
+              </div>
+
+              <div class="fld">
+                <label for="statusFilter">Status</label>
+                <select id="statusFilter">
+                  <option value="">All</option>
+                  <option value="open">Open only</option>
+                  <option value="closed">Closed only</option>
+                </select>
+              </div>
+
+              <div class="toolbar-tip">
+                Tip: current invoice is preselected. Open invoices are usually the safer target.
+              </div>
+            </div>
+
+            <form method="post" id="reassignForm">
+              {% csrf_token %}
+
+              <div class="stack" id="targetStack">
+                {% for inv in targets %}
+                  <label
+                    class="target {% if current_invoice and inv.pk == current_invoice.pk %}active{% endif %}"
+                    data-status="{% if inv.is_closed %}closed{% else %}open{% endif %}"
+                    data-search="{{ inv.invoice_number|lower }} {{ inv.session.name|default:''|lower }} {{ inv.installment.name|default:''|lower }} {{ inv.class_for.name|default:''|lower }}"
+                  >
+                    <input
+                      type="radio"
+                      name="invoice_id"
+                      value="{{ inv.pk }}"
+                      {% if current_invoice and inv.pk == current_invoice.pk %}checked{% endif %}
+                    >
+
+                    <div class="target-top">
+                      <div>
+                        <div class="target-title">{{ inv.invoice_number }}</div>
+                        <div class="target-sub">
+                          {{ inv.session.name|default:"—" }} • {{ inv.installment.name|default:"—" }}
+                        </div>
+                      </div>
+
+                      {% if inv.is_closed %}
+                        <div class="money-ok">Closed</div>
+                      {% else %}
+                        <div class="money-due">
+                          {% if inv.balance %}
+                            {{ inv.balance|intcomma }} TZS
+                          {% else %}
+                            Open
+                          {% endif %}
+                        </div>
+                      {% endif %}
+                    </div>
+
+                    <div class="target-badges">
+                      {% if inv.is_closed %}
+                        <span class="badge closed">CLOSED</span>
+                      {% else %}
+                        <span class="badge open">OPEN</span>
+                      {% endif %}
+
+                      {% if inv.class_for %}
+                        <span class="badge cls">{{ inv.class_for.name }}</span>
+                      {% endif %}
+
+                      {% if current_invoice and inv.pk == current_invoice.pk %}
+                        <span class="badge cls">CURRENT TARGET</span>
+                      {% endif %}
+                    </div>
+                  </label>
+                {% endfor %}
+              </div>
+
+              <div class="footer">
+                <div class="footer-bar">
+                  <a class="btnx btnx-soft" href="{% if current_invoice %}{% url 'invoice-detail' current_invoice.pk %}{% else %}{% url 'invoice-list' %}{% endif %}">← Cancel</a>
+                  <button class="btnx btnx-primary" type="submit">🔀 Reassign Receipt</button>
+                </div>
+              </div>
+            </form>
+          {% else %}
+            <div class="empty">No target invoices available for this student.</div>
+          {% endif %}
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const search = document.getElementById('invoiceSearch');
+  const statusFilter = document.getElementById('statusFilter');
+  const cards = Array.from(document.querySelectorAll('.target'));
+  const form = document.getElementById('reassignForm');
+
+  function applyFilters(){
+    const q = (search?.value || '').toLowerCase().trim();
+    const st = (statusFilter?.value || '').trim();
+
+    cards.forEach(card => {
+      const hay = (card.dataset.search || '').toLowerCase();
+      const status = card.dataset.status || '';
+      const okQ = !q || hay.includes(q);
+      const okS = !st || status === st;
+      card.style.display = (okQ && okS) ? '' : 'none';
+    });
+  }
+
+  cards.forEach(card => {
+    const radio = card.querySelector('input[type="radio"]');
+    radio?.addEventListener('change', () => {
+      cards.forEach(c => c.classList.remove('active'));
+      if (radio.checked) card.classList.add('active');
+    });
+  });
+
+  search?.addEventListener('input', applyFilters);
+  statusFilter?.addEventListener('change', applyFilters);
+
+  form?.addEventListener('submit', (e) => {
+    const picked = document.querySelector('input[name="invoice_id"]:checked');
+    if (!picked){
+      e.preventDefault();
+      alert('Please choose a target invoice.');
+      return;
+    }
+    if (!confirm('Reassign this receipt to the selected invoice?')) {
+      e.preventDefault();
+    }
+  });
+
+  applyFilters();
+})();
+</script>
+{% endblock %}

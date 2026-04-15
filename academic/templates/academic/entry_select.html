@@ -1,0 +1,808 @@
+{% extends "academic/base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}Enter Scores • Select{% endblock %}
+
+{% block extra_css %}
+<style>
+  .aes-shell{
+    --aes-text:#0f172a;
+    --aes-muted:#64748b;
+    --aes-line:#e2e8f0;
+    --aes-soft:#f8fafc;
+    --aes-soft-blue:#eef2ff;
+    --aes-blue:#1d4ed8;
+    --aes-indigo:#312e81;
+    --aes-cyan:#0369a1;
+    --aes-green:#15803d;
+    --aes-red:#b91c1c;
+    --aes-shadow:0 12px 28px rgba(15,23,42,.06);
+    color:var(--aes-text);
+    font-family:Inter,Helvetica,Arial,sans-serif;
+  }
+
+  html[data-theme="dark"] .aes-shell{
+    --aes-text:#e5e7eb;
+    --aes-muted:#94a3b8;
+    --aes-line:rgba(255,255,255,.10);
+    --aes-soft:#111827;
+    --aes-soft-blue:#172036;
+    --aes-indigo:#c7d2fe;
+    --aes-shadow:0 16px 34px rgba(0,0,0,.28);
+  }
+
+  .aes-topbar{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:10px;
+    border:1px solid #c7d2fe;
+    background:#eef2ff;
+    box-shadow:var(--aes-shadow);
+    border-radius:14px;
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .aes-topbar{
+    background:#172036;
+    border-color:rgba(199,210,254,.20);
+  }
+
+  .aes-topbar td{
+    padding:14px 16px;
+    vertical-align:top;
+  }
+
+  .aes-brand-title{
+    font-size:20px;
+    font-weight:800;
+    color:var(--aes-indigo);
+    margin:0 0 2px 0;
+    line-height:1.1;
+    letter-spacing:.2px;
+  }
+
+  .aes-brand-sub{
+    font-size:11px;
+    color:var(--aes-muted);
+    margin:0;
+    line-height:1.6;
+  }
+
+  .aes-tag{
+    display:inline-flex;
+    align-items:center;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:800;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+    margin-bottom:6px;
+  }
+
+  .aes-top-value{
+    font-size:22px;
+    font-weight:800;
+    color:var(--aes-text);
+    line-height:1.1;
+  }
+
+  .aes-top-note{
+    font-size:10px;
+    color:var(--aes-muted);
+    margin-top:3px;
+  }
+
+  .right{ text-align:right; }
+
+  .aes-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:8px;
+  }
+
+  .aes-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:800;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+  }
+
+  html[data-theme="dark"] .aes-chip,
+  html[data-theme="dark"] .aes-tag{
+    color:#c7d2fe;
+    background:rgba(224,231,255,.08);
+    border-color:rgba(199,210,254,.20);
+  }
+
+  .aes-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .aes-summary-box{
+    border:1px solid #dbeafe;
+    background:#f8fbff;
+    padding:10px 12px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:var(--aes-shadow);
+  }
+
+  html[data-theme="dark"] .aes-summary-box{
+    background:#121b2c;
+    border-color:rgba(191,219,254,.18);
+  }
+
+  .aes-summary-label{
+    font-size:10px;
+    color:var(--aes-muted);
+    text-transform:uppercase;
+    font-weight:800;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .aes-summary-value{
+    font-size:16px;
+    font-weight:800;
+    color:var(--aes-text);
+    line-height:1.1;
+  }
+
+  .aes-sv-indigo{ color:#312e81; }
+  .aes-sv-blue{ color:#1d4ed8; }
+  .aes-sv-green{ color:#15803d; }
+  .aes-sv-cyan{ color:#0369a1; }
+
+  .aes-card{
+    border:1px solid var(--aes-line);
+    border-radius:16px;
+    background:#fff;
+    box-shadow:var(--aes-shadow);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+
+  html[data-theme="dark"] .aes-card{
+    background:#0f172a;
+  }
+
+  .aes-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:12px 14px;
+    border-bottom:1px solid var(--aes-line);
+    background:var(--aes-soft);
+  }
+
+  .aes-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--aes-text);
+  }
+
+  .aes-card-head span{
+    font-size:10px;
+    color:var(--aes-muted);
+    font-weight:700;
+  }
+
+  .aes-card-body{
+    padding:12px;
+  }
+
+  .aes-form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 10px;
+  }
+
+  .aes-field{ min-width:0; }
+  .aes-span-2{ grid-column:span 2; }
+
+  .aes-label{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--aes-muted);
+    text-transform:uppercase;
+    margin-bottom:6px;
+    letter-spacing:.45px;
+  }
+
+  .aes-shell select,
+  .aes-shell input[type="text"],
+  .aes-shell input[type="search"]{
+    width:100%;
+    border-radius:14px !important;
+    border:1px solid var(--aes-line) !important;
+    background:#ffffff !important;
+    color:var(--aes-text) !important;
+    padding:.62rem .78rem !important;
+    min-height:44px !important;
+    font-size:.90rem !important;
+    font-weight:700 !important;
+    line-height:1.35 !important;
+    box-shadow:none !important;
+    outline:none !important;
+    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+
+  html[data-theme="dark"] .aes-shell select,
+  html[data-theme="dark"] .aes-shell input[type="text"],
+  html[data-theme="dark"] .aes-shell input[type="search"]{
+    background:#111827 !important;
+    color:#e5e7eb !important;
+  }
+
+  .aes-shell select:focus,
+  .aes-shell input[type="text"]:focus,
+  .aes-shell input[type="search"]:focus{
+    border-color:rgba(79,70,229,.55) !important;
+    box-shadow:0 0 0 .25rem rgba(79,70,229,.12) !important;
+  }
+
+  .aes-help{
+    margin-top:5px;
+    font-size:10px;
+    color:var(--aes-muted);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .aes-error{
+    margin-top:5px;
+    font-size:11px;
+    color:var(--aes-red);
+    line-height:1.45;
+    font-weight:700;
+  }
+
+  .aes-alert{
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:10px;
+    font-size:12px;
+    border:1px solid transparent;
+  }
+
+  .aes-alert-danger{
+    background:#fee2e2;
+    color:#991b1b;
+    border-color:#fecaca;
+  }
+
+  .aes-toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    margin-bottom:10px;
+  }
+
+  .aes-toolbar-search{
+    flex:1 1 280px;
+    min-width:220px;
+  }
+
+  .aes-btn{
+    border-radius:999px !important;
+    font-weight:800;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .aes-subjects-wrap{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:8px;
+    min-height:68px;
+  }
+
+  .aes-subject-item{
+    border:1px solid var(--aes-line);
+    border-radius:12px;
+    background:var(--aes-soft);
+    padding:8px 10px;
+    transition:border-color .16s ease, background .16s ease, transform .12s ease;
+  }
+
+  .aes-subject-item:hover{
+    transform:translateY(-1px);
+    border-color:#c7d2fe;
+  }
+
+  .aes-subject-item.is-hidden{
+    display:none;
+  }
+
+  .aes-subject-item label{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    margin:0;
+    font-size:12px;
+    font-weight:700;
+    color:var(--aes-text);
+    cursor:pointer;
+  }
+
+  .aes-subject-item input[type="checkbox"]{
+    width:18px !important;
+    height:18px !important;
+    min-height:auto !important;
+    padding:0 !important;
+    margin-top:1px;
+    accent-color:#4f46e5;
+    cursor:pointer;
+  }
+
+  .aes-empty{
+    border:1px dashed #cbd5e1;
+    background:var(--aes-soft);
+    border-radius:12px;
+    padding:12px;
+    font-size:11px;
+    color:var(--aes-muted);
+    font-weight:700;
+    line-height:1.6;
+    grid-column:1 / -1;
+  }
+
+  .aes-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  .aes-actions-left{
+    font-size:11px;
+    font-weight:700;
+    color:var(--aes-muted);
+  }
+
+  .aes-actions-right{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .aes-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    padding:5px 10px;
+    font-size:11px;
+    font-weight:800;
+    color:#1d4ed8;
+    background:#dbeafe;
+    border:1px solid #bfdbfe;
+    border-radius:999px;
+  }
+
+  .aes-toast{
+    position:fixed;
+    left:50%;
+    bottom:20px;
+    transform:translateX(-50%);
+    background:#0f172a;
+    color:#fff;
+    padding:.7rem .95rem;
+    border-radius:12px;
+    box-shadow:0 10px 24px rgba(2,6,23,.35);
+    z-index:4000;
+    display:none;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .aes-toast.show{
+    display:block;
+  }
+
+  .aes-loading{
+    grid-column:1 / -1;
+    border:1px dashed var(--aes-line);
+    border-radius:12px;
+    padding:14px;
+    font-size:11px;
+    font-weight:800;
+    color:var(--aes-muted);
+    background:var(--aes-soft);
+  }
+
+  @media (max-width: 768px){
+    .aes-topbar,
+    .aes-topbar tr,
+    .aes-topbar td{
+      display:block;
+      width:100% !important;
+      text-align:left !important;
+    }
+
+    .aes-summary-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .aes-form-grid{
+      grid-template-columns:1fr;
+    }
+
+    .aes-span-2{
+      grid-column:span 1;
+    }
+  }
+
+  @media (max-width: 576px){
+    .aes-summary-grid{
+      grid-template-columns:1fr;
+    }
+
+    .aes-actions{
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .aes-actions-right{
+      width:100%;
+      flex-direction:column;
+    }
+
+    .aes-actions-right .btn{
+      width:100%;
+      justify-content:center;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="aes-shell">
+
+  {% if form.non_field_errors %}
+    <div class="aes-alert aes-alert-danger">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <table class="aes-topbar">
+    <tr>
+      <td style="width:62%;">
+        <div class="aes-brand-title">SELECT MARK ENTRY TARGET</div>
+        <p class="aes-brand-sub">
+          Chagua window iliyo wazi, class husika, na subjects unazotaka kuingiza marks.
+        </p>
+
+        <div class="aes-chip-row">
+          <span class="aes-chip"><i class="bi bi-calendar-event"></i> Current window only</span>
+          <span class="aes-chip"><i class="bi bi-people"></i> Class-specific</span>
+          <span class="aes-chip"><i class="bi bi-book"></i> Subject filtered</span>
+          <span class="aes-chip"><i class="bi bi-lightning"></i> Quick entry flow</span>
+        </div>
+      </td>
+      <td class="right" style="width:38%;">
+        <div class="aes-tag">Mark Entry</div>
+        <div class="aes-top-value">Selection Step</div>
+        <div class="aes-top-note">Choose window, class and subject scope</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="aes-summary-grid">
+    <div class="aes-summary-box">
+      <div class="aes-summary-label">Step 1</div>
+      <div class="aes-summary-value aes-sv-indigo">Window</div>
+    </div>
+    <div class="aes-summary-box">
+      <div class="aes-summary-label">Step 2</div>
+      <div class="aes-summary-value aes-sv-blue">Class</div>
+    </div>
+    <div class="aes-summary-box">
+      <div class="aes-summary-label">Step 3</div>
+      <div class="aes-summary-value aes-sv-cyan">Subjects</div>
+    </div>
+    <div class="aes-summary-box">
+      <div class="aes-summary-label">Selection</div>
+      <div class="aes-summary-value aes-sv-green" id="selCountText">0 selected</div>
+    </div>
+  </div>
+
+  <form method="post" id="selectForm" novalidate>
+    {% csrf_token %}
+
+    <div class="aes-card">
+      <div class="aes-card-head">
+        <h3>Selection Form</h3>
+        <span>Choose your current working scope</span>
+      </div>
+
+      <div class="aes-card-body">
+        <div class="aes-form-grid">
+
+          <div class="aes-field">
+            <label class="aes-label" for="{{ form.window.id_for_label }}">Window</label>
+            {{ form.window|add_class:"form-select" }}
+            {% for e in form.window.errors %}<div class="aes-error">{{ e }}</div>{% endfor %}
+            <div class="aes-help">Only currently open windows are expected here.</div>
+          </div>
+
+          <div class="aes-field">
+            <label class="aes-label" for="{{ form.student_class.id_for_label }}">Class</label>
+            {{ form.student_class|add_class:"form-select" }}
+            {% for e in form.student_class.errors %}<div class="aes-error">{{ e }}</div>{% endfor %}
+            <div class="aes-help">Class choice controls the subject list below.</div>
+          </div>
+
+          <div class="aes-field aes-span-2">
+            <label class="aes-label">Subjects</label>
+
+            <div class="aes-toolbar">
+              <div class="aes-toolbar-search">
+                <input
+                  type="search"
+                  id="subjectSearch"
+                  class="form-control"
+                  placeholder="Search subject..."
+                  autocomplete="off"
+                >
+              </div>
+
+              <button type="button" class="btn btn-outline-primary aes-btn" id="btnSelectAll">
+                <i class="bi bi-check2-square"></i> Select all
+              </button>
+
+              <button type="button" class="btn btn-outline-secondary aes-btn" id="btnClearAll">
+                <i class="bi bi-x-circle"></i> Clear
+              </button>
+            </div>
+
+            <div class="aes-subjects-wrap" id="subjectsWrap">
+              {% if form.subjects %}
+                {% for checkbox in form.subjects %}
+                  <div class="aes-subject-item">
+                    <label for="{{ checkbox.id_for_label }}">
+                      {{ checkbox.tag }}
+                      <span>{{ checkbox.choice_label }}</span>
+                    </label>
+                  </div>
+                {% empty %}
+                  <div class="aes-empty" id="subjectsEmpty">
+                    Hakuna subjects za kuonyesha bado. Chagua class na window kwanza.
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="aes-empty" id="subjectsEmpty">
+                  Hakuna subjects za kuonyesha bado. Chagua class na window kwanza.
+                </div>
+              {% endif %}
+            </div>
+
+            {% for e in form.subjects.errors %}<div class="aes-error">{{ e }}</div>{% endfor %}
+            <div class="aes-help">
+              Subjects zinajazwa kulingana na class uliyochagua na window coverage. Kwa teacher, itaonyesha subjects ulizoassigniwa tu.
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="aes-card">
+      <div class="aes-card-body">
+        <div class="aes-actions">
+          <div class="aes-actions-left">
+            Ukichagua subjects nyingi utaweza kuswitch haraka kwenye entry grid.
+          </div>
+
+          <div class="aes-actions-right">
+            <a href="{% url 'academic:dashboard' %}" class="btn btn-outline-secondary aes-btn">
+              <i class="bi bi-arrow-left"></i> Back
+            </a>
+
+            <button type="submit" class="btn btn-primary aes-btn">
+              <i class="bi bi-arrow-right-circle"></i> Continue to Entry Grid
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="aes-toast" id="toastBox"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const form = document.getElementById("selectForm");
+  const subjectsWrap = document.getElementById("subjectsWrap");
+  const subjectSearch = document.getElementById("subjectSearch");
+  const windowField = document.getElementById("id_window");
+  const classField = document.getElementById("id_student_class");
+  const btnSelectAll = document.getElementById("btnSelectAll");
+  const btnClearAll = document.getElementById("btnClearAll");
+  const selCountText = document.getElementById("selCountText");
+  const toastBox = document.getElementById("toastBox");
+
+  function toast(message) {
+    if (!toastBox) return;
+    toastBox.textContent = message;
+    toastBox.classList.add("show");
+    clearTimeout(window.__entrySelectToastTimer);
+    window.__entrySelectToastTimer = setTimeout(function () {
+      toastBox.classList.remove("show");
+    }, 2200);
+  }
+
+  function getSubjectItems() {
+    return Array.from(subjectsWrap.querySelectorAll(".aes-subject-item"));
+  }
+
+  function getSubjectCheckboxes() {
+    return Array.from(subjectsWrap.querySelectorAll('input[type="checkbox"][name="subjects"]'));
+  }
+
+  function updateSelectionCount() {
+    const checked = getSubjectCheckboxes().filter(function (cb) { return cb.checked; }).length;
+    if (selCountText) {
+      selCountText.textContent = checked + " selected";
+    }
+  }
+
+  function applySearchFilter() {
+    const q = (subjectSearch?.value || "").trim().toLowerCase();
+    let shown = 0;
+
+    getSubjectItems().forEach(function (item) {
+      const text = (item.textContent || "").trim().toLowerCase();
+      const visible = !q || text.includes(q);
+      item.classList.toggle("is-hidden", !visible);
+      if (visible) shown += 1;
+    });
+
+    const empty = document.getElementById("subjectsDynamicEmpty");
+    if (empty) {
+      empty.style.display = shown ? "none" : "";
+    }
+  }
+
+  function setLoadingState() {
+    if (!subjectsWrap) return;
+    subjectsWrap.innerHTML = '<div class="aes-loading">Loading subjects...</div>';
+  }
+
+  function renderEmptyState(message) {
+    if (!subjectsWrap) return;
+    subjectsWrap.innerHTML = '<div class="aes-empty" id="subjectsDynamicEmpty">' + message + '</div>';
+    updateSelectionCount();
+  }
+
+  function renderSubjects(results, selectedValues) {
+    if (!subjectsWrap) return;
+
+    if (!results || !results.length) {
+      renderEmptyState("Hakuna subjects zilizopatikana kwa class/window uliyochagua.");
+      return;
+    }
+
+    subjectsWrap.innerHTML = "";
+
+    results.forEach(function (item, index) {
+      const safeId = "dyn_subject_" + item.id + "_" + index;
+      const checked = selectedValues.has(String(item.id)) ? "checked" : "";
+
+      const html = `
+        <div class="aes-subject-item">
+          <label for="${safeId}">
+            <input type="checkbox" name="subjects" value="${item.id}" id="${safeId}" ${checked}>
+            <span>${item.name}</span>
+          </label>
+        </div>
+      `;
+      subjectsWrap.insertAdjacentHTML("beforeend", html);
+    });
+
+    updateSelectionCount();
+    applySearchFilter();
+  }
+
+  async function reloadSubjects() {
+    const classId = classField?.value || "";
+    const windowId = windowField?.value || "";
+
+    if (!classId) {
+      renderEmptyState("Chagua class kwanza ili subjects zipatikane.");
+      return;
+    }
+
+    const selectedValues = new Set(
+      getSubjectCheckboxes()
+        .filter(function (cb) { return cb.checked; })
+        .map(function (cb) { return String(cb.value); })
+    );
+
+    setLoadingState();
+
+    try {
+      const url = `{% url 'academic:subjects-for-class' %}?class_id=${encodeURIComponent(classId)}&window_id=${encodeURIComponent(windowId)}`;
+      const response = await fetch(url, {
+        headers: { "X-Requested-With": "XMLHttpRequest" }
+      });
+
+      if (!response.ok) {
+        renderEmptyState("Imeshindikana kupakia subjects.");
+        toast("Could not load subjects.");
+        return;
+      }
+
+      const data = await response.json();
+      renderSubjects(data.results || [], selectedValues);
+    } catch (err) {
+      renderEmptyState("Imeshindikana kupakia subjects.");
+      toast("Could not load subjects.");
+    }
+  }
+
+  btnSelectAll?.addEventListener("click", function () {
+    const visibleChecks = getSubjectItems()
+      .filter(function (item) { return !item.classList.contains("is-hidden"); })
+      .map(function (item) { return item.querySelector('input[type="checkbox"][name="subjects"]'); })
+      .filter(Boolean);
+
+    visibleChecks.forEach(function (cb) { cb.checked = true; });
+    updateSelectionCount();
+  });
+
+  btnClearAll?.addEventListener("click", function () {
+    getSubjectCheckboxes().forEach(function (cb) { cb.checked = false; });
+    updateSelectionCount();
+  });
+
+  subjectSearch?.addEventListener("input", applySearchFilter);
+
+  subjectsWrap?.addEventListener("change", function (e) {
+    if (e.target && e.target.matches('input[type="checkbox"][name="subjects"]')) {
+      updateSelectionCount();
+    }
+  });
+
+  windowField?.addEventListener("change", reloadSubjects);
+  classField?.addEventListener("change", reloadSubjects);
+
+  form?.addEventListener("submit", function (e) {
+    const checked = getSubjectCheckboxes().filter(function (cb) { return cb.checked; }).length;
+    if (!checked) {
+      e.preventDefault();
+      toast("Please pick at least one subject.");
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    updateSelectionCount();
+    applySearchFilter();
+
+    if ((classField?.value || "") && getSubjectCheckboxes().length === 0) {
+      reloadSubjects();
+    }
+  });
+})();
+</script>
+{% endblock %}

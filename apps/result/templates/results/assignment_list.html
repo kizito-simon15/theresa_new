@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% load static humanize %}
+{% block title %}Teaching Assignments{% endblock %}
+
+{% block extra_css %}
+  {% include "results/_ui_assets.html" %}
+  <style>
+    /* ================= Peculiar “Aurora” Style ================= */
+    :root{
+      --aur-bg:#0b1220; --aur-1:#7c3aed; --aur-2:#2563eb; --aur-3:#22c55e; --aur-4:#f59e0b; --aur-5:#ef4444;
+      --card:#0f172a; --glass:rgba(255,255,255,.06); --line:#1f2a44;
+      --ink:#e6eaf2; --mut:#9aa6c6; --chip:#101a33; --ringA:rgba(99,102,241,.32);
+    }
+    body{ background:linear-gradient(180deg,#060a14,#0a1328 35%, #0c1633 100%) }
+    .aurora{
+      position:relative; border:1px solid #1b2550; border-radius:22px; padding:16px;
+      color:#fff; overflow:hidden; box-shadow:0 18px 42px rgba(0,0,0,.35);
+      background:
+        radial-gradient(1200px 600px at -10% -30%, rgba(124,58,237,.22),transparent 50%),
+        radial-gradient(900px 600px at 110% -10%, rgba(37,99,235,.22),transparent 50%),
+        radial-gradient(700px 500px at 50% 120%, rgba(34,197,94,.18),transparent 50%),
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      backdrop-filter: blur(10px);
+    }
+    .aurora h1{ margin:0; font-weight:1000; letter-spacing:.3px; font-size:1.25rem; display:flex; gap:.5rem; align-items:center }
+    .aurora .sub{ font-size:.9rem; color:#c8d2ee; opacity:.9 }
+
+    .ribbon{
+      position:absolute; inset: -80px -40px auto auto; height:220px; width:45%;
+      background:conic-gradient(from 210deg, #00d4ff33, #ff00ff22, #00ff8833, transparent 72%);
+      filter: blur(16px); transform:skewY(-6deg) rotate(-5deg);
+      pointer-events:none;
+    }
+
+    /* Toolbar (glass) */
+    .toolbar{
+      position:sticky; top:10px; z-index:8; padding:10px; border-radius:18px; border:1px solid #1d2b52;
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+      backdrop-filter: blur(10px);
+    }
+    .t-grid{ display:grid; grid-template-columns: 200px 200px 140px 1fr auto; gap:8px }
+    @media (max-width:1100px){ .t-grid{ grid-template-columns: 1fr 1fr 1fr } }
+    @media (max-width:640px){  .t-grid{ grid-template-columns: 1fr } }
+
+    select.input, .input{
+      background:#0c1731; color:#e5edff; border:1px solid #24335f; border-radius:12px;
+      padding:.6rem .75rem; outline:none;
+    }
+    select.input:focus, .input:focus{ border-color:#536dff; box-shadow:0 0 0 4px var(--ringA) }
+
+    .pill{display:inline-flex; align-items:center; gap:.5rem; padding:.55rem .9rem; border-radius:999px;
+          border:1px solid #273869; background:#0b1838; color:#dfe7ff; font-weight:900; text-decoration:none}
+    .pill.brand{ background:linear-gradient(135deg,#2563eb,#7c3aed); border-color:transparent; color:#fff }
+    .pill.ghost{ background:transparent }
+
+    /* Mosaic cards */
+    .mosaic{ display:grid; grid-template-columns: repeat(12,1fr); gap:12px }
+    @media (max-width:1200px){ .mosaic{ grid-template-columns: repeat(8,1fr) } }
+    @media (max-width:768px){  .mosaic{ grid-template-columns: repeat(4,1fr) } }
+
+    .card{
+      grid-column: span 6; position:relative; overflow:hidden;
+      border-radius:18px; border:1px solid #1a254a; background:linear-gradient(180deg,#0a1330 0%, #0b1738);
+      box-shadow:0 10px 26px rgba(0,0,0,.35);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .card:hover{ transform: translateY(-2px); border-color:#2a3d77; box-shadow:0 18px 38px rgba(0,0,0,.45) }
+    @media (max-width:768px){ .card{ grid-column: span 4 } }
+
+    .stripe{
+      position:absolute; left:0; top:0; bottom:0; width:8px; background:#334155;
+      background-image:linear-gradient(180deg,var(--s1),var(--s2));
+    }
+    .body{ padding:12px; color:#e7edff }
+    .top{ display:flex; align-items:center; justify-content:space-between; gap:10px }
+    .title{ font-weight:1000; letter-spacing:.2px; font-size:1.02rem; display:flex; gap:.5rem; align-items:center }
+    .title .i{ width:28px;height:28px; display:grid; place-items:center; border-radius:10px; background:#122453; color:#9fc5ff }
+    .sub{ color:#a8b5d9; font-size:.88rem }
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px }
+
+    .chip{
+      display:inline-flex; align-items:center; gap:.42rem; padding:.34rem .62rem; border-radius:999px; font-weight:900;
+      background:#0a193b; color:#cfe4ff; border:1px solid #1e2f61; font-size:.82rem
+    }
+    .chip.ok{ background:#0b2a1e; color:#bbf7d0; border-color:#134e35 }
+    .chip.warn{ background:#2a1f0b; color:#fde68a; border-color:#7c5012 }
+    .chip.bad{  background:#2a1111; color:#fecaca; border-color:#7f1d1d }
+    .chip.num{ background:#0a1b3c; color:#9dd7ff; border-color:#1e3a8a }
+
+    .foot{ margin-top:10px; display:flex; gap:8px; justify-content:flex-end }
+    .ghost{
+      display:inline-flex; align-items:center; gap:.45rem; padding:.48rem .72rem; border-radius:12px;
+      background:#0b1838; color:#dfe7ff; border:1px solid #283a6f; text-decoration:none; font-weight:900
+    }
+    .ghost:hover{ box-shadow:0 6px 16px rgba(0,0,0,.35) }
+    .danger{ border-color:#5b1d1d; color:#ffb4b4 }
+
+    /* Table view (compact neon lines) */
+    .neon-table{
+      width:100%; border-collapse:separate; border-spacing:0 8px;
+    }
+    .neon-table thead th{
+      color:#9fb5ff; font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; text-align:left; padding:0 .5rem 6px;
+    }
+    .neon-table tbody td{
+      background:linear-gradient(180deg,#0a1330,#0b1738); border:1px solid #1a254a; color:#e7edff;
+      padding:10px; vertical-align:middle;
+    }
+    .neon-table tbody td:first-child{ border-top-left-radius:12px; border-bottom-left-radius:12px }
+    .neon-table tbody td:last-child{  border-top-right-radius:12px; border-bottom-right-radius:12px }
+
+    /* Toggle buttons */
+    .toggle a{ min-width:100px; justify-content:center }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+
+  <!-- AURORA HEADER -->
+  <section class="aurora mb-2">
+    <i class="ribbon"></i>
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1><i class="bi bi-stars"></i> Peculiar Teaching Assignments</h1>
+        <div class="sub">Mosaic cards • Neon chips • Status stripes</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="pill ghost" href="{% url 'result:home' %}"><i class="bi bi-house"></i> Dashboard</a>
+        {% if can_manage or request.user.is_superuser or is_academic %}
+          <a class="pill brand" href="{% url 'result:assignment-create' %}"><i class="bi bi-magic"></i> New</a>
+        {% endif %}
+        <button class="pill ghost js-theme-toggle" type="button"><i class="bi bi-brightness-high"></i> Theme</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GLASS TOOLBAR -->
+  <div class="toolbar mb-2">
+    <form method="get" class="t-grid">
+      <select name="class" class="input">
+        <option value="">All classes</option>
+        {% for c in classes %}<option value="{{ c.id }}" {% if sel.class|stringformat:'s' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+      <select name="subject" class="input">
+        <option value="">All subjects</option>
+        {% for s in subjects %}<option value="{{ s.id }}" {% if sel.subject|stringformat:'s' == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+      <select name="status" class="input">
+        <option value="">Any status</option>
+        <option value="draft" {% if sel.status == 'draft' %}selected{% endif %}>Draft</option>
+        <option value="submitted" {% if sel.status == 'submitted' %}selected{% endif %}>Submitted</option>
+        <option value="approved" {% if sel.status == 'approved' %}selected{% endif %}>Approved</option>
+        <option value="rejected" {% if sel.status == 'rejected' %}selected{% endif %}>Rejected</option>
+      </select>
+
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-search" style="color:#9fb5ff"></i>
+        <input class="input w-100" name="q" value="{{ q }}" placeholder="Quick search — teacher / class / subject / assignment">
+      </div>
+
+      <div class="d-flex align-items-center gap-2 toggle">
+        <button class="pill" type="submit"><i class="bi bi-sliders2"></i> Server filter</button>
+        <a class="pill" href="{% url 'result:assignment-list' %}"><i class="bi bi-x-circle"></i> Reset</a>
+        <a id="btnMosaic" class="pill brand"><i class="bi bi-grid"></i> Mosaic</a>
+        <a id="btnTable"  class="pill"><i class="bi bi-table"></i> Table</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- MOSAIC VIEW -->
+  <section id="mosaicView" class="mosaic">
+    {% for a in assignments %}
+      {% with s=a.status|default:'draft' %}
+      <article class="card"
+               data-name="{{ a.name|lower }}"
+               data-class="{{ a.student_class.name|lower }}"
+               data-subject="{{ a.subject.name|lower }}"
+               data-status="{{ s|lower }}">
+        {% if s == 'approved' %}
+          <i class="stripe" style="--s1:#22c55e;--s2:#16a34a"></i>
+        {% elif s == 'submitted' %}
+          <i class="stripe" style="--s1:#f59e0b;--s2:#f97316"></i>
+        {% elif s == 'rejected' %}
+          <i class="stripe" style="--s1:#ef4444;--s2:#b91c1c"></i>
+        {% else %}
+          <i class="stripe" style="--s1:#64748b;--s2:#334155"></i>
+        {% endif %}
+
+        <div class="body">
+          <div class="top">
+            <div class="title"><span class="i"><i class="bi bi-journal-text"></i></span> {{ a.name }}</div>
+            <small class="sub">{{ a.created_at|date:'M d, H:i' }}</small>
+          </div>
+          <div class="sub mt-1">{{ a.subject }} • {{ a.student_class }} {% if a.teacher %}• {{ a.teacher }}{% endif %}</div>
+
+          <div class="chips">
+            {% if s == 'approved' %}
+              <span class="chip ok"><i class="bi bi-patch-check"></i> Approved</span>
+            {% elif s == 'submitted' %}
+              <span class="chip warn"><i class="bi bi-hourglass-split"></i> Submitted</span>
+            {% elif s == 'rejected' %}
+              <span class="chip bad"><i class="bi bi-x-octagon"></i> Rejected</span>
+            {% else %}
+              <span class="chip"><i class="bi bi-pen"></i> Draft</span>
+            {% endif %}
+            <span class="chip num"><i class="bi bi-people"></i> {{ a.num_students|default:0|intcomma }}</span>
+            <span class="chip" title="Active?">{% if a.is_active %}<i class="bi bi-toggle-on"></i> Active{% else %}<i class="bi bi-slash-circle"></i> Inactive{% endif %}</span>
+          </div>
+
+          <div class="foot">
+            <a class="ghost" href="{% url 'result:assignment-detail' a.id %}"><i class="bi bi-eye"></i> View</a>
+            {% if can_manage or request.user.is_superuser or is_academic %}
+              <a class="ghost" href="{% url 'result:assignment-edit' a.id %}"><i class="bi bi-pencil"></i> Edit</a>
+              {% if s in 'draft,submitted' %}
+                <a class="ghost" href="{% url 'result:entry-select' %}?assignment={{ a.id }}"><i class="bi bi-pencil-square"></i> Enter</a>
+              {% endif %}
+            {% endif %}
+            {% if can_manage or request.user.is_superuser %}
+              <a class="ghost danger js-del" href="{% url 'result:assignment-delete' a.id %}" data-name="{{ a.name }}"><i class="bi bi-trash3-fill"></i> Delete</a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endwith %}
+    {% empty %}
+      <div class="muted">No assignments found.</div>
+    {% endfor %}
+  </section>
+
+  <!-- TABLE VIEW (hidden by default) -->
+  <section id="tableView" class="aurora mt-2" style="display:none">
+    <table class="neon-table">
+      <thead>
+        <tr>
+          <th>Assignment</th><th>Subject</th><th>Class</th><th>Teacher</th>
+          <th>Status</th><th>Students</th><th>Created</th><th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for a in assignments %}
+        {% with s=a.status|default:'draft' %}
+        <tr data-name="{{ a.name|lower }}" data-class="{{ a.student_class.name|lower }}" data-subject="{{ a.subject.name|lower }}" data-status="{{ s|lower }}">
+          <td><a class="text-decoration-none" href="{% url 'result:assignment-detail' a.id %}">{{ a.name }}</a></td>
+          <td>{{ a.subject }}</td>
+          <td>{{ a.student_class }}</td>
+          <td>{{ a.teacher|default:"—" }}</td>
+          <td>
+            {% if s == 'approved' %}<span class="chip ok">Approved</span>
+            {% elif s == 'submitted' %}<span class="chip warn">Submitted</span>
+            {% elif s == 'rejected' %}<span class="chip bad">Rejected</span>
+            {% else %}<span class="chip">Draft</span>{% endif %}
+          </td>
+          <td>{{ a.num_students|default:0|intcomma }}</td>
+          <td>{{ a.created_at|date:'M d, H:i' }}</td>
+          <td class="text-end">
+            <a class="ghost" href="{% url 'result:assignment-detail' a.id %}"><i class="bi bi-eye"></i> View</a>
+            {% if can_manage or request.user.is_superuser or is_academic %}
+              <a class="ghost" href="{% url 'result:assignment-edit' a.id %}"><i class="bi bi-pencil"></i> Edit</a>
+              {% if s in 'draft,submitted' %}
+                <a class="ghost" href="{% url 'result:entry-select' %}?assignment={{ a.id }}"><i class="bi bi-pencil-square"></i> Enter</a>
+              {% endif %}
+            {% endif %}
+            {% if can_manage or request.user.is_superuser %}
+              <a class="ghost danger js-del" href="{% url 'result:assignment-delete' a.id %}" data-name="{{ a.name }}"><i class="bi bi-trash3-fill"></i> Delete</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endwith %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  {% if is_paginated %}
+    <div class="d-flex justify-content-center gap-2 mt-2">
+      {% if page_obj.has_previous %}
+        <a class="pill" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}"><i class="bi bi-chevron-left"></i> Prev</a>
+      {% endif %}
+      <span class="pill ghost">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a class="pill" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Next <i class="bi bi-chevron-right"></i></a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  // view toggle
+  const mosaic  = document.getElementById('mosaicView');
+  const table   = document.getElementById('tableView');
+  const btnM    = document.getElementById('btnMosaic');
+  const btnT    = document.getElementById('btnTable');
+  const setView = v => {
+    const onM = v==='m';
+    mosaic.style.display = onM ? '' : 'none';
+    table .style.display = onM ? 'none' : '';
+    btnM.classList.toggle('brand', onM);
+    btnT.classList.toggle('brand', !onM);
+  };
+  btnM?.addEventListener('click', ()=>setView('m'));
+  btnT?.addEventListener('click', ()=>setView('t'));
+  setView('m');
+
+  // confirm delete
+  document.querySelectorAll('.js-del').forEach(a=>{
+    a.addEventListener('click', (e)=>{
+      const n=a.dataset.name||'this assignment';
+      if(!confirm('Delete ' + n + '?')) e.preventDefault();
+    });
+  });
+})();
+</script>
+{% endblock %}

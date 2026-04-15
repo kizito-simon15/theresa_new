@@ -1,0 +1,46 @@
+{# templates/cards/batch_confirm_delete.html #}
+{% extends "base.html" %}
+
+{% block card_title %}Delete Batch · {{ object.title|default:"Batch" }}{% endblock %}
+
+{% block cards_breadcrumb %}
+  <a href="{% url 'result:card-batch-list' %}">BATCHES</a> · Delete
+{% endblock %}
+
+{% block cards_chip_label %}Danger zone{% endblock %}
+{% block cards_subbadge %}Delete batch{% endblock %}
+
+{% block cards_heading %}Delete result card batch{% endblock %}
+{% block cards_subtitle %}
+  Hii itafuta pia cards zote ndani ya batch hii. Hatua hii haiwezi kurudishwa nyuma.
+{% endblock %}
+
+{% block cards_header_actions %}
+  <a href="{% url 'result:card-batch-list' %}" class="btn btn-ghost">Cancel</a>
+{% endblock %}
+
+{% block cards_content %}
+<section class="panel panel-soft">
+  <div class="panel-body">
+    <p>
+      Are you sure you want to delete this batch and all its cards?
+    </p>
+    <p class="fw-semibold">
+      {{ object.title|default:"(Untitled)" }}<br>
+      <span class="small text-muted">
+        {{ object.session }} · {{ object.term }} · {{ object.student_class }} · {{ object.exam_type }}
+      </span>
+    </p>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">
+        <i class="bi bi-trash me-1"></i> Yes, delete batch & cards
+      </button>
+      <a href="{% url 'result:card-batch-detail' object.pk %}" class="btn btn-outline-secondary ms-2">
+        Cancel
+      </a>
+    </form>
+  </div>
+</section>
+{% endblock %}

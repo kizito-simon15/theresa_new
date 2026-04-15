@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% block title %}Window • Status{% endblock %}
+
+{% block content %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<div class="uiwin">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="lh">
+      <span class="chip-icon"><i class="bi bi-gear-wide-connected"></i></span>
+      <div>
+        <h1 class="hero-title">Window Status</h1>
+        <div class="hero-sub">
+          <b>{{ window.name }}</b> • {{ window.session }} • {{ window.term }} • {{ window.exam_type }}
+        </div>
+        <div class="hero-badges">
+          <span id="heroStatus" class="wstat-pill {{ window.status|default:'draft'|lower }}"><i class="bi"></i><b class="txt"></b></span>
+          {% if window.is_open_now %}
+            <span class="live-pill"><span class="dot"></span> Active now</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="rh">
+      <a class="pill pill-ghost" href="{% url 'result:window-detail' window.id %}">
+        <i class="bi bi-arrow-left"></i><span>Back</span>
+      </a>
+      {% if can_manage or request.user.is_superuser %}
+      <a class="pill pill-outline" href="{% url 'result:window-edit' window.id %}">
+        <i class="bi bi-pencil-square"></i><span>Edit</span>
+      </a>
+      <a class="pill pill-danger js-confirm"
+         href="{% url 'result:window-delete' window.id %}"
+         data-confirm="Delete '{{ window.name }}'? This cannot be undone.">
+        <i class="bi bi-trash3-fill"></i><span>Delete</span>
+      </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- STATUS SNAPSHOT -->
+  <section class="cardx">
+    <div class="card-head">
+      <h3 class="head-title"><i class="bi bi-activity"></i> Snapshot</h3>
+      <small class="muted">Overview of state, schedule and scope.</small>
+    </div>
+    <div class="card-body">
+      <div class="status-grid">
+        <div class="stat">
+          <i class="bi bi-flag"></i>
+          <div>
+            <div class="lbl">Current state</div>
+            <div class="val">
+              <span id="statePill" class="wstat-pill {{ window.status|default:'draft'|lower }}"><i class="bi"></i><b class="txt"></b></span>
+            </div>
+          </div>
+        </div>
+        <div class="stat">
+          <i class="bi bi-calendar2-check"></i>
+          <div><div class="lbl">Opens</div><div class="val">{{ window.open_from|date:'M d, Y • H:i'|default:"—" }}</div></div>
+        </div>
+        <div class="stat">
+          <i class="bi bi-calendar2-x"></i>
+          <div><div class="lbl">Closes</div><div class="val">{{ window.open_to|date:'M d, Y • H:i'|default:"—" }}</div></div>
+        </div>
+        <div class="stat">
+          <i class="bi bi-collection"></i>
+          <div><div class="lbl">Classes</div>
+            <div class="val">{% if window.classes.all %}{{ window.classes.count }} selected{% else %}<span class="muted">All classes</span>{% endif %}</div>
+          </div>
+        </div>
+        <div class="stat">
+          <i class="bi bi-book"></i>
+          <div><div class="lbl">Subjects</div>
+            <div class="val">{% if window.subjects.all %}{{ window.subjects.count }} selected{% else %}<span class="muted">All subjects</span>{% endif %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if can_manage or request.user.is_superuser or is_academic %}
+  <!-- MANAGE -->
+  <section class="cardx">
+    <div class="card-head">
+      <h3 class="head-title"><i class="bi bi-sliders2-vertical"></i> Manage state</h3>
+      <small class="muted">Pick an action, optionally add a note, then apply.</small>
+    </div>
+    <div class="card-body">
+      <form method="post" class="modern-form">{% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="grid two">
+          <label><span>Action</span><div class="ios-select">{{ form.action }}</div></label>
+          <label><span>Note (optional)</span><div class="ios-input">{{ form.note }}</div></label>
+        </div>
+
+        <div class="quick">
+          <button type="button" class="chip q open js-quick" data-val="open"><i class="bi bi-unlock"></i> Open entry</button>
+          <button type="button" class="chip q closed js-quick" data-val="close"><i class="bi bi-door-closed"></i> Close entry</button>
+          <button type="button" class="chip q locked js-quick" data-val="lock"><i class="bi bi-shield-lock"></i> Lock</button>
+          <button type="button" class="chip q published js-quick" data-val="publish"><i class="bi bi-megaphone"></i> Publish</button>
+        </div>
+
+        <div class="actions">
+          <button class="pill pill-primary"><i class="bi bi-check2-circle"></i><span>Apply</span></button>
+          <a class="pill pill-ghost" href="{% url 'result:window-detail' window.id %}">
+            <i class="bi bi-arrow-left"></i><span>Back</span>
+          </a>
+        </div>
+      </form>
+    </div>
+  </section>
+  {% else %}
+  <!-- READ-ONLY -->
+  <section class="cardx">
+    <div class="card-head">
+      <h3 class="head-title"><i class="bi bi-sliders2-vertical"></i> Manage state</h3>
+      <small class="muted">Status changes are restricted to Academic Office.</small>
+    </div>
+    <div class="card-body">
+      <div class="empty"><i class="bi bi-shield-lock"></i> You don’t have permission to change this window.</div>
+      <div class="quick"><a class="chip" href="{% url 'result:window-detail' window.id %}"><i class="bi bi-arrow-left"></i> Back to window</a></div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- LEGEND / TIPS -->
+  <section class="cardx mt-2">
+    <div class="card-body tips">
+      <div class="tip"><i class="bi bi-unlock"></i><div><b>Open</b> — Teachers can enter/edit marks. Shows as <span class="wstat-pill open"><i class="bi bi-unlock"></i>Open</span>.</div></div>
+      <div class="tip"><i class="bi bi-door-closed"></i><div><b>Closed</b> — Edits blocked; moderation may continue.</div></div>
+      <div class="tip"><i class="bi bi-shield-lock"></i><div><b>Locked</b> — Freeze while preparing to publish.</div></div>
+      <div class="tip"><i class="bi bi-patch-check-fill"></i><div><b>Published</b> — Aggregates computed & visible.</div></div>
+    </div>
+  </section>
+</div>
+
+<style>
+:root{color-scheme:light}
+.uiwin{--ink:#0f172a;--mut:#64748b;--paper:#fff;--brd:#e5e7eb;--brand:#2563eb;--vio:#7c3aed;--ok:#16a34a;--warn:#f59e0b;--slate:#334155}
+.uiwin .muted{color:var(--mut)!important}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 36%,#2563eb 100%);color:#fff;border-radius:16px;box-shadow:0 8px 20px rgba(2,6,23,.22);padding:12px 14px;margin-top:.5rem;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.chip-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}
+.hero-title{margin:0;font-weight:900;letter-spacing:.2px}
+.hero-sub{font-size:.84rem;opacity:.92}
+.hero-badges{display:flex;gap:6px;margin-top:6px}
+.live-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .55rem;border-radius:999px;background:#dcfce7;color:#065f46;border:1px solid #bbf7d0;font-weight:800;font-size:.75rem}
+.live-pill .dot{width:8px;height:8px;border-radius:999px;background:#22c55e;box-shadow:0 0 0 6px rgba(34,197,94,.18);display:inline-block}
+
+/* Cards */
+.cardx{background:var(--paper);border:1px solid var(--brd);border-radius:14px;box-shadow:0 10px 22px rgba(2,6,23,.06);margin-top:10px}
+.card-head{padding:10px 12px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-body{padding:12px}
+.head-title{margin:0;font-weight:900}
+
+/* Grid stats */
+.status-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+@media (max-width:980px){.status-grid{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:680px){.status-grid{grid-template-columns:repeat(2,1fr)}}
+.stat{grid-column:span 4;display:flex;gap:10px;align-items:center;border:1px dashed var(--brd);background:linear-gradient(180deg,#fff,#f8fafc);border-radius:14px;padding:10px 12px}
+.stat i{color:#1e3a8a}
+.stat .lbl{color:var(--mut);font-size:.82rem}
+.stat .val{font-weight:900}
+
+/* Pills + chips */
+.pill{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;border:1px solid var(--brd);background:#fff;padding:.55rem .85rem;font-weight:800;text-decoration:none;box-shadow:0 6px 16px rgba(2,6,23,.06)}
+.pill-ghost{background:#fff}
+.pill-outline{background:linear-gradient(180deg,#eef2ff,#fff);border-color:#c7d2fe}
+.pill-primary{background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;border-color:transparent}
+.pill-danger{background:#fff;border-color:#fecaca;color:#b91c1c}
+
+.chip{display:inline-flex;align-items:center;gap:.4rem;padding:.38rem .72rem;border-radius:999px;background:#fff;border:1px solid var(--brd);font-weight:800}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip.q.open{background:#dcfce7;border-color:#bbf7d0;color:#166534}
+.chip.q.closed{background:#f1f5f9;border-color:#e2e8f0;color:#334155}
+.chip.q.locked{background:#ede9fe;border-color:#ddd6fe;color:#5b21b6}
+.chip.q.published{background:#dbeafe;border-color:#bfdbfe;color:#1e3a8a}
+
+/* iOS-like inputs */
+.grid.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:900px){.grid.two{grid-template-columns:1fr}}
+label>span{display:block;font-weight:800;font-size:.82rem;margin-bottom:.25rem;color:#475569}
+.ios-input input,.ios-select select, .ios-input textarea{width:100%;appearance:none;border:1px solid var(--brd);border-radius:12px;background:#fff;padding:.62rem .9rem;font-weight:700}
+.ios-select select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath fill='%2364758b' d='M4.646 6.646a.5.5 0 0 1 .708 0L8 9.293l2.646-2.647a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 0-.708'/%3E%3C/svg%3E") no-repeat right .6rem center;background-size:14px}
+
+/* Window status pills */
+.wstat-pill{display:inline-flex;gap:.4rem;align-items:center;border-radius:999px;padding:.24rem .6rem;font-weight:900;border:1px solid transparent;font-size:.78rem}
+.wstat-pill i{font-size:1rem}
+.wstat-pill.open{background:#dcfce7;border-color:#bbf7d0;color:#166534}
+.wstat-pill.closed{background:#f1f5f9;border-color:#e2e8f0;color:#334155}
+.wstat-pill.locked{background:#ede9fe;border-color:#ddd6fe;color:#5b21b6}
+.wstat-pill.published{background:#dbeafe;border-color:#bfdbfe;color:#1e3a8a}
+.wstat-pill.draft{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+
+/* Tips */
+.tips{display:grid;gap:8px}
+.tip{display:flex;gap:8px;align-items:flex-start}
+.tip i{color:var(--brand)}
+.empty{border:1px dashed var(--brd);border-radius:12px;padding:10px;background:linear-gradient(180deg,#fff,#f8fafc)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+
+<script>
+(function(){
+  // status label/icon map
+  const MAP = {
+    open:{txt:'Open',icon:'bi-unlock'},
+    closed:{txt:'Closed',icon:'bi-door-closed'},
+    locked:{txt:'Locked',icon:'bi-shield-lock'},
+    published:{txt:'Published',icon:'bi-patch-check-fill'},
+    draft:{txt:'Draft',icon:'bi-sun'}
+  };
+  function paint(el){
+    if(!el) return;
+    const s = (el.className.match(/\b(open|closed|locked|published|draft)\b/)||['draft'])[0];
+    const i = el.querySelector('i'); const t = el.querySelector('.txt') || el.querySelector('b');
+    if(i) i.className = 'bi ' + (MAP[s]?.icon||'bi-sun');
+    if(t) t.textContent = MAP[s]?.txt||'Draft';
+  }
+  paint(document.getElementById('statePill'));
+  paint(document.getElementById('heroStatus'));
+
+  // quick select buttons
+  document.querySelectorAll('.js-quick').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const sel = document.querySelector('select[name="action"]');
+      if(!sel) return;
+      sel.value = b.dataset.val;
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+  });
+
+  // confirm dangerous actions
+  document.querySelectorAll('.js-confirm').forEach(a=>{
+    a.addEventListener('click', e=>{
+      if(!confirm(a.dataset.confirm||'Are you sure?')) e.preventDefault();
+    });
+  });
+})();
+</script>
+{% endblock %}

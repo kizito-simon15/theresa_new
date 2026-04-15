@@ -1,0 +1,255 @@
+{% extends "secretary/base.html" %}
+{% load static humanize %}
+
+{% block title %}Secretary • Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero{
+    background:linear-gradient(135deg,#0f172a,#2563eb);
+    color:#fff; padding:1.8rem 1rem; border-radius:0 0 18px 18px;
+    box-shadow:0 6px 22px rgba(2,6,23,.18);
+  }
+  .hero h2{margin:0;font-weight:800;font-size:clamp(1.4rem,4vw,2rem)}
+  .hero .sub{opacity:.92;font-size:.95rem;margin-top:.25rem}
+  .hero .meta{opacity:.85;font-weight:600}
+
+  .kpis{margin:-52px 0 1.2rem; display:grid; gap:.9rem;
+        grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .kpi{
+    background:linear-gradient(180deg,#ffffff,#f8fafc);
+    border:1px solid #e6e8f0; border-radius:18px; padding:1rem;
+    box-shadow:0 6px 24px rgba(2,6,23,.08);
+  }
+  .kpi .lbl{font-weight:700; color:#64748b; font-size:.82rem; text-transform:uppercase}
+  .kpi .val{font-weight:900; font-size:1.7rem; color:#0f172a; letter-spacing:.2px}
+  .kpi .hint{font-size:.8rem; color:#94a3b8}
+
+  .card-ios .card-header strong{font-weight:800}
+
+  .quick-actions{display:flex; flex-wrap:wrap; gap:.6rem}
+  .qa{border:none; border-radius:999px; padding:.55rem 1rem; font-weight:800; color:#fff; text-decoration:none;
+      box-shadow:0 6px 18px rgba(2,6,23,.18); display:inline-flex; align-items:center; gap:.45rem}
+  .qa.sms     {background:linear-gradient(135deg,#2563eb,#0ea5e9)}
+  .qa.history {background:linear-gradient(135deg,#0ea5e9,#38bdf8)}
+  .qa.balance {background:linear-gradient(135deg,#22c55e,#4ade80)}
+  .qa.students{background:linear-gradient(135deg,#334155,#0f172a)}
+
+  .table thead th{position:sticky;top:0;z-index:1}
+
+  @media (max-width: 768px){
+    .quick-actions{justify-content:center}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid full-bleed-mobile">
+
+  <!-- HERO -->
+  <div class="hero mb-3">
+    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+      <div>
+        <h2>Secretary Dashboard</h2>
+        <div class="sub">Welcome back, {{ request.user.first_name|default:"there" }} 👋</div>
+      </div>
+      <div class="meta">
+        📅 {{ current_session|default:"—" }} • {{ current_term|default:"—" }}
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lbl">Total Students</div>
+      <div class="val">{{ kpi_total_students|default:"0"|intcomma }}</div>
+      <div class="hint">All enrolled</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Active Students</div>
+      <div class="val">{{ kpi_active_students|default:"0"|intcomma }}</div>
+      <div class="hint">Currently active</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Classes</div>
+      <div class="val">{{ kpi_total_classes|default:"0"|intcomma }}</div>
+      <div class="hint">Configured</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">New Admissions (30d)</div>
+      <div class="val">{{ kpi_new_admissions_30d|default:"0"|intcomma }}</div>
+      <div class="hint">Last 30 days</div>
+    </div>
+  </div>
+
+  <!-- ROW: Charts + Quick actions -->
+  <div class="row g-3">
+    <div class="col-12 col-xl-7">
+      <div class="card card-ios h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Admissions (Last 12 Months)</strong>
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <div class="card-body">
+          <canvas id="admitChart" height="110"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+      <div class="card card-ios h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Gender Distribution</strong>
+          <i class="bi bi-pie-chart-fill"></i>
+        </div>
+        <div class="card-body">
+          <canvas id="genderChart" height="140"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW: Class bar + Quick actions -->
+  <div class="row g-3 mt-1">
+    <div class="col-12 col-xl-8">
+      <div class="card card-ios h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Students per Class</strong>
+          <i class="bi bi-bar-chart-steps"></i>
+        </div>
+        <div class="card-body">
+          <canvas id="classChart" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+      <div class="card card-ios h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Quick Actions</strong>
+          <i class="bi bi-lightning-charge-fill"></i>
+        </div>
+        <div class="card-body">
+          <div class="quick-actions">
+            <a class="qa students" href="{% url 'secretary:secretary_student_list' %}">
+              <i class="bi bi-people-fill"></i> Students
+            </a>
+            <a class="qa sms" href="{% url 'secretary:secretary_sms_send' %}">
+              <i class="bi bi-envelope-paper-fill"></i> Send SMS
+            </a>
+            <a class="qa history" href="{% url 'secretary:secretary_sms_history' %}">
+              <i class="bi bi-journal-text"></i> SMS History
+            </a>
+            <a class="qa balance" href="{% url 'secretary:secretary_sms_balance' %}">
+              <i class="bi bi-credit-card-2-front-fill"></i> Credit Balance
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Admissions (optional list) -->
+  <div class="row g-3 mt-1">
+    <div class="col-12">
+      <div class="card card-ios">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Recent Admissions</strong>
+          <a class="btn btn-sm btn-outline-primary rounded-pill"
+             href="{% url 'secretary:secretary_student_list' %}">View all</a>
+        </div>
+        <div class="card-body table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Class</th>
+                <th>Gender</th>
+                <th>Admission Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for s in recent_admissions %}
+              <tr>
+                <td>{{ s.firstname }} {{ s.middle_name|default_if_none:'' }} {{ s.surname|default_if_none:'' }}</td>
+                <td>{{ s.current_class.name|default:"—" }}</td>
+                <td>{{ s.get_gender_display|default:"—" }}</td>
+                <td>{{ s.date_of_admission|date:"Y-m-d" }}</td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-primary rounded-pill"
+                     href="{% url 'secretary:secretary_student_detail' s.pk %}">Open</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-muted">No recent admissions.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  // Safely parse data from context, defaulting to empty arrays
+  const months       = {{ months|default:"[]"|safe }};
+  const admitVals    = {{ admit_vals|default:"[]"|safe }};
+  const genderLabels = {{ gender_labels|default:"[]"|safe }};
+  const genderVals   = {{ gender_vals|default:"[]"|safe }};
+  const classLabels  = {{ class_labels|default:"[]"|safe }};
+  const classVals    = {{ class_vals|default:"[]"|safe }};
+
+  // Admissions (line)
+  const ac = document.getElementById('admitChart');
+  if (ac && window.Chart){
+    new Chart(ac.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [{ label: 'New Admissions', data: admitVals, tension:.35, fill:true }]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ display:false }},
+        scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } }
+      }
+    });
+  }
+
+  // Gender (doughnut)
+  const gc = document.getElementById('genderChart');
+  if (gc && window.Chart){
+    new Chart(gc.getContext('2d'), {
+      type: 'doughnut',
+      data: { labels: genderLabels, datasets: [{ data: genderVals }] },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ position:'bottom' } },
+        cutout:'58%'
+      }
+    });
+  }
+
+  // Class distribution (bar)
+  const cc = document.getElementById('classChart');
+  if (cc && window.Chart){
+    new Chart(cc.getContext('2d'), {
+      type: 'bar',
+      data: { labels: classLabels, datasets: [{ label: 'Students', data: classVals }] },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ display:false }},
+        scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } }
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

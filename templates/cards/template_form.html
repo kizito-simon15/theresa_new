@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if object %}Edit Template • {{ object.name }}{% else %}New Result Card Template{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="py-3 py-md-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <div class="text-uppercase fw-bold small text-primary mb-1">
+        {% if object %}Edit template{% else %}New template{% endif %}
+      </div>
+      <h1 class="h4 mb-1 text-light">
+        {% if object %}{{ object.name }}{% else %}Result Card Template{% endif %}
+      </h1>
+      <p class="text-secondary mb-0 small">
+        Configure which sections appear on result cards.
+      </p>
+    </div>
+    <a href="{% url 'result:card-template-list' %}" class="btn btn-sm btn-outline-light rounded-pill">
+      <i class="bi bi-arrow-left me-1"></i> Back to templates
+    </a>
+  </div>
+
+  <div class="card bg-slate-950 border border-slate-700 shadow-lg rounded-4">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="card-body">
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger small">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="row g-3">
+          {% for field in form %}
+            <div class="col-md-{{ field.name|yesno:'6,6' }}">
+              <div class="mb-2">
+                <label class="form-label small text-uppercase text-secondary fw-semibold">
+                  {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.help_text %}
+                  <div class="form-text small text-secondary">{{ field.help_text }}</div>
+                {% endif %}
+                {% for err in field.errors %}
+                  <div class="text-danger small">{{ err }}</div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="card-footer d-flex justify-content-end gap-2 border-top border-slate-700">
+        <a href="{% url 'result:card-template-list' %}" class="btn btn-sm btn-outline-secondary rounded-pill">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-sm btn-primary rounded-pill">
+          <i class="bi bi-save me-1"></i> Save template
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,572 @@
+{% load humanize finance_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Salary Slip - {{ staff_full_name }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 6mm;
+    }
+
+    :root{
+      --ink:#111827;
+      --muted:#6b7280;
+      --line:#d1d5db;
+      --line-dark:#9ca3af;
+      --soft:#f8fafc;
+      --soft-2:#f3f4f6;
+      --white:#ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body{
+      margin:0;
+      font-family: DejaVu Sans, Arial, sans-serif;
+      color:var(--ink);
+      font-size:9.2px;
+      line-height:1.22;
+      background:#fff;
+    }
+
+    .sheet{
+      border:1px solid var(--line-dark);
+      border-radius:8px;
+      overflow:hidden;
+      background:var(--white);
+    }
+
+    .header{
+      padding:8px 10px 7px;
+      border-bottom:1.5px solid var(--line-dark);
+      background:#f8fafc;
+    }
+
+    .header-table,
+    .info-grid,
+    .summary-grid,
+    .breakdown-grid,
+    .bottom-grid{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:4px;
+    }
+
+    .header-table td,
+    .info-grid td,
+    .summary-grid td,
+    .breakdown-grid td,
+    .bottom-grid td{
+      vertical-align:top;
+    }
+
+    .logo-col{
+      width:52px;
+      padding-right:6px;
+    }
+
+    .logo-box{
+      width:44px;
+      height:44px;
+      border:1px solid var(--line);
+      border-radius:6px;
+      overflow:hidden;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:800;
+      color:#374151;
+      font-size:14px;
+    }
+
+    .logo-box img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .school-name{
+      margin:0;
+      font-size:15px;
+      line-height:1.02;
+      font-weight:900;
+      color:#111827;
+      letter-spacing:.1px;
+    }
+
+    .school-sub{
+      margin:2px 0 0;
+      font-size:9px;
+      color:#374151;
+      font-weight:800;
+    }
+
+    .school-meta{
+      margin-top:3px;
+      color:var(--muted);
+      font-size:8.3px;
+      line-height:1.2;
+      font-weight:700;
+    }
+
+    .slip-badge-wrap{
+      text-align:right;
+      white-space:nowrap;
+    }
+
+    .slip-badge{
+      display:inline-block;
+      padding:4px 7px;
+      border:1px solid var(--line-dark);
+      border-radius:999px;
+      background:#fff;
+      color:#374151;
+      font-size:7.8px;
+      font-weight:900;
+      letter-spacing:.8px;
+      text-transform:uppercase;
+    }
+
+    .content{
+      padding:7px 8px 8px;
+    }
+
+    .card{
+      border:1px solid var(--line);
+      border-radius:6px;
+      background:var(--soft);
+      padding:5px 6px;
+    }
+
+    .label{
+      display:block;
+      margin-bottom:1px;
+      font-size:7.4px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.5px;
+      font-weight:900;
+    }
+
+    .value{
+      display:block;
+      font-size:9.4px;
+      font-weight:800;
+      color:var(--ink);
+      word-break:break-word;
+      line-height:1.15;
+    }
+
+    .summary-card{
+      border:1px solid var(--line);
+      border-radius:7px;
+      background:#fff;
+      padding:6px 7px;
+    }
+
+    .summary-card .value{
+      font-size:10px;
+    }
+
+    .section{
+      border:1px solid var(--line);
+      border-radius:8px;
+      overflow:hidden;
+      background:#fff;
+      page-break-inside:auto;
+    }
+
+    .section-head{
+      padding:5px 7px;
+      border-bottom:1px solid var(--line);
+      background:var(--soft-2);
+    }
+
+    .section-head h3{
+      margin:0;
+      font-size:9.6px;
+      font-weight:900;
+      color:#111827;
+      line-height:1.1;
+    }
+
+    table.lines{
+      width:100%;
+      border-collapse:collapse;
+      table-layout:fixed;
+    }
+
+    table.lines thead th{
+      background:#fafafa;
+      color:#374151;
+      text-align:left;
+      font-size:7.7px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.5px;
+      padding:5px 6px;
+      border-bottom:1px solid var(--line);
+    }
+
+    table.lines tbody td{
+      padding:4px 6px;
+      border-bottom:1px solid #e5e7eb;
+      font-size:8.9px;
+      vertical-align:top;
+      line-height:1.18;
+    }
+
+    table.lines tbody tr:last-child td{
+      border-bottom:none;
+    }
+
+    table.lines tr{
+      page-break-inside:avoid;
+    }
+
+    .right{
+      text-align:right;
+      white-space:nowrap;
+    }
+
+    .group-row td{
+      background:#f9fafb;
+      color:#374151;
+      font-size:7.5px !important;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.5px;
+      border-top:1px solid var(--line);
+    }
+
+    .muted-note{
+      color:var(--muted);
+      font-size:8.2px;
+      font-weight:700;
+      text-align:center;
+    }
+
+    .totals-box{
+      border:1px solid var(--line);
+      border-radius:8px;
+      overflow:hidden;
+      background:#fff;
+    }
+
+    .totals-head{
+      padding:5px 7px;
+      border-bottom:1px solid var(--line);
+      background:var(--soft-2);
+    }
+
+    .totals-head h3{
+      margin:0;
+      font-size:9.6px;
+      font-weight:900;
+    }
+
+    table.totals{
+      width:100%;
+      border-collapse:collapse;
+    }
+
+    table.totals td{
+      padding:5px 7px;
+      border-bottom:1px solid #e5e7eb;
+      font-size:8.9px;
+      line-height:1.15;
+    }
+
+    table.totals tr:last-child td{
+      border-bottom:none;
+    }
+
+    table.totals td:first-child{
+      color:#374151;
+      font-weight:700;
+    }
+
+    table.totals td:last-child{
+      text-align:right;
+      font-weight:900;
+      color:#111827;
+      white-space:nowrap;
+    }
+
+    .net-row td{
+      background:#f3f4f6;
+      font-weight:900 !important;
+      border-top:1px solid var(--line);
+    }
+
+    .remarks{
+      border:1px solid var(--line);
+      border-radius:8px;
+      overflow:hidden;
+      background:#fff;
+      page-break-inside:auto;
+    }
+
+    .remarks-head{
+      padding:5px 7px;
+      border-bottom:1px solid var(--line);
+      background:var(--soft-2);
+      font-size:9.4px;
+      font-weight:900;
+      line-height:1.1;
+    }
+
+    .remarks-body{
+      padding:6px 7px;
+      font-size:8.5px;
+      color:#374151;
+      line-height:1.28;
+      font-weight:700;
+      word-break:break-word;
+    }
+
+    .footer{
+      margin-top:4px;
+      padding-top:4px;
+      border-top:1px dashed var(--line-dark);
+      font-size:7.7px;
+      color:var(--muted);
+      text-align:center;
+      font-weight:700;
+      line-height:1.15;
+    }
+
+    .compact-gap{
+      height:4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="header">
+      <table class="header-table">
+        <tr>
+          <td class="logo-col">
+            <div class="logo-box">
+              {% if logo_url %}
+                <img src="{{ logo_url }}" alt="School logo">
+              {% else %}
+                V
+              {% endif %}
+            </div>
+          </td>
+          <td>
+            <h1 class="school-name">Victory english medium pre &amp; primary school</h1>
+            <div class="school-sub">Official staff salary slip</div>
+            <div class="school-meta">
+              P.O. Box 26, Biharamulo<br>
+              Phone: +255 757 613 972
+            </div>
+          </td>
+          <td class="slip-badge-wrap">
+            <span class="slip-badge">Salary Slip</span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="content">
+      <table class="info-grid">
+        <tr>
+          <td class="card" style="width:42%">
+            <span class="label">Staff Name</span>
+            <span class="value">{{ staff_full_name }}</span>
+          </td>
+          <td class="card" style="width:14%">
+            <span class="label">Staff ID</span>
+            <span class="value">{{ staff_id|default:"—" }}</span>
+          </td>
+          <td class="card" style="width:14%">
+            <span class="label">Month</span>
+            <span class="value">{{ invoice.month|date:"M Y"|default:"—" }}</span>
+          </td>
+          <td class="card" style="width:14%">
+            <span class="label">Issued</span>
+            <span class="value">{{ invoice.issued_date|date:"d M Y"|default:"—" }}</span>
+          </td>
+          <td class="card" style="width:16%">
+            <span class="label">Department</span>
+            <span class="value">{{ department|default:"—" }}</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="card">
+            <span class="label">Job Title</span>
+            <span class="value">{{ job_title|default:"—" }}</span>
+          </td>
+          <td class="card" colspan="2">
+            <span class="label">Bank Name</span>
+            <span class="value">{{ bank_name|default:"—" }}</span>
+          </td>
+          <td class="card" colspan="2">
+            <span class="label">Account Number</span>
+            <span class="value">{{ bank_account_number|default:"—" }}</span>
+          </td>
+        </tr>
+      </table>
+
+      <table class="summary-grid">
+        <tr>
+          <td style="width:25%">
+            <div class="summary-card">
+              <span class="label">Gross Salary</span>
+              <span class="value">{{ gross_salary|dec }}</span>
+            </div>
+          </td>
+          <td style="width:25%">
+            <div class="summary-card">
+              <span class="label">Total Earnings</span>
+              <span class="value">{{ total_earnings|dec }}</span>
+            </div>
+          </td>
+          <td style="width:25%">
+            <div class="summary-card">
+              <span class="label">Total Deductions</span>
+              <span class="value">{{ total_deductions|dec }}</span>
+            </div>
+          </td>
+          <td style="width:25%">
+            <div class="summary-card">
+              <span class="label">Net Salary</span>
+              <span class="value">{{ net_salary|dec }}</span>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="breakdown-grid">
+        <tr>
+          <td style="width:50%">
+            <div class="section">
+              <div class="section-head">
+                <h3>Earnings</h3>
+              </div>
+              <table class="lines">
+                <thead>
+                  <tr>
+                    <th style="width:70%">Item</th>
+                    <th class="right" style="width:30%">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for label, amount in earnings %}
+                    <tr>
+                      <td>{{ label }}</td>
+                      <td class="right">{{ amount|dec }}</td>
+                    </tr>
+                  {% empty %}
+                    <tr>
+                      <td colspan="2" class="muted-note">No earnings items</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </td>
+
+          <td style="width:50%">
+            <div class="section">
+              <div class="section-head">
+                <h3>Deductions</h3>
+              </div>
+              <table class="lines">
+                <thead>
+                  <tr>
+                    <th style="width:70%">Item / Reason</th>
+                    <th class="right" style="width:30%">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if statutory %}
+                    <tr class="group-row">
+                      <td colspan="2">Statutory Deductions</td>
+                    </tr>
+                    {% for label, amount in statutory %}
+                      <tr>
+                        <td>{{ label }}</td>
+                        <td class="right">{{ amount|dec }}</td>
+                      </tr>
+                    {% endfor %}
+                  {% endif %}
+
+                  <tr class="group-row">
+                    <td colspan="2">Extra Deductions</td>
+                  </tr>
+
+                  {% for d in deductions %}
+                    <tr>
+                      <td>{{ d.reason }}</td>
+                      <td class="right">{{ d.amount|dec }}</td>
+                    </tr>
+                  {% empty %}
+                    <tr>
+                      <td colspan="2" class="muted-note">No extra deductions</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="bottom-grid">
+        <tr>
+          <td style="width:58%">
+            {% if invoice.remarks %}
+              <div class="remarks">
+                <div class="remarks-head">Remarks</div>
+                <div class="remarks-body">
+                  {{ invoice.remarks|linebreaksbr }}
+                </div>
+              </div>
+            {% endif %}
+          </td>
+          <td style="width:42%">
+            <div class="totals-box">
+              <div class="totals-head">
+                <h3>Payroll Totals</h3>
+              </div>
+              <table class="totals">
+                <tr>
+                  <td>Total Earnings</td>
+                  <td>{{ total_earnings|dec }}</td>
+                </tr>
+                <tr>
+                  <td>Total Statutory</td>
+                  <td>{{ total_statutory|dec }}</td>
+                </tr>
+                <tr>
+                  <td>Extra Deductions</td>
+                  <td>{{ ded_total|dec }}</td>
+                </tr>
+                <tr>
+                  <td>Total Deductions</td>
+                  <td>{{ total_deductions|dec }}</td>
+                </tr>
+                <tr class="net-row">
+                  <td>Net Salary</td>
+                  <td>{{ net_salary|dec }}</td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="footer">
+        Generated payroll document • Victory english medium pre &amp; primary school
+      </div>
+    </div>
+  </div>
+</body>
+</html>

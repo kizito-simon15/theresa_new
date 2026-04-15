@@ -1,0 +1,253 @@
+{% extends "headteacher/base.html" %}
+
+{% block title %}Combined Results{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root{
+    --p:#2563eb; --indigo:#4f46e5; --cyan:#06b6d4;
+    --ok:#16a34a; --warn:#f59e0b; --mut:#64748b; --info:#3b82f6;
+    --ink:#0f172a; --paper:#fff; --wash:#f8fafc; --brd:#e5e7eb;
+    --ring:rgba(37,99,235,.22); --shadow:0 10px 22px rgba(2,6,23,.06);
+  }
+
+  .hero{margin-top:6px;margin-bottom:10px;padding:12px 14px;border-radius:16px;color:#fff;
+        background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 42%, #2563eb 100%);
+        box-shadow:0 6px 18px rgba(2,6,23,.18);}
+  .hero h2{margin:0;font-weight:900;letter-spacing:.2px}
+  .hero .sub{opacity:.9;font-size:.9rem}
+
+  .cardx{background:var(--paper);border:1px solid var(--brd);border-radius:16px;box-shadow:var(--shadow)}
+  .cardx .head{padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+  .ios-filter{display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid var(--brd);
+              border-radius:999px;padding:8px 12px}
+  .ios-filter input{border:0;background:transparent;outline:0;width:230px}
+  .chip{display:inline-flex;align-items:center;gap:.35rem;padding:.32rem .7rem;border-radius:999px;
+        background:#eef2ff;color:#1e40af;font-weight:800;border:1px solid #e4e7ff}
+  .chip.active{box-shadow:0 0 0 3px var(--ring)}
+
+  .select-pill{display:flex;gap:6px;flex-wrap:wrap}
+  .select-pill select{border:1px solid var(--brd);border-radius:12px;padding:.46rem .6rem;background:#fff;font-weight:700}
+
+  .pill-btn{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--brd);
+            padding:.46rem .7rem;border-radius:12px;font-weight:800;background:#fff;color:#000}
+  .pill-btn.on{background:#eef2ff;border-color:#c7d2fe}
+
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+  @media (max-width:1280px){ .grid{grid-template-columns:repeat(9,1fr)} }
+  @media (max-width:980px){  .grid{grid-template-columns:repeat(6,1fr)} }
+  @media (max-width:680px){  .grid{grid-template-columns:repeat(1,1fr)} }
+
+  .card-row{grid-column:span 6; background:#fff;border:1px solid var(--brd);border-radius:18px;
+            padding:12px;box-shadow:0 2px 10px rgba(2,6,23,.04);transition:.16s ease transform, .18s ease box-shadow}
+  .card-row:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+  @media (max-width:980px){ .card-row{grid-column:span 6} }
+  @media (max-width:680px){ .card-row{grid-column:span 1} }
+  .row-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .title{font-weight:900}
+  .sub{color:#64748b;font-size:.86rem}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:.35rem;padding:.26rem .6rem;border-radius:999px;font-weight:800;font-size:.74rem}
+  .b-exam{background:rgba(96,165,250,.16);color:#1e40af;border:1px solid #93c5fd}
+  .b-class{background:#f1f5f9;color:#334155;border:1px solid #e2e8f0}
+  .b-year{background:rgba(167,139,250,.16);color:#3730a3;border:1px solid #c4b5fd}
+
+  .cta{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--brd);border-radius:12px;
+       padding:.46rem .7rem;background:#fff;text-decoration:none;font-weight:800}
+  .cta.view{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-color:transparent}
+
+  .tablex{width:100%;border-collapse:separate;border-spacing:0 6px}
+  .tablex thead th{font-size:.74rem;color:#475569;font-weight:800;padding:0 .4rem 6px}
+  .tablex tbody tr{background:#f8fafc}
+  .tablex tbody tr:hover{background:#eef2ff}
+  .tablex tbody td{padding:8px 10px;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd);font-size:.84rem}
+  .tablex tbody td:first-child{border-left:1px solid var(--brd);border-top-left-radius:10px;border-bottom-left-radius:10px}
+  .tablex tbody td:last-child{border-right:1px solid var(--brd);border-top-right-radius:10px;border-bottom-right-radius:10px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h2>🧩 Combined Results</h2>
+        <div class="sub">
+          {{ session|default:"—" }} • {{ term|default:"—" }} — Cross-window broadsheets for your classes
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="pill-btn on"><i class="bi bi-eye"></i> View only</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTERS -->
+  <section class="cardx">
+    <div class="head">
+      <div class="ios-filter" style="min-width:300px">
+        <i class="bi bi-search"></i>
+        <input id="q" type="text" placeholder="Search scheme / class / exam…" autocomplete="off">
+        <span class="chip" id="qCount">—</span>
+      </div>
+
+      <div class="select-pill">
+        <select id="fltScheme">
+          <option value="">All schemes</option>
+          {% for s in schemes %}
+            <option value="{{ s.id }}">{{ s.name }} — {{ s.target_exam_type.name }}</option>
+          {% endfor %}
+        </select>
+        <select id="fltClass">
+          <option value="">All classes</option>
+          {% for c in classes %}
+            <option value="{{ c.id }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="pill-btn on" id="viewCards"><i class="bi bi-grid-3x3-gap"></i> Cards</button>
+        <button type="button" class="pill-btn" id="viewTable"><i class="bi bi-table"></i> Table</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARDS GRID -->
+  <section id="cardsView" class="grid mt-2">
+    {% for r in rows %}
+      <article class="card-row"
+               data-name="{{ r.scheme_name|lower }}"
+               data-class="{{ r.class_name|lower }}"
+               data-exam="{{ r.target_exam_type|lower }}"
+               data-scheme="{{ r.scheme_id }}"
+               data-classid="{{ r.class_id }}">
+        <div class="row-top">
+          <div>
+            <div class="title">{{ r.scheme_name }}</div>
+            <div class="sub">Target exam: {{ r.target_exam_type }}</div>
+          </div>
+          <div class="badges">
+            <span class="badge b-class"><i class="bi bi-mortarboard"></i> {{ r.class_name }}</span>
+            {% if session %}<span class="badge b-year"><i class="bi bi-calendar-event"></i> {{ session }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-2">
+          <div class="badges">
+            <span class="badge b-exam"><i class="bi bi-diagram-3"></i> Scheme</span>
+            <span class="badge b-exam"><i class="bi bi-layers"></i> Components included</span>
+          </div>
+          <a class="cta view" href="{% if r.view_url %}{{ r.view_url }}{% else %}{% url 'headteacher_results_combined_class' r.scheme_id r.class_id %}{% endif %}">
+            <i class="bi bi-eye-fill"></i> View broadsheet
+          </a>
+        </div>
+      </article>
+    {% empty %}
+      <div class="text-muted small">No combined schemes are available for your classes.</div>
+    {% endfor %}
+  </section>
+
+  <!-- TABLE VIEW -->
+  <section id="tableView" class="cardx mt-2" style="display:none">
+    <div class="p-2">
+      <table class="tablex" id="tbl">
+        <thead>
+        <tr>
+          <th>Scheme</th><th>Target exam</th><th>Class</th><th>Session</th><th>Term</th><th style="width:160px"></th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+          <tr class="tr"
+              data-name="{{ r.scheme_name|lower }}"
+              data-class="{{ r.class_name|lower }}"
+              data-exam="{{ r.target_exam_type|lower }}"
+              data-scheme="{{ r.scheme_id }}"
+              data-classid="{{ r.class_id }}">
+            <td class="fw-semibold">{{ r.scheme_name }}</td>
+            <td>{{ r.target_exam_type }}</td>
+            <td>{{ r.class_name }}</td>
+            <td>{{ session|default:"—" }}</td>
+            <td>{{ term|default:"—" }}</td>
+            <td class="text-end">
+              <a class="cta view" href="{% if r.view_url %}{{ r.view_url }}{% else %}{% url 'headteacher_results_combined_class' r.scheme_id r.class_id %}{% endif %}">
+                <i class="bi bi-eye-fill"></i> Open
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const q       = document.getElementById('q');
+  const selSch  = document.getElementById('fltScheme');
+  const selCls  = document.getElementById('fltClass');
+  const counter = document.getElementById('qCount');
+
+  const cards   = Array.from(document.querySelectorAll('#cardsView .card-row'));
+  const rows    = Array.from(document.querySelectorAll('#tableView .tr'));
+
+  // view toggle
+  const btnCards = document.getElementById('viewCards');
+  const btnTable = document.getElementById('viewTable');
+  const vCards   = document.getElementById('cardsView');
+  const vTable   = document.getElementById('tableView');
+  const setView = (which)=>{
+    const cardsOn = which === 'cards';
+    vCards.style.display = cardsOn ? '' : 'none';
+    vTable.style.display = cardsOn ? 'none' : '';
+    btnCards.classList.toggle('on', cardsOn);
+    btnTable.classList.toggle('on', !cardsOn);
+  };
+  btnCards?.addEventListener('click', ()=>setView('cards'));
+  btnTable?.addEventListener('click', ()=>setView('table'));
+  setView('cards');
+
+  function match(el, qv, schemeId, classId){
+    const name = (el.dataset.name||'');
+    const exam = (el.dataset.exam||'');
+    const cls  = (el.dataset.class||'');
+    const sch  = (el.dataset.scheme||'');
+    const cid  = (el.dataset.classid||'');
+
+    const hitQ  = !qv || name.includes(qv) || exam.includes(qv) || cls.includes(qv);
+    const hitS  = !schemeId || sch === schemeId;
+    const hitC  = !classId || cid === classId;
+    return hitQ && hitS && hitC;
+  }
+
+  function apply(){
+    const qv = (q.value||'').trim().toLowerCase();
+    const sch = selSch?.value || '';
+    const cls = selCls?.value || '';
+    let shown = 0;
+
+    cards.forEach(card=>{
+      const ok = match(card, qv, sch, cls);
+      card.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    rows.forEach(r=>{
+      const ok = match(r, qv, sch, cls);
+      r.style.display = ok ? '' : 'none';
+    });
+    counter.textContent = `${shown} shown`;
+  }
+
+  q?.addEventListener('input', apply);
+  selSch?.addEventListener('change', apply);
+  selCls?.addEventListener('change', apply);
+  apply();
+})();
+</script>
+{% endblock %}

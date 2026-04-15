@@ -1,0 +1,36 @@
+{% extends "bursor/bursor_base.html" %}
+
+{% block title %}Delete Invoice • Bursor{% endblock %}
+
+{% block content %}
+<div class="bf-scope">
+  {% include "bursor/finance/_style_snippet.html" %}
+
+  <div class="container-xxl">
+    <div class="card card-ios">
+      <div class="card-header">
+        <div style="font-size:1.3rem">🗑️</div>
+        <div>
+          <h2 class="mb-0">Delete Invoice</h2>
+          <div class="kicker">This action cannot be undone.</div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <form action="" method="post">
+          {% csrf_token %}
+          <div class="alert alert-warning rounded-4" role="alert">
+            <p class="mb-2">Are you sure you want to delete invoice <strong>"{{ object }}"</strong>?</p>
+            <p class="mb-0">All receipts attached to this invoice will be deleted.</p>
+          </div>
+
+          <div class="d-flex gap-2">
+            <a href="{% url 'bursor:invoice-list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Confirm</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

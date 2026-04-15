@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Stock Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+  .stock-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .stock-grid .span-3{grid-column:span 3}.stock-grid .span-6{grid-column:span 6}.stock-grid .span-12{grid-column:span 12}
+  @media (max-width: 991.98px){.stock-grid .span-3{grid-column:span 6}.stock-grid .span-6{grid-column:span 12}}
+  @media (max-width: 575.98px){.stock-grid .span-3,.stock-grid .span-6{grid-column:span 12}}
+  .stock-card{border-radius:22px;border:1px solid rgba(15,23,42,.08);background:rgba(255,255,255,.9);box-shadow:0 18px 40px rgba(15,23,42,.08);overflow:hidden}
+  [data-theme="dark"] .stock-card{background:rgba(15,23,42,.82);border-color:rgba(255,255,255,.10)}
+  .stock-stat{padding:16px}.stock-stat .n{font-size:1.45rem;font-weight:900;letter-spacing:-.03em}.stock-stat .t{color:var(--muted);font-weight:700}
+  .toolbar{display:grid;grid-template-columns:2fr auto auto auto;gap:12px;align-items:center}
+  @media (max-width: 767.98px){.toolbar{grid-template-columns:1fr}}
+  .table thead th{white-space:nowrap}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stock-grid mb-3">
+  <div class="span-3"><div class="stock-card stock-stat"><div class="t">Raw products</div><div class="n">{{ total_raw_items }}</div><div class="text-muted small">tracked items</div></div></div>
+  <div class="span-3"><div class="stock-card stock-stat"><div class="t">Processed products</div><div class="n">{{ total_processed_items }}</div><div class="text-muted small">tracked items</div></div></div>
+  <div class="span-3"><div class="stock-card stock-stat"><div class="t">Low raw stock</div><div class="n">{{ low_raw_count }}</div><div class="text-muted small">need attention soon</div></div></div>
+  <div class="span-3"><div class="stock-card stock-stat"><div class="t">Low processed stock</div><div class="n">{{ low_processed_count }}</div><div class="text-muted small">empty or near zero</div></div></div>
+</div>
+
+<div class="stock-card mb-3 p-3">
+  <form method="get" class="toolbar">
+    <input class="form-control" type="text" name="q" value="{{ q }}" placeholder="Search raw or processed product names">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i> Search</button>
+    <a class="btn btn-outline" href="{% url 'stock_dashboard' %}">Reset</a>
+    <div class="d-flex gap-2 flex-wrap justify-content-end">
+      <a class="btn btn-outline" href="{% url 'seasonalproduct_create' %}"><i class="bi bi-plus-lg me-1"></i> Raw Product</a>
+      <a class="btn btn-outline" href="{% url 'processedproduct_create' %}"><i class="bi bi-box-seam me-1"></i> Processed Product</a>
+    </div>
+  </form>
+</div>
+
+<div class="stock-grid">
+  <div class="span-6">
+    <div class="stock-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3"><div><div class="fw-bold">Raw stock cover</div><div class="text-muted small">Consumption-based days of cover for the last 30 days.</div></div><span class="badge-soft info">{{ total_raw_kg|floatformat:2|intcomma }} kg</span></div>
+      <div class="table-wrap">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Product</th><th class="text-end">Stock</th><th class="text-end">Daily use</th><th class="text-end">Cover days</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for row in raw_rows %}
+              <tr>
+                <td><div class="fw-bold">{{ row.obj.name }}</div><div class="text-muted small">Unit: {{ row.obj.unit }}</div></td>
+                <td class="text-end">{{ row.stock_raw|default:row.obj.stock_raw|floatformat:2|intcomma }}</td>
+                <td class="text-end">{{ row.daily_rate|floatformat:2 }}</td>
+                <td class="text-end">{{ row.days_of_cover_display }}</td>
+                <td>{% if row.is_low %}<span class="badge-soft danger">Low</span>{% else %}<span class="badge-soft ok">Healthy</span>{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No raw products found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="span-6">
+    <div class="stock-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3"><div><div class="fw-bold">Processed stock</div><div class="text-muted small">Output products ready for kitchen or consumption workflows.</div></div><span class="badge-soft">{{ total_processed_kg|floatformat:2|intcomma }} kg</span></div>
+      <div class="table-wrap">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Product</th><th>Source</th><th class="text-end">Stock on hand</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for row in processed_rows %}
+              <tr>
+                <td class="fw-bold">{{ row.name }}</td>
+                <td>{{ row.source_product }}</td>
+                <td class="text-end">{{ row.stock_on_hand|floatformat:2|intcomma }}</td>
+                <td>{% if row.stock_on_hand <= 0 %}<span class="badge-soft danger">Empty</span>{% else %}<span class="badge-soft ok">Available</span>{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center text-muted py-4">No processed products found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

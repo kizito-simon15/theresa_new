@@ -1,0 +1,6 @@
+{# templates/corecode/_back_to_management.html #}
+{% url 'corecode:management_home' as _mgmt_ns %}
+{% url 'management_home' as _mgmt_plain %}
+{% with mgmt=_mgmt_ns|default:_mgmt_plain|default:'/management/home/' %}
+  <a class="pill-btn pill-outline" href="{{ mgmt }}">← Management Home</a>
+{% endwith %}

@@ -1,0 +1,445 @@
+{% extends "academic/base.html" %}
+{% load humanize %}
+
+{% block title %}Academic • {{ student_class.name }} Report Status{% endblock %}
+
+{% block content %}
+<style>
+  .rc-page {
+    --rc-primary: #4f46e5;
+    --rc-info: #0284c7;
+    --rc-success: #16a34a;
+    --rc-warning: #d97706;
+    --rc-danger: #dc2626;
+    --rc-dark: #0f172a;
+    --rc-muted: #64748b;
+    --rc-border: #e2e8f0;
+    --rc-surface: #ffffff;
+    --rc-soft: #f8fafc;
+  }
+
+  .rc-hero {
+    background:
+      radial-gradient(circle at right top, rgba(79, 70, 229, .16), transparent 30%),
+      radial-gradient(circle at left, rgba(2, 132, 199, .12), transparent 25%),
+      linear-gradient(135deg, #ffffff, #f8fbff);
+    border: 1px solid var(--rc-border);
+    border-radius: 24px;
+    padding: 1.35rem 1.45rem;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+  }
+
+  .rc-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--rc-dark);
+    margin-bottom: .35rem;
+  }
+
+  .rc-subtitle {
+    color: var(--rc-muted);
+    margin-bottom: 0;
+  }
+
+  .rc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .48rem .85rem;
+    border-radius: 999px;
+    border: 1px solid var(--rc-border);
+    background: #fff;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--rc-dark);
+  }
+
+  .rc-stat {
+    background: #fff;
+    border: 1px solid var(--rc-border);
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    height: 100%;
+  }
+
+  .rc-stat .card-body {
+    padding: 1.1rem 1.1rem;
+  }
+
+  .rc-stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: .85rem;
+    font-size: 1.05rem;
+  }
+
+  .rc-stat-icon.primary { background: rgba(79, 70, 229, .12); color: #4338ca; }
+  .rc-stat-icon.success { background: rgba(22, 163, 74, .12); color: #15803d; }
+  .rc-stat-icon.info { background: rgba(2, 132, 199, .12); color: #0369a1; }
+  .rc-stat-icon.warning { background: rgba(245, 158, 11, .12); color: #b45309; }
+
+  .rc-stat-label {
+    color: var(--rc-muted);
+    font-size: .8rem;
+    font-weight: 700;
+    margin-bottom: .3rem;
+  }
+
+  .rc-stat-value {
+    font-size: 1.5rem;
+    line-height: 1.1;
+    color: var(--rc-dark);
+    font-weight: 800;
+  }
+
+  .rc-progress-card {
+    background: #fff;
+    border: 1px solid var(--rc-border);
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    padding: 1rem 1.1rem;
+  }
+
+  .rc-progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .88rem;
+    font-weight: 700;
+    color: var(--rc-muted);
+    margin-bottom: .55rem;
+  }
+
+  .rc-progress {
+    height: 12px;
+    background: #e8eef8;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .rc-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+    border-radius: 999px;
+  }
+
+  .rc-table-card {
+    border: 1px solid var(--rc-border);
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+  }
+
+  .rc-table-header {
+    padding: 1rem 1.15rem;
+    border-bottom: 1px solid #eef2f7;
+    background: linear-gradient(135deg, #ffffff, #fafcff);
+  }
+
+  .rc-table-title {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--rc-dark);
+    margin-bottom: .15rem;
+  }
+
+  .rc-table-sub {
+    color: var(--rc-muted);
+    font-size: .84rem;
+    margin-bottom: 0;
+  }
+
+  .rc-table thead th {
+    background: #f8fafc;
+    color: #334155;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    border-bottom-width: 1px;
+    white-space: nowrap;
+  }
+
+  .rc-table tbody tr:hover {
+    background: #fbfdff;
+  }
+
+  .rc-student-name {
+    font-weight: 700;
+    color: var(--rc-dark);
+  }
+
+  .rc-muted {
+    color: var(--rc-muted);
+    font-size: .8rem;
+  }
+
+  .rc-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .38rem .68rem;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 800;
+  }
+
+  .rc-badge.submitted { background: rgba(2, 132, 199, .12); color: #0369a1; }
+  .rc-badge.draft { background: rgba(245, 158, 11, .14); color: #b45309; }
+  .rc-badge.approved { background: rgba(22, 163, 74, .12); color: #15803d; }
+  .rc-badge.rejected { background: rgba(220, 38, 38, .12); color: #b91c1c; }
+  .rc-badge.missing { background: rgba(100, 116, 139, .13); color: #475569; }
+
+  .rc-pill-complete {
+    background: rgba(22, 163, 74, .12);
+    color: #15803d;
+    border-radius: 999px;
+    padding: .35rem .7rem;
+    font-size: .74rem;
+    font-weight: 800;
+  }
+
+  .rc-pill-incomplete {
+    background: rgba(220, 38, 38, .12);
+    color: #b91c1c;
+    border-radius: 999px;
+    padding: .35rem .7rem;
+    font-size: .74rem;
+    font-weight: 800;
+  }
+
+  .rc-empty {
+    padding: 2.2rem 1rem;
+    text-align: center;
+    color: var(--rc-muted);
+  }
+
+  .rc-empty i {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: .6rem;
+    color: #94a3b8;
+  }
+</style>
+
+<div class="container-fluid py-4 rc-page">
+  <div class="rc-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h1 class="rc-title">
+          <i class="bi bi-clipboard-data me-2"></i>
+          Class Report Status • {{ student_class.name }}
+        </h1>
+        <p class="rc-subtitle">
+          Track every student form created by the class teacher, completion level, submission progress, and result snapshot.
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <span class="rc-chip">
+          <i class="bi bi-calendar-event"></i>
+          Session: <strong>{{ current_session|default:"—" }}</strong>
+        </span>
+        <span class="rc-chip">
+          <i class="bi bi-clock-history"></i>
+          Term: <strong>{{ current_term|default:"—" }}</strong>
+        </span>
+        {% if back_url %}
+          <a href="{{ back_url }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i> Back
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if not reports_available %}
+    <div class="alert alert-warning border-0 shadow-sm rounded-4">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      Reports module not available.
+    </div>
+  {% else %}
+    <div class="row g-3 mb-4">
+      <div class="col-xl-3 col-md-6">
+        <div class="rc-stat">
+          <div class="card-body">
+            <div class="rc-stat-icon primary"><i class="bi bi-people-fill"></i></div>
+            <div class="rc-stat-label">Total Students</div>
+            <div class="rc-stat-value">{{ total_students }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="rc-stat">
+          <div class="card-body">
+            <div class="rc-stat-icon success"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="rc-stat-label">Complete Forms</div>
+            <div class="rc-stat-value text-success">{{ complete_count }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="rc-stat">
+          <div class="card-body">
+            <div class="rc-stat-icon info"><i class="bi bi-send-check-fill"></i></div>
+            <div class="rc-stat-label">Submitted</div>
+            <div class="rc-stat-value text-primary">{{ submitted_count }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="rc-stat">
+          <div class="card-body">
+            <div class="rc-stat-icon warning"><i class="bi bi-building"></i></div>
+            <div class="rc-stat-label">Class</div>
+            <div class="rc-stat-value" style="font-size:1.05rem;">{{ student_class.name }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rc-progress-card mb-4">
+      <div class="rc-progress-head">
+        <span>Overall Completion</span>
+        <span>
+          {% if total_students %}
+            {% widthratio complete_count total_students 100 %}%
+          {% else %}
+            0%
+          {% endif %}
+        </span>
+      </div>
+      <div class="rc-progress">
+        <div
+          class="rc-progress-bar"
+          style="width:{% if total_students %}{% widthratio complete_count total_students 100 %}{% else %}0{% endif %}%;">
+        </div>
+      </div>
+    </div>
+
+    <div class="rc-table-card">
+      <div class="rc-table-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <div class="rc-table-title">Students and Form Status</div>
+          <p class="rc-table-sub mb-0">
+            Academic office can inspect form completion, submission state, and each student’s report detail.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 rc-table">
+          <thead>
+            <tr>
+              <th style="width:70px;">#</th>
+              <th>Student</th>
+              <th>Reg No</th>
+              <th>Average</th>
+              <th>Letter</th>
+              <th>Position</th>
+              <th>Status</th>
+              <th>Complete</th>
+              <th>Class Teacher</th>
+              <th>Updated</th>
+              <th style="width:120px;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td class="fw-bold text-muted">{{ forloop.counter }}</td>
+
+                <td>
+                  <div class="rc-student-name">{{ row.student_name }}</div>
+                </td>
+
+                <td>{{ row.registration_number }}</td>
+
+                <td>
+                  {% if row.result_average != None %}
+                    <span class="fw-bold">{{ row.result_average|floatformat:1 }}</span>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+
+                <td>
+                  {% if row.result_letter %}
+                    <span class="fw-bold">{{ row.result_letter }}</span>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+
+                <td>{{ row.position|default:"—" }}</td>
+
+                <td>
+                  {% with st=row.report_status|lower %}
+                    {% if st == "submitted" %}
+                      <span class="rc-badge submitted">Submitted</span>
+                    {% elif st == "draft" %}
+                      <span class="rc-badge draft">Draft</span>
+                    {% elif st == "approved" %}
+                      <span class="rc-badge approved">Approved</span>
+                    {% elif st == "rejected" %}
+                      <span class="rc-badge rejected">Rejected</span>
+                    {% elif st == "missing" %}
+                      <span class="rc-badge missing">Missing</span>
+                    {% else %}
+                      <span class="rc-badge missing">{{ row.report_status|default:"Unknown" }}</span>
+                    {% endif %}
+                  {% endwith %}
+                </td>
+
+                <td>
+                  {% if row.is_complete %}
+                    <span class="rc-pill-complete">Complete</span>
+                  {% else %}
+                    <span class="rc-pill-incomplete">Incomplete</span>
+                  {% endif %}
+                </td>
+
+                <td>
+                  <span class="rc-muted">{{ row.class_teacher_name }}</span>
+                </td>
+
+                <td>
+                  {% if row.updated_at %}
+                    <span class="rc-muted">{{ row.updated_at|date:"d M Y H:i" }}</span>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+
+                <td>
+                  {% if row.detail_url %}
+                    <a href="{{ row.detail_url }}" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                      View
+                    </a>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="11" class="rc-empty">
+                  <i class="bi bi-inboxes-fill"></i>
+                  No students/report data found.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

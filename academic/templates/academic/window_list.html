@@ -1,0 +1,709 @@
+{% extends "academic/base.html" %}
+{% load humanize %}
+
+{% block title %}Exam Windows{% endblock %}
+
+{% block extra_css %}
+<style>
+  .awx-shell{
+    color:#0f172a;
+    font-family: Inter, Helvetica, Arial, sans-serif;
+    --awx-text:#0f172a;
+    --awx-muted:#64748b;
+    --awx-line:#e2e8f0;
+    --awx-soft:#f8fafc;
+    --awx-soft-blue:#eef2ff;
+    --awx-soft-sky:#f8fbff;
+    --awx-blue:#1d4ed8;
+    --awx-indigo:#312e81;
+    --awx-green:#15803d;
+    --awx-red:#b91c1c;
+    --awx-orange:#c2410c;
+    --awx-cyan:#0369a1;
+    --awx-shadow:0 12px 28px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .awx-shell{
+    --awx-text:#e5e7eb;
+    --awx-muted:#94a3b8;
+    --awx-line:rgba(255,255,255,.10);
+    --awx-soft:#111827;
+    --awx-soft-blue:#172036;
+    --awx-soft-sky:#121b2c;
+    --awx-indigo:#c7d2fe;
+    --awx-shadow:0 16px 34px rgba(0,0,0,.28);
+    color:var(--awx-text);
+  }
+
+  .awx-btn{
+    border-radius:999px !important;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  .awx-mb{ margin-bottom:10px; }
+
+  .awx-topbar{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:10px;
+    border:1px solid #c7d2fe;
+    background:#eef2ff;
+    box-shadow:var(--awx-shadow);
+    border-radius:12px;
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .awx-topbar{
+    background:#172036;
+    border-color:rgba(199,210,254,.20);
+  }
+
+  .awx-topbar td{
+    padding:14px 16px;
+    vertical-align:top;
+  }
+
+  .awx-brand-title{
+    font-size:20px;
+    font-weight:700;
+    color:var(--awx-indigo);
+    margin:0 0 2px 0;
+    line-height:1.1;
+  }
+
+  .awx-brand-sub{
+    font-size:11px;
+    color:var(--awx-muted);
+    margin:0;
+  }
+
+  .awx-tag{
+    display:inline-block;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:700;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+    margin-bottom:6px;
+  }
+
+  .awx-top-value{
+    font-size:22px;
+    font-weight:700;
+    color:var(--awx-text);
+    margin:0 0 3px 0;
+    line-height:1.1;
+  }
+
+  .awx-top-note{
+    font-size:10px;
+    color:var(--awx-muted);
+  }
+
+  .right{ text-align:right; }
+
+  .awx-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:8px;
+  }
+
+  .awx-chip{
+    display:inline-block;
+    padding:4px 10px;
+    font-size:10px;
+    font-weight:700;
+    color:#4338ca;
+    background:#e0e7ff;
+    border:1px solid #c7d2fe;
+    border-radius:999px;
+  }
+
+  html[data-theme="dark"] .awx-chip,
+  html[data-theme="dark"] .awx-tag{
+    color:#c7d2fe;
+    background:rgba(224,231,255,.08);
+    border-color:rgba(199,210,254,.20);
+  }
+
+  .awx-meta-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:10px;
+  }
+
+  .awx-meta-box{
+    border:1px solid var(--awx-line);
+    background:var(--awx-soft);
+    padding:9px 10px;
+    border-radius:10px;
+    min-height:66px;
+    box-shadow:var(--awx-shadow);
+  }
+
+  .awx-meta-label{
+    font-size:10px;
+    font-weight:700;
+    color:var(--awx-muted);
+    text-transform:uppercase;
+    margin-bottom:4px;
+    letter-spacing:.4px;
+  }
+
+  .awx-meta-value{
+    font-size:14px;
+    font-weight:700;
+    color:var(--awx-text);
+    line-height:1.2;
+  }
+
+  .awx-card{
+    border:1px solid var(--awx-line);
+    border-radius:10px;
+    background:#fff;
+    box-shadow:var(--awx-shadow);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .awx-card{
+    background:#0f172a;
+  }
+
+  .awx-card-pad{ padding:12px; }
+
+  .awx-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:10px 12px;
+    border-bottom:1px solid var(--awx-line);
+    background:var(--awx-soft);
+  }
+
+  .awx-card-head h3{
+    margin:0;
+    font-size:13px;
+    font-weight:700;
+    color:var(--awx-text);
+  }
+
+  .awx-card-tools{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    flex-wrap:wrap;
+  }
+
+  .awx-filter-grid{
+    display:grid;
+    grid-template-columns:1.6fr 1fr auto;
+    gap:10px;
+    align-items:end;
+  }
+
+  .awx-label{
+    display:block;
+    font-size:10px;
+    font-weight:700;
+    color:var(--awx-muted);
+    text-transform:uppercase;
+    margin-bottom:5px;
+    letter-spacing:.4px;
+  }
+
+  .awx-input{
+    border-radius:8px !important;
+    border:1px solid var(--awx-line) !important;
+    min-height:40px;
+    font-size:12px !important;
+  }
+
+  .awx-filter-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .awx-table thead th{
+    background:#eff6ff;
+    color:#1e3a8a;
+    font-size:10px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.35px;
+    border-bottom:1px solid #dbeafe;
+    padding:10px 8px;
+    white-space:nowrap;
+  }
+
+  html[data-theme="dark"] .awx-table thead th{
+    background:#172036;
+    color:#c7d2fe;
+    border-bottom:1px solid rgba(199,210,254,.15);
+  }
+
+  .awx-table td{
+    border-bottom:1px solid var(--awx-line);
+    padding:9px 8px;
+    font-size:12px;
+    vertical-align:middle;
+    color:var(--awx-text);
+  }
+
+  .awx-table tbody tr:nth-child(even) td{
+    background:rgba(148,163,184,.03);
+  }
+
+  .center{ text-align:center; }
+  .num{ text-align:right; white-space:nowrap; }
+
+  .awx-window{
+    display:flex;
+    gap:.7rem;
+    align-items:center;
+    min-width:0;
+  }
+
+  .awx-avatar{
+    width:34px;
+    height:34px;
+    border-radius:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#8b5cf6,#4f46e5);
+    color:#fff;
+    font-weight:700;
+    flex:0 0 auto;
+  }
+
+  .awx-window strong{
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    color:var(--awx-text);
+    line-height:1.2;
+  }
+
+  .awx-window small,
+  .awx-sub{
+    display:block;
+    font-size:10px;
+    color:var(--awx-muted);
+    line-height:1.35;
+  }
+
+  .awx-link{
+    color:#1d4ed8;
+    text-decoration:none;
+    font-weight:700;
+  }
+
+  .awx-link:hover{
+    text-decoration:underline;
+  }
+
+  .awx-badge{
+    display:inline-block;
+    padding:4px 9px;
+    font-size:10px;
+    font-weight:700;
+    border-radius:999px;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .awx-badge-open{
+    background:#dcfce7;
+    color:#15803d;
+    border-color:#bbf7d0;
+  }
+
+  .awx-badge-locked{
+    background:#ffedd5;
+    color:#c2410c;
+    border-color:#fdba74;
+  }
+
+  .awx-badge-closed{
+    background:#e2e8f0;
+    color:#475569;
+    border-color:#cbd5e1;
+  }
+
+  .awx-badge-published{
+    background:#dbeafe;
+    color:#1d4ed8;
+    border-color:#bfdbfe;
+  }
+
+  .awx-badge-draft{
+    background:#f8fafc;
+    color:#475569;
+    border-color:#e2e8f0;
+  }
+
+  .awx-action-stack{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    justify-content:center;
+  }
+
+  .awx-action-stack form{
+    margin:0;
+  }
+
+  .awx-mini-btn{
+    min-width:64px;
+    border-radius:999px !important;
+    font-size:11px !important;
+    padding:.28rem .58rem !important;
+  }
+
+  .awx-empty{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:2rem 1rem;
+  }
+
+  .awx-empty-icon{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#e0e7ff,#c7d2fe);
+    color:#4338ca;
+    font-size:1.25rem;
+    margin-bottom:.7rem;
+  }
+
+  .awx-empty h5{
+    margin:0 0 .2rem;
+    font-size:14px;
+    font-weight:700;
+    color:var(--awx-text);
+  }
+
+  .awx-empty p{
+    margin:0;
+    font-size:11px;
+    line-height:1.5;
+    color:var(--awx-muted);
+  }
+
+  .awx-pagination-wrap{
+    margin-top:10px;
+  }
+
+  .awx-pagination{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  .awx-page-btn,
+  .awx-page-current{
+    border:1px solid var(--awx-line);
+    background:#fff;
+    color:var(--awx-text);
+    padding:7px 12px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:700;
+    text-decoration:none;
+  }
+
+  html[data-theme="dark"] .awx-page-btn,
+  html[data-theme="dark"] .awx-page-current{
+    background:#0f172a;
+  }
+
+  @media (max-width: 1200px){
+    .awx-meta-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 768px){
+    .awx-topbar,
+    .awx-topbar tr,
+    .awx-topbar td{
+      display:block;
+      width:100% !important;
+      text-align:left !important;
+    }
+
+    .awx-filter-grid{
+      grid-template-columns:1fr;
+    }
+
+    .awx-meta-grid{
+      grid-template-columns:1fr;
+    }
+
+    .awx-action-stack{
+      justify-content:flex-start;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="awx-shell">
+
+  <table class="awx-topbar">
+    <tr>
+      <td style="width:62%;">
+        <div class="awx-brand-title">EXAM WINDOWS</div>
+        <p class="awx-brand-sub">Window register for entry, moderation, locking, and publishing across the current academic structure.</p>
+
+        <div class="awx-chip-row">
+          <span class="awx-chip">
+            <strong>Current filter:</strong>
+            {{ status|default:"All" }}
+          </span>
+          <span class="awx-chip">
+            <strong>Search:</strong>
+            {% if q %}{{ q }}{% else %}—{% endif %}
+          </span>
+          <span class="awx-chip">
+            <strong>Scope:</strong>
+            Academic windows only
+          </span>
+        </div>
+      </td>
+      <td class="right" style="width:38%;">
+        <div class="awx-tag">Window Register</div>
+        <div class="awx-top-value">{{ page_obj.paginator.count|intcomma }}</div>
+        <div class="awx-top-note">window{{ page_obj.paginator.count|pluralize }}</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="awx-meta-grid">
+    <div class="awx-meta-box">
+      <div class="awx-meta-label">Windows</div>
+      <div class="awx-meta-value">{{ page_obj.paginator.count|intcomma }}</div>
+    </div>
+    <div class="awx-meta-box">
+      <div class="awx-meta-label">Page Rows</div>
+      <div class="awx-meta-value">{{ windows|length|intcomma }}</div>
+    </div>
+    <div class="awx-meta-box">
+      <div class="awx-meta-label">Query</div>
+      <div class="awx-meta-value">{% if q %}{{ q }}{% else %}No search{% endif %}</div>
+    </div>
+    <div class="awx-meta-box">
+      <div class="awx-meta-label">Status Scope</div>
+      <div class="awx-meta-value">{% if status %}{{ status|title }}{% else %}All statuses{% endif %}</div>
+    </div>
+  </div>
+
+  <div class="awx-card awx-card-pad awx-mb">
+    <form method="get" class="awx-filter-grid">
+      <div>
+        <label class="awx-label">Search</label>
+        <input
+          type="text"
+          name="q"
+          value="{{ q|default:'' }}"
+          class="form-control awx-input"
+          placeholder="Window name, exam, session, term..."
+        >
+      </div>
+
+      <div>
+        <label class="awx-label">Status</label>
+        <select name="status" class="form-select awx-input">
+          <option value="">All statuses</option>
+          <option value="draft" {% if status == "draft" %}selected{% endif %}>Draft</option>
+          <option value="open" {% if status == "open" %}selected{% endif %}>Open</option>
+          <option value="closed" {% if status == "closed" %}selected{% endif %}>Closed</option>
+          <option value="locked" {% if status == "locked" %}selected{% endif %}>Locked</option>
+          <option value="published" {% if status == "published" %}selected{% endif %}>Published</option>
+        </select>
+      </div>
+
+      <div class="awx-filter-actions">
+        <button type="submit" class="btn btn-primary awx-btn">
+          <i class="bi bi-funnel"></i> Filter
+        </button>
+        <a href="{% url 'academic:window-list' %}" class="btn btn-outline awx-btn">
+          <i class="bi bi-arrow-clockwise"></i> Reset
+        </a>
+        <a href="{% url 'academic:window-create' %}" class="btn btn-outline-primary awx-btn">
+          <i class="bi bi-plus-circle"></i> New Window
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="awx-card">
+    <div class="awx-card-head">
+      <h3>Exam Windows</h3>
+      <div class="awx-card-tools">
+        <a href="{% url 'academic:dashboard' %}" class="btn btn-sm btn-outline awx-btn">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 awx-table">
+        <thead>
+          <tr>
+            <th>Window</th>
+            <th>Session / Term</th>
+            <th>Exam Type</th>
+            <th class="center">Classes</th>
+            <th class="center">Subjects</th>
+            <th class="center">Weighting</th>
+            <th class="center">Status</th>
+            <th>Created</th>
+            <th class="center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in windows %}
+            <tr>
+              <td>
+                <div class="awx-window">
+                  <span class="awx-avatar">
+                    {{ w.name|slice:":1"|upper }}
+                  </span>
+                  <div>
+                    <strong>
+                      <a href="{% url 'academic:window-detail' w.pk %}" class="awx-link">
+                        {{ w.name }}
+                      </a>
+                    </strong>
+                    <small>
+                      {% if w.open_from %}Open: {{ w.open_from|date:"d M Y H:i" }}{% else %}Open date not set{% endif %}
+                    </small>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <strong>{{ w.session }}</strong>
+                <div class="awx-sub">{{ w.term }}</div>
+              </td>
+
+              <td>{{ w.exam_type }}</td>
+
+              <td class="center">
+                {% if w.classes.exists %}
+                  {{ w.classes.count|intcomma }}
+                {% else %}
+                  All
+                {% endif %}
+              </td>
+
+              <td class="center">
+                {% if w.subjects.exists %}
+                  {{ w.subjects.count|intcomma }}
+                {% else %}
+                  All
+                {% endif %}
+              </td>
+
+              <td class="center">
+                {% if w.weighting %}
+                  {{ w.weighting.name }}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+
+              <td class="center">
+                {% if w.status == "open" %}
+                  <span class="awx-badge awx-badge-open">Open</span>
+                {% elif w.status == "locked" %}
+                  <span class="awx-badge awx-badge-locked">Locked</span>
+                {% elif w.status == "closed" %}
+                  <span class="awx-badge awx-badge-closed">Closed</span>
+                {% elif w.status == "published" %}
+                  <span class="awx-badge awx-badge-published">Published</span>
+                {% else %}
+                  <span class="awx-badge awx-badge-draft">Draft</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {{ w.created_at|date:"d M Y" }}
+                <div class="awx-sub">{{ w.created_at|date:"H:i" }}</div>
+              </td>
+
+              <td class="center">
+                <div class="awx-action-stack">
+                  <a href="{% url 'academic:window-detail' w.pk %}" class="btn btn-sm btn-outline awx-mini-btn">
+                    View
+                  </a>
+                  <a href="{% url 'academic:window-edit' w.pk %}" class="btn btn-sm btn-outline awx-mini-btn">
+                    Edit
+                  </a>
+                  <a href="{% url 'academic:window-status' w.pk %}" class="btn btn-sm btn-outline awx-mini-btn">
+                    Status
+                  </a>
+                  {% if is_master %}
+                    <a href="{% url 'academic:window-delete' w.pk %}" class="btn btn-sm btn-outline-danger awx-mini-btn">
+                      Delete
+                    </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9">
+                <div class="awx-empty">
+                  <div class="awx-empty-icon"><i class="bi bi-calendar2-week"></i></div>
+                  <h5>No exam windows found</h5>
+                  <p>Hakuna exam window iliyopatikana kwa filter ulioweka.</p>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+    <div class="awx-pagination-wrap">
+      <nav class="awx-pagination">
+        {% if page_obj.has_previous %}
+          <a href="?page=1{% if q %}&q={{ q|urlencode }}{% endif %}{% if status %}&status={{ status|urlencode }}{% endif %}" class="awx-page-btn">First</a>
+          <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if status %}&status={{ status|urlencode }}{% endif %}" class="awx-page-btn">Prev</a>
+        {% endif %}
+
+        <span class="awx-page-current">
+          Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if status %}&status={{ status|urlencode }}{% endif %}" class="awx-page-btn">Next</a>
+          <a href="?page={{ page_obj.paginator.num_pages }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if status %}&status={{ status|urlencode }}{% endif %}" class="awx-page-btn">Last</a>
+        {% endif %}
+      </nav>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

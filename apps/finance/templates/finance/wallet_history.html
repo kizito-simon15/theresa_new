@@ -1,0 +1,773 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Wallet History{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   FINANCE • WALLET HISTORY
+   ========================================================= */
+.finwh{
+  --indigo:#4f46e5;
+  --violet:#7c3aed;
+  --cyan:#06b6d4;
+  --sky:#0ea5e9;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#ef4444;
+  --slate:#64748b;
+  --text:#0f172a;
+
+  --page-bg:
+      radial-gradient(1200px 650px at 5% -10%, rgba(124,58,237,.10), transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, rgba(14,165,233,.08), transparent 60%),
+      #f6f7fb;
+
+  --card:#ffffff;
+  --card-soft:#f8fafc;
+  --line:rgba(15,23,42,.09);
+  --line-soft:rgba(148,163,184,.18);
+  --shadow:0 18px 45px rgba(15,23,42,.10);
+  --ring:rgba(124,58,237,.14);
+
+  background:var(--page-bg);
+  border-radius:18px;
+  padding:14px;
+  color:var(--text);
+  font:13px/1.42 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.finwh *, .finwh *::before, .finwh *::after{box-sizing:border-box}
+.finwh a{color:inherit;text-decoration:none}
+.finwh .muted{color:var(--slate)}
+
+.finwh .shell{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+
+/* Topbar */
+.finwh .topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.finwh .brand{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+.finwh .mark{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg, rgba(124,58,237,.95), rgba(14,165,233,.95));
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;
+  box-shadow:0 16px 35px rgba(124,58,237,.24);
+}
+.finwh .headline h2{
+  margin:0;
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:-.2px;
+}
+.finwh .headline .sub{
+  margin-top:3px;
+  color:var(--slate);
+  font-size:11.5px;
+  font-weight:700;
+}
+.finwh .headline .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.finwh .mini-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:900;
+}
+.finwh .mini-chip.primary{
+  border-color:rgba(124,58,237,.20);
+  background:rgba(124,58,237,.08);
+  color:var(--violet);
+}
+
+.finwh .actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.finwh .btnx{
+  border:none;
+  border-radius:999px;
+  padding:8px 11px;
+  font:900 11px Inter,sans-serif;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:transform .12s ease, filter .12s ease;
+  user-select:none;
+  white-space:nowrap;
+}
+.finwh .btnx:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.finwh .btnx-primary{
+  background:linear-gradient(120deg, rgba(124,58,237,.96), rgba(14,165,233,.96));
+  color:#fff;
+}
+.finwh .btnx-soft{
+  background:var(--card-soft);
+  color:var(--text);
+  border-color:var(--line);
+}
+.finwh .btnx-emerald{
+  background:linear-gradient(120deg, rgba(16,185,129,.96), rgba(5,150,105,.96));
+  color:#fff;
+}
+
+/* chips */
+.finwh .chips{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.finwh .chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 11px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  color:#334155;
+  font-size:11px;
+  font-weight:900;
+}
+.finwh .chip .dot{
+  width:8px;height:8px;border-radius:999px;background:#cbd5e1;
+}
+.finwh .chip.wallet{background:rgba(124,58,237,.08);border-color:rgba(124,58,237,.18);color:#5b21b6}
+.finwh .chip.wallet .dot{background:var(--violet)}
+.finwh .chip.in{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.18);color:#065f46}
+.finwh .chip.in .dot{background:var(--emerald)}
+.finwh .chip.out{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.18);color:#991b1b}
+.finwh .chip.out .dot{background:var(--rose)}
+.finwh .chip.note{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.18);color:#92400e}
+.finwh .chip.note .dot{background:var(--amber)}
+
+/* KPI */
+.finwh .kpis{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-top:12px;
+}
+@media(max-width:980px){
+  .finwh .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .finwh .kpis{grid-template-columns:1fr}
+}
+.finwh .kpi{
+  position:relative;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:10px 11px;
+}
+.finwh .kpi small{
+  display:block;
+  color:var(--slate);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:5px;
+}
+.finwh .kpi .v{
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:-.2px;
+  line-height:1.15;
+}
+.finwh .kpi .tag{
+  position:absolute;
+  right:10px;top:10px;
+  padding:3px 7px;
+  border-radius:999px;
+  font-size:9px;
+  font-weight:900;
+  border:1px solid var(--line-soft);
+  background:#fff;
+}
+.finwh .tag.v{color:var(--violet);border-color:rgba(124,58,237,.22)}
+.finwh .tag.g{color:var(--emerald);border-color:rgba(16,185,129,.22)}
+.finwh .tag.r{color:var(--rose);border-color:rgba(239,68,68,.22)}
+.finwh .tag.s{color:var(--sky);border-color:rgba(14,165,233,.22)}
+.finwh .kpi .note{
+  margin-top:4px;
+  color:var(--slate);
+  font-size:10.5px;
+  font-weight:700;
+}
+
+/* layout */
+.finwh .grid{
+  margin-top:12px;
+  display:grid;
+  gap:12px;
+}
+@media(min-width:1080px){
+  .finwh .grid{grid-template-columns:360px minmax(0,1fr)}
+}
+@media(min-width:1400px){
+  .finwh .grid{grid-template-columns:400px minmax(0,1fr)}
+}
+
+/* cards */
+.finwh .card{
+  border:1px solid var(--line);
+  background:var(--card);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(15,23,42,.05);
+}
+.finwh .card-h{
+  padding:12px 13px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.finwh .card-h h3{
+  margin:0;
+  font-size:13px;
+  font-weight:900;
+}
+.finwh .card-h .mini{
+  color:var(--slate);
+  font-size:11px;
+  font-weight:800;
+}
+.finwh .card-b{padding:13px}
+
+/* student snapshot */
+.finwh .snapshot-grid{
+  display:grid;
+  gap:10px;
+}
+.finwh .kv{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:14px;
+  padding:10px 11px;
+}
+.finwh .kv small{
+  display:block;
+  color:var(--slate);
+  font-size:10px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:4px;
+}
+.finwh .kv .v{
+  font-size:13px;
+  font-weight:900;
+  color:var(--text);
+}
+.finwh .kv .big{
+  font-size:16px;
+}
+.finwh .kv.total{
+  border-color:rgba(124,58,237,.18);
+  background:rgba(124,58,237,.05);
+}
+.finwh .kv.total .v{color:var(--violet)}
+.finwh .kv-grid{
+  display:grid;
+  gap:10px;
+  grid-template-columns:1fr 1fr;
+}
+@media(max-width:520px){
+  .finwh .kv-grid{grid-template-columns:1fr}
+}
+.finwh .note-box{
+  border:1px dashed rgba(148,163,184,.35);
+  background:rgba(248,250,252,.75);
+  border-radius:14px;
+  padding:11px;
+  color:#334155;
+  font-size:12px;
+  line-height:1.45;
+  font-weight:700;
+}
+
+/* toolbar */
+.finwh .toolbar{
+  margin-top:12px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  padding:11px;
+  border-radius:16px;
+  background:var(--card);
+  border:1px solid var(--line);
+  box-shadow:0 12px 32px rgba(15,23,42,.05);
+}
+.finwh .fld{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.finwh .fld label{
+  font-size:10px;
+  font-weight:900;
+  color:var(--slate);
+  letter-spacing:.10em;
+  text-transform:uppercase;
+  margin-left:8px;
+}
+.finwh .fld input,
+.finwh .fld select{
+  border:1px solid var(--line);
+  background:var(--card-soft);
+  border-radius:999px;
+  padding:8px 11px;
+  outline:none;
+  font:800 12px Inter,sans-serif;
+  color:var(--text);
+  min-width:140px;
+  transition:.15s ease;
+}
+.finwh .fld input:focus,
+.finwh .fld select:focus{
+  border-color:var(--violet);
+  box-shadow:0 0 0 4px var(--ring);
+}
+.finwh .fld.search input{min-width:260px}
+.finwh .toolbar-tip{
+  flex-basis:100%;
+  margin-top:2px;
+  color:var(--slate);
+  font-size:11px;
+  font-weight:700;
+}
+
+/* table */
+.finwh .table-card{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  background:var(--card);
+}
+.finwh .table-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:11px 13px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fbfcff);
+}
+.finwh .table-head .t-title{
+  font-size:13px;
+  font-weight:900;
+}
+.finwh .table-head .t-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  color:var(--slate);
+  font-size:11px;
+  font-weight:800;
+}
+.finwh .table-wrap{
+  overflow:auto;
+  background:var(--card-soft);
+}
+.finwh table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  min-width:1080px;
+}
+.finwh th, .finwh td{
+  padding:9px 10px;
+  vertical-align:middle;
+  border-bottom:1px solid rgba(148,163,184,.14);
+}
+.finwh thead{background:rgba(15,23,42,.04)}
+.finwh thead th{
+  color:var(--text);
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:.10em;
+  font-weight:900;
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+.finwh tbody tr:nth-child(odd){background:#ffffff}
+.finwh tbody tr:nth-child(even){background:#fbfdff}
+.finwh tbody tr:hover{background:rgba(14,165,233,.08)}
+.finwh .right{text-align:right}
+.finwh .nowrap{white-space:nowrap}
+.finwh .money-in{color:var(--emerald);font-weight:900}
+.finwh .money-out{color:var(--rose);font-weight:900}
+.finwh .money-bal{color:var(--violet);font-weight:900}
+
+.finwh .badge{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:4px 8px;
+  border-radius:999px;
+  font-weight:900;
+  font-size:10px;
+  border:1px solid rgba(148,163,184,.20);
+  background:rgba(148,163,184,.10);
+}
+.finwh .badge.in{
+  border-color:rgba(16,185,129,.20);
+  background:rgba(16,185,129,.10);
+  color:#065f46;
+}
+.finwh .badge.out{
+  border-color:rgba(239,68,68,.20);
+  background:rgba(239,68,68,.10);
+  color:#991b1b;
+}
+.finwh .badge.kind{
+  border-color:rgba(124,58,237,.20);
+  background:rgba(124,58,237,.10);
+  color:#5b21b6;
+}
+
+.finwh .empty{
+  padding:18px;
+  color:var(--slate);
+  font-weight:800;
+}
+
+/* mobile cards */
+@media(max-width:820px){
+  .finwh table{min-width:0}
+  .finwh thead{display:none}
+  .finwh table, .finwh tbody, .finwh tr, .finwh td{display:block;width:100%}
+  .finwh tr{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    margin:10px;
+    overflow:hidden;
+    box-shadow:0 8px 22px rgba(15,23,42,.05);
+  }
+  .finwh td{border-bottom:1px solid rgba(148,163,184,.14)}
+  .finwh td:last-child{border-bottom:none}
+  .finwh td::before{
+    content:attr(data-label);
+    display:block;
+    font-size:10px;
+    font-weight:900;
+    color:var(--slate);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .finwh .right{text-align:left}
+}
+
+@media(max-width:760px){
+  .finwh{padding:10px}
+  .finwh .shell{padding:10px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="finwh">
+  <div class="shell">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">W</div>
+        <div class="headline">
+          <h2>💳 Wallet History</h2>
+          <div class="sub">
+            {{ student }}{% if student.registration_number %} • {{ student.registration_number }}{% endif %}
+          </div>
+          <div class="meta">
+            <span class="mini-chip primary">WALLET TIMELINE</span>
+            {% if student.current_class %}
+              <span class="mini-chip">Class: {{ student.current_class.name }}</span>
+            {% endif %}
+            <span class="mini-chip">As at {{ now|date:"d M Y H:i" }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="{% url 'invoice-list' %}" class="btnx btnx-soft">← Invoice List</a>
+        <a href="{% url 'advance-receipt-create' %}?student={{ student.pk }}" class="btnx btnx-primary">💳 Wallet Top-up</a>
+        <a href="{% url 'student-receipt-create' student.pk %}" class="btnx btnx-emerald">💵 Bulk Payment</a>
+      </div>
+    </div>
+
+    <div class="chips">
+      <span class="chip wallet"><span class="dot"></span> CURRENT CREDIT {{ current_balance|intcomma }} TZS</span>
+      <span class="chip in"><span class="dot"></span> TOTAL IN {{ total_in|intcomma }} TZS</span>
+      <span class="chip out"><span class="dot"></span> TOTAL OUT {{ total_out|intcomma }} TZS</span>
+      <span class="chip note"><span class="dot"></span>
+        {% if using_wallet_entries %}Direct wallet entries source{% else %}Fallback timeline source{% endif %}
+      </span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <span class="tag v">BALANCE</span>
+        <small>Current balance</small>
+        <div class="v money-bal">{{ current_balance|intcomma }} TZS</div>
+      </div>
+
+      <div class="kpi">
+        <span class="tag g">IN</span>
+        <small>Total wallet in</small>
+        <div class="v money-in">{{ total_in|intcomma }} TZS</div>
+        <div class="note">Advance receipts / wallet funding</div>
+      </div>
+
+      <div class="kpi">
+        <span class="tag r">OUT</span>
+        <small>Total wallet out</small>
+        <div class="v money-out">{{ total_out|intcomma }} TZS</div>
+        <div class="note">Credit applied to invoices</div>
+      </div>
+
+      <div class="kpi">
+        <span class="tag s">ROWS</span>
+        <small>Movement count</small>
+        <div class="v" style="color:var(--sky)">{{ entries|length }}</div>
+        <div class="note">Displayed history rows</div>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <aside class="card">
+        <div class="card-h">
+          <h3>📌 Student Snapshot</h3>
+          <div class="mini">Wallet summary</div>
+        </div>
+
+        <div class="card-b">
+          <div class="snapshot-grid">
+            <div class="kv">
+              <small>Student</small>
+              <div class="v">{{ student }}</div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Registration</small>
+                <div class="v">{{ student.registration_number|default:"—" }}</div>
+              </div>
+              <div class="kv">
+                <small>Class</small>
+                <div class="v">{{ student.current_class.name|default:"—" }}</div>
+              </div>
+            </div>
+
+            <div class="kv total">
+              <small>Current wallet credit</small>
+              <div class="v big">{{ current_balance|intcomma }} TZS</div>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Total in</small>
+                <div class="v money-in">{{ total_in|intcomma }} TZS</div>
+              </div>
+              <div class="kv">
+                <small>Total out</small>
+                <div class="v money-out">{{ total_out|intcomma }} TZS</div>
+              </div>
+            </div>
+
+            <div class="note-box">
+              <strong>Meaning:</strong><br>
+              <strong>IN</strong> = wallet top-up / advance receipt.<br>
+              <strong>OUT</strong> = wallet credit applied to invoices using CREDIT receipts.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="toolbar">
+          <div class="fld search">
+            <label for="historySearch">Search</label>
+            <input id="historySearch" type="search" placeholder="Search reference, kind, description">
+          </div>
+
+          <div class="fld">
+            <label for="dirFilter">Direction</label>
+            <select id="dirFilter">
+              <option value="">All</option>
+              <option value="IN">IN only</option>
+              <option value="OUT">OUT only</option>
+            </select>
+          </div>
+
+          <div class="toolbar-tip">
+            Quick client-side filter for wallet movements.
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-head">
+            <div class="t-title">📋 Wallet movements</div>
+            <div class="t-meta">
+              <span id="visibleCount">{{ entries|length }}</span>
+              <span>visible row(s)</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            {% if entries %}
+              <table id="historyTable">
+                <thead>
+                  <tr>
+                    <th style="width:60px">#</th>
+                    <th>Date</th>
+                    <th>Direction</th>
+                    <th>Kind</th>
+                    <th>Reference</th>
+                    <th>Description</th>
+                    <th class="right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for e in entries %}
+                    <tr
+                      class="history-row"
+                      data-direction="{{ e.direction|default:'' }}"
+                      data-search="{{ e.reference|default:'' }} {{ e.kind|default:'' }} {{ e.description|default:''|lower }}"
+                    >
+                      <td data-label="#" class="muted">{{ forloop.counter }}</td>
+
+                      <td data-label="Date" class="nowrap">
+                        {% if e.date %}
+                          {{ e.date|date:"d M Y" }}
+                        {% else %}
+                          —
+                        {% endif %}
+                      </td>
+
+                      <td data-label="Direction">
+                        {% if e.direction == "IN" %}
+                          <span class="badge in">IN</span>
+                        {% elif e.direction == "OUT" %}
+                          <span class="badge out">OUT</span>
+                        {% else %}
+                          <span class="badge">{{ e.direction|default:"—" }}</span>
+                        {% endif %}
+                      </td>
+
+                      <td data-label="Kind">
+                        <span class="badge kind">{{ e.kind|default:"Wallet entry" }}</span>
+                      </td>
+
+                      <td data-label="Reference" class="nowrap">
+                        {{ e.reference|default:"—" }}
+                      </td>
+
+                      <td data-label="Description" class="muted">
+                        {{ e.description|default:"—" }}
+                      </td>
+
+                      <td data-label="Amount" class="right">
+                        {% if e.direction == "IN" %}
+                          <span class="money-in">{{ e.amount|intcomma }} TZS</span>
+                        {% elif e.direction == "OUT" %}
+                          <span class="money-out">{{ e.amount|intcomma }} TZS</span>
+                        {% else %}
+                          <strong>{{ e.amount|intcomma }} TZS</strong>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            {% else %}
+              <div class="empty">No wallet history found for this student.</div>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const search = document.getElementById('historySearch');
+  const dir = document.getElementById('dirFilter');
+  const rows = Array.from(document.querySelectorAll('.history-row'));
+  const visibleCount = document.getElementById('visibleCount');
+
+  function applyFilters(){
+    const q = (search?.value || '').toLowerCase().trim();
+    const d = (dir?.value || '').trim();
+
+    let shown = 0;
+
+    rows.forEach(row => {
+      const direction = row.dataset.direction || '';
+      const hay = (row.dataset.search || '').toLowerCase();
+      const okDir = !d || direction === d;
+      const okQ = !q || hay.includes(q);
+      const show = okDir && okQ;
+
+      row.style.display = show ? '' : 'none';
+      if (show) shown += 1;
+    });
+
+    if (visibleCount) visibleCount.textContent = shown;
+  }
+
+  search?.addEventListener('input', applyFilters);
+  dir?.addEventListener('change', applyFilters);
+  applyFilters();
+})();
+</script>
+{% endblock %}

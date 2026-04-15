@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Configuration{% endblock %}
+{% block extra_css %}{% include "corecode/_styles.html" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+  <section class="hero mb-3">
+    <div class="d-flex align-items-center justify-content-between">
+      <div><h2 class="t-title">Site Configuration</h2><div class="t-sub">Edit key/value settings.</div></div>
+      <a href="javascript:history.back()" class="pill-btn pill-soft">← Back</a>
+    </div>
+  </section>
+
+  <div class="cardx">
+    <div class="head"><div class="ttl">Settings</div></div>
+    <div class="body">
+      <form method="post">
+        {% csrf_token %}
+        <table class="table-modern">
+          <thead><tr><th>Key</th><th>Value</th></tr></thead>
+          <tbody>
+            {{ formset.management_form }}
+            {% for form in formset %}
+              <tr>
+                <td>{{ form.key }}</td>
+                <td>{{ form.value }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <button class="pill-btn pill-primary mt-2">💾 Save Config</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

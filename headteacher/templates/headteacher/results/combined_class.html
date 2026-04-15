@@ -1,0 +1,453 @@
+{% extends "headteacher/base.html" %}
+{% load static humanize %}
+
+{% block title %}Combined Class Results • {{ student_class.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --ink:#0f172a; --muted:#6b7280; --paper:#ffffff; --soft:#f6f8fb;
+  --brd:#e5e7eb; --brd-strong:#d1d5db; --ring:rgba(37,99,235,.18);
+  --blue:#2563eb; --indigo:#4f46e5; --violet:#7c3aed; --cyan:#06b6d4; --green:#16a34a;
+  --glass-bg:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.5));
+  --glass-brd:rgba(255,255,255,.6);
+  --shadow:0 14px 34px rgba(2,6,23,.12);
+  --pad-card:10px; --radius:16px; --chart-h: clamp(190px, 24vh, 280px);
+}
+[data-theme="dark"]{
+  --ink:#e5e7eb; --muted:#9aa0a6; --paper:#0b1220; --soft:#0f172a;
+  --brd:#182036; --brd-strong:#24304d; --glass-bg:linear-gradient(180deg,rgba(16,24,40,.72),rgba(16,24,40,.52));
+  --glass-brd:rgba(255,255,255,.08); --shadow:0 14px 32px rgba(0,0,0,.5);
+}
+.ui{max-width:1400px;margin:0 auto;padding:0}
+
+/* Header */
+.header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  border-radius:24px;background:
+    linear-gradient(120deg, rgba(79,70,229,.12), rgba(14,165,233,.12)),
+    var(--glass-bg);
+  border:1px solid var(--glass-brd); box-shadow:var(--shadow); padding:12px 14px; margin-bottom:10px;
+}
+.title{font-weight:900;font-size:26px;letter-spacing:.1px;color:var(--ink);margin:0}
+.title strong{
+  background:conic-gradient(from 180deg at 50% 50%, var(--blue), var(--violet), var(--cyan), var(--indigo), var(--blue));
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.kicker{color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+.chip{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:6px 10px;font-weight:800;font-size:12px;
+      background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
+
+/* Action bar */
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.a-btn{display:inline-flex;gap:8px;align-items:center;border-radius:14px;padding:9px 12px;
+       border:1px solid var(--brd); background:var(--paper); color:var(--ink);
+       text-decoration:none; font-weight:800; line-height:1}
+.a-btn.brand{background:linear-gradient(135deg,var(--blue),var(--indigo));border-color:transparent;color:#fff}
+.a-btn.ghost{background:var(--soft)}
+.a-btn i{font-size:1rem}
+
+/* Cards / glass */
+.glass{background:var(--glass-bg); border:1px solid var(--glass-brd); border-radius:var(--radius); box-shadow:var(--shadow)}
+.card{border-radius:var(--radius);margin-top:8px}
+.card-head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--brd)}
+.card-head h3{margin:0;font-size:16px;font-weight:900;color:var(--ink);display:flex;gap:8px;align-items:center}
+.card-body{padding:var(--pad-card)}
+.meta{color:var(--muted);font-size:12px}
+
+/* Broadsheet */
+.sheet{position:relative;overflow:auto;-webkit-overflow-scrolling:touch}
+.table{width:max(100%,1100px);border-collapse:separate;border-spacing:0;font-size:13px}
+.table thead th{
+  position:sticky;top:0;z-index:3;background:linear-gradient(180deg,rgba(79,70,229,.10),rgba(14,165,233,.08),var(--paper) 80%);
+  border-bottom:2px solid var(--brd-strong);padding:6px 8px;white-space:nowrap;color:#0b2b61
+}
+.table th,.table td{padding:6px 8px;vertical-align:middle;color:var(--ink);transition:background .2s;border-bottom:1px solid var(--brd)}
+.table tbody tr{background:var(--paper)}
+.table tbody tr:nth-child(odd){background:var(--soft)}
+.table th + th,.table td + td{border-left:1px solid var(--brd)}
+.first-col{position:sticky;left:0;z-index:4;background:inherit;border-right:1px solid var(--brd-strong)}
+.name-col{position:sticky;left:56px;z-index:4;background:inherit;border-right:1px solid var(--brd-strong)}
+.ta-right{text-align:right}.ta-center{text-align:center}
+.sub-th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#475569}
+.sum-col{background:linear-gradient(180deg,rgba(2,132,199,.06),transparent)}
+.subj-tot{color:#1d4ed8;font-weight:900;background:rgba(37,99,235,.08);border-radius:6px}
+.subj-tot.grade-a{background:rgba(16,185,129,.2);color:#065f46;box-shadow:inset 0 0 0 1px rgba(16,185,129,.25)}
+.subj-head{background:linear-gradient(90deg, rgba(79,70,229,.12), rgba(14,165,233,.12))}
+
+/* KPIs & charts */
+.kpis{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin-top:4px}
+.kpi{grid-column:span 3;background:var(--glass-bg);border:1px solid var(--glass-brd);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;backdrop-filter:blur(10px) saturate(140%)}
+.kpi .ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#eef2ff;color:#1e3a8a}
+.kpi .n{font-weight:900;font-size:18px;color:var(--ink)}
+.kpi small{color:var(--muted)}
+@media(max-width:980px){.kpi{grid-column:span 6}} @media(max-width:640px){.kpi{grid-column:span 12}}
+
+.chart-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:1100px){.chart-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.chart-grid{grid-template-columns:1fr}}
+.chart-card{height:var(--chart-h);min-height:180px;border-radius:14px;padding:10px;background:var(--paper);border:1px solid var(--brd)}
+.chart-card canvas{width:100% !important;height:100% !important;display:block}
+
+/* Rank table */
+.rank-table{width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:8px}
+.rank-table th{font-size:12px;text-transform:uppercase;color:#475569}
+.rank-table td,.rank-table th{padding:8px 10px;background:var(--paper);border:1px solid var(--brd)}
+.rank-table tr td:first-child,.rank-table tr th:first-child{border-radius:10px 0 0 10px}
+.rank-table tr td:last-child,.rank-table tr th:last-child{border-radius:0 10px 10px 0}
+
+@media print{ .header .actions,.chips,nav,aside { display:none!important } .ui{max-width:100%;padding:0} .glass{box-shadow:none} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ui">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h1 class="title">📘 <strong>Combined</strong> Results</h1>
+      <div class="kicker">
+        🏫 {{ student_class.name }} • 📆 {{ session }} • 🗓️ {{ term }} • 🧩 {{ scheme.name }} ({{ scheme.target_exam_type.name }})
+      </div>
+      <div class="chips">
+        <span class="chip"><i class="bi bi-patch-check-fill" style="color:#16a34a"></i> Active scheme</span>
+        <span class="chip">🧩 {{ components_count }} components</span>
+        <span class="chip">📚 {{ subjects_count }} subjects</span>
+        <span class="chip">👥 {{ students_count }} students</span>
+      </div>
+    </div>
+
+    <!-- Headteacher action bar -->
+    <div class="actions">
+      <a class="a-btn ghost" href="{% url 'headteacher_dashboard' %}"><i class="bi bi-house"></i> Home</a>
+      <a class="a-btn ghost" href="{% url 'headteacher_results_windows' %}"><i class="bi bi-calendar3"></i> Windows</a>
+      <a class="a-btn ghost" href="{% url 'headteacher_assignments' %}"><i class="bi bi-person-workspace"></i> Assignments</a>
+      <a class="a-btn ghost" href="{% url 'headteacher_results_entry_select' %}"><i class="bi bi-pencil-square"></i> Enter Scores</a>
+      <a class="a-btn ghost" href="{% url 'headteacher_results_rejected_list' %}"><i class="bi bi-x-octagon"></i> Rejected</a>
+      <button class="a-btn" id="btnPrint" type="button" data-no-preload><i class="bi bi-printer"></i> Print</button>
+      <button class="a-btn brand" id="btnCsv" type="button" data-no-preload><i class="bi bi-filetype-csv"></i> CSV</button>
+    </div>
+  </div>
+
+  <!-- Formula -->
+  <div class="card glass">
+    <div class="card-body" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="a-btn ghost" style="border-radius:999px;cursor:default"><i class="bi bi-calculator"></i> Formula</span>
+      <div class="meta">
+        Final subject total =
+        {% for c in components %}
+          <b>{{ c.label|default:c.source_exam_type.name }}</b> × <b>{{ c.weight_pct|floatformat:0 }}%</b>{% if not forloop.last %} + {% endif %}
+        {% endfor %}.
+        A-grades (≥81) are highlighted; overall status comes from grade.
+      </div>
+    </div>
+  </div>
+
+  <!-- Broadsheet -->
+  <div class="card glass">
+    <div class="card-head">
+      <h3>🧾 Class broadsheet</h3>
+      <div class="meta">
+        {% for c in components %}
+          <span class="a-btn ghost" style="cursor:default;"><i class="bi bi-diagram-3"></i> {{ c.label|default:c.source_exam_type.name }} • {{ c.weight_pct|floatformat:0 }}%</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="actions" style="margin-bottom:6px">
+        <input class="a-btn" id="q" placeholder="Search student… (name)" style="min-width:220px">
+        <select class="a-btn" id="sort">
+          <option value="pos">Sort: Position</option>
+          <option value="avg">Sort: Average</option>
+          <option value="total">Sort: Total</option>
+          <option value="name">Sort: Name</option>
+        </select>
+        <select class="a-btn" id="gradeFilter">
+          <option value="">Filter: any grade</option>
+          <option value="A">Grade A</option>
+          <option value="B">Grade B</option>
+          <option value="C">Grade C</option>
+          <option value="D">Grade D</option>
+          <option value="E">Grade E</option>
+        </select>
+      </div>
+
+      <div class="sheet">
+        <table class="table" id="sheet">
+          <thead>
+            <tr>
+              <th class="first-col" rowspan="2" style="min-width:56px">SN</th>
+              <th class="name-col"  rowspan="2" style="min-width:240px">Student</th>
+              <th rowspan="2" style="min-width:60px">Sex</th>
+              {% for s in subjects %}
+                <th class="ta-center subj-head" colspan="{{ per_subject_cols }}">{{ s.name }}</th>
+              {% endfor %}
+              <th class="ta-right">TOTAL</th>
+              <th class="ta-right">AVG</th>
+              <th>GRADE</th>
+              <th class="ta-right">POS</th>
+              <th>STATUS</th>
+            </tr>
+            <tr>
+              {% for s in subjects %}
+                {% for c in components %}
+                  <th class="sub-th ta-right" title="{{ c.source_exam_type.name }} ({{ c.weight_pct|floatformat:0 }}%)">{{ c.label|default:c.source_exam_type.name }}</th>
+                {% endfor %}
+                <th class="sub-th ta-right">TOT</th>
+              {% endfor %}
+            </tr>
+          </thead>
+
+          <tbody id="tbody">
+            {% for row in rows %}
+              <tr data-name="{{ row.student.surname }} {{ row.student.firstname }} {{ row.student.middle_name|default:'' }}"
+                  data-total="{{ row.total_all|floatformat:2 }}"
+                  data-avg="{{ row.avg|floatformat:2 }}"
+                  data-pos="{{ row.position }}"
+                  data-grade="{{ row.grade_letter|default:'' }}">
+                <td class="first-col ta-center">{{ forloop.counter }}</td>
+                <td class="name-col">
+                  <div class="name">{{ row.student.surname }} {{ row.student.firstname }}{% if row.student.middle_name %} {{ row.student.middle_name }}{% endif %}</div>
+                </td>
+                <td>{{ row.sex|default:"-" }}</td>
+
+                {% for sj in row.subjects %}
+                  {% for comp in sj.components %}
+                    <td class="ta-right" title="Raw {{ comp.raw }} → {{ comp.score|floatformat:0 }}">{{ comp.score|floatformat:0 }}</td>
+                  {% endfor %}
+                  <td class="ta-right subj-tot">{{ sj.total|floatformat:0 }}</td>
+                {% endfor %}
+
+                <td class="ta-right"><b>{{ row.total_all|floatformat:0 }}</b></td>
+                <td class="ta-right">{{ row.avg|floatformat:1 }}</td>
+                <td class="ta-center"><span class="a-btn" style="cursor:default">{{ row.grade_letter|default:"-" }}</span></td>
+                <td class="ta-right">{{ row.position }}</td>
+                <td>
+                  {% if row.grade_letter == "A" %}
+                    <span class="a-btn" style="cursor:default;background:#dcfce7;border-color:#86efac;color:#065f46">Very good</span>
+                  {% elif row.grade_letter == "B" %}
+                    <span class="a-btn" style="cursor:default;background:#e0e7ff;border-color:#c7d2fe;color:#1e3a8a">Good</span>
+                  {% elif row.grade_letter == "C" %}
+                    <span class="a-btn" style="cursor:default;background:#fef3c7;border-color:#fde68a;color:#7c2d12">Average</span>
+                  {% elif row.grade_letter %}
+                    <span class="a-btn" style="cursor:default;background:#fee2e2;border-color:#fecaca;color:#991b1b">Fail</span>
+                  {% else %}
+                    <span class="a-btn" style="cursor:default">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="{{ empty_colspan }}">No students found.</td></tr>
+            {% endfor %}
+          </tbody>
+
+          <tfoot>
+            <tr class="sum-col">
+              <th class="first-col ta-right" colspan="3">Totals</th>
+              {% for total in subject_totals %}
+                {% for c in components %}<th></th>{% endfor %}
+                <th class="ta-right">{{ total|default:"0"|floatformat:0 }}</th>
+              {% endfor %}
+              <th class="ta-right">{{ class_total|floatformat:0 }}</th>
+              <th class="ta-right">{{ class_avg|floatformat:1 }}</th>
+              <th></th><th></th><th>STATUS</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="card glass">
+    <div class="card-head">
+      <h3>📊 Performance summary</h3>
+      <div class="meta">Auto-computed from the broadsheet.</div>
+    </div>
+    <div class="card-body">
+      <div class="kpis">
+        <div class="kpi"><div class="ico">📈</div><div><div class="n">{{ class_avg|floatformat:1 }}</div><small>Class average</small></div></div>
+        <div class="kpi"><div class="ico">🎓</div><div><div class="n">{{ class_gpa|floatformat:2 }}</div><small>Class GPA (5→1)</small></div></div>
+        <div class="kpi"><div class="ico">✅</div><div><div class="n">{{ pass_rate|floatformat:1 }}%</div><small>Pass rate (≥ C)</small></div></div>
+        <div class="kpi"><div class="ico">🏅</div><div><div class="n">{{ top_avg|floatformat:1 }}</div><small>Top avg — {{ top_student_name }}</small></div></div>
+        <div class="kpi"><div class="ico">⚖️</div><div><div class="n">{{ median_avg|floatformat:1 }}</div><small>Median average</small></div></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="meta" style="margin-bottom:6px">Grade distribution</div>
+          <canvas id="gradeChart" data-class-avg="{{ class_avg|floatformat:1 }}"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="meta" style="margin-bottom:6px">A-share vs Pass-rate (top subjects)</div>
+          <canvas id="subjectAPass"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="meta" style="margin-bottom:6px">Top students (avg)</div>
+          <canvas id="topStudents"></canvas>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="meta" style="margin-bottom:6px">Subject ranking (by average)</div>
+        <table class="rank-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Subject</th>
+              <th class="ta-right">Avg</th>
+              <th>Best student</th>
+              <th class="ta-right">Best</th>
+              <th class="ta-right">A-share</th>
+              <th class="ta-right">Pass rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in subject_ranking %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ s.name }}</td>
+                <td class="ta-right"><b>{{ s.avg|floatformat:1 }}</b></td>
+                <td>{{ s.best_student|default:"—" }}</td>
+                <td class="ta-right">{{ s.best_score|floatformat:0 }}</td>
+                <td class="ta-right">{{ s.a_share|floatformat:1 }}%</td>
+                <td class="ta-right">{{ s.pass_rate|floatformat:1 }}%</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="7">No subjects.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Data for charts / client API -->
+{{ grade_breakdown_api|json_script:"grade-data" }}
+{{ subject_ranking_api|json_script:"rank-data" }}
+{{ rows_api|json_script:"rows-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+/* Print & CSV */
+document.getElementById('btnPrint')?.addEventListener('click',()=>window.print());
+document.getElementById('btnCsv')?.addEventListener('click', ()=>{
+  const table=document.getElementById('sheet');
+  const rows=[...table.querySelectorAll('tr')].filter(r=>r.style.display!=='none');
+  const csv=rows.map(tr=>[...tr.children].map(td=>`"${(td.innerText||'').replaceAll('"','""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='{{ student_class.name|slugify }}_{{ scheme.name|slugify }}.csv';
+  a.click();
+});
+
+/* A-grade highlight */
+document.querySelectorAll('.table tbody tr .subj-tot').forEach(td=>{
+  const v=parseFloat((td.textContent||'').replace(/[^0-9.]/g,''))||0;
+  if(v>=81) td.classList.add('grade-a');
+});
+
+/* Search / Sort / Grade filter */
+(function(){
+  const q=document.getElementById('q');
+  const sort=document.getElementById('sort');
+  const gf=document.getElementById('gradeFilter');
+  const tbody=document.getElementById('tbody');
+
+  function apply(){
+    const term=(q.value||'').toLowerCase().trim();
+    const g=(gf.value||'').toUpperCase();
+    const rows=[...tbody.querySelectorAll('tr')];
+
+    rows.forEach(r=>{
+      const okName=(r.dataset.name||'').toLowerCase().includes(term);
+      const okGrade=!g || (r.dataset.grade||'')===g;
+      r.style.display=(okName && okGrade)?'':'none';
+    });
+
+    const alive=rows.filter(r=>r.style.display!=='none');
+    const cmp={
+      pos:(a,b)=>Number(a.dataset.pos)-Number(b.dataset.pos),
+      total:(a,b)=>Number(b.dataset.total)-Number(a.dataset.total),
+      avg:(a,b)=>Number(b.dataset.avg)-Number(a.dataset.avg),
+      name:(a,b)=>a.dataset.name.localeCompare(b.dataset.name)
+    }[sort.value]||(()=>0);
+    alive.sort(cmp).forEach(r=>tbody.appendChild(r));
+  }
+  q?.addEventListener('input',apply);
+  sort?.addEventListener('change',apply);
+  gf?.addEventListener('change',apply);
+  apply();
+})();
+
+/* Charts */
+(function(){
+  const parse = (id, fallback='[]') => {
+    try { return JSON.parse(document.getElementById(id)?.textContent || fallback); }
+    catch(e){ return JSON.parse(fallback); }
+  };
+  const grades   = parse('grade-data');   // [{grade,count,pct}]
+  const ranking  = parse('rank-data');    // [{name,avg,best_student,...}]
+  const rowsData = parse('rows-data');    // [{name,avg,...}]
+
+  const gradeCtx=document.getElementById('gradeChart');
+  if(gradeCtx && grades.length){
+    new Chart(gradeCtx, {
+      type:'doughnut',
+      data:{
+        labels:grades.map(g=>g.grade),
+        datasets:[{ data:grades.map(g=>g.count), borderWidth:1,
+          backgroundColor:['#10b981','#3b82f6','#f59e0b','#f97316','#ef4444'] }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false, cutout:'62%',
+        plugins:{
+          legend:{ position:'bottom', labels:{ boxWidth:10, boxHeight:10, padding:10 } },
+          tooltip:{ callbacks:{ label:ctx=>`${ctx.label}: ${ctx.formattedValue}` } }
+        }
+      }
+    });
+  }
+
+  const subCtx=document.getElementById('subjectAPass');
+  if(subCtx && ranking.length){
+    const top = ranking.slice(0, 8);
+    new Chart(subCtx, {
+      type:'bar',
+      data:{
+        labels:top.map(r=>r.name),
+        datasets:[
+          { label:'A-share', data:top.map(r=>r.a_share), borderRadius:8 },
+          { label:'Pass-rate', data:top.map(r=>r.pass_rate), borderRadius:8 }
+        ]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ position:'bottom' },
+          tooltip:{ callbacks:{ label:ctx=>`${ctx.dataset.label}: ${Number(ctx.raw).toFixed(1)}%` } } },
+        scales:{ y:{ beginAtZero:true, max:100, ticks:{ stepSize:20 } } }
+      }
+    });
+  }
+
+  const topCtx=document.getElementById('topStudents');
+  if(topCtx && rowsData.length){
+    const sorted = [...rowsData].sort((a,b)=>b.avg-a.avg).slice(0,10);
+    new Chart(topCtx, {
+      type:'bar',
+      data:{ labels:sorted.map(r=>r.name), datasets:[{ label:'Average', data:sorted.map(r=>r.avg), borderRadius:8 }]},
+      options:{
+        responsive:true, maintainAspectRatio:false, indexAxis:'y',
+        plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:ctx=>`Avg: ${Number(ctx.raw).toFixed(1)}` } } },
+        scales:{ x:{ beginAtZero:true, max:100, ticks:{ stepSize:20 } } }
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

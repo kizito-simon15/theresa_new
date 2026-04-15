@@ -1,0 +1,149 @@
+{% extends "bursor/bursor_base.html" %}
+{% load humanize %}
+
+{% block title %}Delete Salary Slip • Bursor{% endblock %}
+
+{% block extra_css %}
+<style>
+.delx{
+  --i:#4f46e5;--c:#06b6d4;--g:#10b981;--a:#f59e0b;--r:#ef4444;--s:#64748b;--t:#0f172a;
+  --bg:
+    radial-gradient(1100px 620px at 0% -10%, rgba(79,70,229,.10), transparent 46%),
+    radial-gradient(820px 480px at 100% 0%, rgba(6,182,212,.08), transparent 48%),
+    linear-gradient(180deg,#f7f8fc 0%,#f4f6fb 100%);
+  --card:#fff;--soft:#f8fafc;--line:rgba(15,23,42,.10);--shadow:0 18px 40px rgba(15,23,42,.08);
+  background:var(--bg);border-radius:18px;padding:14px;color:var(--t);font:13px/1.42 Inter,system-ui,sans-serif;
+}
+.delx *{box-sizing:border-box}.delx a{text-decoration:none;color:inherit}
+.delx .shell{max-width:980px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.delx .top{
+  padding:1rem 1rem .9rem;
+  display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;
+  background:linear-gradient(135deg, rgba(79,70,229,.98), rgba(124,58,237,.98));
+  color:#fff;
+}
+.delx .brand{display:flex;gap:.75rem;align-items:flex-start}
+.delx .mark{
+  width:50px;height:50px;border-radius:16px;background:rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center;font-size:1.08rem;font-weight:900
+}
+.delx h1{margin:0;font-size:1.45rem;font-weight:900;letter-spacing:-.04em}
+.delx .sub{margin:.25rem 0 0;font-size:.88rem;font-weight:700;opacity:.94}
+.delx .actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.delx .btn{
+  border:none;border-radius:999px;padding:.78rem 1rem;font:900 .82rem Inter,sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer
+}
+.delx .btn.soft{background:#fff;color:#111827}
+.delx .btn.danger{background:linear-gradient(135deg,var(--r),#be123c);color:#fff}
+.delx .body{padding:1rem}
+.delx .alert{
+  border:1px solid rgba(239,68,68,.18);background:rgba(239,68,68,.08);color:#991b1b;
+  border-radius:16px;padding:.95rem 1rem;font-weight:800
+}
+.delx .grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:.85rem;margin-top:.9rem}
+@media(max-width:980px){.delx .grid{grid-template-columns:1fr}}
+.delx .card{
+  border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 10px 22px rgba(15,23,42,.05);overflow:hidden
+}
+.delx .card-h{padding:.9rem 1rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbfcff)}
+.delx .card-h h3{margin:0;font-size:.95rem;font-weight:900}
+.delx .card-b{padding:1rem}
+.delx .kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media(max-width:560px){.delx .kv-grid{grid-template-columns:1fr}}
+.delx .kv{
+  border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:.72rem .78rem
+}
+.delx .kv small{display:block;color:var(--s);font-size:.62rem;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.18rem}
+.delx .kv strong{display:block;font-size:.88rem;font-weight:900}
+.delx .money{color:#047857}
+.delx .note{
+  margin-top:.8rem;border:1px dashed rgba(148,163,184,.34);border-radius:14px;padding:.85rem;background:#f8fafc;
+  color:#334155;font-size:.84rem;font-weight:700
+}
+.delx .footer{
+  margin-top:.95rem;display:flex;justify-content:flex-end;gap:.55rem;flex-wrap:wrap
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{% with slip=object|default:salaryinvoice %}
+<div class="delx">
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">🗑</div>
+        <div>
+          <h1>Delete Salary Slip</h1>
+          <div class="sub">This action will remove the selected payroll slip from the bursor finance area.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a href="{% url 'bursor:bursor_salaryinvoice_list' %}" class="btn soft">← Back</a>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="alert">
+        You are about to permanently delete this salary slip. Make sure it is not needed for approvals, reporting, or payroll history.
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <div class="card-h"><h3>Slip Summary</h3></div>
+          <div class="card-b">
+            <div class="kv-grid">
+              <div class="kv">
+                <small>Staff</small>
+                <strong>{{ slip.staff|default:slip.employee|default:"—" }}</strong>
+              </div>
+              <div class="kv">
+                <small>Month</small>
+                <strong>{{ slip.month|date:"F Y"|default:slip.month|default:"—" }}</strong>
+              </div>
+              <div class="kv">
+                <small>Budget</small>
+                <strong>{{ slip.budget|default:"—" }}</strong>
+              </div>
+              <div class="kv">
+                <small>Net Salary</small>
+                <strong class="money">{{ slip.net_salary|default:slip.net_amount|default:slip.net_pay|default:0|intcomma }} TZS</strong>
+              </div>
+            </div>
+
+            {% if slip.remarks %}
+              <div class="note">
+                <strong>Remarks:</strong><br>
+                {{ slip.remarks|linebreaksbr }}
+              </div>
+            {% endif %}
+
+            <form method="post">
+              {% csrf_token %}
+              <div class="footer">
+                <a href="{% url 'bursor:bursor_salaryinvoice_list' %}" class="btn soft">Cancel</a>
+                <button type="submit" class="btn danger">Delete Salary Slip</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="card-h"><h3>Warning</h3></div>
+          <div class="card-b">
+            <div class="note" style="margin-top:0">
+              Deleting a salary slip can affect:
+              <br>• salary approvals
+              <br>• payroll summaries
+              <br>• monthly salary reports
+              <br>• budget usage calculations
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Library • Issue Book (Staff){% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/library-ui.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+
+  <div class="hdr-grad d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2>📙 Issue Book to Staff</h2>
+    <a href="{% url 'library_action' %}" class="btn btn-ghost btn-pill">Back</a>
+  </div>
+
+  <form method="post" class="card mt-3 row g-3">
+    {% csrf_token %}
+
+    {% if success_message %}
+      <div class="alert alert-success">{{ success_message }}</div>
+    {% endif %}
+
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Search Book</label>
+      <input type="text" name="book_name" class="form-control">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Author</label>
+      <select name="author" class="form-select">
+        <option value="">— All —</option>
+        {% for a in authors %}<option value="{{ a }}">{{ a }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Student Class</label>
+      <select name="student_class" class="form-select">
+        <option value="">— Any —</option>
+        {% for c in student_classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label fw-semibold">Search Staff</label>
+      <input type="text" name="staff_name" class="form-control">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Staff</label>
+      <select name="staff" class="form-select">
+        {% for s in staffs %}
+          <option value="{{ s.id }}">{{ s.surname }} {{ s.firstname }} {{ s.other_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Book</label>
+      <select name="book" class="form-select">
+        {% for b in books %}
+          <option value="{{ b.id }}">{{ b.book_name }} — {{ b.author }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Book #</label>
+      <input type="number" name="book_number" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Date Issued</label>
+      <input type="date" name="date_issued" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Return Date</label>
+      <input type="date" name="expiry_date" class="form-control">
+    </div>
+
+    <div class="col-12 text-center mt-3">
+      <button type="submit" class="btn btn-success btn-pill px-4">Submit</button>
+    </div>
+
+    {% for m in messages %}
+      <div class="alert alert-danger mt-2">{{ m }}</div>
+    {% endfor %}
+  </form>
+</div>
+{% endblock %}

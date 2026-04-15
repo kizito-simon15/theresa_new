@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+{% load humanize tz %}
+
+{% block title %}Results • Rejected Entries{% endblock %}
+
+{% block extra_css %}
+  {% include "results/_ui_assets.html" %}
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root{
+      --ink:#0f172a; --mut:#64748b; --paper:#ffffff; --soft:#f8fafc; --brd:#e5e7eb;
+      --brand:#2563eb; --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+    }
+    html.dark{
+      --ink:#e5e7eb; --mut:#94a3b8; --paper:#020617; --soft:#020617; --brd:#1f2937;
+    }
+    body{color:var(--ink);background:#ffffff;}
+    .container-fluid{max-width:1180px}
+
+    .hero{
+      background:linear-gradient(135deg,#0f172a 0%, #1e3a8a 40%, #2563eb 100%);
+      color:#fff;border-radius:16px;padding:12px 14px;
+      box-shadow:0 8px 20px rgba(2,6,23,.22);
+    }
+    .hero-title{font-weight:900;margin:0;display:flex;align-items:center;gap:.45rem}
+    .hero-title .dot{
+      width:10px;height:10px;border-radius:999px;
+      background:radial-gradient(circle at 30% 30%,#fecaca,#f97316 60%);
+      box-shadow:0 0 0 4px rgba(248,113,113,.4);
+    }
+    .badge-soft{
+      background:#fee2e2;border:1px solid #fecaca;color:#7f1d1d;
+      border-radius:999px;padding:.2rem .6rem;font-weight:700;font-size:.78rem;
+    }
+
+    .cardx{
+      background:var(--paper);
+      border-radius:14px;
+      border:1px solid var(--brd);
+      box-shadow:0 10px 22px rgba(15,23,42,.08);
+      margin-top:14px;
+    }
+    .cardx .head{
+      padding:10px 12px;border-bottom:1px solid var(--brd);
+      display:flex;align-items:center;justify-content:space-between;
+      gap:.6rem;flex-wrap:wrap;
+    }
+    .cardx .body{padding:12px;}
+
+    .filters .form-select,
+    .filters .form-control{max-width:220px;font-size:.85rem;}
+    .filters .btn{font-size:.85rem;}
+
+    .table-modern{width:100%;border-collapse:separate;border-spacing:0 6px}
+    .table-modern thead th{
+      font-size:.74rem;color:#475569;font-weight:800;
+      padding:0 .4rem 6px;white-space:nowrap;
+    }
+    .table-modern tbody tr{background:var(--soft);}
+    .table-modern tbody tr:hover{background:#eef2ff;}
+    .table-modern tbody td{
+      padding:8px 10px;font-size:.85rem;
+      border-top:1px solid var(--brd);
+      border-bottom:1px solid var(--brd);
+      vertical-align:middle;
+    }
+    .table-modern tbody td:first-child{
+      border-left:1px solid var(--brd);
+      border-top-left-radius:10px;border-bottom-left-radius:10px;
+    }
+    .table-modern tbody td:last-child{
+      border-right:1px solid var(--brd);
+      border-top-right-radius:10px;border-bottom-right-radius:10px;
+    }
+    .status-pill{
+      border-radius:999px;
+      padding:.12rem .55rem;
+      border:1px solid #fecaca;
+      background:#fef2f2;
+      color:#7f1d1d;
+      font-size:.72rem;
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .reason-text{max-width:280px;}
+    @media (max-width:992px){
+      .reason-text{max-width:200px;}
+    }
+    @media (max-width:768px){
+      .filters .form-select,
+      .filters .form-control{max-width:100%;}
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+
+  <!-- HERO -->
+  <section class="hero mb-3">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h2 class="hero-title">
+          <span class="dot"></span>
+          Rejected Entries
+        </h2>
+        <small class="d-block" style="font-size:.8rem;opacity:.9">
+          Track scores that were rejected during moderation and send them back to teachers for fixes.
+        </small>
+      </div>
+      <span class="badge-soft">
+        Total: {{ rejected_count|default:0|intcomma }}
+      </span>
+    </div>
+  </section>
+
+  <!-- FILTERS -->
+  <section class="cardx">
+    <div class="head">
+      <div class="fw-bold">
+        <i class="bi bi-funnel"></i> Filters
+      </div>
+      <small class="text-muted">
+        Scope by window, class, subject or search text
+      </small>
+    </div>
+    <div class="body">
+      <form method="get" class="row g-2 filters">
+        <div class="col-md-auto col-12">
+          <select name="window" class="form-select">
+            <option value="">All windows</option>
+            {% for w in windows %}
+              <option value="{{ w.id }}"
+                {% if selected.window|default:''|stringformat:"s" == w.id|stringformat:"s" %}selected{% endif %}>
+                {{ w.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-auto col-12">
+          <select name="class" class="form-select">
+            <option value="">All classes</option>
+            {% for c in classes %}
+              <option value="{{ c.id }}"
+                {% if selected.class|default:''|stringformat:"s" == c.id|stringformat:"s" %}selected{% endif %}>
+                {{ c.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-auto col-12">
+          <select name="subject" class="form-select">
+            <option value="">All subjects</option>
+            {% for s in subjects %}
+              <option value="{{ s.id }}"
+                {% if selected.subject|default:''|stringformat:"s" == s.id|stringformat:"s" %}selected{% endif %}>
+                {{ s.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-auto col-12">
+          <input type="text"
+                 name="q"
+                 value="{{ q }}"
+                 class="form-control"
+                 placeholder="Search student / teacher / subject">
+        </div>
+        <div class="col-md-auto col-12">
+          <button class="btn btn-primary">
+            <i class="bi bi-search"></i> Apply
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- TABLE -->
+  <section class="cardx mt-2">
+    <div class="head">
+      <div class="fw-bold">
+        <i class="bi bi-list-ul"></i> Rejected list
+      </div>
+      {% if is_master %}
+        <small class="text-muted">Academic Master view</small>
+      {% endif %}
+    </div>
+    <div class="body table-responsive">
+      <table class="table-modern">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Class</th>
+            <th>Subject</th>
+            <th style="width:110px">Score</th>
+            <th>Reason</th>
+            <th>Teacher</th>
+            <th>Updated</th>
+            {% if is_master %}
+              <th style="width:230px">Actions</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in entries %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+
+              <td>
+                {{ e.student }}
+              </td>
+
+              {# robust class cell (either explicit student_class field or current_class) #}
+              <td>
+                {% if e.student_class %}
+                  {{ e.student_class.name|default:e.student_class }}
+                {% elif e.student and e.student.current_class %}
+                  {{ e.student.current_class.name|default:e.student.current_class }}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+
+              <td>{{ e.subject.name|default:e.subject|default:"—" }}</td>
+
+              <td>
+                {% if e.moderated_total %}
+                  {{ e.moderated_total }}
+                {% elif e.raw_total %}
+                  {{ e.raw_total }}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+
+              <td class="reason-text">
+                {% if e.moderation_reason %}
+                  <span class="status-pill">
+                    {{ e.moderation_reason }}
+                  </span>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if e.teacher %}
+                  {% firstof e.teacher.get_full_name e.teacher.get_username e.teacher %}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+
+              <td>
+                {% if e.updated_at %}
+                  {{ e.updated_at|localtime|date:"d M Y · H:i" }}
+                {% elif e.created_at %}
+                  {{ e.created_at|localtime|date:"d M Y · H:i" }}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+
+              {% if is_master %}
+                <td class="text-nowrap">
+                  <form method="post"
+                        action="{% url 'result:moderation-action' e.id %}"
+                        class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="approve">
+                    <button class="btn btn-sm btn-success">
+                      <i class="bi bi-check2-circle"></i> Approve
+                    </button>
+                  </form>
+
+                  <form method="post"
+                        action="{% url 'result:moderation-action' e.id %}"
+                        class="d-inline ms-1">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+                    <button class="btn btn-sm btn-outline-danger">
+                      <i class="bi bi-x-circle"></i> Reject
+                    </button>
+                  </form>
+
+                  {% if e.window and e.student and e.subject and e.student.current_class %}
+                    <a class="btn btn-sm btn-outline-primary ms-1"
+                       href="{% url 'result:entry-grid'
+                                  e.window.id
+                                  e.student.current_class.id
+                                  e.subject.id %}">
+                      Open grid
+                    </a>
+                  {% endif %}
+                </td>
+              {% endif %}
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9" class="text-muted">
+                No rejected entries.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if is_paginated %}
+        <nav class="mt-2">
+          <ul class="pagination pagination-sm mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode|cut:'page=' }}">
+                  Prev
+                </a>
+              </li>
+            {% endif %}
+            <li class="page-item disabled">
+              <span class="page-link">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+              </span>
+            </li>
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode|cut:'page=' }}">
+                  Next
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
